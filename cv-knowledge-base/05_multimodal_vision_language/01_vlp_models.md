@@ -1,6 +1,6 @@
 # Vision-Language Pretraining (VLP) Models
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate
 > **Related Sections:**
 > - [Overview: Vision-Language](./00_overview.md)
@@ -8,7 +8,9 @@
 > - [Multimodal Architectures](../03_architectures/04_multimodal_architectures.md)
 > - [Open-Vocabulary Detection](./03_open_vocabulary_detection.md)
 
-> **🆕 October 2026 update:** The classic VLP era itself is unchanged; added a short section on how its objectives (ITC, captioning/LM, masked prediction, distillation) were recombined in the 2025 encoders SigLIP 2 and Perception Encoder, with matching Key Papers and Further Reading entries.
+> **🆕 December 2026 update:** The classic VLP era is unchanged. Contrastive image-text pre-training stays active: Clipstral (Mistral, Nov 2026) adds native-resolution video and unlimited-length multilingual text, and SAM 3's encoders are pre-trained the Perception Encoder way (see [Multimodal Architectures](../03_architectures/04_multimodal_architectures.md)).
+
+> **October 2026 update:** The classic VLP era itself is unchanged; added a short section on how its objectives (ITC, captioning/LM, masked prediction, distillation) were recombined in the 2025 encoders SigLIP 2 and Perception Encoder, with matching Key Papers and Further Reading entries.
 
 ---
 

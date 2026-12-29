@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/06_robotics_and_embodied_ai/02_world_models.md](../../cv-knowledge-base/06_robotics_and_embodied_ai/02_world_models.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 研究前沿
 > **相关章节：**
 > - [视觉-语言-动作模型](./01_vla_models.md)
@@ -10,7 +10,13 @@
 > - [生成式视觉——视频扩散与生成](../10_generative_vision/02_video_generation.md)
 > - [自监督表示学习](../03_architectures/03_self_supervised_learning.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 2026 年下半年，**世界动作模型（WAM）从研究课题变成了常见设计**：GR00T 2、FLUX 3 Action、Praxis-1、RynnUnify、V-JEPA Policy、Long-WAM 和 GreenWAM，并总结了发生的变化。
+> - 新增 **Genie 4**、**Interactive World Simulation with Cosmos**、World Labs 的 **Atlas** 和 **Martel**（World Labs 现已并入 AMD），以及 **SuperMimic**（CoRL 2026 最佳论文）。
+> - 依据新证据更新了开放问题。V-JEPA 3 尚未出现；最新版本仍是 V-JEPA 2.1。
+> - 更正：I-JEPA 的块尺寸此前写反了（上下文块很大，每个目标块覆盖 15–20%）；STORM 的作者为 Zhang et al.（2023）。
+
+> **2026年10月更新：**
 > - 新增 **Dreamer 4**（在可扩展世界模型内部仅凭离线数据获得 Minecraft 钻石），并注明 DreamerV3 于 2025 年发表于 *Nature*。
 > - 新增 **Genie 3**（实时 720p/24 fps 交互式世界，2025 年 8 月），以及 Project Genie、SIMA 2 和基于 Genie 3 的 Waymo World Model；提及 World Labs Marble。
 > - 扩展了 JEPA 系列：更正 V-JEPA 2 的作者（Assran et al.），新增 V-JEPA 2.1（2026 年 3 月）、JEPA-WMs 和 LeJEPA；提及 AMI Labs。
@@ -28,7 +34,7 @@
 
 Yann LeCun 的立场论文《A Path Towards Autonomous Machine Intelligence》[LeCun 2022] 明确了研究议程：世界模型是自主智能体缺失的关键要素，应通过基于能量学习的联合嵌入预测架构（Joint-Embedding Predictive Architecture, JEPA）而非生成式像素合成来训练。这一论点直接挑战了端到端视觉-语言-动作（VLA）模型的主流范式，并引发了一场富有成效的争论，这场争论在 2026 年仍在塑造该领域。
 
-到 2026 年 10 月，两大阵营在实践中已部分趋同。在生成式一侧，实时交互式世界模型（Genie 3）和数十亿参数的物理 AI 视频模型（Cosmos-Predict2.5、Cosmos 3）成为机器人策略的 **训练与评测环境**，而视频扩散主干被微调为联合预测未来帧与动作的 **世界动作模型（World Action Model）**（Cosmos Policy、DreamZero），并在 2026 年初登顶真实世界通用策略排行榜。在潜空间一侧，V-JEPA 2-AC 展示了一个主要在互联网视频上预训练的模型在真实机器人上进行零样本规划，V-JEPA 2.1 改进了稠密特征，Dreamer 4 则表明智能体可以完全在学习得到的世界模型内部、仅凭离线数据进行训练。LeCun 离开 Meta 创立 AMI Labs（2026）表明，潜空间世界模型如今也已成为一项商业押注。
+到 2026 年 12 月，两大阵营在实践中已部分趋同。在生成式一侧，实时交互式世界模型（Genie 3、Genie 4）和数十亿参数的物理 AI 视频模型（Cosmos-Predict2.5、Cosmos 3）成为机器人策略的 **训练与评测环境**，而视频扩散主干被微调为联合预测未来帧与动作的 **世界动作模型（World Action Model）**（Cosmos Policy、DreamZero），并在 2026 年初登顶真实世界通用策略排行榜。到 11 月，WAM 已在 NVIDIA 的 GR00T 系列中取代了 VLA 设计。在潜空间一侧，V-JEPA 2-AC 展示了一个主要在互联网视频上预训练的模型在真实机器人上进行零样本规划，V-JEPA 2.1 改进了稠密特征，Dreamer 4 表明智能体可以完全在学习得到的世界模型内部、仅凭离线数据进行训练，V-JEPA Policy 则直接在冻结的 V-JEPA 2.1 特征上构建了 WAM。LeCun 离开 Meta 创立 AMI Labs（2026）表明，潜空间世界模型如今也已成为一项商业押注。
 
 ---
 
@@ -131,12 +137,12 @@ Dreamer 4 [Hafner, Yan, Lillicrap 2025, arXiv 2509.24527] 用一个 **可扩展�
 
 I-JEPA（基于图像的联合嵌入预测架构）[Assran et al., CVPR 2023, arXiv 2301.08243] 是 LeCun JEPA 论点在图像上的首次大规模验证。I-JEPA 既不重建像素（如 MAE [He et al. 2022]），也不强制视角不变性（如 DINO [Caron et al. 2021]），而是从单个上下文块预测多个目标图像块的 *表示*。
 
-**架构：** 两个 ViT 编码器（上下文编码器 $E_\theta$ 和指数移动平均目标编码器 $E_\xi$），外加一个窄的预测器网络 $p_\phi$。上下文块是随机采样的连续区域；目标块是从图像其余部分采样的 4 个不重叠区域。预测器以目标位置的位置嵌入为条件，以避免忽略位置这一平凡解。
+**架构：** 两个 ViT 编码器（上下文编码器 $E_\theta$ 和指数移动平均目标编码器 $E_\xi$），外加一个窄的预测器网络 $p_\phi$。先采样 4 个目标块，它们之间可以相互重叠；上下文块是一个大区域，其中与目标块重叠的部分会被移除。预测器以目标位置的位置嵌入为条件，以避免忽略位置这一平凡解。
 
 ```
 掩码策略：
-  上下文：1 个大块  （约 15% 的 token）
-  目标：  4 个块    （约 85% 的 token）
+  目标：  4 个块    （每个占图像的 15–20%）
+  上下文：1 个大块  （占图像的 85–100%，减去目标块）
   损失：仅在表示空间中计算 L2——不进行像素重建
 ```
 
@@ -210,7 +216,7 @@ Genie 2 [Parker-Holder et al., DeepMind, 2024 年 12 月 4 日发布] 将这一�
 - 在大规模、多样化的互联网视频数据集上训练
 - 展示了较小模型所不具备的规模涌现能力
 
-截至 2026 年 6 月，Genie 2 尚未公开发布，也尚无经同行评审的基准数据；以上内容基于 DeepMind 2024 年 12 月的博客公告。
+目前未见 Genie 2 公开发布，它已被 Genie 3 和 Genie 4 取代；以上内容基于 DeepMind 2024 年 12 月的博客公告。
 
 ### Genie 3（2025 年 8 月）及其后继
 
@@ -218,7 +224,19 @@ Genie 3 [Google DeepMind，2025 年 8 月 5 日发布] 是该系列中首个 **�
 
 2026 年 1 月，通过 **Project Genie**（面向美国 Google AI Ultra 订阅用户的实验性原型）扩大了访问范围；2026 年 2 月，Waymo 介绍了基于 Genie 3 构建、用于模拟罕见驾驶场景的 **Waymo World Model**。Genie 3 没有附带量化基准的公开技术报告；以上事实来自 DeepMind 与 Waymo 的公告。
 
-**相关的三维世界生成器。** World Labs 的 **Marble**（2025 年 11 月商业发布）可根据文本、图像或视频生成持久的、可下载的三维世界（高斯泼溅 / 网格）——这是相对于 Genie 逐帧自回归方法的一种 *显式* 三维替代方案，由于输出可导入物理引擎，因此对机器人仿真颇具吸引力。
+### Genie 4（2026 年 10 月）
+
+Genie 4 [Google DeepMind，2026 年 10 月 27 日发布] 为实时交互式生成新增三项能力：由 Gemini Omni 支撑的更强 **真实感**；实时生成的 **原生音频**；以及在世界运行时对相机、天气和角色的 **实时语言控制**。经过小范围测试后，它已在 Project Genie、Gemini API 和 Google AI Studio 中开放。DeepMind 列出了其局限：连续交互时长 **约一分钟**、无法完美再现真实地点、音频准确性仍有待改进。官方未给出量化基准；其机器人用途（由 Gemini 4 Argon 编写计划，Genie 4 负责渲染）仍是早期实验。
+
+**具有显式状态的开放替代方案。** Matrix-Game 4.0（arXiv 2610.27999）由轻量级游戏引擎保存世界状态与规则，视频模型仅用作渲染器。
+
+**相关的三维世界生成器。** 相对于 Genie 的逐帧自回归方法，World Labs 构建的是三维替代方案；由于其输出可用于仿真器，因此适合机器人领域：
+
+- **Marble**（2025 年 11 月）可根据文本、图像或视频生成持久的、可下载的三维世界（高斯泼溅 / 网格）。
+- **Atlas**（2026 年 9 月；arXiv 2612.12474）是一个自回归扩散模型，把三维重建与生成视为同一视图合成任务。代码和权重计划于 2027 年初发布。
+- **Martel**（2026 年 12 月；arXiv 2612.35454）对 Atlas 进行微调，直接由单张图像构建持久的三维世界。
+
+AMD 于 2026 年 9 月同意以约 82 亿美元的股票收购 World Labs，World Labs 此后确认已并入 AMD。
 
 ---
 
@@ -233,7 +251,7 @@ DIAMOND（DIffusion As a Model Of eNvironment Dreams）[Alonso, Jelley, Micheli,
 | 模型 | 平均 HNS | IQM |
 |---|---|---|
 | DIAMOND (2024) | **1.46** | **0.64** |
-| STORM [Shamsian et al. 2024] | 1.266 | — |
+| STORM [Zhang et al. 2023] | 1.266 | — |
 | DreamerV3 [Hafner 2023] | 1.097 | — |
 | IRIS [Micheli et al. 2023] | 1.046 | — |
 
@@ -269,6 +287,7 @@ Cosmos [Agarwal et al., NVIDIA, arXiv 2501.03575，2025 年 1 月 CES 发布] �
 | Cosmos-Reason2（2B、8B；2026 年 4 月新增 32B） | 2025 年 12 月 | 后继推理 VLM；Cosmos-Reason2-2B 是 GR00T N1.7 的 VLM 主干 |
 | **Cosmos Policy** (arXiv 2601.16163) | 2026 年 1 月 | 将 Cosmos-Predict2-2B 微调为视觉运动策略，输出动作、未来状态（图像 + 本体感觉）和价值；支持 best-of-N 基于模型的规划；给出 LIBERO、RoboCasa 和 ALOHA 结果 |
 | **Cosmos 3** | 2026 年 5–6 月 | 全模态 Mixture-of-Transformers 家族（Super 64B、Nano 16B，自 2026 年 7 月起还有 Edge 4B）。单一模型提供 **Reasoner** 接口（输出文本）和 **Generator** 接口（输出视觉、声音和动作）：世界预测、迁移、动作条件前向动力学以及策略（如 Cosmos3-Nano-Policy-DROID） |
+| **Interactive World Simulation with Cosmos** (arXiv 2611.06627) | 2026 年 10–11 月 | 将 Cosmos 3 Nano 变为实时流式仿真器的配方，适用于双臂机器人（单块 GB300 上 480p、48 FPS、延迟 166 ms）、仿真到真实迁移和多视角驾驶 |
 
 这一演进——从 2025 年分立的预测 / 迁移 / 推理模型，到 2026 年一个能推理、模拟和行动的单一模型——与下文讨论的世界模型与 VLA 的融合相呼应。
 
@@ -279,8 +298,8 @@ Cosmos [Agarwal et al., NVIDIA, arXiv 2501.03575，2025 年 1 月 CES 发布] �
 除规划之外，学习型世界模型在机器人领域的三种用途在 2025–2026 年趋于成熟：
 
 1. **合成轨迹生成。** NVIDIA 的 **DreamGen**（arXiv 2505.12705；GR00T-Dreams 蓝图）在目标机器人上微调视频世界模型，用新指令提示它生成"神经轨迹"，再用逆动力学模型或潜动作模型为其标注伪动作，并在其上训练策略——从而实现从未遥操作过的行为和环境。GR00T N1.5 纳入了 DreamGen 数据。**Genie Envisioner**（AgiBot，arXiv 2508.05635）将视频扩散世界模型、动作解码器和神经模拟器打包成一个统一的操作平台。
-2. **策略评估。** 真实机器人评测缓慢且噪声大。**Ctrl-World**（arXiv 2510.10125）是一个可控的多视角世界模型，可在想象中推演通用策略（如 π0.5）以对其排序，并为策略改进生成数据。Google DeepMind 在 **基于 Veo 的世界模拟器**（arXiv 2512.10675）中评估了 Gemini Robotics 策略，包括分布外和安全场景。1X 使用其 **1X World Model** 评估 NEO 策略。
-3. **想象中的强化学习。** **WoVR**（arXiv 2602.13977）将世界模型用作 VLA 强化学习后训练的可靠模拟器，Dreamer 4 则在 Minecraft 中端到端地实现了这一点。
+2. **策略评估。** 真实机器人评测缓慢且噪声大。**Ctrl-World**（arXiv 2510.10125）是一个可控的多视角世界模型，可在想象中推演通用策略（如 π0.5）以对其排序，并为策略改进生成数据。Google DeepMind 在 **基于 Veo 的世界模拟器**（arXiv 2512.10675）中评估了 Gemini Robotics 策略，包括分布外和安全场景。1X 使用其 **1X World Model** 评估 NEO 策略。Runway 报告称，其世界模型中的结果与真实机器人结果的相关系数为 0.95。
+3. **想象中的强化学习。** **WoVR**（arXiv 2602.13977）将世界模型用作 VLA 强化学习后训练的可靠模拟器，Dreamer 4 则在 Minecraft 中端到端地实现了这一点。NVIDIA 在 **DreamDojo**（arXiv 2602.06949，一个在人类视频上预训练的机器人世界模型）中用强化学习训练 GR00T 2，四项真实任务的成功率从 43% 升至 72%。**SuperMimic**（arXiv 2610.28480）更进一步，直接通过可微分的人形机器人动力学模型进行反向传播：在单块 GPU 上训练 3 小时就超过了在 128 块 GPU 上训练 7 天的基线。
 
 大型视频模型还表现出 **涌现的零样本视觉推理能力**（"Video models are zero-shot learners and reasoners"，Veo 3，arXiv 2509.20328）：分割、边缘检测、迷宫求解和简单的物理推理都从生成式预训练中涌现出来，支持了视频模型可作为通用视觉与物理基础模型的观点。
 
@@ -306,8 +325,24 @@ WAM 目标函数（示意）：
 | DreamZero (arXiv 2602.15922) | 2026 年 2 月 | Wan2.1-I2V-14B（也支持 Wan2.2-5B） | 仅在 DROID 上训练；据报道在 RoboArena 和 MolmoSpaces 上排名第一（2026 年 2 月）；在 GB200 上借助 DiT 缓存推理约 0.6 秒；可少样本适配新具身（AgiBot、YAM） |
 | Fast-WAM (arXiv 2603.16666) | 2026 年 3 月 | 视频扩散 WAM | 探讨测试时的未来想象是否必要；跳过想象可大幅降低延迟 |
 | Being-H0.7 (arXiv 2605.00078) | 2026 年 4 月 | 基于第一人称人类视频的潜在 WAM | 具备未来感知的潜在推理（NeurIPS 2026） |
+| FLUX 3 Action (Black Forest Labs) | 2026 年 9 月 | 7B 视频-动作扩散 Transformer | 开放权重；RoboLab-120 为 42.9% |
+| V-JEPA Policy (arXiv 2609.37250) | 2026 年 9 月 | 冻结的 V-JEPA 2.1 编码器 | 潜空间中的 WAM，不使用视频生成器；0.9B 参数 |
+| Long-WAM (arXiv 2610.10528) | 2026 年 10 月 | 自回归视频模型 | 19.2 秒上下文使 RoboCasa GR-1 成功率从 63.3% 升至 78.7%，但前提是视频模型以自回归方式预训练 |
+| GreenWAM (arXiv 2610.18774) | 2026 年 10 月 | 机器人世界基础模型 | 单一模型在 20 个机器人家族上兼作模拟器与策略 |
+| RynnUnify (arXiv 2610.32965) | 2026 年 10 月 | 16B 统一推理器 + 视频生成器 | 交替进行语言与视频规划，并带有世界动作扩展 |
+| **GR00T 2** (NVIDIA whitepaper) | 2026 年 11 月 | Cosmos-Predict2.5-2B | 402,730 小时人类视频；新任务在 0 / 1 / 5 次示范下为 40% / 71% / 95%（任务选自五次示范即可学会的任务） |
+| **Praxis-1** (Runway, arXiv 2612.04352) | 2026 年 11 月 | 27B 混合专家视频模型 + 小型动作专家 | 开放权重（Apache 2.0）；RoboLab-120 为 46.2% |
 
-到 2026 年中，综述论文（"World Action Models: The Next Frontier in Embodied AI"，arXiv 2605.12090）已将 WAM 视为与 VLA 和基于规划的世界模型并列的第三类方法。其吸引力在于继承了互联网视频中的物理与时间先验；其代价在于规模和延迟（5–14B+ 参数），以及想象出的未来可能在物理上是错误的。
+到 2026 年中，综述论文（"World Action Models: The Next Frontier in Embodied AI"，arXiv 2605.12090）已将 WAM 视为与 VLA 和基于规划的世界模型并列的第三类方法。其吸引力在于继承了互联网视频中的物理与时间先验；其代价在于规模和延迟，以及想象出的未来可能在物理上是错误的。此后的两篇综述（arXiv 2606.20781、2609.16074）还涵盖了不使用视频生成器的 WAM。
+
+### 2026 年下半年发生了哪些变化
+
+1. **人类视频成为主要燃料。** 视频预测损失不需要动作标签。在 NVIDIA 的消融实验中，人类视频使 GR00T 2 在 72 项任务上的真实机器人成功率从 18% 升至 41%，且没有趋平的迹象。
+2. **模型变得足够快，可以实际使用。** DreamZero 需要 14B 参数，在数据中心硬件上约需 0.6 秒。GR00T 2 为 2B，在 RTX 5090 上耗时 153 ms，其 Lightning 变体在机载端耗时 124 ms。
+3. **两大阵营交汇。** V-JEPA Policy 在冻结的 JEPA 特征上构建 WAM；在其测试中，这类特征优于判别式和重建式特征，在分布偏移下尤为明显。
+4. **这一思路向外扩散。** EponaX（arXiv 2611.35081）将其用于驾驶，小鹏则发布了面向汽车、机器人和无人机的 WorldGPT。
+
+结果差异仍然很大：在 NVIDIA 的 YAM 任务上，GR00T 2 平均为 71.7%，但 Fast-WAM（8.3%）和 FLUX 3 Action（0%）低于 VLA π0.5（12.5%）。[VLA 模型](./01_vla_models.md#vla-还是世界动作模型2026-年末)一文对两种设计进行了权衡。
 
 ---
 
@@ -323,11 +358,11 @@ WAM 目标函数（示意）：
 | **可解释性** | 潜空间对人类不透明 | 生成的帧人类可读 |
 | **样本效率** | 高（紧凑潜变量，推演快） | 较低（解码器训练开销） |
 | **仿真到真实** | 需要潜变量到动作的映射 | 可为下游生成相机图像 |
-| **扩展行为** | 正在改进（V-JEPA 2 达 12 亿参数 / 100 万+ 小时视频；V-JEPA 2.1 扩展），但公开的缩放定律很少 | 已被证明（Cosmos 2000 万小时视频；Cosmos 3 最高 64B；Genie 3 实时） |
-| **作为机器人策略（2026）** | 目标图像规划（V-JEPA 2-AC，CEM） | 世界动作模型（DreamZero、Cosmos Policy） |
+| **扩展行为** | 正在改进（V-JEPA 2 达 12 亿参数 / 100 万+ 小时视频；V-JEPA 2.1 扩展），但公开的缩放定律很少 | 已被证明（Cosmos 2000 万小时视频；Cosmos 3 最高 64B；Genie 3 / 4 实时） |
+| **作为机器人策略（2026）** | 目标图像规划（V-JEPA 2-AC，CEM）；潜空间 WAM（V-JEPA Policy） | 世界动作模型（GR00T 2、Praxis-1、FLUX 3 Action、DreamZero） |
 | **物理合理性** | 无真值保证 | 针对 FID/FVD 优化；可能违反物理 |
 
-**混合趋势（2025–2026）：** 多个团队融合了两种范式。V-JEPA 2-AC [Assran et al. 2025] 在潜空间中预测，但增加了一个动作条件的后训练阶段——实质上是一个带有轻量生成头的 JEPA。DIAMOND [Alonso et al. 2024] 生成像素，但将其用作强化学习观测，而非策略主干的训练目标。逐渐形成的共识是：对于机器人控制 **纯像素生成是不必要的**，但 **某种形式的回到可观测空间的解码** 对于仿真数据生成和可解释性仍然有用。2026 年世界动作模型的结果使这一图景更加复杂：即使推理时丢弃生成的像素（Fast-WAM），生成式视频预训练似乎也是策略的极佳 *初始化*，这表明争论的焦点与其说是训练信号的模态，不如说是哪种表示最能迁移到动作。
+**混合趋势（2025–2026）：** 多个团队融合了两种范式。V-JEPA 2-AC [Assran et al. 2025] 在潜空间中预测，但增加了一个动作条件的后训练阶段——实质上是一个带有轻量生成头的 JEPA。DIAMOND [Alonso et al. 2024] 生成像素，但将其用作强化学习观测，而非策略主干的训练目标。逐渐形成的共识是：对于机器人控制 **纯像素生成是不必要的**，但 **某种形式的回到可观测空间的解码** 对于仿真数据生成和可解释性仍然有用。2026 年世界动作模型的结果使这一图景更加复杂：即使推理时丢弃生成的像素（Fast-WAM），生成式视频预训练似乎也是策略的极佳 *初始化*，这表明争论的焦点与其说是训练信号的模态，不如说是哪种表示最能迁移到动作。V-JEPA Policy（2026 年 9 月）直接检验了这一点：一个预测未来 JEPA 潜变量、不使用预训练生成器的策略，在 LIBERO、LIBERO-Plus 和 RoboCasa-GR1 上可与 WAM 和 VLA 基线竞争。
 
 ---
 
@@ -352,6 +387,12 @@ WAM 目标函数（示意）：
 | Evaluating Gemini Robotics Policies in a Veo World Simulator | Google DeepMind | 2025 | arXiv 2512.10675 | 基于视频模型的策略评估，含安全与分布外场景 |
 | Cosmos Policy: Fine-Tuning Video Models for Visuomotor Control and Planning | NVIDIA | 2026 | arXiv 2601.16163 | 视频 WFM → 策略 + 世界模型 + 价值函数 |
 | DreamZero: World Action Models Are Zero-Shot Policies | Ye et al. (NVIDIA) | 2026 | arXiv 2602.15922 | 14B 世界动作模型；RoboArena 榜首（2026 年 2 月） |
+| V-JEPA Policy: Building Effective World-Action Models on Predictive Visual Latents | Zhang et al. | 2026 | arXiv 2609.37250 | 基于冻结 V-JEPA 2.1 潜变量的 WAM，不使用视频生成器 |
+| Long-WAM: Scaling the Context of World-Action Models | Huang et al. | 2026 | arXiv 2610.10528 | 因果式视频预训练使长历史对控制真正有用 |
+| SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model | Liao et al. (UC Berkeley) | 2026 | CoRL 2026 (Best Paper); arXiv 2610.28480 | 通过学习型动力学模型传递策略梯度；GPU 小时数减少 1000 倍以上 |
+| GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation | NVIDIA | 2026 | 白皮书（2026 年 11 月） | 2B WAM；人类视频缩放研究；在世界模型中进行强化学习 |
+| Praxis-1: From Video Pretraining to Robot Control | Gupta et al. (Runway) | 2026 | arXiv 2612.04352 | 开放的 27B WAM；大部分动作误差源于对未来的错误预测 |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv 2612.12474 | 以单一逐帧自回归模型统一三维重建与生成 |
 | A Path Towards Autonomous Machine Intelligence | LeCun | 2022 | OpenReview (white paper) | 奠基性的 JEPA 论点；H-JEPA + EBM 框架；以世界模型为自主智能的核心 |
 
 ---
@@ -376,6 +417,9 @@ WAM 目标函数（示意）：
 | Dreamer 4 | Minecraft（钻石） | 任务完成 | 仅凭离线数据实现 | 首个报告的仅离线获得钻石的智能体 |
 | Genie 3 | 交互式生成 | 分辨率 / 帧率 | 720p @ 24 fps，数分钟一致性 | 无公开量化基准 |
 | DreamZero-DROID | RoboArena / MolmoSpaces | 排行榜名次 | 第 1 / 第 1（2026 年 2 月） | 仅在 DROID 上从零训练 |
+| 最佳 WAM / Praxis-1 / FLUX 3 Action / DreamZero | RoboLab-120（仿真） | 成功率 | 66.8% / 46.2% / 42.9% / 25.7% | 2026 年 12 月下旬（最佳 WAM：CamUVA-Cosmos3-Nano）；最佳 VLA 为 61.0% |
+| GR00T 2 + DreamDojo 中的强化学习 | 四项真实操作任务 | 平均成功率 | 43% → 72% | 在学习型世界模型中进行强化学习；NVIDIA 报告 |
+| Cosmos3-Nano-Sim-Bimanual | 交互式机器人仿真，480p | 速度 / 延迟 | 48.1 FPS / 166 ms | 单块 GB300 GPU；NVIDIA 报告 |
 
 ---
 
@@ -387,8 +431,8 @@ WAM 目标函数（示意）：
 | **像素空间世界模型（DIAMOND/Cosmos）** | 生成帧人类可解读；支持仿真数据流水线；可用 FID/FVD 评估视觉一致性 | 推理慢（扩散去噪增加每步延迟）；可能生成视觉合理但物理错误的场景；解码器训练开销 |
 | **动作条件世界模型（V-JEPA 2-AC、Genie）** | 将被动视频预训练衔接到主动控制；支持目标条件规划；潜动作模型无需动作标签 | 动作标签稀缺限制微调信号；潜动作空间可能与机器人形态不匹配；从 2D 视频迁移到 3D 机器人工作空间仍不确定 |
 | **作为数据引擎的生成式世界模型（Cosmos/Isaac Lab）** | 可大规模扩展的合成数据；域随机化；减少昂贵的真实世界数据采集需求 | 仿真到真实差距仍在；物理合理性无保证；训练成本巨大（Cosmos 使用 2000 万小时视频） |
-| **世界动作模型（DreamZero、Cosmos Policy）** | 从互联网视频获得物理/时间先验；零样本泛化强；内置预测与价值，可用于规划 | 5–14B+ 参数；不经蒸馏时延迟为亚秒到数秒；想象的未来可能出错 |
-| **实时交互式世界模型（Genie 3）** | 为智能体训练和评估提供无限多样的环境；可提示的反事实事件 | 访问受限；一致性仅维持数分钟；无法保证物理正确；未针对真实机器人进行动作校准 |
+| **世界动作模型（GR00T 2、Praxis-1、DreamZero）** | 从视频获得物理/时间先验；无需动作标签即可从人类视频学习；少样本与跨具身迁移强；内置预测可用于规划 | 许多开放模型的参数量在 7B 以上；机载运行需要大量优化；想象的未来可能出错；模型之间差异很大 |
+| **实时交互式世界模型（Genie 3 / 4、Cosmos 交互式仿真）** | 为智能体训练和评估提供无限多样的环境；可提示的反事实事件 | Genie 是闭源的，时长最多数分钟；无法保证物理正确；只有机器人专用模型接受真实机器人动作 |
 | **评估指标（FVD/FID vs. 物理合理性）** | FVD/FID 标准化且被广泛使用 | 高 FVD 与规划质量无相关性；物理违规对感知指标不可见；新的物理感知基准（WorldModelBench、VideoCon-Physics）尚未成为标准 |
 
 ---
@@ -397,23 +441,23 @@ WAM 目标函数（示意）：
 
 1. **超越 FVD/FID 的评估。** 标准视频质量指标（FID、FVD）衡量感知真实感，但与物理合理性及下游强化学习性能无关 [参见 WorldModelBench 2025]。目前尚不存在一个用于 *以决策为中心* 的世界模型评估的标准基准——类似于表示学习领域的 BenchML。
 
-2. **从被动视频到主动控制的迁移。** V-JEPA 2 展示了前景，但需要约 62 小时机器人数据来进行动作条件化；Genie 的潜动作方法尚未在 2D 视频领域之外得到验证。在多样化互联网视频上训练的世界模型能否以接近零的动作标签成本高效适配新的机器人形态，仍未解决。
+2. **从被动视频到主动控制的迁移。** V-JEPA 2 展示了前景，但需要约 62 小时机器人数据来进行动作条件化；Genie 的潜动作方法尚未在 2D 视频领域之外得到验证。GR00T 2 能学会仅由人类示范的任务，但机器人通常仍需要自身的、[与任务无关的自由操作（play）数据](./04_cross_embodiment.md#2026-年末无需目标机器人示范的迁移)。在多样化互联网视频上训练的世界模型能否以接近零的动作标签成本高效适配新的机器人形态，仍未解决。
 
-3. **长时程一致性与记忆。** DreamerV3 的 RSSM 和 Genie 的自回归 Transformer 在推演超过 15–60 秒后一致性都会下降。结构化状态表示（以物体为中心、基于图）可能有帮助，但会引入限制通用性的归纳偏置。
+3. **长时程一致性与记忆。** DreamerV3 的 RSSM 和 Genie 的自回归 Transformer 在推演超过 15–60 秒后一致性都会下降。结构化状态表示（以物体为中心、基于图）可能有帮助，但会引入限制通用性的归纳偏置。LongWM-Bench（arXiv 2611.36088）在 60–180 秒的时长上测试了 12 个交互式世界模型，发现相近的视觉一致性可能掩盖了在记住重访地点方面的巨大差异。
 
-4. **遵循物理定律。** 当前的像素空间模型在生成的推演中违反质量守恒、碰撞物理和刚性约束。在不牺牲可扩展性的前提下整合物理先验（神经-符号约束、可微分仿真）是一个开放的架构挑战。
+4. **遵循物理定律。** 当前的像素空间模型在生成的推演中违反质量守恒、碰撞物理和刚性约束。NoPeWorld（arXiv 2611.27963）发现，在其测试的开放模型中，没有一个能可靠地防止物体相互穿透。在不牺牲可扩展性的前提下整合物理先验（神经-符号约束、可微分仿真）是一个开放的架构挑战。
 
 5. **计算权衡：仿真数据 vs. 真实数据。** Cosmos 需要约 9,000 万亿 token 的训练数据；Isaac Lab 仿真生成的合成数据未必能弥合现实差距。世界模型预训练中真实机器人数据、人类视频和仿真数据的最优配比在经验上仍不清楚。
 
 6. **感知、预测与规划的统一架构。** 当前系统将表示主干（ViT）、动力学模型（RSSM/Transformer）和策略网络分开。一个联合优化三者的单一架构——类似于 Transformer 统一语言任务的方式——将简化训练并可能提升一致性。
 
-7. **世界模型的缩放定律。** 与语言模型不同，适用于具身智能的世界模型尚未建立经验缩放定律（计算 × 数据 → 性能）。模型规模、训练数据与下游机器人策略质量之间的关系在很大程度上仍是未知的。
+7. **世界模型的缩放定律。** 与语言模型不同，适用于具身智能的世界模型尚未建立经验缩放定律（计算 × 数据 → 性能）。数据点正在积累：EgoScale（arXiv 2602.16710）、GR00T 2 和 Figure 的 Helix 2.5 都报告了随人类数据增多而稳步提升的结果。结果如何随模型规模和算力变化仍属未知。
 
-8. **策略需要想象吗？** 世界动作模型被训练来预测未来，但 Fast-WAM 类结果表明，收益可能主要来自预训练表示，而非测试时的推演。显式想象在何时有帮助（长时程、接触丰富、安全攸关任务）仍未解决。
+8. **策略需要想象吗？** 世界动作模型被训练来预测未来，但 Fast-WAM 类结果表明，收益可能主要来自预训练表示，而非测试时的推演。显式想象在何时有帮助（长时程、接触丰富、安全攸关任务）仍未解决。当前实践倾向于 *低成本* 的想象：GR00T 2 只用一到两步视频去噪。Praxis-1 的作者发现，使用想象的未来时，其动作误差约为使用真实未来时的五倍，因此更好的预测仍应带来收益。
 
-9. **基于世界模型的评估的有效性。** Veo、Ctrl-World 和 1X 式的策略评估器越来越多地用于对策略排序；确定其排名何时与真实世界结果一致——尤其是对于失败和安全事件——是一个开放的方法论问题。
+9. **基于世界模型的评估的有效性。** Veo、Ctrl-World、Runway 和 1X 式的策略评估器越来越多地用于对策略排序；厂商在自己的任务上报告了较高的相关性，但确定其排名何时与真实世界结果一致——尤其是对于失败和安全事件——是一个开放的方法论问题。
 
-10. **延迟与边缘部署。** 实时生成（Genie 3、Cosmos3-Edge、DMD2 等蒸馏）正在取得进展，但 WAM 策略仍需要数据中心级 GPU 才能实现亚秒级推理。
+10. **延迟与边缘部署。** WAM 的亚秒级推理已不再需要数据中心：GR00T 2 在工作站 GPU 上耗时 153 ms，Lightning 在机载端耗时 124 ms。更大的模型、人形机器人上更快的重新规划，以及不依赖服务器级 GPU 的交互式仿真器，仍是开放问题。
 
 ---
 
@@ -433,3 +477,9 @@ WAM 目标函数（示意）：
 - [DreamZero](https://github.com/dreamzero0/dreamzero) —— 世界动作模型代码与检查点
 - [LeJEPA](https://github.com/rbalestr-lab/lejepa) —— 无启发式技巧的 JEPA 训练
 - [JEPA-WMs](https://github.com/facebookresearch/jepa-wms) —— 面向物理规划的 JEPA 世界模型研究
+- [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/) —— NVIDIA 的世界动作模型，含白皮书与演示
+- [FLUX 3 Action](https://huggingface.co/blog/black-forest-labs/flux-3-action) 与 [Praxis-1](https://runway.com/news/company-news/praxis-1-is-now-available) —— 视频生成实验室推出的开放权重 WAM
+- [V-JEPA Policy](https://arxiv.org/abs/2609.37250)、[Long-WAM](https://arxiv.org/abs/2610.10528) 与 [World Action Models: A Survey](https://arxiv.org/abs/2606.20781) —— 2026 年的 WAM 论文
+- [Genie 4](https://deepmind.google/models/genie/) —— 模型页面，含能力与官方说明的局限
+- [Interactive World Simulation with Cosmos](https://research.nvidia.com/labs/cosmos-lab/cosmos-simulation/) —— 实时仿真器、配方与检查点
+- [Atlas](https://www.worldlabs.ai/blog/atlas-paper) 与 [Martel](https://www.worldlabs.ai/blog/martel) —— World Labs 的三维世界模型

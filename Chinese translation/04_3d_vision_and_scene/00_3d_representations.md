@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/04_3d_vision_and_scene/00_3d_representations.md](../../cv-knowledge-base/04_3d_vision_and_scene/00_3d_representations.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [NeRF 及其变体](./01_nerf_and_variants.md) · [高斯泼溅](./02_gaussian_splatting.md) · [SfM 与 SLAM](./03_sfm_and_slam.md) · [3D 生成](./04_3d_generation.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增一节，介绍两种不存储几何本身的场景存储方式：**带位姿的视图**（World Labs 的 Atlas）和**程序**（“3D 即代码”）。
+> - **HKTex** 的介绍改用论文（arXiv 2609.07557）中的数字。它很紧凑（每个资产约 97 KB），但渲染远慢于 UV 纹理，因此修正了权衡表中的速度一栏。
+> - 点图一节：VGGT-Ω 完全去掉了点图头，只保留相机和深度。
+
+> **2026年10月更新：**
 > - 新增一节，介绍**作为学习型 3D 表示的点图（pointmap）与射线图（ray map）**。它们是 VGGT（CVPR 2025 最佳论文）、π³、MapAnything 和 Depth Anything 3 等前馈重建模型的输出格式。
 > - 新增一节，介绍**内蕴曲面纹理**：ECCV 2026 最佳论文 Heat Kernel Textures（HKTex）用直接定义在网格上的各向异性热核（“测地高斯”）取代 UV 图集。
 > - 新增一节，介绍**结构化稀疏体素潜变量**（TRELLIS 的 SLAT 与 TRELLIS.2 的 O-Voxel，后者为 CVPR 2026 最佳学生论文）。它们是当前最先进 3D 生成背后的表示。
@@ -120,6 +125,7 @@ Kerbl、Kopanas、Leimkühler 和 Drettakis（INRIA）在 SIGGRAPH 2023 提出�
 - **π³** [Wang2025b, ICLR 2026] 去掉了固定的参考视图。其完全置换等变的架构预测仿射不变的相机位姿和尺度不变的*局部*点图。
 - **MapAnything** [Keetha2026, 3DV 2026]（Meta Reality Labs + CMU）把几何分解为逐视图的**深度图、局部射线图（逐像素射线方向）、相机位姿以及一个统一的度量尺度因子**。它可以接受可选的内参、位姿或深度作为额外输入，用一个模型覆盖 12 种以上的重建任务。
 - **Depth Anything 3** [Lin2026, ICLR 2026]（字节跳动 Seed）主张极简设计：使用普通的 DINO 式 ViT 骨干，搭配单一的**深度-射线**预测目标。
+- **VGGT-Ω** [Wang2026, CVPR 2026 Oral]（牛津 VGG + Meta AI）去掉了 VGGT 单独的点图输出。作者的结论是，相机参数加深度图就是充分且更紧凑的预测目标；需要点图时再由二者反投影得到。
 
 ```
 # 分解式“深度 + 射线”表示（MapAnything / DA3 风格）
@@ -150,7 +156,11 @@ k_t(x, y) = Σ_i exp(-λ_i t) φ_i(x) φ_i(y)      ← （Laplace–Beltrami 特
 #   y_j ∈ M 为可学习的核中心；各向异性/尺度 t_j 和外观 a_j 均可学习
 ```
 
-据作者介绍，该方法无需 UV 展开，既可以从已有带纹理网格拟合纹理，也可以从多视图图像拟合；可接入可微渲染器和基于物理的渲染器（例如 Mitsuba），并可在单张消费级 GPU 上运行。代码以 MIT 许可证发布。已有后续预印本提出了无需计算网格特征系统即可加速 HKTex 的方法。HKTex 标志着一个更广泛的趋势：在 3DGS 中得到验证的思想（显式、自适应致密化、可微的基元）正被迁回到经典曲面表示上。
+据作者介绍，该方法无需 UV 展开，既可以从已有带纹理网格拟合纹理，也可以从多视图图像拟合；可接入可微渲染器和基于物理的渲染器（例如 Mitsuba），并可在单张消费级 GPU 上运行。代码以 MIT 许可证发布。
+
+在 313 个 Objaverse 网格上（每个约 4.8K 个核），论文报告 HKTex 以 97 KB 达到 44.8 dB PSNR 和 0.013 LPIPS；作为对比，116 KB 的下采样 UV 纹理为 48.4 dB 和 0.023。在从多视图图像拟合时，HKTex 在所有图像指标上都优于顶点颜色和神经基线。代价是速度：在 Mitsuba 3 中每次渲染约 785 ms，而 UV 纹理为 34 ms。目前只测试了反照率。
+
+已有后续预印本提出了无需计算网格特征系统即可加速 HKTex 的方法。HKTex 标志着一个更广泛的趋势：在 3DGS 中得到验证的思想（显式、自适应致密化、可微的基元）正被迁回到经典曲面表示上。
 
 ---
 
@@ -162,6 +172,15 @@ k_t(x, y) = Σ_i exp(-λ_i t) φ_i(x) φ_i(y)      ← （Laplace–Beltrami 特
 - TRELLIS.2 [Xiang2026, CVPR 2026 最佳学生论文，“Native and Compact Structured Latents for 3D Generation”] 中的 **O-Voxel** 是一种“无场”（field-free）稀疏体素结构，联合编码几何与 **PBR 材质**属性。它能处理开放曲面、非流形几何以及封闭的内部结构，而这些是 SDF/占用场无法表示的。一个稀疏压缩 VAE 把它转换为紧凑的潜空间，供约 4B 参数的流匹配（flow matching）Transformer 在 $512^3$ 到 $1536^3$ 的分辨率下生成资产。
 
 在上述分类中，这些潜变量属于混合表示。它们是显式的（稀疏体素），但每个体素携带一个学习得到的编码，解码器可以把它转换为下游所需的任何表示。见 [04_3d_generation.md](./04_3d_generation.md)。
+
+---
+
+## 带位姿的视图与程序：不存储几何的表示（2026 年下半年）
+
+上文的各种表示存储的都是几何，或能解码为几何的潜变量。2026 年下半年，两种替代方案逐渐受到重视。
+
+- **带位姿的视图。** Atlas [AtlasTeam2026]（World Labs，14B 参数）把世界表示为一组图像，每张图像带有相机位姿、时间戳或两者兼有，并用扩散模型自回归地生成新视图。这种表示几乎不施加归纳偏置，可以用普通的图像和视频数据训练。代价是渲染环节需要运行一个大型网络，且无法保证严格一致。见 [01_nerf_and_variants.md](./01_nerf_and_variants.md)。
+- **程序。** 网格、泼溅和潜变量存储的是建模的*结果*。程序存储的则是*构造过程*：部件、尺寸、连接关系和重复结构，由 Blender 或 CAD 内核等宿主软件执行后得到几何。CAD 特征树早已有之，变化在于语言模型如今能够根据图像或文本写出这类程序 [He2026]。程序体积极小、可精确编辑、适合工程用途，但面对植被、布料和实拍场景时会变得笨拙。见 [04_3d_generation.md](./04_3d_generation.md)。
 
 ---
 
@@ -178,9 +197,11 @@ DeepSDF/OccNet | O(θ)       | 慢（查询）      | 很高             | 高  
 NeRF           | O(θ)       | 很慢            | 高               | 高           | 低
 3DGS           | O(N_gauss) | 很快            | 高               | 中           | 中
 点图/射线图    | O(K·H·W)   | 快（点）        | 中-高            | 很高         | 低
-HKTex（网格上）| O(V+F+N_k) | 快（光栅化）    | 高（网格）       | 中           | 高
+HKTex（网格上）| O(V+F+N_k) | 慢（约 0.8 s）  | 高（网格）       | 中           | 高
 稀疏体素       | O(N_occ·C) | 取决于解码器    | 高               | 很高         | 中
   潜变量（SLAT/O-Voxel）
+带位姿的视图   | O(K·H·W)   | 慢（扩散）      | 隐式             | 很高         | 低
+程序（代码）   | O(tokens)  | 执行后可渲染    | 高（基元）       | 高（LLM）    | 很高
 ```
 
 *K = 视图数；N_k = 热核数；C = 每个活跃体素的潜在通道数。*
@@ -205,6 +226,8 @@ HKTex（网格上）| O(V+F+N_k) | 快（光栅化）    | 高（网格）      
 | MapAnything: Universal Feed-Forward Metric 3D Reconstruction | Keetha et al. (Meta, CMU) | 2026 | 3DV | 分解为深度 + 射线图 + 位姿 + 度量尺度；一个模型覆盖 12 种以上任务 |
 | Native and Compact Structured Latents for 3D Generation (TRELLIS.2) | Xiang et al. (Tsinghua, MSR, USTC, Microsoft AI) | 2026 | CVPR（最佳学生论文） | O-Voxel：带 PBR 属性的无场稀疏体素；支持任意拓扑 |
 | Heat Kernel Textures: the Geodesic Gaussians That Do Not Splat | Foti, Korkmaz, Zafeiriou, Birdal | 2026 | ECCV（最佳论文） | 基于曲面各向异性热核的无 UV 内蕴网格纹理 |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv 2612.12474 | 把世界表示为带位姿的图像；用一个自回归扩散模型同时完成重建与生成 |
+| 3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications | He, Ma, Xiao, Hu, Li, Yin et al. | 2026 | arXiv 2612.17181 | 以可执行程序表示 3D 内容的综述与分类；50 个数据集、71 个基准 |
 
 ---
 
@@ -222,6 +245,7 @@ HKTex（网格上）| O(V+F+N_k) | 快（光栅化）    | 高（网格）      
 | Mip-Splatting | Mip-NeRF 360 | PSNR | 27.92 dB | CVPR 2024 最佳学生论文 |
 | VGGT (1B) | Co3D | 相机位姿 AUC@30 | ≈90 | 前馈的点图/相机预测；据官方仓库 |
 | TRELLIS.2 (4B) | — | 生成时间（H100） | ~3 s @512³, ~17 s @1024³, ~60 s @1536³ | O-Voxel 潜变量；据官方仓库 |
+| HKTex（约 4.8K 个核） | 313 个 Objaverse 网格（拟合 UV 纹理） | PSNR / LPIPS / 存储 | 44.8 dB / 0.013 / 97 KB | 低分辨率 UV 纹理：48.4 dB / 0.023 / 116 KB；渲染 785 ms 对比 34 ms |
 
 ---
 
@@ -233,8 +257,9 @@ HKTex（网格上）| O(V+F+N_k) | 快（光栅化）    | 高（网格）      
 | 隐式神经表示（SDF/OccNet） | 无限分辨率；几何平滑；紧凑（MLP 权重）；解析可微 | 逐点查询慢；无法直接渲染；网格化步骤会丢失连续性 |
 | 3D 高斯泼溅 | 实时渲染；优化快；PSNR 高；易于致密化/剪枝 | 默认无曲面法向；每个场景内存大；漂浮伪影；拓扑表达有限 |
 | 点图 / 射线图 | 可由前馈网络直接预测；统一位姿、深度与匹配；稠密 | 逐视图冗余；需融合成一致场景；除非使用度量预测头，否则存在尺度/坐标系歧义 |
-| 内蕴纹理（HKTex） | 无 UV 接缝或畸变；曲面上的自适应分辨率；可微 | 需要先有良好网格；核计算比纹素查找开销大；生态尚不成熟 |
+| 内蕴纹理（HKTex） | 无 UV 接缝或畸变；曲面上的自适应分辨率；可微 | 需要先有良好网格；论文中核计算比纹素查找慢约 20 倍；目前仅支持反照率；生态尚不成熟 |
 | 稀疏体素潜变量（SLAT/O-Voxel） | 适合 Transformer 扩展；一个潜变量可解码为多种输出；能处理任意拓扑（O-Voxel） | 需要大规模 3D 数据集和学习得到的解码器；分辨率受体素网格限制 |
+| 程序（3D 即代码） | 紧凑；参数精确；可编辑、可复用；易于交给 CAD 和仿真使用 | 难以表达有机形态或实拍几何；输出可能执行失败；各基准尚不可比 |
 
 ---
 
@@ -244,9 +269,9 @@ HKTex（网格上）| O(V+F+N_k) | 快（光栅化）    | 高（网格）      
 - **扩展到城市尺度：** 现有方法（NeRF、3DGS）超出有界场景后扩展性很差。城市尺度的神经表示需要层次化或流式设计，这是一个尚未解决的工程与算法难题。
 - **动态场景表示：** 把静态表示扩展到 4D（时空）而不引起内存指数增长仍是开放问题。当前的 4D-GS [Wu2023] 和 SC-GS [Huang2024] 适用于短的单目片段，但难以处理长时程、多物体的动态。
 - **物理感知表示：** 能同时编码几何与物理属性（材质、可变形性）以用于仿真的表示尚处于起步阶段。神经 SDF 可以与弹性求解器耦合，但训练管线复杂。
-- **跨场景泛化：** 逐场景拟合的方法（NeRF、3DGS）无法泛化，每个场景都需要重新优化。前馈模型正在缩小差距：物体层面有 LRM [Hong2023] 和 TripoSR [Tochilkin2024]，场景几何层面有 VGGT、π³、MapAnything 和 Depth Anything 3（2025–2026）。逐场景优化在最终的光度保真度上仍占优势。开放的问题是：单个网络应该输出哪种表示——点图、高斯还是潜变量？
+- **跨场景泛化：** 逐场景拟合的方法（NeRF、3DGS）无法泛化，每个场景都需要重新优化。前馈模型正在缩小差距：物体层面有 LRM [Hong2023] 和 TripoSR [Tochilkin2024]，场景几何层面有 VGGT、π³、MapAnything 和 Depth Anything 3（2025–2026）。逐场景优化在光度保真度上如今只保有微弱优势，且主要体现在稠密视图下：在使用 Mip-NeRF 360 场景全部视图时，Zip-NeRF 的 LPIPS 仍低于 Atlas（0.135 对 0.143），而在更稀疏的设置下 Atlas 领先。开放的问题是：单个网络应该输出哪种表示——点图、高斯、潜变量、带位姿的视图还是代码？
 - **连接曲面与基元：** HKTex（ECCV 2026 最佳论文）表明，3DGS 式的自适应基元可以存在于网格*之上*。几何（而不仅仅是外观）能否以同样方式表示，以及这类内蕴表示如何与变形和重新网格化相互作用，仍是开放问题。
-- **标准化与流式传输：** 随着 `KHR_gaussian_splatting` 获批，泼溅数据的压缩（不止于截断 SH）、细节层次（LOD）和流式传输规范是下一步的标准化空白。
+- **标准化与流式传输：** 随着 `KHR_gaussian_splatting` 获批，泼溅数据的压缩（不止于截断 SH）、细节层次（LOD）和流式传输规范是下一步的标准化空白。截至 2026 年 12 月，Khronos glTF 注册表的进行中条目里还没有泼溅压缩扩展。
 - **语义化与可编辑表示：** 在不牺牲渲染质量的前提下，为神经表示加入语义场（LangSplat [Qin2023]）或便于编辑的结构（Scaffold-GS [Lu2023]）是一个活跃领域。
 - **拓扑变化与非刚性：** 隐式表示和高斯都难以处理大的拓扑变化（例如物体被撕裂）。能处理拓扑变化的神经可变形表示是一个开放问题。
 
@@ -265,3 +290,5 @@ HKTex（网格上）| O(V+F+N_k) | 快（光栅化）    | 高（网格）      
 - [HKTex GitHub（帝国理工学院）](https://github.com/circle-group/hktex) — Heat Kernel Textures，ECCV 2026 最佳论文（MIT 许可）
 - [TRELLIS.2 GitHub（微软）](https://github.com/microsoft/TRELLIS.2) — O-Voxel 结构化潜变量，CVPR 2026 最佳学生论文
 - [KHR_gaussian_splatting 规范（Khronos）](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_gaussian_splatting) — 已获批的高斯泼溅 glTF 扩展
+- [HKTex 论文（arXiv 2609.07557）](https://arxiv.org/abs/2609.07557) — 完整评测表格与实现细节
+- [Atlas 技术报告（World Labs）](https://www.worldlabs.ai/blog/atlas-paper) — 把世界表示为带位姿的图像，RICE 相机编码

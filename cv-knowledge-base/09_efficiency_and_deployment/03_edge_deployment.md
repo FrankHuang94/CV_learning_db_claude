@@ -1,6 +1,6 @@
 # Edge Deployment
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:**
 > - [Hardware Acceleration](./02_hardware_acceleration.md)
@@ -8,7 +8,12 @@
 > - [Efficient Architectures](./01_efficient_architectures.md)
 > - [Hardware Robot Platforms](../06_robotics_and_embodied_ai/12_hardware_robot_platforms.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Robot policies now have published on-board latencies**: GR00T N1.7 takes 36 ms per call on Jetson AGX Thor (~28 Hz, mixed NVFP4), and the 2B world-action model GR00T 2 Lightning takes 124 ms.
+> - New edge models: LFM3-VL-2B, Cosmos3-Edge (4B), Nemotron 3.5 Bolt (E4B, and a 74B model in 24 GB), Muse Glimmer 1.5 (30B) and EmbeddingGemma 2.
+> - Smaller Thor modules (T3000 with 32 GB, T2000 with 16 GB) are due in Q1 2027. MLPerf v6.1 added an Edge Agentic workload.
+
+> **October 2026 update:**
 > - **Jetson AGX Thor** is now generally available (Aug 2025): JetPack 7, NVFP4-capable Blackwell GPU, and the new **TensorRT Edge-LLM** runtime that runs VLMs (Qwen3-VL/3.5, Gemma 4) and experimental VLA policies (π0.5) on-device.
 > - New subsection on **on-device multimodal models in 2026**: Gemma 4 E2B/E4B, Qwen3.5 0.8B–9B, FastVLM, SmolVLM/Moondream, and NVFP4/FP8 checkpoints released by model vendors.
 > - Runtime updates: ExecuTorch (Gemma 4 multimodal, YOLO26 examples), LiteRT-LM / LiteRT.js, and NMS-free detectors (YOLO26) that simplify NPU deployment.
@@ -61,11 +66,21 @@ The frontier challenge is shrinking VLMs/VLAs to edge budgets. **MobileVLM** and
 
 ### On-Device Multimodal Models in 2026
 
-The picture changed markedly between mid-2025 and October 2026:
+The picture changed markedly between mid-2025 and December 2026:
 
-- **Purpose-built small multimodal models.** Google's **Gemma 4** (Apr 2026, Apache 2.0) includes E2B/E4B variants aimed at phones and laptops with image and audio input; Alibaba's **Qwen3.5** family adds natively multimodal 0.8B/2B/4B/9B dense models (Mar 2026); Apple's **FastVLM** (CVPR 2025) demonstrates an iPhone VLM whose high-resolution encoder emits few tokens; **SmolVLM** and **Moondream** (0.5B/2B) target CPUs and low-power edge SoCs.
-- **Vendor-released low-precision checkpoints.** Instead of users quantising models themselves, vendors increasingly publish FP8 / NVFP4 / AWQ checkpoints (Qwen3-VL FP8, olmOCR-2 FP8, Rex-Omni AWQ, NVIDIA Nemotron NVFP4), which shortens the deploy pipeline above to "download → compile → run".
-- **Jetson Thor as an on-robot VLA computer.** With up to ~2,070 sparse FP4 TFLOPS and 128 GB memory, Thor can host a multi-billion-parameter VLM "System 2" and a fast action "System 1" on one module; NVIDIA's GR00T N1.6 uses a native-resolution Eagle VLM backbone, and TensorRT Edge-LLM added experimental π0.5 support in 2026. Thor-specific NVFP4 kernels and FP8 KV cache (~50% KV memory reduction) are the main levers.
+- **Purpose-built small multimodal models.** Google's **Gemma 4** (Apr 2026, Apache 2.0) includes E2B/E4B variants aimed at phones and laptops with image and audio input; Alibaba's **Qwen3.5** family adds natively multimodal 0.8B/2B/4B/9B dense models (Mar 2026); Apple's **FastVLM** (CVPR 2025) demonstrates an iPhone VLM whose high-resolution encoder emits few tokens; **SmolVLM** and **Moondream** (0.5B/2B) target CPUs and low-power edge SoCs. **LFM3-VL-2B** (Liquid AI, Oct 2026) adds video input; its language backbone was designed by searching over 14 device and backend combinations, from phones to a Raspberry Pi 5. **EmbeddingGemma 2** (Google, Oct 2026, 740M) brings joint text-image-audio-video search to phones in about 567 MB of RAM.
+- **"Large" models on personal hardware.** Two-bit and four-bit checkpoints moved the ceiling up in late 2026. **Nemotron 3.5 Bolt 74B-A9B** (NVIDIA) fits a vision-language MoE in 24 GB at 2 bits, and **Muse Glimmer 1.5** (Meta, 30B dense) runs with image and video input on one consumer GPU. **Qwen4-35B-A3B** touches only about 3.8B parameters per token, which suits bandwidth-limited machines such as DGX Spark.
+- **Vendor-released low-precision checkpoints.** Instead of users quantising models themselves, vendors increasingly publish FP8 / NVFP4 / AWQ checkpoints (Qwen3-VL FP8, olmOCR-2 FP8, Rex-Omni AWQ, NVIDIA Nemotron NVFP4, LFM3 and Muse Glimmer 1.5 NVFP4), which shortens the deploy pipeline above to "download → compile → run".
+- **Jetson Thor as an on-robot VLA computer.** With up to ~2,070 sparse FP4 TFLOPS and 128 GB memory, Thor can host a multi-billion-parameter VLM "System 2" and a fast action "System 1" on one module; TensorRT Edge-LLM added experimental π0.5 support in 2026. Thor-specific NVFP4 kernels and FP8 KV cache (~50% KV memory reduction) are the main levers. NVIDIA's published measurements:
+
+  | Model | Task | Jetson AGX Orin | Jetson AGX Thor |
+  |-------|------|-----------------|-----------------|
+  | GR00T N1.7 (3B VLA) | Full policy call, full TensorRT pipeline | 149 ms | 77 ms |
+  | GR00T N1.7 (3B VLA) | Same call, mixed NVFP4 | — | 36 ms (~28 Hz) |
+  | GR00T 2 Lightning (2B world-action model) | One video + action prediction | — | 124 ms |
+  | Cosmos3-Edge (4B) | Decoding after an image prompt (eager PyTorch) | 12 tokens/s | 43 tokens/s |
+
+  GR00T 2 Lightning shows how a slow model can still drive a fast robot. On a Unitree G1 it plans a 1.6 s chunk of whole-body motion about once per second, and a separate controller tracks that plan at 50 Hz. The Cosmos3-Edge card also hints at what limits these modules: T3000 keeps about 85% of T5000's decoding speed with only 42% of its compute, consistent with both having 273 GB/s of memory bandwidth.
 - **Faster perception primitives.** SAM 3.1's Object Multiplex (~7× faster multi-object tracking at 128 objects on an H100) and real-time open-vocabulary detectors (YOLOE) make concept-level perception more realistic on edge budgets, though full SAM 3 (~848M parameters) is still a workstation/Thor-class model.
 
 ```mermaid
@@ -94,6 +109,9 @@ graph LR
 | TensorRT Edge-LLM | NVIDIA | 2025–2026 | Runtime | LLM/VLM/VLA inference on Jetson, DRIVE, DGX Spark |
 | Gemma 4 (E2B/E4B) | Google DeepMind | 2026 | Open models | On-device natively multimodal models, Apache 2.0 |
 | YOLO26 | Ultralytics | 2026 | Model family | Edge-oriented, NMS-free end-to-end detection |
+| Cosmos3-Edge | NVIDIA | 2026 | Open model | 4B world model and visual reasoner for Orin/Thor |
+| LFM3 | Liquid AI | 2026 | Open models | 2B-class text, vision, audio and omni models from hardware-in-the-loop search |
+| GR00T 2 Lightning | NVIDIA | 2026 | Model | 2B world-action model running on board a humanoid |
 
 ---
 
@@ -103,7 +121,9 @@ graph LR
 |--------|---------|-------|----------------|----------|
 | Mobile SoC (NPU) | ~5–50 TOPS | 1–5 W | 10–30 ms | Phone vision, AR |
 | Jetson Orin | up to 275 TOPS | 15–60 W | real-time | Robotics, cameras |
-| Jetson Thor | ~2,070 FP4 TFLOPS (sparse) | 40–130 W | real-time VLA | Humanoid on-robot inference |
+| Jetson Thor T5000 / AGX Thor | 2,070 FP4 TFLOPS (sparse), 128 GB | 40–130 W | real-time VLA | Humanoid on-robot inference |
+| Jetson Thor T4000 | 1,200 FP4 TFLOPS (sparse), 64 GB | 40–70 W | real-time VLA | Mobile robots, compact humanoids |
+| Jetson Thor T3000 / T2000 (Q1 2027) | 865 / 400 FP4 TFLOPS, 32 / 16 GB | T3000: about half of T5000 | real-time | AMRs, industrial arms, visual agents |
 | DGX Spark (desktop edge) | ~1 PFLOP FP4 (sparse), 128 GB unified | desktop PSU | interactive | Local VLM development and inference |
 | Microcontroller (TinyML) | <1 TOPS | <0.1 W | event-driven | Always-on sensing |
 
@@ -123,13 +143,13 @@ graph LR
 
 ## Open Problems & Research Gaps
 
-- **Foundation models on-device.** Running multi-billion-parameter VLMs/VLAs within edge power/thermal budgets is largely unsolved (see [Future Trends](../12_research_frontier_2024_2026/07_future_trends.md)).
+- **Foundation models on-device.** Policies of 2–3B parameters now run on board at roughly 8–28 calls per second on Thor-class modules drawing up to 130 W. Doing the same within a phone- or drone-sized power budget, or with much larger models, is still unsolved (see [Future Trends](../12_research_frontier_2024_2026/07_future_trends.md)).
 - **Accuracy under aggressive quantization.** INT4/lower quantization can degrade vision models unpredictably.
 - **Operator-set fragmentation.** Diverse NPUs support different operators, forcing per-target redesign and re-validation.
 - **Thermal throttling.** Sustained inference on passively cooled devices triggers throttling not captured by peak-TOPS specs.
 - **Safety certification.** Deploying learned models in safety-critical edge systems (cars, robots) lacks accepted verification standards.
 - **On-device adaptation.** Efficient continual/personalized learning at the edge remains immature.
-- **Edge benchmarks for multimodal agents.** Standard suites (MLPerf Edge and newer agentic workloads) are only beginning to cover VLM/VLA latency, energy and accuracy jointly; vendor-reported speedups are hard to compare.
+- **Edge benchmarks for multimodal agents.** MLPerf Inference v6.1 (Sept 2026) added a multi-turn Edge Agentic workload, but it is text-only. No standard suite yet covers VLM/VLA latency, energy and accuracy jointly, so vendor-reported speedups remain hard to compare.
 - **FP4 on small models.** NVFP4 works well for large LLMs, but compact VLMs and vision encoders (sub-2B) have less redundancy, and their FP4 accuracy is poorly characterised.
 
 ---
@@ -144,4 +164,7 @@ graph LR
 - [TensorRT Edge-LLM](https://github.com/NVIDIA/TensorRT-Edge-LLM) — on-device LLM/VLM/VLA runtime for Jetson Thor and DRIVE
 - [FastVLM (arXiv:2412.13303)](https://arxiv.org/abs/2412.13303) — efficient vision encoding for on-device VLMs
 - [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) — on-device GenAI runtime
+- [GR00T deployment benchmarks](https://github.com/NVIDIA/Isaac-GR00T/blob/main/scripts/deployment/README.md) — per-device policy latency, including Orin and Thor
+- [Cosmos3-Edge model card](https://huggingface.co/nvidia/Cosmos3-Edge) — Jetson throughput tables
+- [LFM3 (Liquid AI)](https://www.liquid.ai/blog/lfm3) — multimodal models designed for edge hardware
 - [jetson-containers](https://github.com/dusty-nv/jetson-containers) — JetPack 6/7 container builds for edge AI

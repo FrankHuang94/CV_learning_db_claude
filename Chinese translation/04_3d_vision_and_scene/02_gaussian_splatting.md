@@ -2,11 +2,17 @@
 
 > **英文原文：** [cv-knowledge-base/04_3d_vision_and_scene/02_gaussian_splatting.md](../../cv-knowledge-base/04_3d_vision_and_scene/02_gaussian_splatting.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [NeRF 及其变体](./01_nerf_and_variants.md) · [3D 表示](./00_3d_representations.md) · [4D 与动态场景](../12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **SplatAnything**（arXiv 2611.08264，2026年11月）把前馈泼溅跨场景尺度泛化能力弱的问题归因于高斯*间距*未做归一化，并给出了修正；作者报告在其七个基准数据集上 DISTS 均为最佳。
+> - **`gsplat`**：2026 年的新特性都在尚未发布的 1.6.0 分支上，PyPI 仍提供 1.5.3。
+> - 世界生成模型开始直接输出泼溅高斯：World Labs 的 **Atlas-3D** 和 **Martel**（2026年12月）。
+> - 补全了 AnySplat、SHARP（ICLR 2026）和 EVER（ICCV 2025 Oral）的作者与会议信息。
+
+> **2026年10月更新：**
 > - **前馈 3DGS** 走向成熟：AnySplat（SIGGRAPH Asia 2025）从无位姿图像预测高斯与相机位姿。Depth Anything 3 和 WorldMirror（ICML 2026）为通用几何模型增加了高斯输出头。Apple 的 SHARP（2025年12月）能在一秒内从单张照片生成度量尺度的 3D 高斯。
 > - **超越泼溅**：NVIDIA 的 3DGRT（光线追踪）和 3DGUT（CVPR 2025 Oral）支持畸变/卷帘快门相机和次级光线。3DGUT 已集成进 `gsplat`；到 2026 年，`gsplat` 还提供 MCMC 致密化（3DGS-MCMC，NeurIPS 2024 Spotlight）、多 GPU 渲染和 LiDAR 光栅化。
 > - **标准化**：Khronos `KHR_gaussian_splatting` glTF 扩展获得正式批准，World Labs 的 Spark 等网页渲染器支持该格式。
@@ -182,17 +188,20 @@ Sigma 点：x_0 = μ ;  x_{±i} = μ ± sqrt((n+λ) Σ)_i ,  i = 1..n (n = 3)
 重新拟合：μ' = Σ_j w_j y_j ;  Σ' = Σ_j w_j (y_j - μ')(y_j - μ')^T
 ```
 
-3DGUT 于 2025 年 4 月集成进 `gsplat`。2026 年间，`gsplat`（Apache-2.0）又加入了正交相机 3DGUT、多 GPU 稠密渲染、稀疏活跃图块光栅化、LiDAR 光栅化，以及新的针孔/鱼眼/FTheta 相机模型。它实际上已成为该领域的参考训练库。
+3DGUT 于 2025 年 4 月集成进 `gsplat`。`gsplat`（Apache-2.0）实际上已成为该领域的参考训练库。其 2026 年的工作涵盖传感器（LiDAR 光栅化、针孔/鱼眼/FTheta 模型、正交相机 3DGUT）、速度与规模（更紧的 AccuTile 相交测试、稀疏活跃图块光栅化、多 GPU 稠密渲染）以及低延迟查看（基于 NVIDIA HiGS 的实验性 fp16 路径）。这些特性列在 v1.6.0 之下，而截至 2026 年 12 月下旬，该版本只存在于 `main` 分支，且要求 PyTorch 2.7+；`pip install gsplat` 安装的仍是 2025 年的 1.5.3。
 
 ### 前馈高斯泼溅
 
 逐场景优化（30–60 分钟）正越来越多地被直接输出高斯的网络取代，或由这类网络提供初始化：
 
 - **AnySplat** [AnySplat2025, SIGGRAPH Asia 2025 / ACM TOG]：输入一组*未标定、无位姿*的图像。一个带三个输出头的 Transformer 几何编码器预测高斯参数、深度和相机位姿。可微体素化模块把像素对齐的高斯合并为体素化高斯，几何由预训练 VGGT 提供的伪标签监督。更早的无位姿工作包括 NoPoSplat。
-- **Depth Anything 3** [Lin2026, ICLR 2026]（字节跳动 Seed）和 **WorldMirror** [WorldMirror2025, ICML 2026]（腾讯混元）为通用的任意视图几何模型增加了 3D 高斯输出。相机、深度、法向和泼溅高斯在一次前向传播中同时得到，且 WorldMirror 还可接受可选的位姿、内参或深度先验。
-- **SHARP** [Apple, arXiv 2512.10685, “Sharp Monocular View Synthesis in Less Than a Second”] 通过一次前向传播从单张照片回归出*度量尺度*的 3D 高斯场景（在普通 GPU 上 <1 s），可对邻近视点实时渲染。作者报告其 LPIPS 比此前最佳模型低 25–34%，DISTS 低 21–43%，并具有跨数据集的零样本泛化能力。
+- **Depth Anything 3** [Lin2026, ICLR 2026]（字节跳动 Seed）和 **WorldMirror** [WorldMirror2025, ICML 2026]（腾讯混元）为通用的任意视图几何模型增加了 3D 高斯输出。相机、深度、法向和泼溅高斯在一次前向传播中同时得到，且 WorldMirror 还可接受可选的位姿、内参或深度先验。WorldMirror 2.0 于 2026 年 4 月随开源的 HY-World 2.0 一同发布。
+- **SHARP** [Mescheder2026, ICLR 2026]（Apple，arXiv 2512.10685，“Sharp Monocular View Synthesis in Less Than a Second”）通过一次前向传播从单张照片回归出*度量尺度*的 3D 高斯场景（在普通 GPU 上 <1 s），可对邻近视点实时渲染。作者报告其 LPIPS 比此前最佳模型低 25–34%，DISTS 低 21–43%，并具有跨数据集的零样本泛化能力。
+- **SplatAnything** [Yu2026]（浙江大学与腾讯，arXiv 2611.08264；同时作为 InfiniSplat v3 发布）针对一个具体的失效原因：前馈模型按场景整体半径做归一化，但相邻高斯中心之间的距离仍差异很大，因此训练时“正确”的高斯尺度是含糊的。**高斯间距归一化（Gaussian Spacing Normalization, GSNorm）**改为对该间距做归一化。它以 WorldMirror 2.0 为骨干，在 4–64 个输入视图下，于全部七个测试数据集（从 ScanNet 室内场景到 Tanks & Temples 和 DTU 物体）上取得无位姿方法中最佳的 DISTS。
 
 这把 3DGS 与 [03_sfm_and_slam.md](./03_sfm_and_slam.md) 中描述的前馈重建浪潮直接联系起来：VGGT 式骨干提供几何，轻量输出头再将其转化为泼溅高斯。
+
+**泼溅高斯作为世界生成模型的输出。** World Labs 在 2026 年 12 月发布的两个模型超出了已观测内容的范围。**Atlas-3D** 根据输入视图以及自身生成的视图预测深度和泼溅高斯；在 4–16 个输入视图下，作者报告其 LPIPS 和 DISTS 在“从带位姿图像预测泼溅”的方法中最佳。**Martel**（arXiv 2612.35454）先生成体素布局，再生成外观，输出可为泼溅高斯，也可为带 PBR 材质的网格。之所以提供网格选项，是因为泼溅高斯会把光照固化在外观中。见 [04_3d_generation.md](./04_3d_generation.md)。
 
 ### 标准化与部署
 
@@ -229,8 +238,9 @@ CVPR 2026 最佳论文 **“Efficiently Reconstructing Dynamic Scenes One D4RT a
 | 3D Gaussian Splatting as Markov Chain Monte Carlo | Kheradmand, Rebain, Sharma, Sun, Tseng, Isack, Kar, Tagliasacchi, Yi | 2024 | NeurIPS（Spotlight） | 以 SGLD 视角看待致密化；重定位 + 高斯数量预算；对初始化鲁棒 |
 | 3D Gaussian Ray Tracing (3DGRT) | Moenne-Loccoz et al. (NVIDIA) | 2024 | SIGGRAPH Asia | 用硬件光线追踪渲染高斯粒子；支持次级光线 |
 | 3DGUT: Enabling Distorted Cameras and Secondary Rays in Gaussian Splatting | Wu et al. (NVIDIA) | 2025 | CVPR（Oral） | 无迹变换投影；在光栅化中支持鱼眼和卷帘快门 |
-| AnySplat: Feed-forward 3D Gaussian Splatting from Unconstrained Views | InternRobotics group (authors per repo) | 2025 | SIGGRAPH Asia (TOG) | 从未标定图像集前馈预测高斯 + 相机，无需位姿 |
-| Sharp Monocular View Synthesis in Less Than a Second (SHARP) | Apple | 2025 | arXiv | 单张图像 → 度量尺度 3D 高斯，<1 s；LPIPS 比此前最佳低 25–34% |
+| AnySplat: Feed-forward 3D Gaussian Splatting from Unconstrained Views | Jiang, Mao, Xu, Lu, Ren, Jin et al. | 2025 | SIGGRAPH Asia (TOG) | 从未标定图像集前馈预测高斯 + 相机，无需位姿 |
+| Sharp Monocular View Synthesis in Less Than a Second (SHARP) | Mescheder, Dong, Li, Bai, Santos, Hu et al. (Apple) | 2025 | ICLR 2026 | 单张图像 → 度量尺度 3D 高斯，<1 s；LPIPS 比此前最佳低 25–34% |
+| SplatAnything: Gaussian Spacing Normalization for Feed-forward 3DGS across Arbitrary Scenes | Yu, Wang, Hu, Gong, Wu, Zhou et al. | 2026 | arXiv 2611.08264 | 对高斯间距而非场景半径做归一化；对场景尺度和视点变化鲁棒 |
 | Heat Kernel Textures: the Geodesic Gaussians That Do Not Splat | Foti, Korkmaz, Zafeiriou, Birdal | 2026 | ECCV（最佳论文） | 网格上的内蕴热核“高斯”；无 UV 纹理 |
 
 ---
@@ -247,7 +257,8 @@ CVPR 2026 最佳论文 **“Efficiently Reconstructing Dynamic Scenes One D4RT a
 | LangSplat | LERF Benchmark | Relevancy@1 | 未公开报告 | 相对 LERF 有定性改进 |
 | 4D-GS (Wu et al.) | Neural 3D Video | PSNR | 31.97 dB | 动态；约 80 FPS |
 | SHARP | 多个数据集（零样本） | LPIPS / DISTS | 比此前最佳低 25–34% / 21–43% | 单张图像；<1 s；作者声称 |
-| EVER（光线追踪椭球） | Zip-NeRF dataset | — | 实时方法中的 SOTA（作者声称） | RTX 4090 上 720p 约 30 FPS |
+| EVER（光线追踪椭球） | Zip-NeRF dataset | PSNR / LPIPS | 26.58 dB / 0.308 | 同表中 3DGS：25.84 dB / 0.358；RTX 4090 上 720p 约 30 FPS |
+| SplatAnything（无位姿） | Mip-NeRF 360，4–64 个输入视图 | DISTS / LPIPS | 0.233 / 0.463 | WorldMirror 2.0：0.283 / 0.528；AnySplat：0.538 / 0.787；作者自建的外推基准 |
 
 ---
 
@@ -258,7 +269,7 @@ CVPR 2026 最佳论文 **“Efficiently Reconstructing Dynamic Scenes One D4RT a
 | 速度与质量 | 1080p 下 100+ FPS 实时渲染；PSNR 与 Mip-NeRF 360 相当；训练快（30–60 分钟） | 逐场景优化；内存大（每个场景数百 MB 到数 GB） |
 | 几何 | 显式基元；可编辑；易与物理集成；可锚定到曲面 | 默认无显式曲面法向；无纹理区域有漂浮物和针状高斯 |
 | 可扩展性 | 生态丰富；易于附加语义/语言特征；动态扩展成熟 | 不同缩放级别下存在混叠（Mip-Splatting 已解决）；拓扑处理能力有限 |
-| 前馈 3DGS（AnySplat、DA3、SHARP） | 秒级甚至更快；无需位姿；可扩展到随手拍摄 | 保真度低于逐场景优化；视角外推有限；像素对齐带来冗余 |
+| 前馈 3DGS（AnySplat、DA3、SHARP、SplatAnything） | 秒级甚至更快；无需位姿；可扩展到随手拍摄 | 保真度低于逐场景优化；视角外推有限；像素对齐带来冗余 |
 | 互操作性（2026） | 已获批的 glTF 扩展；成熟的库（gsplat）和网页渲染器（Spark） | 压缩/LOD/流式传输尚未标准化；SH 占比高的文件依然很大 |
 
 ---
@@ -267,7 +278,7 @@ CVPR 2026 最佳论文 **“Efficiently Reconstructing Dynamic Scenes One D4RT a
 
 - **内存压缩：** 一个包含 300 万个高斯的典型 3DGS 场景，每个高斯约 60 字节，未压缩约 180 MB。对于 AR/VR 流式传输而言，这难以承受。紧凑表示（向量量化、剪枝、神经压缩）是活跃的研究方向。
 - **曲面质量：** 虽然 2DGS 改善了曲面重建，但高斯基元本质上是密度而非曲面。将 3DGS 与网格拓扑紧密耦合（例如 Gaussian Mesh Splatting）仍是开放问题。
-- **可泛化 3DGS：** 与 NeRF 一样，3DGS 需要逐场景优化。前馈 3DGS 预测（Splatter Image、pixelSplat、MVSplat）最初是一个新兴方向。到 2025–2026 年，无位姿和单图像变体（AnySplat、DA3、WorldMirror、SHARP）已能在数秒甚至更短时间内产出可用的泼溅高斯。剩余差距包括：达到逐场景优化的保真度、处理大幅视角外推，以及避免冗余的像素对齐高斯。
+- **可泛化 3DGS：** 与 NeRF 一样，3DGS 需要逐场景优化。前馈 3DGS 预测（Splatter Image、pixelSplat、MVSplat）最初是一个新兴方向。到 2025–2026 年，无位姿和单图像变体（AnySplat、DA3、WorldMirror、SHARP）已能在数秒甚至更短时间内产出可用的泼溅高斯。SplatAnything 表明，剩余的跨场景差距有一部分来自归一化方式的选择，而不是模型容量。剩余差距包括：达到逐场景优化的保真度、处理大幅视角外推，以及避免冗余的像素对齐高斯。
 - **相机模型的通用性：** 3DGUT/3DGRT 能处理畸变和卷帘快门相机。在训练中联合标定这类模型，以及在前馈预测器中做到这一点，仍是开放问题。
 - **长时动态场景：** 当前的动态 3DGS 方法（4D-GS、SC-GS）只适用于短片段（数秒）。数小时长或流式的场景记录需要在线/增量的高斯管理。
 - **语义场集成：** LangSplat 及相关方法已开始回答开放词汇的空间查询，但在单一高斯场中同时结合语义、物理和实时渲染仍具挑战。
@@ -284,11 +295,12 @@ CVPR 2026 最佳论文 **“Efficiently Reconstructing Dynamic Scenes One D4RT a
 - [Mip-Splatting GitHub（Autonomous Vision）](https://github.com/autonomousvision/mip-splatting) — 代码及 CVPR 2024 最佳学生论文材料
 - [LangSplat 项目主页](https://langsplat.github.io/) — 嵌入语言特征的高斯泼溅
 - [4DGS 项目主页（Wu et al.）](https://guanjunwu.github.io/4dgs/) — 动态高斯泼溅及视频
-- [gsplat（nerfstudio）](https://github.com/nerfstudio-project/gsplat) — 参考 CUDA 库；支持 3DGUT、MCMC、多 GPU
+- [gsplat（nerfstudio）](https://github.com/nerfstudio-project/gsplat) — 参考 CUDA 库；支持 3DGUT、MCMC、多 GPU（2026 年的新特性需从源码安装）
 - [3DGRUT GitHub（NVIDIA）](https://github.com/nv-tlabs/3dgrut) — 3DGRT 与 3DGUT 实现
 - [3DGS-MCMC GitHub（UBC）](https://github.com/ubc-vision/3dgs-mcmc) — NeurIPS 2024 Spotlight 代码
 - [AnySplat GitHub](https://github.com/InternRobotics/AnySplat) — 无需位姿的前馈高斯
 - [SHARP GitHub（Apple）](https://github.com/apple/ml-sharp) — 单图像度量高斯，<1 s
+- [InfiniSplat / SplatAnything GitHub](https://github.com/zju3dv/InfiniSplat) — SplatAnything 的现行维护仓库（InfiniSplat v3）
 - [KHR_gaussian_splatting（Khronos glTF）](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_gaussian_splatting) — 已获批的交换格式
 - [Spark（World Labs）](https://github.com/sparkjsdev/spark) — THREE.js 高斯泼溅渲染器
 - [HKTex GitHub](https://github.com/circle-group/hktex) — ECCV 2026 最佳论文代码

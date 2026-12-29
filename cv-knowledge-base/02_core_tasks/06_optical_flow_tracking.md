@@ -1,10 +1,16 @@
 # Optical Flow and Visual Tracking
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Semantic Segmentation](./02_semantic_segmentation.md) | [Depth Estimation](./05_depth_estimation.md) | [Pose Estimation](./04_pose_estimation.md) | [3D Reconstruction](./09_3d_reconstruction.md) | [4D and Dynamic Scenes](../12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md) | [Perception for Robotics](../06_robotics_and_embodied_ai/08_perception_for_robotics.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - Warping has replaced the cost volume well beyond flow: **CoWTracker** (CVPR 2026) and **CoWTracker2** (Meta/Oxford, Dec 2026; 70.0 AJ on TAP-Vid DAVIS) for point tracking, and **WAFT-Stereo** (ECCV 2026) for stereo. **FreeFlow** (ECCV 2026) drops flow-specific components altogether.
+> - **D4RT** numbers are now taken from the paper: 18–300× higher 3D-tracking throughput, 200+ FPS camera pose estimation, and results on Sintel, ScanNet and TAPVid-3D.
+> - Evaluation problem: on videos where the target is mostly absent, an empty-mask predictor can beat SAM 3 under the standard J&F score (**FaVOS**, NeurIPS 2026).
+> - Venues confirmed: SAM 3 (ICLR 2026), CoTracker3 and TAPNext (ICCV 2025), TAPNext++ (CVPR 2026 Findings).
+
+> **October 2026 update:**
 > - Optical flow: added **SEA-RAFT** (ECCV 2024 Oral, best-paper candidate) and **WAFT** (ICLR 2026 Oral), which drops the cost volume in favour of high-resolution warping and reports first place on Spring, Sintel and KITTI.
 > - Point tracking: added **CoTracker3** (pseudo-labelling real videos with about 1000× less data), **BootsTAPIR/TAPNext/TAPNext++** (tracking as next-token prediction) and **AllTracker** (ICCV 2025, dense high-resolution long-range tracking).
 > - 3D/4D tracking: **TAPVid-3D**, **SpatialTrackerV2** (ICCV 2025) and **D4RT** (Google DeepMind, CVPR 2026 Best Paper), which unifies depth, camera and 3D correspondence queries in one model.
@@ -130,6 +136,10 @@ On the Spring benchmark SEA-RAFT reports 3.69 EPE and a 0.36 1-px outlier rate, 
 
 WAFT [Wang2026] (arXiv 2506.21526; ICLR 2026 Oral) asks whether the 4D cost volume is needed at all. It keeps RAFT's iterative-update meta-architecture but replaces the correlation lookup with **high-resolution warping** of second-frame features by the current flow estimate. The update network then compares the warped features with the first-frame features directly. This removes the memory cost that grows with resolution, allows high-resolution inputs, and works with pretrained backbones (Twins, Depth Anything V2, DINOv3). The authors report first place on the Spring, Sintel and KITTI benchmarks, the best zero-shot generalization on KITTI, and up to 4.1× faster inference than methods of similar accuracy.
 
+### FreeFlow: No Flow-Specific Components (Bargatin 2026)
+
+FreeFlow [Bargatin2026] (arXiv 2609.11486; ECCV 2026) removes the remaining biases. It has no cost volume, no warping and no iterative refinement: one feed-forward hierarchical transformer mixes window, shifted-window and low-resolution global attention, after cross-view completion pre-training. FreeFlow-L reports 0.68 / 1.48 EPE on Sintel clean/final, 3.23% Fl-all on KITTI 2015 and 0.278 EPE on Spring (WAFT with Depth Anything V2 features: 0.304). It processes 1080p frames without tiling in 2.6 GB of memory. The cost is speed: 607 ms per 1080p pair on an RTX 3090.
+
 ---
 
 ## Flow Warping for Video Synthesis
@@ -182,15 +192,19 @@ TAPIR [Doersch2023] (ICCV 2023, Google DeepMind) introduces a two-stage tracking
 
 ### CoTracker3 and Pseudo-Labelled Real Video (Karaev 2024)
 
-CoTracker3 [Karaev2024] (arXiv 2410.11831, Oct 2024) simplifies the CoTracker architecture and changes how it is trained. Synthetic-only training (Kubric) leaves a sim-to-real gap. CoTracker3 therefore runs several existing trackers as **teachers** on large amounts of unlabelled real video and trains the student on their pseudo-labels. It reaches state-of-the-art accuracy with about **1000× less data** than the previous best tracker trained on real data (BootsTAPIR). Online (sliding-window) and offline (whole-video) variants are provided; the offline model reports δ_avg^vis of 76.9 on TAP-Vid DAVIS.
+CoTracker3 [Karaev2024] (ICCV 2025; arXiv 2410.11831) simplifies the CoTracker architecture and changes how it is trained. Synthetic-only training (Kubric) leaves a sim-to-real gap. CoTracker3 therefore runs several existing trackers as **teachers** on large amounts of unlabelled real video and trains the student on their pseudo-labels. It reaches state-of-the-art accuracy with about **1000× less data** than the previous best tracker trained on real data (BootsTAPIR). Online (sliding-window) and offline (whole-video) variants are provided; the offline model reports δ_avg^vis of 76.9 on TAP-Vid DAVIS.
 
 ### BootsTAPIR, TAPNext and TAPNext++ (Google DeepMind)
 
-**BootsTAPIR** [Doersch2024] (ACCV 2024) bootstraps TAPIR on millions of unlabelled videos with a self-consistency objective under spatial and temporal transformations. **TAPNext** [Zholus2025] (arXiv 2504.05579) recasts tracking as **next-token prediction**. A causal sequence model (a ViT with recurrent state-space layers) reads frame tokens and query tokens and emits track tokens online, with no correlation volumes, windowing or test-time refinement. This removes most of the tracking-specific inductive biases. The bootstrapped variant (BootsTAPNext) reports 65.25 AJ on TAP-Vid DAVIS (first-frame protocol). **TAPNext++** improves long-term tracking, occlusion handling and re-detection, reaching 67.0 AJ on DAVIS at 512×512 according to the official repository.
+**BootsTAPIR** [Doersch2024] (ACCV 2024) bootstraps TAPIR on millions of unlabelled videos with a self-consistency objective under spatial and temporal transformations. **TAPNext** [Zholus2025] (ICCV 2025; arXiv 2504.05579) recasts tracking as **next-token prediction**. A causal sequence model (a ViT with recurrent state-space layers) reads frame tokens and query tokens and emits track tokens online, with no correlation volumes, windowing or test-time refinement. This removes most of the tracking-specific inductive biases. The bootstrapped variant (BootsTAPNext) reports 65.25 AJ on TAP-Vid DAVIS (first-frame protocol). **TAPNext++** (CVPR 2026 Findings), trained on 1,024-frame sequences, improves long-term tracking, occlusion handling and re-detection, reaching 67.0 AJ on DAVIS at 512×512 according to the official repository.
 
 ### AllTracker: Dense Long-Range Tracking (Harley 2025)
 
 AllTracker [Harley2025] (ICCV 2025) bridges optical flow and point tracking. It estimates **flow-like correspondence fields between a query frame and every other frame**, for all pixels and at high resolution. It uses a low-resolution recurrent grid refined by 2D convolutions and temporal attention, then upsamples. It is trained on a mix of point-tracking and optical-flow data. Accuracy grows with test resolution (reported δ_avg 76.3 at default, 80.6 at 768×1024). This makes dense tracking of every pixel over hundreds of frames practical.
+
+### CoWTracker and CoWTracker2: Tracking by Warping (Lai 2026)
+
+**CoWTracker** [Lai2026a] (CVPR 2026; arXiv 2602.04877) brings WAFT's idea to dense point tracking: it warps target-frame features to the query frame with the current track estimate and lets a spatio-temporal transformer refine all tracks jointly, without feature correlations. **CoWTracker2** [Lai2026b] (arXiv 2612.37752, 22 Dec 2026) ports this to **sparse** queries. It co-tracks support points around each query to restore local context, builds on geometry-aware VGGT-Ω features, and adds one linear layer that predicts whether a point moves in the world. Trained only on synthetic Kubric, it reports **70.0 AJ on TAP-Vid DAVIS**, against 65.5 for CoWTracker and 64.4 for CoTracker3 trained with real video. It also averages 73.3 AJ over DAVIS, RGB-Stacking, RoboTAP and Kinetics. Used for bundle adjustment, its tracks and motion labels raise mean pose AUC@3 on five dynamic benchmarks from 77.2 (MegaSaM) to 86.8. This challenges the view that pseudo-labelled real video is required for top accuracy.
 
 ### 3D Point Tracking and 4D Correspondence
 
@@ -205,7 +219,7 @@ Tracking points in 2D image space confounds object motion with camera motion and
 % varying t_c      -> camera-relative coordinates, from which camera poses are recovered
 ```
 
-Because queries are independent, training and inference cost scale linearly with the number of queried points. DeepMind reports 18–300× faster inference than prior 4D methods, about 5 s for a one-minute video on a single TPU chip, with state-of-the-art accuracy on dynamic-scene benchmarks. See [3D Reconstruction](./09_3d_reconstruction.md) for the reconstruction side.
+Because queries are independent, training and inference cost scale linearly with the number of queried points. The paper reports 18–300× more full-video 3D tracks than DELTA and SpatialTrackerV2 at the same frame rate on an A100, and camera pose estimation at 200+ FPS (9× faster than VGGT, 100× faster than MegaSaM). DeepMind quotes about 5 s for a one-minute video on a single TPU chip. Accuracy leads in most tests: 0.768 point-cloud L1 on Sintel (π³: 1.139) and 0.065 ATE for Sintel camera pose (MegaSaM: 0.074). For 3D tracking without known intrinsics on TAPVid-3D it scores 0.257 AJ on DriveTrack, but trails SpatialTrackerV2 on ADT (0.240 vs. 0.260). The model has not been released. See [3D Reconstruction](./09_3d_reconstruction.md) for the reconstruction side.
 
 ### SAM2 for Video (Ravi 2024)
 
@@ -213,7 +227,7 @@ SAM 2 [Ravi2024] (arXiv 2408.00714, Meta AI) extends the Segment Anything Model 
 
 ### SAM 3: Concept-Level Segmentation and Tracking (Meta, 2025)
 
-SAM 3 [Carion2025] ("SAM 3: Segment Anything with Concepts", arXiv 2511.16719, Nov 2025) generalizes promptable segmentation from *one object per prompt* to **Promptable Concept Segmentation (PCS)**. Given a short noun phrase (e.g. "yellow school bus") or image exemplars, it detects, segments and **tracks every instance** of that concept across a video. Visual prompts (points, boxes, masks) are still supported. The 848M-parameter model couples a DETR-style **detector** and a SAM 2-style memory **tracker** that share one vision encoder. A *presence head* decouples recognition ("is the concept present?") from localization. A human+AI data engine annotated over 4M unique concepts, and the accompanying **SA-Co** benchmark covers about 270K concepts (over 50× more than earlier benchmarks). SAM 3 reaches about 75–80% of human performance on SA-Co, but the gap is larger on video. For example, on SA-V test it scores 30.3 cgF1 against 53.1 for humans. **SAM 3.1 Object Multiplex** (Mar 2026) adds a shared-memory scheme for joint multi-object tracking that is significantly faster at similar accuracy. A **SAM 3 Agent** pairs SAM 3 with a multimodal LLM for complex referring expressions.
+SAM 3 [Carion2025] ("SAM 3: Segment Anything with Concepts", ICLR 2026, arXiv 2511.16719) generalizes promptable segmentation from *one object per prompt* to **Promptable Concept Segmentation (PCS)**. Given a short noun phrase (e.g. "yellow school bus") or image exemplars, it detects, segments and **tracks every instance** of that concept across a video. Visual prompts (points, boxes, masks) are still supported. The 848M-parameter model couples a DETR-style **detector** and a SAM 2-style memory **tracker** that share one vision encoder. A *presence head* decouples recognition ("is the concept present?") from localization. A human+AI data engine annotated over 4M unique concepts, and the accompanying **SA-Co** benchmark covers about 270K concepts (over 50× more than earlier benchmarks). SAM 3 reaches about 75–80% of human performance on SA-Co, but the gap is larger on video. For example, on SA-V test it scores 30.3 cgF1 against 53.1 for humans. **SAM 3.1 Object Multiplex** (Mar 2026) adds a shared-memory scheme for joint multi-object tracking that is significantly faster at similar accuracy. A **SAM 3 Agent** pairs SAM 3 with a multimodal LLM for complex referring expressions.
 
 ```mermaid
 graph LR
@@ -278,16 +292,19 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 | TAPIR: Tracking Any Point with per-frame Initialization and temporal Refinement | Doersch, Yang, Vecerik et al. | 2023 | ICCV | Two-stage TAP model; ~20% AJ improvement on TAP-Vid DAVIS |
 | SAM 2: Segment Anything in Images and Videos | Ravi et al. | 2024 | arXiv / ICLR 2025 | Streaming memory for video segmentation and object tracking; Meta AI |
 | SEA-RAFT: Simple, Efficient, Accurate RAFT for Optical Flow | Wang, Lipson, Deng | 2024 | ECCV (Oral) | Mixture-of-Laplace loss; regressed initial flow; 3.69 EPE on Spring; best-paper candidate |
-| CoTracker3: Simpler and Better Point Tracking by Pseudo-Labelling Real Videos | Karaev, Makarov, Wang, Neverova, Vedaldi, Rupprecht | 2024 | arXiv 2410.11831 | Teacher-ensemble pseudo-labels on real video; ~1000× less data; online/offline |
+| CoTracker3: Simpler and Better Point Tracking by Pseudo-Labelling Real Videos | Karaev, Makarov, Wang, Neverova, Vedaldi, Rupprecht | 2024 | ICCV 2025 | Teacher-ensemble pseudo-labels on real video; ~1000× less data; online/offline |
 | BootsTAP: Bootstrapped Training for Tracking-Any-Point | Doersch et al. (Google DeepMind) | 2024 | ACCV | Self-supervised bootstrapping of TAPIR on unlabelled real video |
 | TAPVid-3D: A Benchmark for Tracking Any Point in 3D | Koppula et al. (Google DeepMind) | 2024 | NeurIPS D&B | 4,000+ real videos, 1M+ 3D trajectories |
 | MOTIP: Multiple Object Tracking as ID Prediction | Gao, Qi, Wang | 2025 | CVPR | Association as in-context ID classification; end-to-end learned MOT |
-| TAPNext: Tracking Any Point as Next Token Prediction | Zholus et al. (Google DeepMind) | 2025 | arXiv 2504.05579 | Causal sequence-model tracker; no cost volumes; online |
+| TAPNext: Tracking Any Point as Next Token Prediction | Zholus et al. (Google DeepMind) | 2025 | ICCV | Causal sequence-model tracker; no cost volumes; online |
 | AllTracker: Efficient Dense Point Tracking at High Resolution | Harley et al. | 2025 | ICCV | All-pixel long-range correspondence fields; flow + tracking unified |
 | SpatialTrackerV2: 3D Point Tracking Made Easy | Xiao, Wang, Xue, Karaev et al. | 2025 | ICCV | Feed-forward 3D tracking decomposing geometry, ego-motion and object motion |
-| SAM 3: Segment Anything with Concepts | Carion et al. (Meta) | 2025 | arXiv 2511.16719 | Promptable concept segmentation + tracking; SA-Co benchmark (270K concepts) |
+| SAM 3: Segment Anything with Concepts | Carion et al. (Meta) | 2025 | ICLR 2026 | Promptable concept segmentation + tracking; SA-Co benchmark (270K concepts) |
 | WAFT: Warping-Alone Field Transforms for Optical Flow | Wang, Deng | 2025 | ICLR 2026 (Oral) | Cost-volume-free, high-resolution warping; #1 on Spring/Sintel/KITTI |
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing et al. (Google DeepMind, UCL, Oxford) | 2025 | CVPR 2026 (Best Paper) | Query-based 4D depth, tracking and camera model; 18–300× faster |
+| CoWTracker: Tracking by Warping instead of Correlation | Lai, Insafutdinov, Sucar, Vedaldi | 2026 | CVPR | Warping-based dense point tracking; also competitive on optical flow |
+| FreeFlow: A Bias-free Hierarchical Transformer for Optical Flow Estimation | Bargatin, Yakovenko, Abud, Vatolin | 2026 | ECCV | Single-pass flow with no cost volume, warping or iteration |
+| CoWTracker2: Motion-Aware Sparse Point Tracking by Warping | Lai, Monnier, Vedaldi | 2026 | arXiv 2612.37752 | Sparse warping tracker + motion state; 70.0 AJ on DAVIS from synthetic data only |
 
 ---
 
@@ -309,10 +326,13 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 | BootsTAPNext | TAP-Vid DAVIS (first) | AJ ↑ | 65.25 | Official tapnet repo [Zholus2025] |
 | TAPNext++ (512×512) | TAP-Vid DAVIS (first) | AJ ↑ | 67.0 | Official tapnet repo |
 | CoTracker3 (offline) | TAP-Vid DAVIS | δ_avg^vis ↑ | 76.9 | Official repo [Karaev2024] |
+| CoWTracker2 | TAP-Vid DAVIS | AJ ↑ | 70.0 | δ_avg 81.7; synthetic training only [Lai2026b] |
+| FreeFlow-L | Spring (test) | EPE ↓ | 0.278 | 1px 3.192%; Sintel final 1.48 EPE [Bargatin2026] |
+| D4RT | TAPVid-3D DriveTrack | 3D AJ ↑ | 0.257 | No ground-truth intrinsics; CoTracker3 + VGGT: 0.129 [Zhang2026] |
 | AllTracker | Point-tracking suite average | δ_avg ↑ | 76.3 / 80.6 | Default / 768×1024 test resolution [Harley2025] |
 | SAM 3 | SA-V test (concept tracking) | cgF1 ↑ | 30.3 | Human: 53.1 [Carion2025] |
 
-*Protocols differ: TAP-Vid "first" queries points in the first visible frame, "strided" every 5 frames; AJ and δ_avg^vis are not interchangeable. WAFT and D4RT headline claims (benchmark ranks, speed-ups) are reported in the text above rather than as table numbers.*
+*Protocols differ: TAP-Vid "first" queries points in the first visible frame, "strided" every 5 frames; AJ and δ_avg^vis are not interchangeable. WAFT's benchmark ranks and D4RT's speed-ups are reported in the text above.*
 
 ---
 
@@ -327,7 +347,7 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 | Warping-only flow (WAFT) | No cost volume, so memory scales gently with resolution; plugs into strong pretrained backbones | Relies on good initial estimates for very large displacements; newer, less battle-tested |
 | Sequence-model trackers (TAPNext) | Simple, online, few hand-crafted components; scales with data | Needs large (pseudo-)labelled data; long-horizon drift still possible |
 | Concept-prompted segmentation-tracking (SAM 3) | Open-vocabulary detection + masks + identities for all instances from a text phrase | Large model (848M); video performance well below human; ambiguous phrases need an LLM agent |
-| Query-based 4D models (D4RT) | One model for depth, 3D tracks and cameras; linear cost in number of queries; very fast | Proprietary-scale training (TPU); dense outputs require many queries; dynamic-scene GT scarce |
+| Query-based 4D models (D4RT) | One model for depth, 3D tracks and cameras; linear cost in number of queries; very fast | Weights not released; dense outputs require many queries; dynamic-scene GT scarce |
 | Learned association MOT (MOTIP) | Handles uniform appearance and non-linear motion; no hand-tuned thresholds | Needs tracking-annotated training data; heavier than SORT-style trackers |
 
 ---
@@ -342,7 +362,8 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 - **Multi-object tracking with appearance-free re-ID:** ByteTrack's two-pass IoU approach fails on crowded scenes without appearance. Learned association (MOTIP) helps on DanceTrack-style data, but stronger, cheap re-ID for edge deployment is still needed.
 - **Open-vocabulary tracking:** SAM 3 makes text-prompted detection, segmentation and tracking of all instances practical. Video concept tracking is still far below human level (cgF1 30.3 vs 53.1 on SA-V test), and compositional or relational prompts need an LLM in the loop (SAM 3 Agent).
 - **World-frame 3D/4D tracking:** Separating camera motion from object motion and tracking points in metric 3D through occlusions (TAPVid-3D, SpatialTrackerV2, D4RT) is a fast-moving frontier. Real-world dynamic-scene ground truth is scarce, so most methods still depend on synthetic data.
-- **Is the cost volume needed?** WAFT suggests high-resolution warping can replace all-pairs correlation for flow. Whether the same holds for stereo, scene flow and long-range tracking is an open architectural question.
+- **How much task structure is needed?** During 2026 warping replaced the cost volume for flow (WAFT), stereo (WAFT-Stereo, ECCV 2026) and point tracking (CoWTracker2), and FreeFlow removed warping and iteration too. What remains open is whether bias-free models can match iterative ones at real-time speed.
+- **Misleading video-segmentation metrics:** FaVOS (NeurIPS 2026 Evaluations & Datasets, arXiv 2610.02946) shows that J&F rewards empty masks on frames where the target is absent, so a trivial predictor can outscore SAM 3 on long, sparse videos. The authors propose a volumetric J&F computed over the whole space-time mask.
 
 ---
 
@@ -362,3 +383,5 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 - [SAM 3 GitHub (facebookresearch)](https://github.com/facebookresearch/sam3) — Concept segmentation and tracking; SAM 3.1 [Carion2025]
 - [D4RT paper (arXiv:2512.08924)](https://arxiv.org/abs/2512.08924) — CVPR 2026 Best Paper [Zhang2026]
 - [MOTIP GitHub (MCG-NJU)](https://github.com/MCG-NJU/MOTIP) — CVPR 2025 [Gao2025]
+- [CoWTracker (arXiv:2602.04877)](https://arxiv.org/abs/2602.04877) · [CoWTracker2 (arXiv:2612.37752)](https://arxiv.org/abs/2612.37752) — Warping-based point tracking [Lai2026a, Lai2026b]
+- [FreeFlow (arXiv:2609.11486)](https://arxiv.org/abs/2609.11486) · [WAFT-Stereo (arXiv:2603.24836)](https://arxiv.org/abs/2603.24836) — ECCV 2026

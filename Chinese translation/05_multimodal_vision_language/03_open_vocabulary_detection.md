@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/05_multimodal_vision_language/03_open_vocabulary_detection.md](../../cv-knowledge-base/05_multimodal_vision_language/03_open_vocabulary_detection.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：**
 > - [目标检测](../02_core_tasks/01_object_detection.md)
@@ -10,7 +10,12 @@
 > - [VLP 模型](./01_vlp_models.md)
 > - [大型视觉-语言模型](./02_large_vision_language_models.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **MLLM 检测器如今也能分割**：**WeVisOne-VL**（腾讯，2026年10月；框、掩码与 alpha 蒙版）和 **Molmo 3**（Ai2，2026年12月；掩码与 3D 框），以及面向机器人的 GroundingPI（2026年9月）。
+> - 新增以平均 F1 比较生成式检测器的表格。它们在 COCO 上已追平 Grounding DINO-T，在 LVIS 和密集场景上则已领先。
+> - 已据论文确认，SAM 3 的编码器采用 Perception Encoder 配方预训练。SAM 3.1 仍是 SAM 的最新版本。
+
+> **2026年10月更新：**
 > - 新增 **SAM 3** 一节（Meta，2025年11月；ICLR 2026）：在图像和视频中对名词短语或示例所指的*每一个*实例进行可提示概念分割（Promptable Concept Segmentation），SA-Co 基准（27 万个概念），以及 SAM 3.1 的 Object Multiplex（2026年3月）。
 > - 新增 2025 年的检测器：**LLMDet**（CVPR 2025 highlight，利用 LLM 生成描述进行监督）、**YOLOE**（ICCV 2025，实时的文本/视觉/无提示模式）、**DINO-X**，以及以多模态大模型作为检测器的模型（**Rex-Omni**、Qwen3-VL 定位、NVIDIA LocateAnything，ECCV 2026）。
 > - 基准表补充了来自 SAM 3、LLMDet 和 YOLOE 发布的 LVIS / COCO / SA-Co 数据；修订了开放问题（分割已基本追平检测；概念级与人类的差距仍然存在）。
@@ -23,7 +28,7 @@
 
 该领域沿两种策略分化。**嵌入对齐方法**（ViLD、RegionCLIP、OWL-ViT）将区域特征蒸馏或对齐到 CLIP 的文本空间，从而继承 CLIP 的开放词汇知识。**定位预训练方法**（GLIP、Grounding DINO）将检测重新表述为短语定位，并在大规模检测 + 定位 + 描述数据上预训练，统一了检测与指代表达理解。第三条实用路线（Detic、YOLO-World）强调通过图像级标签扩展词表或追求实时效率。本文梳理这些方法、它们的基准（LVIS、ODinW），以及定位质量与语义覆盖之间的开放挑战。
 
-自 2025 年以来，又有两条路线重塑了这一领域。以 SAM 3 为代表的**概念提示式分割基础模型**，将开放词汇检测、实例分割和视频跟踪合并到一个可提示模型中，并依托拥有数百万概念标签的数据引擎进行训练。**基于多模态大模型（MLLM）的检测器**（Rex-Omni、Qwen3-VL、LocateAnything）把框或点当作视觉-语言模型输出的 token，用速度换取更丰富的语言理解能力（指代表达、属性推理）。
+自 2025 年以来，又有两条路线重塑了这一领域。以 SAM 3 为代表的**概念提示式分割基础模型**，将开放词汇检测、实例分割和视频跟踪合并到一个可提示模型中，并依托拥有数百万概念标签的数据引擎进行训练。**基于多模态大模型（MLLM）的检测器**（Rex-Omni、Qwen3-VL、LocateAnything、WeVisOne-VL）把框或点当作视觉-语言模型输出的 token，用速度换取更丰富的语言理解能力（指代表达、属性推理）。
 
 ---
 
@@ -62,7 +67,7 @@ graph LR
 
 **SAM 3** [Carion2026]（Meta，2025年11月20日发布；ICLR 2026）定义了**可提示概念分割（Promptable Concept Segmentation, PCS）**：给定一个简短名词短语（“yellow school bus”）、图像示例，或二者兼有，返回图像或视频中*所有*匹配实例的掩码和身份。这正是开放词汇检测加分割的问题，只是要求穷尽式的实例召回与跟踪。
 
-- **架构（8.48 亿参数）：** 检测器与跟踪器共享一个视觉编码器。检测器基于 DETR，以文本、几何信息和示例为条件；跟踪器继承了 SAM 2 基于记忆的编码器-解码器。一个**存在性 token/头（presence token/head）**先判断概念*是否*存在，再进行定位，这有助于区分相近的提示（“a player in white” vs. “a player in red”）。
+- **架构（8.48 亿参数）：** 检测器与跟踪器共享一个视觉编码器。检测器基于 DETR，以文本、几何信息和示例为条件；跟踪器继承了 SAM 2 基于记忆的编码器-解码器。图像编码器和文本编码器（4.5 亿和 3 亿参数）沿用 Meta 的 Perception Encoder 配方，在 54 亿图文对上进行对比预训练。一个**存在性 token/头（presence token/head）**先判断概念*是否*存在，再进行定位，这有助于区分相近的提示（“a player in white” vs. “a player in red”）。
 - **数据：** 一个人工 + 模型在环的数据引擎标注了超过 **400 万个独特概念**，包括困难负样本。新的 **SA-Co** 基准包含 **27 万个独特概念**，比此前的开放词汇基准多 50 倍以上。
 - **结果（官方仓库）：** LVIS 上掩码 AP 48.5、框 AP 53.6，COCO 上 AP 56.4，SA-Co/Gold 上掩码 cgF1 为 54.1，而人类为 72.8，即约为人类表现的 75–80%。
 - **SAM 3.1（2026年3月27日）：** *Object Multiplex* 将被跟踪的物体分组到固定容量的桶中联合处理，在单张 H100 上处理 128 个物体时，相比 2025年11月的版本提速约 7 倍。
@@ -85,6 +90,12 @@ graph LR
 
 另一条并行趋势是让多模态 LLM 直接输出坐标。**Rex-Omni**（IDEA Research，2025年10月）是一个 3B 的 MLLM，通过“下一个点预测（next point prediction）检测任意物体”，将检测、指点、关键点和 OCR 框都表述为下一 token 预测，先进行 SFT，再进行 GRPO。**Qwen3-VL** 可输出相对坐标的框和点，并支持 3D 定位。NVIDIA 的 **LocateAnything**（基于 Eagle；已被 ECCV 2026 接收）是一个通用视觉-语言定位模型。这些模型处理长且组合式的指代表达远优于基于 CLIP 嵌入的检测器，但速度更慢，并且在稠密、穷尽式的 LVIS 类评测上通常落后于专用检测器（可对比 SAM 3 表格中 Gemini 2.5 在 SA-Co 上的低分）。
 
+**从框到像素（2026 年末）。** 这类模型中最新的几个还能直接生成掩码，而无需调用 SAM：
+
+- **WeVisOne-VL** [Liang2026]（腾讯微信视觉团队，2026年10月；2B 和 4B，基于 Qwen3-VL）将每个坐标写成一个 token，因此一个框只需四个 token。`<OBJ>` token 会触发一个 9.6M 参数的像素解码器，它复用 VLM 自身的 ViT 特征来绘制掩码或柔和的 alpha 蒙版。当目标不存在时，模型回答 `None`，而许多早期的指代分割模型会在这种情况下出错。作者列出的局限包括：通用能力弱于基础模型、不支持思维链，以及仅支持单轮使用。
+- **Molmo 3**（Ai2，2026年12月；4B 和 8B）可将自由描述定位为点、掩码或 **3D 框**，并估计目标存在的可能性。它与 SAM 3 的对比体现了目前的分工：在使用简短名词短语的 SA-Co/Gold 上，SAM 3 以 92.2 对 84.0 mIoU 领先；在使用复杂描述的 PixMoPoints-Eval2 上，Molmo 3 8B 以 68.7 对 53.5 领先。
+- **GroundingPI** [Yu2026]（2026年9月，4B）针对机器人和驾驶场景调优点与框的定位。作者报告其在 34 个定位基准上平均为 73.7%，GPT-6 Astra 为 71.5%。
+
 ---
 
 ## 关键论文
@@ -100,6 +111,8 @@ graph LR
 | LLMDet | Fu et al. | 2025 | CVPR (highlight) | 利用 LLM 生成的区域与图像描述协同训练检测器 |
 | YOLOE | Wang, Liu, Chen, et al. | 2025 | ICCV | 支持文本、视觉或无提示的实时检测+分割 |
 | Rex-Omni | IDEA Research | 2025 | arXiv | 通过下一个点预测实现检测的 3B MLLM |
+| WeVisOne-VL | Liang, Pan, Li, et al. (Tencent) | 2026 | arXiv | 以单一 VLM 输出框、掩码和蒙版，并能拒绝不存在的目标 |
+| GroundingPI | Yu, Fan, Chen, et al. | 2026 | arXiv | 面向机器人的 4B 定位模型，在 34 个基准上评测 |
 | SAM 3 | Carion, Gustafson, Hu, et al. | 2025 | ICLR 2026 | 可提示概念分割；存在性头；SA-Co 基准 |
 
 ---
@@ -123,6 +136,16 @@ graph LR
 
 *数值为近似值；LVIS 稀有类 AP 是开放词汇检测的标准指标。较新的行取自官方仓库；各行的评测划分（minival vs. val）以及训练数据与 LVIS 的重叠情况各不相同。*
 
+**生成式（MLLM）检测器，IoU 0.5–0.95 的平均 F1（%）。** AP 需要经过校准的置信度分数，而这些模型并不输出此类分数，因此用 F1 进行比较。所有数值均来自 WeVisOne-VL 报告（COCO 和 LVIS 为零样本）：
+
+| 模型 | COCO | LVIS | Dense200 | VisDrone | 备注 |
+|-------|------|------|----------|----------|-------|
+| Grounding DINO-T | 56.6 | 38.8 | 33.1 | 38.5 | 专用检测器，供参考 |
+| Qwen3.5-9B | 49.5 | 43.7 | 18.0 | 31.3 | 通用 VLM |
+| Rex-Omni-3B | 52.9 | 46.9 | 58.3 | 35.8 | 下一个点预测 |
+| LocateAnything-3B | 54.7 | 50.7 | 58.7 | 39.9 | 并行框解码 |
+| WeVisOne-VL-4B | 57.1 | 55.3 | 71.3 | 44.7 | 结构化坐标 token + 强化学习 |
+
 ---
 
 ## 优缺点
@@ -134,7 +157,7 @@ graph LR
 | 图像级扩展（Detic） | 低成本获得超大词表 | 稀有类别定位较弱 |
 | 实时（YOLO-World） | 可部署于边缘/机器人 | 上限低于重量级定位模型 |
 | 概念分割（SAM 3） | 一个提示即可得到穷尽实例 + 掩码 + 视频跟踪 | 约 0.85B 参数；仅支持简短名词短语；领域外术语较弱 |
-| MLLM 检测器（Rex-Omni、Qwen3-VL） | 丰富的语言与推理能力；支持指代和指点 | 自回归解码慢；穷尽式召回较弱 |
+| MLLM 检测器（Rex-Omni、WeVisOne-VL、Molmo 3） | 丰富的语言与推理能力；支持指代、指点，如今还支持掩码 | 自回归解码慢；没有经过校准的置信度；在简短短语的穷尽式分割上落后于 SAM 3 |
 
 ---
 
@@ -143,9 +166,9 @@ graph LR
 - **定位与识别之间的差距。** 开放词汇识别的进展快于开放词汇*定位*；新类别的框仍不够精确。
 - **CLIP 的局限会传导。** CLIP 在空间和组合方面的弱点（参见[空间智能](../12_research_frontier_2024_2026/06_spatial_intelligence.md)）限制了检测器的性能。
 - **长尾与稀有类别。** LVIS 稀有类 AP 仍远低于常见类 AP。
-- **分割追平检测。** 开放词汇*分割*（OV-Seg、OpenSeeD）的成熟度长期落后于检测；SAM 3 在简短名词短语上基本弥合了这一差距，但长且组合式的描述仍需与 MLLM 配合使用（官方仓库展示了将 SAM 3 作为 MLLM 工具的用法）。
+- **分割追平检测。** 开放词汇*分割*（OV-Seg、OpenSeeD）的成熟度长期落后于检测；SAM 3 在简短名词短语上基本弥合了这一差距，但长且组合式的描述仍需与 MLLM 配合使用（官方仓库展示了将 SAM 3 作为 MLLM 工具的用法）。Molmo 3 和 WeVisOne-VL 如今可在单一模型中处理此类描述。
 - **概念级与人类的差距。** 在 SA-Co/Gold 上 SAM 3 的 cgF1 为 54.1，而人类为 72.8；其作者还报告了模型对领域外概念术语（如专业词汇）的泛化较弱。
-- **统一 MLLM 与检测器的优势。** 如何将 MLLM 检测器的语言理解能力与 DETR/YOLO 式检测器的速度和召回结合起来，仍未解决。
+- **统一 MLLM 与检测器的优势。** 如何将 MLLM 检测器的语言理解能力与 DETR/YOLO 式检测器的速度和召回结合起来，仍未解决。密集场景中的召回已大幅改善（见上文 Dense200），但速度和经过校准的分数尚未跟上。
 - **提示敏感性。** 性能随提示措辞而变化；稳健的提示方法尚未解决。
 - **重量级模型的实时化。** 将 GLIP/Grounding-DINO 的精度带入实时边缘预算仍是开放问题（与[机器人感知](../06_robotics_and_embodied_ai/08_perception_for_robotics.md)相关）。
 
@@ -163,3 +186,6 @@ graph LR
 - [YOLOE (arXiv:2503.07465)](https://arxiv.org/abs/2503.07465) — 实时“看见一切”
 - [DINO-X (arXiv:2411.14347)](https://arxiv.org/abs/2411.14347) — 统一的开放世界目标检测与理解
 - [Rex-Omni (arXiv:2510.12798)](https://arxiv.org/abs/2510.12798) — 通过下一个点预测检测任意物体
+- [WeVisOne-VL (arXiv:2610.31329)](https://arxiv.org/abs/2610.31329) — 从物体到像素的统一视觉感知
+- [GroundingPI (arXiv:2609.39601)](https://arxiv.org/abs/2609.39601) — 面向物理智能的定位基础模型
+- [Molmo 3（Ai2）](https://allenai.org/blog/molmo3) — 具备 2D 与 3D 定位能力的开放 VLM

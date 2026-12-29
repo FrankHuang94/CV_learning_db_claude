@@ -1,6 +1,6 @@
 # Robot Data & Teleoperation
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:**
 > - [Cross-Embodiment Learning](./04_cross_embodiment.md)
@@ -8,7 +8,14 @@
 > - [Simulation and Data](./05_simulation_and_data.md)
 > - [Pros, Cons & Roadmaps](./07_pros_cons_roadmaps.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Human video is now the bulk of robot pre-training.** NVIDIA's GR00T 2 trains on 402,730 h of egocentric human video, 10,184 h of UMI data and 23,500 h of teleoperation. Figure's Helix 2.5 is pre-trained on human video alone and lifts zero-shot success in 30 unseen homes from 9% to 56%.
+> - **Open data at 10⁵ hours:** NVIDIA released 100,000 h of its Human-1M dataset with 3D hand pose and timed action captions, under CC BY 4.0.
+> - **Learning from the fleet:** Figure's The Loop (400 robots doing real-world RL) and a 96-robot study give the data-flywheel question its first controlled experiments.
+> - **People in the scene:** HABIT (NeurIPS 2026 E&D runner-up) is a robot dataset recorded with humans present.
+> - Corrected: the *Data Scaling Laws* result is a power law in the number of environments and objects, measured with 15,000+ real rollouts. It is not a law in the demonstration count.
+
+> **October 2026 update:**
 > - Added the 2025–26 generation of large real-robot corpora: **AgiBot World Colosseo** (1,003,672 trajectories, 100 robots), the **Galaxea Open-World Dataset** (500+ h, single embodiment), and Generalist AI's proprietary **GEN-0** corpus (~270k h, +10k h/week).
 > - New subsection on **egocentric human video with 3D hand pose as "actions"**: EgoDex (829 h, ICLR 2026), NVIDIA EgoScale (~20.8k h, log-linear scaling), Physical Intelligence's *emergent* human-to-robot transfer in π0.5, Figure's Project Go-Big, and GR00T N1.7's human-video pre-training. The action-label gap is narrowing rather than closed.
 > - Added **DexUMI** (UMI-style exoskeleton for dexterous hands, CoRL 2025 Best Paper finalist) and the rise of industrial "data operations" as a business model.
@@ -25,7 +32,7 @@ Robot data exists on a spectrum of *embodiment fidelity* and *collection cost*. 
 
 This file surveys the teleoperation systems and datasets that constitute the modern robot-data ecosystem, the empirical scaling laws emerging from imitation learning, and the unresolved economic and technical tensions—chief among them the *action-label gap* between human video and robot control, and the question of whether robot data collection can ever become a self-reinforcing flywheel rather than a linear cost.
 
-By late 2025 and through 2026 the landscape shifted in two ways. First, **scale moved from academic consortia to industrial data operations**: AgiBot's 100-robot data factory produced a million-trajectory open corpus, and Generalist AI reported a ~270,000-hour proprietary corpus growing by more than 10,000 hours per week [GeneralistAI2025]. Second, **egocentric human video became an action-labeled data source** rather than a mere representation prior: head-mounted capture (Apple Vision Pro, custom rigs) records 3D hand and finger pose that can be treated as an "embodiment" with its own action space, and several 2025–26 results (EgoDex, EgoScale, Physical Intelligence's human-to-robot transfer, GR00T N1.7) show that such data measurably improves robot policies once the robot-side pre-training is large enough.
+By late 2025 and through 2026 the landscape shifted in two ways. First, **scale moved from academic consortia to industrial data operations**: AgiBot's 100-robot data factory produced a million-trajectory open corpus, and Generalist AI reported a ~270,000-hour proprietary corpus growing by more than 10,000 hours per week [GeneralistAI2025]. Second, **egocentric human video became an action-labeled data source** rather than a mere representation prior: head-mounted capture (Apple Vision Pro, custom rigs) records 3D hand and finger pose that can be treated as an "embodiment" with its own action space, and several 2025–26 results (EgoDex, EgoScale, Physical Intelligence's human-to-robot transfer, GR00T N1.7) show that such data measurably improves robot policies once the robot-side pre-training is large enough. By the end of 2026 the balance had tipped: human video outweighed robot data by more than ten to one in GR00T 2, and Figure and Generalist AI pre-train their base models with no robot data at all.
 
 ---
 
@@ -69,8 +76,9 @@ graph LR
 The economics of teleoperation changed when well-funded companies began running data collection as a dedicated production line:
 
 - **AgiBot data factory.** AgiBot World [AgiBot2025] was collected on **100 real robots** in **100+ one-to-one replicated real-life scenarios across 5 domains** (home, retail, industrial, restaurant, office), with a human-in-the-loop verification pipeline—an organizational template echoed by the government-backed humanoid data-collection "training grounds" that opened in several Chinese cities in 2025.
-- **Generalist AI.** GEN-0 [GeneralistAI2025] was pre-trained on ~270,000 hours of real-world manipulation data, with the company reporting >10,000 new hours per week (company-reported; not independently audited).
+- **Generalist AI.** GEN-0 [GeneralistAI2025] was pre-trained on ~270,000 hours of real-world manipulation data, with the company reporting >10,000 new hours per week. **GEN-1** (April 2026) used more than 500,000 hours, all recorded by people wearing low-cost capture devices. The company says the base model sees no robot data and needs about one hour of it per new task (company-reported; not independently audited).
 - **Figure Project Go-Big.** In September 2025 Figure announced a partnership with Brookfield (100,000+ residential units plus office and logistics assets) to collect large-scale egocentric human video in real homes for Helix pre-training [Figure2025GoBig].
+- **Figure Index.** In August 2026 Figure revealed **Index** [Figure2026Index], a phone app that pays people to film everyday work. At launch the company reported 16 million uploads from 108 countries and 44,000 weekly contributors, and by mid-September about 35 minutes of video arriving every second. These are raw uploads; Figure has not published how much survives its filtering, fraud checks and deduplication.
 - **Tesla.** Business Insider reported in mid-2025 that Tesla's Optimus team had shifted from motion-capture/VR teleoperation toward primarily **video-based** collection of workers performing tasks while wearing camera rigs, citing scalability; Tesla has not published details.
 
 The common thread is that the cost driver moves from *robot-hours* to *human-hours of instrumented activity*, which can be an order of magnitude cheaper and parallelized across many sites.
@@ -88,9 +96,12 @@ The common thread is that the cost driver moves from *robot-hours* to *human-hou
 | **RoboMIND** [Wu2024] | 107,000 | 4 | 479 tasks, 96 object classes; includes 5,000 annotated failures |
 | **AgiBot World Colosseo** [AgiBot2025] | 1,003,672 (Beta) | AgiBot G1 fleet (100 robots) | 217 tasks, 5 domains; dexterous hands + visuo-tactile; IROS 2025 Best Paper finalist |
 | **Galaxea Open-World** [Galaxea2025] | 500+ h | 1 (Galaxea mobile bimanual) | Single uniform embodiment across diverse real-world sites; released with G0 dual-system VLA |
-| **GEN-0 corpus** [GeneralistAI2025] | ~270,000 h (proprietary) | multiple (6/7-DoF arms, semi-humanoids) | Collected in 1,000s of real sites; >10k h/week (company-reported) |
+| **GEN-0 / GEN-1 corpus** [GeneralistAI2025] | ~270,000 h (Nov 2025) → 500,000+ h (Apr 2026), proprietary | human-worn capture devices; deployed on several arms and semi-humanoids | Collected in 1,000s of real sites; >10k h/week in 2025 (company-reported) |
 | **EgoDex** [Hoque2025] | 829 h human video | human hands (Apple Vision Pro) | 194 tabletop tasks; 3D pose of every hand joint; CC-BY-NC-ND |
 | **EgoScale** [EgoScale2026] | ~20,854 h human video | human hands | Action-labeled egocentric data; log-linear scaling in validation loss |
+| **Human-1M-100K** [NVIDIA2026H1M] | 100,000 h human video (3.4M episodes) | human hands (mono/stereo head cameras, some wrist cameras) | Open subset of a 1M-hour collection; 21 keypoints per hand, 6-DoF head pose, timed action captions; CC BY 4.0 |
+| **Egocentric-100K** [BuildAI2025] | 100,000+ h human video | human hands (monocular head camera) | 14,000+ factory workers; 256p; Apache 2.0 (Dec 2025); no 3D hand pose |
+| **HABIT** [Song2026] | 10,563 (164 h) | 1 (two Franka Research 3 arms) + a human partner | 60 tasks in three roles: collaborator, coworker, supervisor; NeurIPS 2026 E&D runner-up |
 
 **Open X-Embodiment (OXE)** [OXE2023] is the keystone aggregation effort: ~1M+ trajectories spanning 22 embodiments and 527 skills, pooled from 60 existing datasets across 34 labs. Its central empirical finding—that cross-embodiment co-training improves performance *even on the source embodiment*—is the foundation of the cross-embodiment paradigm (see [Cross-Embodiment Learning](./04_cross_embodiment.md)). **DROID** [Khazatsky2024] standardized the hardware stack (Franka Panda + dual ZED stereo + ZED Mini wrist camera + Oculus Quest teleop) so that 50 collectors across 13 institutions could contribute interoperable data—76,000 trajectories across 564 real-world scenes, the most scene-diverse manipulation dataset of its generation.
 
@@ -98,7 +109,9 @@ The common thread is that the cost driver moves from *robot-hours* to *human-hou
 
 The **Galaxea Open-World Dataset** [Galaxea2025] (arXiv:2509.00576, Sept 2025) takes the opposite trade-off to OXE: 500+ hours collected with **one uniform mobile bimanual embodiment** to avoid cross-embodiment normalization altogether, released with the **G0** dual-system VLA (later G0Plus, Jan 2026, pre-trained on 2k+ hours of real robot data). Together, AgiBot World and Galaxea mark a move from *heterogeneous aggregation* (OXE) toward *homogeneous, curated fleets*—mirroring the shift from web-scraped to curated corpora in vision-language pre-training.
 
-**DROID as an evaluation substrate.** DROID's standardized Franka setup has turned into a shared *evaluation* platform: Physical Intelligence released π0-FAST-DROID and π0.5-DROID checkpoints that perform simple tabletop tasks zero-shot in new DROID scenes, and **RoboArena** [Atreya2025] (CoRL 2025) runs crowd-sourced, double-blind pairwise comparisons of generalist policies on DROID robots at seven institutions, reporting that this distributed scheme ranks policies more accurately than centralized fixed-task evaluation (600+ pairwise real-robot episodes across seven policies in the initial study).
+**DROID as an evaluation substrate.** DROID's standardized Franka setup has turned into a shared *evaluation* platform: Physical Intelligence released π0-FAST-DROID and π0.5-DROID checkpoints that perform simple tabletop tasks zero-shot in new DROID scenes, and **RoboArena** [Atreya2025] (CoRL 2025) runs crowd-sourced, double-blind pairwise comparisons of generalist policies on DROID robots at seven institutions, reporting that this distributed scheme ranks policies more accurately than centralized fixed-task evaluation (600+ pairwise real-robot episodes across seven policies in the initial study). **RoboColosseum** [Nguyen2026] (arXiv:2611.02497, Nov 2026) widens the idea to four embodiments and 124 sites, with 5,699 blinded pairwise comparisons. No system completed open-world tasks reliably, and zero-adaptation rankings poorly predicted who is best after fine-tuning.
+
+**HABIT: data with people in it.** Almost every robot dataset is recorded with nobody else in the workspace. **HABIT** [Song2026] (arXiv:2606.31682; runner-up, NeurIPS 2026 Evaluations & Datasets track) records demonstrations in which the operator waits for cues from a human partner that the cameras can see. Policies trained on it learn to synchronize, yield and follow gestures, which robot-only data does not teach.
 
 ### Human Video as a Data Source
 
@@ -108,11 +121,14 @@ The **Galaxea Open-World Dataset** [Galaxea2025] (arXiv:2509.00576, Sept 2025) t
 
 The most consequential data development of the past year is that the action-label gap has been **narrowed by measuring the human hand rather than inferring robot actions**. Head-mounted capture with calibrated cameras and on-device SLAM yields per-frame 3D wrist and finger-joint poses, which can be expressed in the same **relative end-effector action space** as a robot's and co-trained as just another embodiment:
 
-- **EgoDex** [Hoque2025] (Apple; ICLR 2026): 829 hours of 1080p/30 Hz egocentric video recorded on Apple Vision Pro, with 3D pose of every hand joint and language annotations, spanning 194 tabletop tasks (from tying shoelaces to folding laundry). It is the largest openly available dexterous human-manipulation dataset of its kind, but is licensed CC-BY-NC-ND.
+- **EgoDex** [Hoque2025] (Apple; ICLR 2026): 829 hours of 1080p/30 Hz egocentric video recorded on Apple Vision Pro, with 3D pose of every hand joint and language annotations, spanning 194 tabletop tasks (from tying shoelaces to folding laundry). It was the largest open manipulation dataset with 3D hand pose until NVIDIA's Human-1M-100K (below), and is licensed CC-BY-NC-ND.
 - **EgoScale** [EgoScale2026] (NVIDIA, UC Berkeley, UMD; arXiv:2602.16710, Feb 2026): trains a VLA on **~20,854 hours** of action-labeled egocentric video (>20× prior efforts) and reports a **log-linear scaling law between human-data scale and validation loss**, with the loss strongly correlated with downstream real-robot success. A small aligned "bridge" stage (≈50 h human + 4 h robot data) precedes post-training, and the resulting policy improves average success by **54%** over a no-pretraining baseline on a 22-DoF robot hand, transferring also to lower-DoF hands.
 - **Emergent human-to-robot transfer** [PI2025H2R] (Physical Intelligence & Georgia Tech; arXiv:2512.22414, Dec 2025): treating human egocentric video as another embodiment (3D hand positions as actions) and co-fine-tuning π0.5 on it roughly **doubled performance** on four generalization scenarios that appeared only in the human data. Crucially, the transfer **strengthens with the amount and diversity of robot pre-training data**, and representation analysis shows human and robot images aligning inside the model as pre-training scales—i.e. human-video usability is itself an emergent property of scale.
 - **GR00T N1.7** (NVIDIA, 2026): the open 3B humanoid VLA pre-trains on ~20K hours of EgoScale human video alongside robot demonstrations, using a relative end-effector action space shared across human and robot data—the first major open release to make human video a first-class pre-training source.
 - **Figure Project Go-Big** [Figure2025GoBig] (Sept 2025): Figure reports that Helix, trained *exclusively* on egocentric human video, can perform language-conditioned navigation ("go to the fridge") in cluttered homes—a company claim without independent evaluation.
+- **Helix 2.5 on Index** [Figure2026Helix25] (17 Sept 2026): Figure pre-trained Helix 2.5 from random initialization on Index video alone, then fine-tuned one base model for tidying, towel folding and bed making. In blind trials across **30 unseen homes**, with all else held fixed, pre-training raised full-task success from **9% to 56%**. Loss also fell smoothly over an 8× data range. The comparison is well controlled but self-reported, and 56% is far from deployable.
+- **GR00T 2 and Human-1M** [NVIDIA2026GR00T2] (9 Nov 2026): NVIDIA's world-action model pre-trains on **402,730 h of egocentric human video** (51,500+ collectors), **10,184 h** of handheld UMI demonstrations and **23,500 h** of teleoperation. With robot data held fixed, going from no human video to all of it raised real-robot success on 72 new tasks from **18% to 41%**, with no plateau. NVIDIA released **Human-1M-100K**, a 100,000 h subset, on Hugging Face under CC BY 4.0. As of 29 December 2026 the GR00T 2 weights themselves were not yet public.
+- **Labelling tools.** **EgoHand** (NVIDIA; arXiv:2610.30293, Oct 2026) openly provides 3D hand reconstruction from monocular egocentric video, so ordinary head-camera footage can be labelled without a Vision Pro.
 
 ```mermaid
 graph LR
@@ -126,26 +142,28 @@ graph LR
     style PT fill:#2d6a4f,color:#fff
 ```
 
-The residual gaps are now narrower but real: human hands have more DoF and different contact mechanics than robot grippers or hands, egocentric video lacks force/torque, and head motion confounds camera-to-hand geometry. Results so far (EgoScale, π0.5 transfer) still require at least some robot data to anchor the mapping.
+The residual gaps are now narrower but real: human hands have more DoF and different contact mechanics than robot grippers or hands, egocentric video lacks force/torque, and head motion confounds camera-to-hand geometry. Most results so far (EgoScale, π0.5 transfer, GR00T 2) still use some robot data to anchor the mapping. Helix 2.5 and GEN-1 move that data entirely into fine-tuning.
 
 ---
 
 ## Data Scaling Laws for Robots
 
-The most consequential empirical result of this subfield is that imitation learning appears to obey **scaling laws** analogous to those in language. *Data Scaling Laws in Imitation Learning for Robotic Manipulation* [Lin2024] (ICLR 2025; CoRL 2024 X-Embodiment Workshop Best Paper) reports a **log-linear relationship between the number of demonstrations and the logit of success rate**, holding across multiple tasks and architectures:
+The most consequential empirical result of this subfield is that imitation learning appears to obey **scaling laws** analogous to those in language. *Data Scaling Laws in Imitation Learning for Robotic Manipulation* [Lin2024] (ICLR 2025; CoRL 2024 X-Embodiment Workshop Best Paper) collected over 40,000 demonstrations and ran more than 15,000 real-robot rollouts. It reports a rough **power law between generalization and the number of training environments and objects**:
 
 ```
-logit(success) ≈ a · log(N_demos) + b
-  where logit(p) = log(p / (1 - p))
+1 − S ≈ β · N^(−α),  α > 0
+  S = normalized score on unseen environments/objects
+  N = number of training environments, objects, or environment-object pairs
 ```
 
-With sufficient data diversity (across objects and environments), single-task policies were observed to **zero-shot generalize to any object within a category in any environment**. The principal caveat: the strongest results were obtained in controlled/simulated settings, and real-world replication at scale remains ongoing. A complementary meta-analysis, *Neural Scaling Laws for Embodied AI* [Sartor2024], surveys 327 papers and finds power-law coefficients for robot foundation models closely matching those of CV/NLP models—evidence that the "bitter lesson" may extend to robotics, a debate developed in [Pros, Cons & Roadmaps](./07_pros_cons_roadmaps.md).
+Crucially, the law does *not* hold for the raw number of demonstrations: with environments and objects fixed, extra demonstrations soon stop helping. **Diversity beats volume.** With enough diversity, two single-task policies reached about 90% success in new environments with unseen objects, from one afternoon of collection by four people. The principal caveat is scope: single-task policies on a parallel gripper. A complementary meta-analysis, *Neural Scaling Laws in Robotics* [Sartor2024], covers 327 papers and also finds power laws, with robot performance improving *faster* with resources than language tasks do—evidence that the "bitter lesson" may extend to robotics, a debate developed in [Pros, Cons & Roadmaps](./07_pros_cons_roadmaps.md).
 
 **Industrial-scale evidence (2025–2026).** Three results moved the scaling question from controlled settings toward real-world pre-training:
 
 - **GEN-0** [GeneralistAI2025] (Nov 2025) reports a **power law between pre-training data volume and downstream post-training error** on real-robot tasks, which the company combines with model-size scaling to plan data/compute allocation. It also reports an apparent **capacity threshold around 7B parameters**: smaller models "ossify" (stop absorbing new data under heavy pre-training), while larger models keep improving—and that data *quality and mixture* mattered more than raw hours. These are company-reported results without peer review.
 - **EgoScale** [EgoScale2026] finds the analogous **log-linear law for human egocentric data** (validation loss vs. hours), with validation loss predictive of real-robot success.
 - **TRI's Large Behavior Model study** [TRI2025] (arXiv:2507.05331) ran a statistically careful, blind evaluation of multitask diffusion-transformer policies (with a 49-task simulation suite, `lbm_eval`) and found that fine-tuned LBMs improve steadily with pre-training data and need substantially less task-specific data than single-task baselines—while emphasizing that real-robot comparisons are only meaningful with blind, statistically powered evaluation.
+- **Human-to-robot transfer** (Helix 2.5 and GR00T 2, late 2026; see above) extends the curves to whole-body robots and to real-robot success. Neither study reports saturation, up to roughly 400,000 hours for GR00T 2.
 
 ```
 GEN-0 (reported):   L_downstream(D) ≈ c · D^(-α),  α > 0   (D = pre-training hours)
@@ -153,6 +171,13 @@ EgoScale:           L_val(H) ≈ a − b · log(H)               (H = human-vide
 ```
 
 The emerging picture is that **diversity-weighted hours**, not trajectory counts, are the right unit, and that model capacity must grow with data for the scaling to hold.
+
+### Learning from the Fleet (2026)
+
+- **The Loop** [Figure2026Loop] (Figure, 22 Dec 2026) is a facility where **400 robots** wash dishes and load dishwashers around the clock. Every five minutes they pool their successes and failures, the models are fine-tuned, and updated policies go back over the air. Splitting the fleet into groups allows controlled comparisons of algorithms and rewards. Figure has published no success rates yet.
+- **Collective Experience Learning** [Yu2026CEL] (arXiv:2610.25736, Oct 2026) reports numbers for the same idea with **96 robots**. Operators give only a pass/fail label and a reset; failures are used to retrieve matching segments from successful runs for training. Five tasks reach 93–99% success on robots that contributed no data.
+
+This is the first solid evidence for a robot data flywheel, with one large caveat: both studies use fixed, repeated tasks in one building.
 
 ---
 
@@ -166,7 +191,7 @@ The emerging picture is that **diversity-weighted hours**, not trajectory counts
 | DROID | Khazatsky, Pertsch, Nair, et al. | 2024 | RSS | 76k-trajectory, 564-scene standardized dataset |
 | Open X-Embodiment | OXE Collaboration | 2023 | arXiv→ICRA 2024 | 1M+ traj, 22 embodiments; cross-embodiment transfer |
 | BridgeData V2 | Walke, Black, Lee, Kim, et al. | 2023 | CoRL | 60k traj, language/goal-image conditioned at scale |
-| Data Scaling Laws in Imitation Learning | Lin, Hu, Sheng, Wen, You, Gao | 2024 | ICLR 2025 | Log-linear demo-count → success-logit scaling law |
+| Data Scaling Laws in Imitation Learning | Lin, Hu, Sheng, Wen, You, Gao | 2024 | ICLR 2025 | Power law in environment/object diversity, not demo count; 40k demos, 15k real rollouts |
 | AgiBot World Colosseo | AgiBot World Contributors | 2025 | IROS 2025 (BP finalist) / T-RO 2026 | 1M+ trajectories from a 100-robot fleet; GO-1 latent-action policy, +30% vs OXE pre-training |
 | Galaxea Open-World Dataset & G0 | Galaxea Team | 2025 | arXiv:2509.00576 | 500+ h single-embodiment open-world data; dual-system G0 VLA |
 | DexUMI | Xu, Zhang, Hou, Xu, Fan, Veloso, Song | 2025 | CoRL (BP finalist) | Exoskeleton + robot-hand inpainting: human hand as dexterous UMI |
@@ -175,6 +200,9 @@ The emerging picture is that **diversity-weighted hours**, not trajectory counts
 | Emergence of Human to Robot Transfer in VLAs | Physical Intelligence & Georgia Tech | 2025 | arXiv:2512.22414 | Human video as embodiment; ~2× on human-only scenarios; transfer emerges with scale |
 | EgoScale | NVIDIA, UC Berkeley, UMD | 2026 | arXiv:2602.16710 | ~20.8k h action-labeled human video; log-linear scaling; +54% on 22-DoF hand |
 | GEN-0 | Generalist AI | 2025 | Technical blog | 270k h real-world pre-training; data power law; 7B ossification threshold |
+| HABIT: Human-Aware Behavior and Interaction Training Dataset for Robot Manipulation | Song, Jeong, Jeon, Kim, Son, Lee | 2026 | NeurIPS 2026 E&D (oral, runner-up) | 10k+ episodes with humans present; collaborator, coworker and supervisor roles |
+| GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation | NVIDIA | 2026 | NVIDIA whitepaper | 402,730 h human video + UMI + teleop; human video more than doubles success on new tasks |
+| Learning from Fleet Experience: Collective Experience Learning Across 96 Robots | Yu et al. | 2026 | arXiv:2610.25736 | Fleet self-improvement from pass/fail labels; 93–99% on five tasks |
 
 ---
 
@@ -184,12 +212,15 @@ The emerging picture is that **diversity-weighted hours**, not trajectory counts
 |--------|-----------------|--------|-------|-------|
 | Mobile ALOHA co-training | Mobile tasks | Success uplift | up to +90% | Only 50 demos/task with static co-training [Fu2024] |
 | Ego4D-pretrained encoder | Manipulation transfer | Success rate | +20–40% vs ImageNet | Reported across manipulation benchmarks |
-| Data scaling | Multi-task IL | logit(success) | log-linear in N_demos | Mostly sim/controlled; real-world ongoing [Lin2024] |
+| Data scaling | Single-task IL, real robot | 1 − normalized score | power law in environments/objects; plateaus in demos | 15,000+ real rollouts [Lin2024] |
 | DROID scale | Real-world | Scenes / trajectories | 564 / 76,000 | 13 institutions, 52 buildings [Khazatsky2024] |
 | AgiBot World pre-training | GO-1 downstream tasks | Avg. performance vs OXE pre-training | ~+30% | Same policy, different pre-training corpus [AgiBot2025] |
 | EgoScale human-video pre-training | 22-DoF dexterous hand | Avg. success vs no pre-training | +54% | ~20.8k h human video; also transfers to lower-DoF hands [EgoScale2026] |
 | π0.5 + human video co-fine-tuning | 4 human-only generalization scenarios | Task performance | ~2× | Gain grows with robot pre-training scale [PI2025H2R] |
-| GEN-0 corpus | Real-world pre-training | Hours / growth rate | ~270k h / >10k h per week | Company-reported [GeneralistAI2025] |
+| GEN-0 corpus | Real-world pre-training | Hours / growth rate | ~270k h / >10k h per week | Company-reported; GEN-1 used 500k+ h [GeneralistAI2025] |
+| Helix 2.5, Index pre-training | 3 whole-body tasks, 30 unseen homes | Full-task success, with vs without pre-training | 56% vs 9% | Blind trials; company-reported [Figure2026Helix25] |
+| GR00T 2, human-video ablation | 72 new tasks, two-handed robot | Real-robot success, 100% vs 0% of human video | 41% vs 18% | Same robot data; company-reported [NVIDIA2026GR00T2] |
+| Collective Experience Learning | Phone packaging, 96 robots | Success before → after | 79.2% → 98.3% | Pass/fail labels only [Yu2026CEL] |
 | RoboArena | DROID platform, 7 institutions | Policy-ranking accuracy | > centralized eval | 600+ pairwise episodes, 7 policies [Atreya2025] |
 
 ---
@@ -203,8 +234,9 @@ The emerging picture is that **diversity-weighted hours**, not trajectory counts
 | Human video (Ego4D/EPIC) | Internet-scale, free, rich physical priors | No action labels (action-label gap); domain/viewpoint shift |
 | Aggregation (OXE) | Cross-embodiment transfer; reusable corpus | Heterogeneous action/observation spaces require normalization |
 | Curated single-vendor fleets (AgiBot World, Galaxea) | Homogeneous, quality-controlled, 1M-trajectory scale | Vendor-specific embodiment; non-commercial licences; costly to replicate |
-| Egocentric video + 3D hand pose (EgoDex, EgoScale) | Cheap per hour, very diverse, now action-labeled; log-linear scaling | Human–robot hand gap; no force; still needs a robot "anchor" set |
-| Industrial data operations (GEN-0, Go-Big) | 10⁵-hour scale; continuous growth | Proprietary, unaudited; privacy and consent issues in homes |
+| Egocentric video + 3D hand pose (EgoDex, EgoScale, Human-1M) | Cheap per hour, very diverse, now action-labeled; log-linear scaling | Human–robot hand gap; no force; still needs a robot "anchor" set |
+| Industrial data operations (GEN-0/1, Go-Big, Index) | 10⁵-hour scale and beyond; continuous growth | Proprietary, unaudited; privacy and consent issues in homes |
+| Fleet self-improvement (The Loop, CEL) | Pushes narrow tasks towards 99%; needs only outcome labels | Needs tens to hundreds of robots; unproven outside fixed tasks |
 
 ---
 
@@ -212,15 +244,15 @@ The emerging picture is that **diversity-weighted hours**, not trajectory counts
 
 - **The action-label gap.** No general method yet reliably converts passive human video into robot-executable action supervision; latent action models and inverse-dynamics approaches are promising but domain-specific. Measured 3D hand pose (EgoDex, EgoScale) narrows the gap for hand-centric manipulation, but not for third-person Internet video, which still lacks reliable 3D action recovery.
 - **Data normalization across embodiments.** OXE pools 22 embodiments with incompatible action spaces; principled, lossless normalization (beyond per-dataset rescaling) remains unsolved—see [Cross-Embodiment Learning](./04_cross_embodiment.md).
-- **Real-world validation of scaling laws.** The log-linear scaling of [Lin2024] is strongest in controlled settings; whether it holds for contact-rich, long-horizon real tasks is unverified.
+- **Scope of the scaling laws.** [Lin2024] covers single-task gripper policies; GR00T 2 and Helix 2.5 extend the trend to dexterous and whole-body robots, but with company-reported data. How far the curves carry for contact-rich, long-horizon tasks, and where they saturate, is unknown.
 - **Quality vs. quantity.** It is unclear how demonstration *quality*, diversity, and curation trade against raw count—the robotics analogue of the DataComp/MetaCLIP debate in vision.
-- **The data flywheel question.** Whether deployed-robot data can become self-reinforcing (Tesla-FSD-style) or remains a linear human-labor cost is the central economic uncertainty of the field.
+- **The data flywheel question.** Whether deployed-robot data can become self-reinforcing (Tesla-FSD-style) or remains a linear human-labor cost is the central economic uncertainty of the field. Fleet learning now works for fixed tasks under one roof (CEL, The Loop); it is untested across diverse customer sites, where failures become rare and scattered.
 - **Failure data and recovery.** Most datasets contain only successes; RoboMIND's 5,000 annotated failures hint that failure/recovery data may be disproportionately valuable but is rarely collected.
 - **Tactile and force data.** Vision-heavy datasets under-represent contact dynamics; scalable collection of aligned force/tactile streams (see [Perception for Robotics](./08_perception_for_robotics.md)) is immature.
 - **How much robot data is enough to anchor human video?** EgoScale and the π0.5 transfer study both need a robot "bridge" set, and transfer quality grows with robot pre-training; the minimal ratio of robot to human hours, and whether it shrinks with scale, is unknown.
 - **Human–robot hand correspondence.** Retargeting 20+-DoF human hand pose onto grippers or differently-proportioned robot hands loses information; DexUMI-style hardware co-design and learned retargeting are partial answers.
-- **Openness, licensing and auditability.** The largest corpora (GEN-0, Go-Big, Tesla) are proprietary and their scaling claims unaudited, while major open sets (AgiBot World, EgoDex) carry non-commercial licences—limiting reproducible science and commercial reuse alike.
-- **Privacy and consent for in-home capture.** Egocentric and in-home collection at the 10⁵-hour scale raises unresolved consent, anonymization and data-governance questions.
+- **Openness, licensing and auditability.** The largest corpora (GEN-1, Index, Tesla) are proprietary and their scaling claims unaudited, while several major open sets (AgiBot World, EgoDex) carry non-commercial licences. Permissive releases at the 100,000 h scale now exist: Egocentric-100K (Apache 2.0, raw factory video) and NVIDIA's Human-1M-100K (CC BY 4.0, with hand pose and action captions), which allow both reproducible science and commercial reuse.
+- **Privacy and consent for in-home capture.** Egocentric and in-home collection at the 10⁵-hour scale raises unresolved consent, anonymization and data-governance questions. Paid crowdsourcing (Index) adds bystander consent and contributor rights.
 - **Evaluation at scale.** RoboArena-style distributed evaluation improves ranking fidelity, but standardized, reproducible real-world benchmarks for generalist policies remain scarce.
 
 ---
@@ -243,3 +275,9 @@ The emerging picture is that **diversity-weighted hours**, not trajectory counts
 - [Figure Project Go-Big](https://www.figure.ai/news/project-go-big) — internet-scale humanoid pre-training from human video
 - [RoboArena (arXiv:2506.18123)](https://arxiv.org/abs/2506.18123) — distributed real-world evaluation of generalist policies
 - [TRI Large Behavior Models (arXiv:2507.05331)](https://arxiv.org/abs/2507.05331) — careful examination of multitask LBMs
+- [Human-1M-100K (Hugging Face)](https://huggingface.co/datasets/nvidia/PhysicalAI-Human-1M-100K) — 100,000 h of open egocentric video with hand pose
+- [GR00T 2 (NVIDIA GEAR)](https://research.nvidia.com/labs/gear/gr00t-2/) — project page and whitepaper
+- [Figure: Introducing Index](https://www.figure.ai/news/introducing-index), [Helix 2.5](https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization) and [The Loop](https://www.figure.ai/news/introducing-the-loop-real-world-reinforcement-learning-at-fleet-scale) — crowdsourced human data, zero-shot homes, fleet RL
+- [HABIT (arXiv:2606.31682)](https://arxiv.org/abs/2606.31682) — robot demonstrations with humans present
+- [Collective Experience Learning (arXiv:2610.25736)](https://arxiv.org/abs/2610.25736) — 96-robot fleet learning
+- [GEN-1 (Generalist AI blog)](https://generalistai.com/blog/gen-1) — 500k-hour pre-training without robot data

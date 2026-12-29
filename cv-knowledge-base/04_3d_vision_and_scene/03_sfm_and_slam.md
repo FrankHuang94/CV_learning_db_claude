@@ -1,10 +1,16 @@
 # Structure from Motion and SLAM
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [3D Reconstruction (Core Tasks)](../02_core_tasks/09_3d_reconstruction.md) · [Gaussian Splatting](./02_gaussian_splatting.md) · [3D Representations](./00_3d_representations.md) · [4D and Dynamic Scenes](../12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **VGGT-Ω** is now described in detail: register attention, ~30% of VGGT's training memory, 15× more supervised data. Training code and a **retrained checkpoint** came out in September 2026 after its authors flagged a possible benchmark-contamination risk; use that checkpoint for comparisons.
+> - **Delta3R** (Tencent and CASIA, arXiv 2612.31363, Dec 2026): streaming reconstruction with a fixed-size recurrent state.
+> - Depth from posed images: World Labs' **Atlas-3D** overtakes specialist reconstructors when camera poses are given.
+> - COLMAP 4.2.1 (29 Sep 2026) fixes a global-mapper regression in 4.2.0. D4RT's authors and arXiv ID are filled in.
+
+> **October 2026 update:**
 > - New section on **feed-forward multi-view reconstruction**: VGGT (CVPR 2025 Best Paper) and its successors, namely π³ (ICLR 2026), MapAnything (3DV 2026), Depth Anything 3 (ICLR 2026), WorldMirror (ICML 2026) and VGGT-Ω (CVPR 2026 Oral). Also covers streaming/memory models (CUT3R, MUSt3R, StreamVGGT).
 > - **Dynamic scenes**: the CVPR 2026 Best Paper D4RT (Google DeepMind/UCL/Oxford) jointly infers depth, correspondence and cameras from dynamic video.
 > - New section on **foundation-model SLAM**: MASt3R-SLAM (CVPR 2025, real-time dense, calibration-free) and VGGT-SLAM (NeurIPS 2025, SL(4) submap alignment).
@@ -64,7 +70,7 @@ COLMAP's incremental approach registers cameras one by one, triangulating new po
 
 ### Global SfM: GLOMAP and COLMAP 4 [Pan2024, ECCV 2024]
 
-Linfei Pan, Dániel Baráth, Marc Pollefeys and Johannes L. Schönberger revisited **global SfM** in *"Global Structure-from-Motion Revisited"* (ECCV 2024). GLOMAP estimates all camera rotations and positions simultaneously from the view graph. Its key change is a **global positioning** step that jointly optimizes camera centres and 3D points, replacing the fragile translation-averaging stage of earlier global pipelines; global BA follows. GLOMAP is reported to be 1–2 orders of magnitude faster than incremental COLMAP at on-par or better accuracy. In 2026 the standalone repository was archived after being fully merged into **COLMAP 4.0**. COLMAP 4.0 exposes incremental, hierarchical and **global** mappers and adds ALIKED features and LightGlue matching for SIFT/ALIKED. Later releases add a GPU-accelerated bundle-adjustment backend ("Caspar", 4.1), spherical camera models for 360° imagery, and LoMa learned features via ONNX (4.2).
+Linfei Pan, Dániel Baráth, Marc Pollefeys and Johannes L. Schönberger revisited **global SfM** in *"Global Structure-from-Motion Revisited"* (ECCV 2024). GLOMAP estimates all camera rotations and positions simultaneously from the view graph. Its key change is a **global positioning** step that jointly optimizes camera centres and 3D points, replacing the fragile translation-averaging stage of earlier global pipelines; global BA follows. GLOMAP is reported to be 1–2 orders of magnitude faster than incremental COLMAP at on-par or better accuracy. In 2026 the standalone repository was archived after being fully merged into **COLMAP 4.0**. COLMAP 4.0 exposes incremental, hierarchical and **global** mappers and adds ALIKED features and LightGlue matching for SIFT/ALIKED. Later releases add a GPU-accelerated bundle-adjustment backend ("Caspar", 4.1), spherical camera models for 360° imagery, and LoMa learned features via ONNX plus AMD (ROCm/HIP) support for dense stereo (4.2). Users of the global mapper should take 4.2.1 (29 September 2026), which restores bundle-adjustment behaviour that regressed in 4.2.0.
 
 ### COLMAP MVS
 
@@ -234,19 +240,30 @@ The authors found that the redundant targets (depth + camera vs. pointmap) are c
 
 - **π³** [Wang2025b, ICLR 2026] (Shanghai AI Lab, ZJU, SII) argues that VGGT's dependence on a fixed reference frame is an inductive bias that hurts robustness. It uses a **fully permutation-equivariant** architecture with no designated reference view and predicts affine-invariant camera poses plus scale-invariant local pointmaps. The authors report state-of-the-art results on pose, video depth and pointmap benchmarks. Pi3X (Dec 2025) adds conditional inputs and approximate metric scale.
 - **MapAnything** [Keetha2026, 3DV 2026] (Meta Reality Labs + CMU) is a "universal" metric reconstructor. It accepts images plus *any* subset of intrinsics, poses and depth, and outputs factorized depth, local ray maps, poses and a global **metric scale factor**. One model covers 12+ tasks (uncalibrated SfM, calibrated MVS, depth completion, localization). Code is Apache-2.0, with both CC-BY-NC and Apache-licensed weights.
-- **Depth Anything 3** [Lin2026, ICLR 2026] (ByteDance Seed) shows that a *plain* DINO-style ViT with a single **depth-ray** target suffices for any-view geometry, trained with teacher–student distillation on public academic data only. The authors report average gains over VGGT of 35.7% in pose accuracy and 23.6% in geometric accuracy on their new visual-geometry benchmark. DA3 also supports feed-forward 3DGS and long-video DA3-Streaming in <12 GB of GPU memory.
-- **WorldMirror** [WorldMirror2025, ICML 2026] (Tencent Hunyuan) adds *any-prior prompting*: optional poses, intrinsics and depth are encoded as tokens. It outputs pointmaps, depth, cameras, surface normals and 3D Gaussians in one pass.
-- **VGGT-Ω** [Wang2026, CVPR 2026 Oral] (Oxford VGG + Meta) is the direct successor of VGGT, released in May 2026 with 1B-parameter checkpoints, including a text-aligned variant. The official repo reports peak memory of ~6 GB for 1 frame to ~43 GB for 500 frames (A100, 624×416).
+- **Depth Anything 3** [Lin2026, ICLR 2026] (ByteDance Seed) shows that a *plain* DINO-style ViT with a single **depth-ray** target suffices for any-view geometry, trained with teacher–student distillation on public academic data only. On their new visual-geometry benchmark the authors report large average gains over VGGT: 44.3% in pose accuracy and 25.1% in geometric accuracy in the arXiv abstract, 35.7% and 23.6% on the project page. DA3 also supports feed-forward 3DGS and long-video DA3-Streaming in <12 GB of GPU memory.
+- **WorldMirror** [WorldMirror2025, ICML 2026] (Tencent Hunyuan) adds *any-prior prompting*: optional poses, intrinsics and depth are encoded as tokens. It outputs pointmaps, depth, cameras, surface normals and 3D Gaussians in one pass. **WorldMirror 2.0** (open weights, April 2026) is the reconstruction module of Tencent's HY-World 2.0 [HYWorld2026].
+- **VGGT-Ω** [Wang2026, CVPR 2026 Oral] (Oxford VGG + Meta) is the direct successor of VGGT, released in May 2026 with 1B-parameter checkpoints, including a text-aligned variant. See the next subsection.
+
+### VGGT-Ω in Detail [Wang2026, CVPR 2026 Oral]
+
+VGGT-Ω (arXiv 2605.15195) argues that feed-forward reconstruction scales predictably with model and data size, provided training is cheap enough. Two changes make it cheap. **Register attention** routes information between frames through a few register tokens, partly replacing full global attention. A **single dense head** replaces VGGT's several DPT heads; the outputs are camera parameters and depth, and pointmaps follow by unprojection. Training then needs about 30% of VGGT's GPU memory, which made room for 15× more supervised data and for self-supervised learning on unlabelled video. The authors report a 77% improvement over the previous best camera estimation on Sintel. Inference memory runs from ~6 GB for 1 frame to ~43 GB for 500 frames (A100, 624×416).
+
+**Which checkpoint to cite.** In 2026 the authors noticed a possible contamination of the training data with evaluation scenes, whose effect on the original checkpoint they could not establish. They retrained on re-checked data and released the code and new weights in September. Scores are broadly the same, and comparisons should now use the retrained 416-pixel checkpoint. For in-the-wild video the authors still recommend the original.
 
 ### Streaming and Memory-Based Variants
 
 - **CUT3R** [Wang2025c, CVPR 2025] (Q. Wang, Zhang, Holynski, Efros, Kanazawa) is a recurrent model with a **persistent state** that is updated per frame and read out as metric pointmaps in a shared frame. It handles video or unordered photos, static or dynamic scenes, and can query unobserved virtual views.
 - **MUSt3R** [Cabon2025, CVPR 2025] (NAVER LABS) is a symmetric multi-view extension of DUSt3R with a multi-layer memory for online pose and structure prediction.
 - **StreamVGGT** [StreamVGGT2025, ICLR 2026] is a causal-attention VGGT with cached memory tokens for incremental, frame-by-frame 4D reconstruction.
+- **Delta3R** [Liu2026] (CASIA, Tencent and others; arXiv 2612.31363, December 2026) addresses the weak point of this family: cached tokens grow with the video, while recurrent states drift. Its Frame-wise Delta Attention updates a *fixed-size* state once per frame with content-dependent write strength, and a sliding attention window keeps local correspondences. On an extended SpatialBench Dense benchmark (119 scenes) the authors report gains of 2.6 points in pose AUC@30, 9.7 in depth accuracy and 4.6 in point-cloud F-score over the best competing result for each metric. Weights had not been released as of late December 2026.
 
 ### Dynamic Scenes: D4RT (CVPR 2026 Best Paper)
 
-**"Efficiently Reconstructing Dynamic Scenes One D4RT at a Time"** (Google DeepMind, University College London, University of Oxford, including Andrew Zisserman) won the **CVPR 2026 Best Paper Award**, selected from ~16k submissions. A single transformer jointly infers depth, spatio-temporal correspondence and camera parameters from a single video of a dynamic scene. This unifies tasks that dynamic SfM systems such as MegaSaM (a CVPR 2025 Best Paper honorable mention) handled with optimization pipelines. As of the award, secondary sources reported that code and weights had not been publicly released.
+**"Efficiently Reconstructing Dynamic Scenes One D4RT at a Time"** (Google DeepMind, University College London, University of Oxford, including Andrew Zisserman) won the **CVPR 2026 Best Paper Award**, selected from 16,092 submissions (4,089 accepted). A single transformer jointly infers depth, spatio-temporal correspondence and camera parameters from a single video of a dynamic scene. Its decoder answers point queries: given a pixel and a source time, it returns that point's 3D position at any target time and in any camera frame, so nothing dense has to be decoded unless it is needed. This unifies tasks that dynamic SfM systems such as MegaSaM (a CVPR 2025 Best Paper honorable mention) handled with optimization pipelines. As of December 2026 the project page links to the paper but to no code or weights.
+
+### Generative Models as Reconstructors: Atlas-3D
+
+World Labs' **Atlas** [AtlasTeam2026] (arXiv 2612.12474, December 2026) comes from the opposite direction: a generative view-synthesis model, later fine-tuned on depth as **Atlas-3D**. With ground-truth poses it reports the lowest average depth error over seven benchmarks (AbsRel 0.0255, next best 0.0291). It does not estimate poses itself; with poses from VGGT-Ω its lead shrinks to within noise. See [01_nerf_and_variants.md](./01_nerf_and_variants.md).
 
 ---
 
@@ -301,7 +318,10 @@ This allows long videos that are infeasible for VGGT alone due to GPU memory.
 | π³: Permutation-Equivariant Visual Geometry Learning | Wang, Zhou et al. | 2026 | ICLR | Reference-free, permutation-equivariant multi-view geometry |
 | Depth Anything 3: Recovering the Visual Space from Any Views | Lin et al. (ByteDance Seed) | 2026 | ICLR | Plain ViT + depth-ray target; any-view depth, pose and 3DGS |
 | MapAnything: Universal Feed-Forward Metric 3D Reconstruction | Keetha et al. (Meta, CMU) | 2026 | 3DV | Optional multimodal inputs; factorized metric outputs; 12+ tasks |
-| Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Google DeepMind, UCL, Oxford | 2026 | CVPR (Best Paper) | Single transformer for depth, correspondence and cameras in dynamic video |
+| Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing, Koppula, Rocco, Momeni, Xie et al. (Google DeepMind, UCL, Oxford) | 2026 | CVPR (Best Paper) | Single transformer for depth, correspondence and cameras in dynamic video |
+| VGGT-Ω | Wang, Chen, Zhang, Karaev, Schönberger, Labatut et al. | 2026 | CVPR (Oral) | Register attention and a single dense head; ~30% of VGGT's training memory, 15× more supervised data |
+| WorldMirror: Universal 3D World Reconstruction with Any-Prior Prompting | Liu, Min, Wang, Wu, Wang, Yuan et al. (Tencent) | 2026 | ICML | Optional pose, intrinsics and depth priors; points, depth, normals, cameras and splats in one pass |
+| Delta3R: Delta Memory for Streaming 3D Reconstruction | Liu, Wang, Guo, Wang, Cao, Wu et al. | 2026 | arXiv 2612.31363 | Fixed-size recurrent state updated once per frame, plus sliding-window attention |
 
 ---
 
@@ -319,7 +339,9 @@ This allows long videos that are infeasible for VGGT alone due to GPU memory.
 | SplaTAM | TUM RGB-D | ATE RMSE (m) | 0.009 | Dense Gaussian map + trajectory |
 | GLOMAP | Various SfM benchmarks | Runtime vs COLMAP | 10–100× faster | On-par or better accuracy (authors' claim) |
 | VGGT (1B) | Co3D | Camera pose AUC@30 | ≈90 | Feed-forward, no BA; per official repo |
-| Depth Anything 3 | Authors' visual-geometry benchmark | Pose / geometry accuracy | +35.7% / +23.6% vs VGGT (avg.) | Authors' claim |
+| VGGT-Ω (retrained, 416 px) | Sintel (dynamic) | Camera pose AUC@3° / AUC@30° | 35.5 / 73.4 | Same table: VGGT 15.0 / 50.0, π³ 14.8 / 53.5, DA3 16.2 / 52.7; official repo |
+| VGGT-Ω (retrained, 416 px) | ETH3D (static) | Camera pose AUC@3° / AUC@30° | 51.5 / 88.9 | Same table: VGGT 18.8 / 62.1, π³ 35.3 / 79.6, DA3 46.1 / 87.0; official repo |
+| Depth Anything 3 | Authors' visual-geometry benchmark | Pose / geometry accuracy | +44.3% / +25.1% vs VGGT (avg.) | arXiv abstract; the project page gives +35.7% / +23.6% |
 | MASt3R-SLAM | TUM RGB-D, EuRoC, ETH3D-SLAM, 7-Scenes | Throughput | ~15 FPS | Real-time dense; SOTA with known calibration (authors' claim) |
 
 ---
@@ -338,11 +360,12 @@ This allows long videos that are infeasible for VGGT alone due to GPU memory.
 
 ## Open Problems & Research Gaps
 
-- **Scalability of neural SfM:** DUSt3R/MASt3R process pairs efficiently but global alignment of thousands of images is still a computational bottleneck. Hierarchical or distributed approaches analogous to graph-based SfM are needed. VGGT-class models remove pairwise alignment, but global attention costs grow quadratically in total tokens. Streaming (StreamVGGT, CUT3R, DA3-Streaming) and submap approaches (VGGT-SLAM) trade global consistency for memory, and city-scale feed-forward reconstruction is unsolved.
+- **Scalability of neural SfM:** DUSt3R/MASt3R process pairs efficiently but global alignment of thousands of images is still a computational bottleneck. Hierarchical or distributed approaches analogous to graph-based SfM are needed. VGGT-class models remove pairwise alignment, but global attention costs grow quadratically in total tokens. VGGT-Ω's register attention lowers that cost without removing it. Streaming (StreamVGGT, CUT3R, DA3-Streaming, Delta3R) and submap approaches (VGGT-SLAM) trade global consistency for memory, and city-scale feed-forward reconstruction is unsolved.
 - **Feed-forward vs. optimization:** Feed-forward reconstructors are now strong initializers, but BA refinement still improves accuracy. Whether learned models can match COLMAP/GLOMAP precision on large, high-resolution collections without test-time optimization is open, and so is a principled way to fuse the two (learned priors inside BA).
-- **Dynamic and 4D reconstruction:** D4RT (CVPR 2026 Best Paper) shows that a single feed-forward model can recover depth, correspondence and cameras in dynamic video. Long-horizon, multi-object dynamics and reproducible open baselines remain gaps.
+- **Dynamic and 4D reconstruction:** D4RT (CVPR 2026 Best Paper) shows that a single feed-forward model can recover depth, correspondence and cameras in dynamic video. VGGT-Ω provides the open baseline that D4RT does not, with training code and weights. Long-horizon, multi-object dynamics remain a gap.
+- **Benchmark contamination:** As the VGGT-Ω retraining shows, large pooled 3D training sets can overlap with evaluation scenes. Overlap checks should become routine.
 - **Long-term SLAM:** Classical ORB-SLAM3 handles multi-session mapping but struggles with perceptual aliasing (visually similar but geometrically different places). Deep place recognition (NetVLAD, SuperPoint-based) partially addresses this.
-- **Dynamic environments:** All SfM/SLAM methods assume a static world. Handling moving objects (pedestrians, vehicles) requires explicit dynamic segmentation (Mask-SLAM, DynaSLAM) or probabilistic filtering, adding significant complexity.
+- **Dynamic environments:** Classical SfM/SLAM methods assume a static world, and most learned SLAM systems still do. Handling moving objects (pedestrians, vehicles) requires explicit dynamic segmentation (Mask-SLAM, DynaSLAM) or probabilistic filtering, adding significant complexity.
 - **Real-time 3DGS SLAM:** SplaTAM and MonoGS optimize Gaussians online but are slower than ORB-SLAM3. Achieving real-time Gaussian SLAM at ORB-SLAM3 speed with dense map quality is an important open problem. MASt3R-SLAM reaches ~15 FPS for dense pointmap SLAM, but has no photorealistic map and no IMU fusion.
 - **Metric scale from monocular:** Monocular SfM and SLAM recover scene structure only up to scale. Without IMU or known object sizes, metric scale is unavailable. Depth priors from monocular depth estimation models (DPT, Depth Anything) offer a partial solution.
 - **Adversarial conditions:** Rain, fog, night, and motion blur severely degrade all current methods. Robust all-weather SLAM for autonomous vehicles requires cross-modal fusion (LiDAR, radar) and learned robustness.
@@ -359,11 +382,13 @@ This allows long videos that are infeasible for VGGT alone due to GPU memory.
 - [DUSt3R GitHub (NAVER)](https://github.com/naver/dust3r) — code with demo
 - [MASt3R GitHub (NAVER)](https://github.com/naver/mast3r) — including MASt3R-SfM pipeline
 - [VGGT GitHub (Meta / Oxford VGG)](https://github.com/facebookresearch/vggt) — CVPR 2025 Best Paper; training code and commercial checkpoint
-- [VGGT-Ω GitHub](https://github.com/facebookresearch/vggt-omega) — CVPR 2026 Oral successor
+- [VGGT-Ω GitHub](https://github.com/facebookresearch/vggt-omega) — CVPR 2026 Oral successor; training code and the [reproduction notes](https://github.com/facebookresearch/vggt-omega/blob/main/reproduction.md)
 - [π³ GitHub](https://github.com/yyfz/Pi3) — permutation-equivariant geometry (ICLR 2026); Pi3X
 - [MapAnything GitHub (Meta)](https://github.com/facebookresearch/map-anything) — universal metric reconstruction; unified wrappers for many baselines
 - [Depth Anything 3 GitHub (ByteDance Seed)](https://github.com/ByteDance-Seed/Depth-Anything-3) — any-view depth/pose/3DGS
 - [WorldMirror GitHub (Tencent Hunyuan)](https://github.com/Tencent-Hunyuan/HunyuanWorld-Mirror) — any-prior prompted reconstruction (ICML 2026)
+- [Delta3R project page](https://dekuliutesla.github.io/delta3r.github.io/) — streaming reconstruction with delta memory
+- [D4RT project page](https://d4rt-paper.github.io/) — CVPR 2026 Best Paper; paper at [arXiv 2512.08924](https://arxiv.org/abs/2512.08924)
 - [MASt3R-SLAM GitHub](https://github.com/rmurai0610/MASt3R-SLAM) — CVPR 2025 real-time dense SLAM
 - [VGGT-SLAM GitHub (MIT SPARK)](https://github.com/MIT-SPARK/VGGT-SLAM) — SL(4) submap SLAM
 - [COLMAP Releases](https://github.com/colmap/colmap/releases) — 4.x with integrated GLOMAP global mapper

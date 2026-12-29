@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/03_architectures/01_vision_transformers.md](../../cv-knowledge-base/03_architectures/01_vision_transformers.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级
 > **相关章节：**
 > - [CNN 架构](./00_cnn_architectures.md)
@@ -10,7 +10,12 @@
 > - [状态空间模型](./05_state_space_models.md)
 > - [视觉中的缩放定律](../12_research_frontier_2024_2026/01_scaling_laws_vision.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **CausalViT**（2026年12月）将原生分辨率 ViT 扩展到长视频，且历史内存保持恒定。
+> - 关于自监督 ViT 伪影的新证据（DINOv2/DINOv3 中的"幻想性错觉"，2026年11月）。
+> - 更正了 DeiT-B 条目：85.2% 是蒸馏模型在 384² 分辨率、训练 1,000 个 epoch 后的结果，而非 224²。DINOv3 仍是 DINO 系列的最新版本。
+
+> **2026年10月更新：**
 > - 新增章节 **现代 ViT 配方（2023–2026）**：寄存器（register，训练得到的与测试时的）、2D RoPE、SwiGLU，以及简化的层级式 ViT（Hiera）。
 > - **原生分辨率 ViT**：NaViT 的 patch 打包、Qwen2-VL/2.5-VL/3-VL 的动态分辨率编码器、SigLIP 2 NaFlex，以及 AIMv2 的原生分辨率变体。
 > - **7B 规模视觉编码器**：DINOv3 ViT-7B（2025年8月）、Web-DINO 7B、Perception Encoder G（中间层特征），并新增一张参考架构对比表。
@@ -58,7 +63,7 @@ ViT-B/16 使用 12 层、D=768、12 个头，约 86M 参数；ViT-L/16 有 24 �
 
 ### 数据效率：DeiT
 
-**DeiT** [Touvron2021]（ICML 2021）表明，ViT 规模的模型*可以*仅在 ImageNet-1K（120 万张图像）上进行有竞争力的训练，方法是使用激进的数据增强（RandAugment、Mixup、CutMix）以及一种新颖的**蒸馏 token**：第二个可学习 token，通过来自 CNN 教师（RegNet）的硬标签蒸馏进行训练。DeiT-B 达到 81.8% top-1（无蒸馏），使用 token 蒸馏时达到 85.2%——消除了 ViT 对 JFT-300M 的依赖。
+**DeiT** [Touvron2021]（ICML 2021）表明，ViT 规模的模型*可以*仅在 ImageNet-1K（120 万张图像）上进行有竞争力的训练，方法是使用激进的数据增强（RandAugment、Mixup、CutMix）以及一种新颖的**蒸馏 token**：第二个可学习 token，通过来自 CNN 教师（RegNet）的硬标签蒸馏进行训练。DeiT-B 在 224² 下无蒸馏时达到 81.8% top-1，使用蒸馏 token 时达到 83.4%；在 384² 下训练 1,000 个 epoch 后升至 85.2%——消除了 ViT 对 JFT-300M 的依赖。
 
 ### 层级与局部性：Swin
 
@@ -109,6 +114,7 @@ q'_(x,y) = R(θ_x · x) R(θ_y · y) q_(x,y)      # 对特征对进行轴向 2D 
 - **Qwen2-VL**（2024）提出了*朴素动态分辨率*（Naive Dynamic Resolution）：图像以原生分辨率处理为数量可变的 token，在送入 LLM 前进行 2×2 合并，并与 M-RoPE 结合。**Qwen2.5-VL**（2025年1月）重新设计了 ViT，在**大多数层中使用窗口注意力**（只有少数层使用全注意力），使计算代价大致随像素数线性增长。**Qwen3-VL**（2025年9–10月，技术报告于2025年11月发布）使用 patch 16，以 32 倍空间压缩映射为 LLM token，并加入 **DeepStack**，将多层级 ViT 特征注入 LLM，而不仅仅使用最后一层。
 - **SigLIP 2 NaFlex** [Tschannen2025]（2025年2月）在单个对比式编码器中支持原生长宽比下的多种序列长度（提供 B/16 和 So400m/16 检查点）。
 - **AIMv2** [Fini2025]（CVPR 2025）提供了一个原生分辨率的 AIMv2-L 变体，经微调后可接受 112–4096 个 patch，使用 2D 正弦位置嵌入。
+- **CausalViT** [Diao2026]（Kling AI Research，2026年12月）将这一思想推广到长视频。图像以原生分辨率作为单帧视频输入。注意力在帧内是双向的，跨帧则严格因果；每四个块中有三个使用带固定大小状态的线性注意力（参见[状态空间模型](./05_state_space_models.md)）。因此各帧可以随到随编码，而不必逐帧独立或整段一次性编码。
 
 ```mermaid
 graph LR
@@ -155,6 +161,7 @@ Perception Encoder 的发现在架构上很重要：对比训练的 ViT 的*输�
 | Perception Encoder | Bolya, Huang, Sun, et al. | 2025 | arXiv | 最佳特征位于中间层；PE-Core/Lang/Spatial |
 | Vision Transformers Don't Need *Trained* Registers | Jiang, Dravid, Efros, Gandelsman | 2025 | NeurIPS (Spotlight) | 基于寄存器神经元的免训练测试时寄存器 |
 | DINOv3 | Siméoni, Vo, Seitzer, et al. | 2025 | arXiv | 采用 Gram 锚定的 7B 自监督 ViT；RoPE + 寄存器 |
+| CausalViT | Diao, Yang, Chen, et al. | 2026 | arXiv | 历史内存恒定的因果式原生分辨率视频编码器 |
 
 ---
 
@@ -163,7 +170,7 @@ Perception Encoder 的发现在架构上很重要：对比训练的 ViT 的*输�
 | 模型 | 预训练 | 分辨率 | ImageNet top-1 | 备注 |
 |-------|-------------|-----------|----------------|-------|
 | ViT-H/14 | JFT-300M | 224 | 88.55% | 原论文中最大的 ViT |
-| DeiT-B（蒸馏） | IN-1K | 224 | 85.2% | 无外部数据 |
+| DeiT-B（蒸馏，1,000 epoch） | IN-1K | 384 | 85.2% | 无外部数据；224²、300 epoch 时为 83.4% |
 | Swin-L | IN-22K→1K | 384 | 87.3% | 层级式骨干网络 |
 | BEiT-L | 自监督 + 22K 微调 | 512 | 88.6% | 掩码图像建模 |
 | EVA | 掩码 CLIP 特征 | 336 | 89.6% | 约 1B 参数 |
@@ -195,7 +202,7 @@ Perception Encoder 的发现在架构上很重要：对比训练的 ViT 的*输�
 - **高分辨率下的二次注意力。** 窗口/线性注意力和状态空间模型（参见[状态空间模型](./05_state_space_models.md)）能缓解但不能完全解决这一代价。
 - **小数据训练。** 没有大规模预训练时，ViT 仍落后于 CNN/混合模型（参见[混合架构](./02_hybrid_architectures.md)）。
 - **面向可变分辨率的位置编码。** 2D RoPE 和原生分辨率打包（NaViT、NaFlex、Qwen-VL）已基本取代固定网格的可学习嵌入，但在远超训练分辨率/长宽比时的稳健外推，以及 RoPE 频率在各轴之间的合理分配（参见 Interleaved-MRoPE），仍不完善。
-- **伪影 token 与密集特征退化。** 寄存器（训练得到的或测试时的）和 DINOv3 的 Gram 锚定治疗的是大型 ViT 将全局信息分配给 patch token 这一现象的症状；对于其为何在大规模下发生，仍缺乏机理层面的解释。
+- **伪影 token 与密集特征退化。** 寄存器（训练得到的或测试时的）和 DINOv3 的 Gram 锚定治疗的是大型 ViT 将全局信息分配给 patch token 这一现象的症状；对于其为何在大规模下发生，仍缺乏机理层面的解释。2026年11月的一项研究 [Lin2026] 补充了一个相关症状：即使输入是白噪声，DINOv2 和 DINOv3 的特征也会形成连贯图案；抑制这些方向即可在不重新训练的情况下恢复无监督物体发现能力。
 - **读取哪一层。** Perception Encoder 表明，对比式 ViT 的最佳通用特征位于中间层；面向 VLM 和密集预测头的有原则的多层读出（DeepStack 式融合 vs. 对齐微调）尚无定论。
 - **可解释性。** 注意力图并不是忠实的解释；对 ViT 特征的机理理解仍不成熟。
 - **计算最优缩放。** 视觉领域尚无公认的 Chinchilla 式定律；其指数与语言领域不同。
@@ -218,3 +225,5 @@ Perception Encoder 的发现在架构上很重要：对比训练的 ViT 的*输�
 - [Perception Encoder (arXiv:2504.13181)](https://github.com/facebookresearch/perception_models) —— 中间层特征，PE-Core/Lang/Spatial
 - [DINOv3 (arXiv:2508.10104)](https://github.com/facebookresearch/dinov3) —— 7B ViT、Gram 锚定、蒸馏模型家族
 - [Qwen3-VL (arXiv:2511.21631)](https://github.com/QwenLM/Qwen3-VL) —— 带 DeepStack 和 Interleaved-MRoPE 的原生分辨率 VLM 编码器
+- [CausalViT (arXiv:2612.11463)](https://arxiv.org/abs/2612.11463) —— 面向长视频的因果视觉编码器
+- [Modern Self-Supervised ViTs Are Pareidolic (arXiv:2611.31238)](https://arxiv.org/abs/2611.31238) —— DINOv2/DINOv3 中的虚假特征图案

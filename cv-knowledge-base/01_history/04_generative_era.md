@@ -1,6 +1,6 @@
 # The Generative Era (2014–2022)
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Foundational
 > **Related Sections:**
 > - [Detection & Segmentation Era](./03_detection_segmentation_era.md)
@@ -8,7 +8,11 @@
 > - [Diffusion Models](../10_generative_vision/01_diffusion_models.md)
 > - [Transformer Era](./05_transformer_era.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **DCGAN** received an ICLR 2026 Test of Time Award (with DDPG), the third generative-era paper honoured after VAE and GAN. The VAE (ICLR 2024) and GAN (NeurIPS 2024) awards were confirmed on the conference blogs.
+> - **Sora was discontinued** in 2026 (app 26 April, API 24 September); the text now treats it as history. **Genie 4** (October 2026) succeeds Genie 3.
+
+> **October 2026 update:**
 > - New section **"Legacy: From Image Synthesis to World Simulation (2024–2026)"**: test-of-time recognition of the era's founding papers (VAE at ICLR 2024; GAN at NeurIPS 2024) and how its ideas carried into 2025–2026 video generators (Veo 3, Sora 2) and interactive world models (Genie 3, Waymo World Model).
 > - One new open problem (generative models as validated simulators) and new Further Reading links.
 
@@ -59,9 +63,9 @@ graph LR
 
 ## Legacy: From Image Synthesis to World Simulation (2024–2026)
 
-The era's founding papers were formally recognised a decade on. The **VAE** paper (Kingma & Welling) received the inaugural **ICLR Test of Time Award** in 2024, and **Generative Adversarial Nets** (Goodfellow et al.) shared the **NeurIPS 2024 Test of Time Award** (with Seq2Seq). The recognition came as the paradigm successions narrated above had fully played out: GANs survive mainly as *adversarial losses* inside latent autoencoders and in few-step diffusion distillation, VAEs as the *latent space* in which nearly all modern diffusion and flow models operate, and diffusion itself has largely migrated from U-Nets to diffusion/flow-matching transformers (see [Diffusion Models](../10_generative_vision/01_diffusion_models.md)).
+The era's founding papers were formally recognised a decade on. The **VAE** paper (Kingma & Welling) received the inaugural **ICLR Test of Time Award** in 2024, and **Generative Adversarial Nets** (Goodfellow et al.) shared the **NeurIPS 2024 Test of Time Award** (with Seq2Seq). **DCGAN** (Radford, Metz & Chintala, ICLR 2016) followed with an **ICLR 2026 Test of Time Award**, given alongside the DDPG reinforcement-learning paper. The recognition came as the paradigm successions narrated above had fully played out: GANs survive mainly as *adversarial losses* inside latent autoencoders and in few-step diffusion distillation, VAEs as the *latent space* in which nearly all modern diffusion and flow models operate, and diffusion itself has largely migrated from U-Nets to diffusion/flow-matching transformers (see [Diffusion Models](../10_generative_vision/01_diffusion_models.md)).
 
-The ambition the era unlocked — modelling the visual distribution well enough to *simulate* it — became concrete in 2025–2026. Video generators such as Google's **Veo 3** (2025, with natively generated audio) and OpenAI's **Sora 2** (September 2025) reached broad public availability, and generative models crossed into *interactive simulation*: **Genie 3** (August 2025) generates navigable environments in real time, and the **Waymo World Model** (February 2026), built on Genie 3, generates camera and lidar data for rare driving scenarios to test an autonomous vehicle. The open problem listed below as "From images to world models" is therefore no longer speculative; it is now an engineering and validation problem (see [Foundation Model Era](./06_foundation_model_era.md) and [World Models](../06_robotics_and_embodied_ai/02_world_models.md)).
+The ambition the era unlocked — modelling the visual distribution well enough to *simulate* it — became concrete in 2025–2026. Video generators such as Google's **Veo 3** (2025, with natively generated audio) and OpenAI's **Sora 2** (September 2025) reached broad public availability. Sora did not last: OpenAI closed the app in April 2026 and the API in September 2026, while Google, ByteDance, Kuaishou and open-weight models carried the field on. Generative models also crossed into *interactive simulation*: **Genie 3** (August 2025) generates navigable environments in real time, its successor **Genie 4** (October 2026) adds native audio and live language control, and the **Waymo World Model** (February 2026), built on Genie 3, generates camera and lidar data for rare driving scenarios to test an autonomous vehicle. The open problem listed below as "From images to world models" is therefore no longer speculative; it is now an engineering and validation problem (see [Foundation Model Era](./06_foundation_model_era.md) and [World Models](../06_robotics_and_embodied_ai/02_world_models.md)).
 
 ---
 

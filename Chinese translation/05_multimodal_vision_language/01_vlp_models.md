@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/05_multimodal_vision_language/01_vlp_models.md](../../cv-knowledge-base/05_multimodal_vision_language/01_vlp_models.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级
 > **相关章节：**
 > - [概述：视觉-语言](./00_overview.md)
@@ -10,7 +10,9 @@
 > - [多模态架构](../03_architectures/04_multimodal_architectures.md)
 > - [开放词汇检测](./03_open_vocabulary_detection.md)
 
-> **🆕 2026年10月更新：** 经典 VLP 时代本身的内容没有变化；新增一个简短小节，说明其训练目标（ITC、描述生成/语言建模、掩码预测、蒸馏）如何在 2025 年的编码器 SigLIP 2 和 Perception Encoder 中被重新组合，并相应补充了关键论文和延伸阅读条目。
+> **🆕 2026年12月更新：** 经典 VLP 时代的内容没有变化。对比式图文预训练依然活跃：Clipstral（Mistral，2026年11月）加入了原生分辨率视频和不限长度的多语言文本，SAM 3 的编码器也采用 Perception Encoder 的方式预训练（参见[多模态架构](../03_architectures/04_multimodal_architectures.md)）。
+
+> **2026年10月更新：** 经典 VLP 时代本身的内容没有变化；新增一个简短小节，说明其训练目标（ITC、描述生成/语言建模、掩码预测、蒸馏）如何在 2025 年的编码器 SigLIP 2 和 Perception Encoder 中被重新组合，并相应补充了关键论文和延伸阅读条目。
 
 ---
 

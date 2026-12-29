@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/06_robotics_and_embodied_ai/01_vla_models.md](../../cv-knowledge-base/06_robotics_and_embodied_ai/01_vla_models.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 研究前沿
 > **相关章节：**
 > - [具身智能概述与路线图](./00_overview_roadmap.md)
@@ -10,7 +10,12 @@
 > - [研究前沿 2024–2026](../12_research_frontier_2024_2026/04_vla_embodied_2025_2026.md)
 > - [数据集与基准](../11_datasets_and_benchmarks/02_3d_and_robotics_datasets.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增技术摘要：**π1**、**GR00T 2**（世界动作模型，GR00T 系列自此不再采用 VLA 设计）、**Gemini Robotics 2.5**、**Helix 2.5 与 The Loop**，以及 **RoboTTT**（CoRL 2026 最佳学生论文）。
+> - 新增一节 **"VLA 还是世界动作模型？"**，权衡两种设计，并介绍直接将前沿 LLM 用作策略的做法。更新了强化学习部分和所有表格。
+> - 更正：GR00T N1.7 的权重采用 NVIDIA Open Model License（只有代码是 Apache 2.0）；π₀ 基础权重自 2025 年 2 月起已在 openpi 中开放；OpenVLA 的 DINOv2 ViT-L 编码器约有 3 亿参数，而非 11 亿。
+
+> **2026年10月更新：**
 > - 新增以下模型的技术摘要：**π0.5（已开源）+ 知识隔离**、**π\*0.6 / Recap**、**Gemini Robotics 1.5 / ER 1.5 / On-Device**、**GR00T N1.5 → N1.6 → N1.7**、**SmolVLA**、**OpenVLA-OFT**、**TRI 大型行为模型**，更新了 **Figure Helix** 的细节，并概述了 2025–2026 年的开源 VLA 生态（X-VLA、InternVLA-M1、GR-3、WALL-OSS、MolmoAct2）。
 > - 新增 **VLA 强化学习微调** 一节（RL4VLA、VLA-RL、RIPT-VLA、SimpleVLA-RL、πRL、DSRL、Recap、基于世界模型的强化学习），并附方法对比表。
 > - 新增动作头相关内容：知识隔离、实时分块（RTC）、离散扩散动作解码。
@@ -25,7 +30,9 @@
 
 在架构上，所有 VLA 都共享三个组件。第一，**视觉编码器** 将一张或多张 RGB 图像（有时还包括深度、腕部相机或本体感觉读数）映射为视觉 token 序列。第二，**语言模型主干** 处理交错的视觉与文本 token，生成丰富的上下文表示。第三，**动作头** 将主干最后的隐藏状态映射为机器人动作。区分不同 VLA 的设计选择包括：(a) 主干的规模与预训练方式；(b) 动作头的架构与输出格式；(c) 将机器人轨迹与互联网规模预训练数据衔接起来的数据流水线。
 
-该领域发展迅速。RT-1 [Brohan2022]（2022 年末）在 13 万条内部示范上从零训练了一个紧凑的 Transformer，在固定厨房环境中取得了令人印象深刻的结果，但没有网络预训练。RT-2 [Brohan2023]（2023 年中）证明，在机器人数据上协同微调一个 55B 视觉-语言模型，可以将互联网知识——包括物体概念和思维链推理——迁移到机器人策略中，在未见物体上的成功率比 RT-1 提高一倍以上。2024–2025 年的这一代模型引入了流匹配（flow matching）动作头（π₀ [Black2024]）、开放权重模型（OpenVLA [Kim2024]），以及专为人形机器人设计的双系统架构（GR00T N1 [NVIDIA2025]）。到 2026 年中，VLA 已在商业场景中部署——BMW 工厂、家庭试点——研究前沿已转向长时程泛化、端侧推理效率和多机器人协作。2025 年末至 2026 年 10 月这一时期由三项进展定义：(i) VLA 的 **强化学习后训练**，以 Physical Intelligence 的 π\*0.6 为代表，它借助 Recap 算法从自身部署经验中不断改进 [PI2025Recap]；(ii) 前沿系统中 **具身推理** 与 **动作生成** 的分离（Gemini Robotics-ER 1.5 编排 Gemini Robotics 1.5 VLA [GoogleDeepMind2025b]；自 2026 年 7 月起由 Gemini Robotics ER 2 编排全身控制的 Gemini Robotics 2 [GoogleDeepMind2026]）；(iii) 丰富的 **开放权重生态**——openpi 中的 π0.5、GR00T N1.5/N1.6/N1.7、SmolVLA、OpenVLA-OFT、X-VLA——它们将标准 LIBERO 基准推高到约 97–98%，迫使领域转向更困难的真实世界评测（RoboArena）以及基于世界模型的策略评估。2026 年，前沿进一步推进到 **全身** 人形 VLA（Figure Helix 02、Gemini Robotics 2），以及单个通用模型中初步的 **组合泛化（compositional generalization）**（π0.7）[FigureAI2026, PI2026]。
+该领域发展迅速。RT-1 [Brohan2022]（2022 年末）在 13 万条内部示范上从零训练了一个紧凑的 Transformer，在固定厨房环境中取得了令人印象深刻的结果，但没有网络预训练。RT-2 [Brohan2023]（2023 年中）证明，在机器人数据上协同微调一个 55B 视觉-语言模型，可以将互联网知识——包括物体概念和思维链推理——迁移到机器人策略中，在未见物体上的成功率比 RT-1 提高一倍以上。2024–2025 年的这一代模型引入了流匹配（flow matching）动作头（π₀ [Black2024]）、开放权重模型（OpenVLA [Kim2024]），以及专为人形机器人设计的双系统架构（GR00T N1 [NVIDIA2025]）。到 2026 年中，VLA 已在商业场景中部署——BMW 工厂、家庭试点——研究前沿已转向长时程泛化、端侧推理效率和多机器人协作。2025 年末至 2026 年秋这一时期由三项进展定义：(i) VLA 的 **强化学习后训练**，以 Physical Intelligence 的 π\*0.6 为代表，它借助 Recap 算法从自身部署经验中不断改进 [PI2025Recap]；(ii) 前沿系统中 **具身推理** 与 **动作生成** 的分离（Gemini Robotics-ER 1.5 编排 Gemini Robotics 1.5 VLA [GoogleDeepMind2025b]；自 2026 年 7 月起由 Gemini Robotics ER 2 编排全身控制的 Gemini Robotics 2 [GoogleDeepMind2026]）；(iii) 丰富的 **开放权重生态**——openpi 中的 π0.5、GR00T N1.5/N1.6/N1.7、SmolVLA、OpenVLA-OFT、X-VLA——它们将标准 LIBERO 基准推高到约 97–98%，迫使领域转向更困难的真实世界评测（RoboArena）以及基于世界模型的策略评估。2026 年，前沿进一步推进到 **全身** 人形 VLA（Figure Helix 02、Gemini Robotics 2），以及单个通用模型中初步的 **组合泛化（compositional generalization）**（π0.7）[FigureAI2026, PI2026]。
+
+2026 年末，VLA 这一范式本身受到了挑战。NVIDIA 在 GR00T 2 中以 **世界动作模型（World Action Model, WAM）** 取而代之，Figure 不再用视觉-语言模型来初始化 Helix，Physical Intelligence 的 π1 则把动作变成预训练模态。Google 的 Gemini Robotics 2.5 仍是 VLA。[VLA 还是世界动作模型？](#vla-还是世界动作模型2026-年末)一节比较了两种设计。
 
 ---
 
@@ -56,7 +63,10 @@
 | 2025 | GR00T N1.6 | Cosmos-Reason-2B 变体 + 32 层 DiT | 3B |
 | 2026 | GR00T N1.7 | Cosmos-Reason2-2B (Qwen3-VL) + 16 层 DiT | 3B |
 | 2026 | π0.7 | Gemma 3 4B + 动作专家 | 4B + 约 0.86B（报告值） |
-| 2026 | Gemini Robotics 2 | Gemini（规模未公开） | — |
+| 2026 | Gemini Robotics 2 / 2.5 | Gemini（规模未公开） | — |
+| 2026 | Helix 2.5 | 在人类数据上从随机权重开始训练（无 VLM 初始化） | — |
+| 2026 | GR00T 2（世界动作模型） | Cosmos-Predict2.5-2B 视频扩散 Transformer；冻结的 Cosmos-Reason1 文本编码器 | 2B |
+| 2026 | π1 | VLM 加动作/视频生成与价值预测 | 8B VLM（总量未见报道） |
 
 主干处理一个扁平的 token 序列：`[image tokens] [task description tokens] [history tokens]`，其最后一层的输出被动作头使用。对于离散动作 VLA（RT-2、OpenVLA），主干的语言建模头被直接复用来预测动作 token。对于连续动作 VLA（π₀、GR00T N1），主干产生一个潜向量，用于条件化一个独立的生成式动作头。
 
@@ -134,6 +144,10 @@ L = CE(VLM(o, ℓ) -> FAST_tokens(a))            # 主干以 token 形式学习�
 
 动作分块策略会开环执行 H 步；如果计算下一个动作块所需时间超过控制周期，简单切换就会导致停顿或不连续。**实时分块（Real-Time Chunking）**[Black2025RTC]（NeurIPS 2025）在当前动作块执行的 *同时* 生成下一个动作块：冻结将在推理延迟期间执行的动作，并用引导式流匹配采样器对其余部分进行 **补全（inpainting）**；其训练时变体（arXiv 2512.05964）在训练过程中直接以已提交的前缀为条件，消除了推理时的引导开销。RTC 封装随 GR00T N1.6 工具链一同公布，RLinf 也在 2026 年增加了对仿真（LIBERO）和真实 Franka 机器人的 RTC 支持。
 
+#### 视频-动作联合去噪（世界动作模型，2026）
+
+世界动作模型 **同时生成未来视频与动作块**。在 GR00T 2 和 FLUX 3 Action 中，视频 token 与动作 token 共用一个扩散 Transformer；在 Praxis-1 中，则由一个小型动作专家读取视频主干，二者同时去噪。无论哪种方式，动作都以所想象的未来为条件。GR00T 2 的视频只需一到两步去噪，动作只需两到四步 [NVIDIA2026GR00T2]。目标函数与模型列表参见[世界模型](./02_world_models.md)。
+
 ---
 
 ## VLA 推理栈
@@ -190,7 +204,7 @@ graph TD
 
 ## 逐个模型的技术摘要
 
-### RT-1 (Brohan et al., 2022, CoRL / RSS 2023)
+### RT-1 (Brohan et al., 2022, RSS 2023)
 
 RT-1 首次证明，一个紧凑的（3500 万参数）Transformer 在大规模真实机器人示范上训练后，可以在固定环境中实现广泛的任务覆盖。该架构使用 FiLM 条件化将语言嵌入注入 EfficientNet-B3 视觉编码器的每个残差块，每帧生成 81 个语言条件化的视觉 token。随后 TokenLearner 模块通过可学习的加权池化将其压缩为 8 个 token，大幅缩短送入 8 层 Transformer 主干的序列长度。六帧图像被拼接（6 × 8 = 共 48 个 token），Transformer 输出一个 11 维离散动作 token（三维平移、三维旋转、夹爪、底座 x/y/偏航、回合终止），每一维离散化为 256 个区间。
 
@@ -240,13 +254,13 @@ RT-X 并非单一模型，而是一个协作构建的数据集与模型家族，
 - 未见物体（实例 + 空间分布外）：约 59%（−13 个百分点）
 - 对比：ACT 分布内为 48%，在未见物体上降至约 6%
 
-**主要局限：** 训练数据为专有且未公开；模型本身并非完全开放权重；推理延迟（73 ms）使其在没有投机解码或蒸馏的情况下无法高于约 14 Hz 运行。
+**主要局限：** 训练数据为专有且未公开（基础权重自 2025 年 2 月起可从 openpi 获取）；推理延迟（73 ms）使其在没有投机解码或蒸馏的情况下无法高于约 14 Hz 运行。
 
 ---
 
 ### OpenVLA (Kim et al., 2024, CoRL)
 
-OpenVLA 是首个在标准基准上达到 RT-2 性能的完全开放权重、开放数据的 VLA。主干为 Prismatic-7B，它将 Llama 2（7B）与一个融合视觉编码器结合，该编码器组合了 DINOv2-ViT-L（1.1B）和 SigLIP-ViT-So400M（400M）。融合编码器比任一单独编码器产生更丰富的视觉表示，结合了 DINOv2 的空间/几何特征与 SigLIP 的语义、语言对齐特征。动作按每维 256 个区间离散化（7 自由度机械臂为 7 维），并以自回归方式预测，与 RT-2 的输出格式一致。
+OpenVLA 是首个在标准基准上达到 RT-2 性能的完全开放权重、开放数据的 VLA。主干为 Prismatic-7B，它将 Llama 2（7B）与一个融合视觉编码器结合，该编码器组合了 DINOv2-ViT-L（约 300M）和 SigLIP-ViT-So400M（400M）。融合编码器比任一单独编码器产生更丰富的视觉表示，结合了 DINOv2 的空间/几何特征与 SigLIP 的语义、语言对齐特征。动作按每维 256 个区间离散化（7 自由度机械臂为 7 维），并以自回归方式预测，与 RT-2 的输出格式一致。
 
 模型在完整的 Open X-Embodiment 数据集（97 万条轨迹）上训练，使其在发布时成为训练数据最广泛的开放权重机器人策略。模型权重和训练代码均以宽松许可证发布。
 
@@ -307,6 +321,17 @@ Figure 的旗舰演示是在厨房中 **约 4 分钟的自主洗碗机卸载与�
 
 ---
 
+### Helix 2.5 and The Loop (Figure AI, September–December 2026)
+
+**Helix 2.5**（2026 年 9 月 17 日）**从随机权重开始，在 Index 上预训练**（Index 是 Figure 的人类行为数据集），而 Helix 02 以视觉-语言模型为起点 [FigureAI2026b]。随后它针对三项全身任务进行微调：整理房间、叠毛巾和铺床。
+
+- **结果。** 在 30 个未见家庭、不计部分得分的盲测中，成功率为 **56%**。未经 Index 预训练的相同配置只有 **9%**。
+- **缩放。** 在 Index 数据 8 倍的规模范围内，数据量每翻一番，机器人动作预测损失就会按可预测的幅度下降。模型规模保持不变。
+
+**The Loop**（2026 年 12 月 22 日）是一处由 400 台机器人练习洗碗的设施。机器人每五分钟上传一次成功与失败的经验，并接收更新后的策略 [FigureAI2026c]。Figure 尚未公布成功率或学习曲线。
+
+---
+
 ### OpenVLA-OFT (Kim, Finn, Liang, Feb 2025, arXiv 2502.19645)
 
 OpenVLA-OFT 研究的是 **如何微调** VLA，而非如何预训练它。将 OpenVLA 的自回归 256 区间解码替换为：(a) 在一次前向传播中 **并行解码** 整个动作块；(b) 采用 **L1 回归** 目标的连续动作；(c) 面向多视角输入的基于 FiLM 的语言条件化——这使 LIBERO 平均成功率从 76.5% 提升到 **97.1%**，并将动作生成吞吐量提高约 26 倍。该方案（OFT）被广泛用作 VLA 强化学习工作（SimpleVLA-RL、RLinf）的 SFT 起点。
@@ -327,9 +352,29 @@ NVIDIA 大约每六个月迭代一次 GR00T，所有版本均以约 30 亿参数
 |---|---|---|---|---|
 | N1.5（2025 年中） | Eagle 2.5，在预训练和后训练中均 **冻结**；简化的 MLP 适配器 | 流匹配 DiT | 在人类第一人称视频上使用 FLARE（未来潜在表示对齐）；DreamGen 合成神经轨迹 | GR-1 任务上语言跟随 93.3%，N1 为 46.6%；少样本与新物体泛化更好 |
 | N1.6（2025 年末） | 内部 Cosmos-Reason-2B 变体；解冻 VLM 顶部 4 层；原生宽高比图像 | 规模翻倍的 DiT（32 层 vs. 16 层） | 状态相对动作块；额外数千小时遥操作数据（双臂 YAM、AgiBot Genie-1 等）；RTC/异步封装 | LIBERO 平均约 97%；提供 BEHAVIOR-1K 与 Unitree G1 移动操作检查点 |
-| N1.7（2026） | Cosmos-Reason2-2B (Qwen3-VL) | 流匹配 DiT（16 层），动作时域 40，状态/动作维度 132 | **机器人与人类共享的相对末端执行器动作空间**；2 万小时 EgoScale 人类视频；Apache 2.0；可导出 ONNX/TensorRT 至 Jetson Thor/Orin | 与 N1.6 相当，泛化与语言跟随有所提升 |
+| N1.7（2026） | Cosmos-Reason2-2B (Qwen3-VL) | 流匹配 DiT（16 层），动作时域 40，状态/动作维度 132 | **机器人与人类共享的相对末端执行器动作空间**；2 万小时 EgoScale 人类视频；代码为 Apache 2.0，权重采用 NVIDIA Open Model License；可导出 ONNX/TensorRT 至 Jetson Thor/Orin | 与 N1.6 相当，泛化与语言跟随有所提升 |
 
-这一演进轨迹颇具启发性：NVIDIA 从通用 VLM 转向 **物理推理 VLM**（Cosmos Reason），从绝对动作空间转向 **相对动作空间**，并从仅用机器人数据转向 **大规模人类视频**。
+这一演进轨迹颇具启发性：NVIDIA 从通用 VLM 转向 **物理推理 VLM**（Cosmos Reason），从绝对动作空间转向 **相对动作空间**，并从仅用机器人数据转向 **大规模人类视频**。GR00T 2 以视频模型取代 VLM 主干，完成了这一转变。
+
+---
+
+### GR00T 2 (NVIDIA, November 2026)
+
+GR00T 2（CoRL，2026 年 11 月 9 日；此前以"GR00T N2"之名预告）是 **世界动作模型，而不是 VLA** [NVIDIA2026GR00T2]。由于它取代了 GR00T 系列 VLA，故在此介绍。
+
+- **架构。** 单个 2B Transformer 以视频模型 **Cosmos-Predict2.5-2B** 初始化，对未来视频和动作块联合去噪。冻结的 Cosmos-Reason1 负责编码指令，针对各具身的小型网络层负责映射状态与动作。
+- **预训练数据。** 402,730 小时第一人称人类视频、10,184 小时手持 UMI 示范和 23,500 小时遥操作数据。
+- **适应。** 在 50 项从未在目标机器人上采集过数据的任务上，零样本成功率为 40%，一次示范后为 71%，五次示范后为 95%，只需在一块 RTX 5090 上进行 30 分钟的 LoRA 微调。它还能学会仅由人类或手持设备示范过的任务（参见[无需目标机器人示范的迁移](./04_cross_embodiment.md#2026-年末无需目标机器人示范的迁移)）。
+- **长任务。** 后训练之后，六项夹爪任务平均为 71.7%，七项灵巧手任务为 68.6%；较好的 VLA 基线分别为 12.5% 和 0.7%。
+- **GR00T 2 Lightning** 使用的空间视频 token 减少到四分之一，在人形机器人机载的 Jetson Thor 上每次预测耗时 124 ms，但灵巧手任务成功率降至 34.3%。
+
+**注意事项。** 这 50 项任务是 NVIDIA 从五次示范即可学会的任务中选出的，因此 95% 部分源于选取方式；长任务结果每项最多 20 次试验。权重原定于 2026 年 12 月发布，但截至 29 日仍未出现在 Hugging Face 上；可下载的版本仍是 GR00T N1.7。
+
+---
+
+### RoboTTT (NVIDIA, Stanford and UT Austin, CoRL 2026 Best Student Paper, arXiv 2607.15275)
+
+大多数 VLA 只能看到一帧或少数几帧。**RoboTTT** 在 GR00T N1.7 的每个 DiT 层中加入一个 **测试时训练（test-time training）** 层：*快速权重* 在训练和推理期间都通过梯度下降更新，因此历史存储在权重而非 token 中 [Jiang2026]。上下文由此扩展到 **8K 个时间步**（超过四分钟），而延迟保持不变。在三项长时程装配任务上，其平均完成度为 79%，GR00T N1.7 为 42%。
 
 ---
 
@@ -351,7 +396,19 @@ NVIDIA 大约每六个月迭代一次 GR00T，所有版本均以约 30 亿参数
 - **Gemini Robotics ER 2** 是具身推理与规划模型。开发者可在 Google AI Studio 中使用它，Google 称其在 **ASIMOV-2** 安全基准上是自家最安全的机器人模型。它随附一个新的 **ASIMOV-Agentic** 基准，用于测试智能体式安全行为，例如在不确定时向人类求助。
 - **Gemini Robotics On-Device 2** 在机器人本地运行，仅需数小时的数据即可适配新的具身形态。与 VLA 一样，它仅向早期访问合作伙伴开放。
 
-目前的结果来自 Google 的发布公告和模型卡，而非独立评估。
+目前的结果来自 Google 的发布公告和模型卡，而非独立评估。ER 2 于 2026 年 10 月在 Google Cloud 上进入公开预览。
+
+---
+
+### Gemini Robotics 2.5 (Google DeepMind, November 2026)
+
+Gemini Robotics 2.5（2026 年 11 月 10 日）被 Google 称为其能力最强的 **VLA** [GoogleDeepMind2026b]。
+
+- **灵巧性。** 在 200 多项任务上接受测试，包括系蝴蝶结和移液。Google 报告称，视任务类型而定，其成功率比此前基线高 30–100%，完成速度快 20–30%。
+- **工厂试点。** Apptronik 的 Apollo 2 在两家 Mercedes-Benz 工厂将零件分拣到托盘中，成功率为 **96%**，由 Gemini Robotics ER 跟踪工作流程。
+- **安全。** 推理时的引导使动作避开危险。开源的 **ASIMOV-Jailbreak** 基准测试经过伪装的不安全请求：Gemini 4 Argon 能抵御 99.5%，ER 2 为 82%。
+
+Google 未公开其架构和各任务的成功率，且该模型仅向合作伙伴开放。
 
 ---
 
@@ -382,6 +439,18 @@ L = - log π_θ(a_t | o_t, ℓ, I_t)                       # 在全部数据上�
 
 ---
 
+### π1 (Physical Intelligence, December 2026)
+
+此前的 π 系列模型是在现有视觉-语言模型上叠加机器人控制。π1（2026 年 12 月 16 日）则把 **机器人动作当作预训练中的一种模态**，与语言、图像和视频并列 [PI2026pi1]。
+
+- **架构。** 一个 **8B VLM**，加上生成动作和视频的组件，以及一个为强化学习预测 **价值** 的组件。这使 π1 介于 VLA 与世界动作模型之间。
+- **长任务。** 模型在行动前先制定计划、跟踪进度并选定下一个子目标，这针对的正是 π0.7 的主要弱点。
+- **物理任务时域。** 即模型能完成约一半工作量的任务时长，以熟练遥操作员所用时间计。据该公司报告，π1 为 **6 分 53 秒**，π0.7 为 39 秒，π0.5 为 8 秒；评测涵盖未见场景中的 300 多条指令和 10,000 多次试验。
+- **新机器人。** 在未经额外训练的情况下，它在两台训练数据中没有的机器人上任务进度超过 90%。
+- **注意事项。** 所有结果均来自该公司自身。以 50% 进度计的时域并不是成功率。该模型通过合作伙伴 API 提供，不公开权重。本摘要依据的是新闻报道。
+
+---
+
 ### Large Behavior Models (TRI, July 2025, arXiv 2507.05331)
 
 TRI 的《A Careful Examination of Large Behavior Models for Multitask Dexterous Manipulation》因其 **方法论** 而值得关注：在真实和仿真的双臂任务上进行盲测、随机化的 A/B 评估，并给出统计置信区间。其 LBM 是扩散 Transformer 策略（语言条件化、多相机），在约 1,700 小时机器人数据（TRI 遥操作数据、OXE 子集和仿真数据）上预训练。报告的发现：预训练提升了鲁棒性和成功率，微调后的 LBM 达到目标性能所需的任务特定数据显著少于单任务基线——但收益比宣传性演示所暗示的要小，需要细致的评估才能检测出来。2025 年 8 月，Boston Dynamics 与 TRI 展示了由 LBM 控制电动 Atlas 人形机器人进行长时程全身操作。
@@ -399,6 +468,26 @@ TRI 的《A Careful Examination of Large Behavior Models for Multitask Dexterous
 | Galaxea G0 (Sep 2025, arXiv 2509.00576) | Galaxea | 双系统 VLA + Galaxea Open-World 数据集 |
 | MolmoAct2 (2026, arXiv 2605.02881) | Allen AI | 面向真实世界部署的完全开放"动作推理模型"家族 |
 | DreamZero (Feb 2026, arXiv 2602.15922) | NVIDIA | 世界动作模型（视频扩散主干）——见[世界模型](./02_world_models.md) |
+| FLUX 3 Action, Praxis-1, RynnUnify, V-JEPA Policy (Sep–Nov 2026) | Black Forest Labs; Runway; Alibaba DAMO; Zhang et al. | 开放的世界动作模型——见[世界模型](./02_world_models.md) |
+| SenseNova-RoboRSI-27B (Nov 2026) | SenseTime | 在调用 VLA 与编写控制代码之间自主选择的智能体；在仿真中学习，随后在两种真实机械臂上测试；RoboDojo 34.7 分（公司报告） |
+
+---
+
+## VLA 还是世界动作模型？（2026 年末）
+
+| 方面 | VLA（π0.7、Gemini Robotics 2.5、GR00T N1.7） | 世界动作模型（GR00T 2、FLUX 3 Action、Praxis-1） |
+|---|---|---|
+| 起点 | 视觉-语言模型 | 视频生成模型 |
+| 预测内容 | 动作 | 未来视频与动作一起预测 |
+| 人类视频的使用 | 需要动作标签或共享的动作空间 | 视频预测损失可直接使用 |
+| 语言与推理 | 继承自 VLM | 通常只有冻结的文本编码器；规划交由另一个模型完成 |
+| 推理成本 | 一次主干前向传播加一个小型动作头 | 额外的视频 token；需要少步去噪 |
+
+**支持 WAM 设计的证据。** NVIDIA 将 GR00T 2 与在相同数据上预训练的 GR00T N1.7 VLA 进行了对比。当化学实验任务仅由戴手套的人示范时，GR00T 2 的成功率为 10–65%，而 VLA 全部失败。NVIDIA 的解释是：视频预测捕捉的是 *应该发生什么*，这是人与机器人共有的，因此动作部分只需学习 *这台机器人如何做到*。
+
+**需要谨慎的理由。** 两个模型的主干和初始化也不相同，因此该测试并未单独分离出视频预测的作用。其他 WAM 的表现可能不如 VLA：在 NVIDIA 的六项 YAM 任务上，π0.5（12.5%）胜过 Fast-WAM（8.3%）和 FLUX 3 Action（0%），尽管 FLUX 3 Action 在 RoboLab-120 上胜过 π0.5（42.9% 对 28.0%）。在 12 月下旬的该榜单上，最佳 WAM（66.8%）与最佳 VLA（61.0%）相差不大。Gemini Robotics 2.5 仍是 VLA，而 π1 结合了两种思路。**大规模人类数据与预测式预训练可能比架构标签更重要**，但目前尚无已发表的实验对此给出定论。
+
+**第三条路线：完全不做机器人训练。** 参数冻结的 GPT-6 Astra 于 2026 年 9 月在 RoboDojo-Sim 上以 22.5% 的平均成功率超过 40 个公开策略（arXiv 2609.24170）。它在精密和动态任务上表现较差，且因出现不安全动作，真机测试被中止。基于这类模型的智能体如今在多个仿真榜单上领先，但每次决策需要数秒以上；参见[智能体转向](./07_pros_cons_roadmaps.md#智能体转向2026-年末)。
 
 ---
 
@@ -411,9 +500,9 @@ graph LR
     P["预训练 VLA"] --> S["在任务示范上 SFT"]
     S --> R{"强化学习后训练"}
     R --> SIM["仿真强化学习\nPPO / GRPO，稀疏成功奖励\nSimpleVLA-RL · VLA-RL · πRL"]
-    R --> REAL["真实世界强化学习\n价值 / 优势条件化\nπ*0.6 Recap"]
+    R --> REAL["真实世界强化学习\n价值 / 优势条件化、GRPO\nπ*0.6 Recap · GR00T 2 · The Loop"]
     R --> LAT["潜在噪声强化学习\n引导冻结的扩散策略\nDSRL"]
-    R --> WM["基于世界模型的强化学习\n想象推演\nWoVR"]
+    R --> WM["基于世界模型的强化学习\n想象推演\nWoVR · DreamDojo 与 GR00T 2"]
     SIM --> D["部署的策略"]
     REAL --> D
     LAT --> D
@@ -431,6 +520,8 @@ graph LR
 | Self-Improving Embodied Foundation Models | 2025 (NeurIPS, arXiv 2509.15155) | Google DeepMind EFMs | 由模型自身给出"剩余步数"奖励；自主练习 | 自我改进比增加模仿数据更样本高效 |
 | Recap (π\*0.6) | 2025 (arXiv 2511.14759) | π0.6 | 优势条件化策略、分布式价值函数、人类纠正 | 复杂任务上真实世界吞吐量提升 >2 倍 |
 | WoVR | 2026 (arXiv 2602.13977) | VLAs | 在作为模拟器的学习世界模型中进行强化学习 | 降低真实/仿真推演成本 |
+| GRPO-induced self-imitation | 2026 (GR00T 2 whitepaper) | GR00T 2 | 在真实机器人上进行 GRPO，再用成功的 GRPO 推演做监督训练 | 四项精密任务：SFT 后 40–76% → 88–98% |
+| RL in DreamDojo | 2026 (GR00T 2 whitepaper) | GR00T 2 | 在学习型世界模型中进行闭环强化学习，并使用学习得到的成功检测器 | 四项真实任务平均 43% → 72%，在世界模型之外测得 |
 
 开源的 **RLinf** 框架（RLinf-VLA，RSS 2026；OSDI 2026 系统论文）在多种仿真器（ManiSkill、LIBERO、RoboTwin、BEHAVIOR、Isaac Lab）和真实机器人上支持上述大部分算法，并被 Isaac Lab 3.0 采用于 VLA 后训练。
 
@@ -443,18 +534,22 @@ graph LR
 | RT-1 | FiLM-EfficientNet + 自定义 Transformer (35M) | 离散 256 区间 token，11 维 | 13 万回合，13 台机器人，17 个月 | 否 | 在已知任务上成功率高（97%）；3 Hz 高效推理 | 无网络预训练；对新物体/场景脆弱 |
 | RT-2 | PaLI-X 55B 或 PaLM-E 12B | 离散动作 token（VLM 词表） | 机器人数据 + 互联网 VLM 数据 | 否 | 涌现思维链；在未见物体上比 RT-1 提升 2 倍 | 55B 推理成本；离散动作；专有权重 |
 | OpenVLA | Prismatic-7B (Llama-2 + DINOv2 + SigLIP) | 每维离散 256 区间 token | 97 万回合（Open X-Embodiment） | 是（权重 + 代码） | 首个达到 RT-2 水平的开放权重 VLA；基准表现强 | 离散动作头；无动作分块；7B 推理显存 |
-| π₀ | PaliGemma 3B | 流匹配动作专家（约 3 亿参数），H=50 动作块 | 10,000+ 小时专有多机器人数据 | 部分（公开架构描述；权重未完全公开） | 灵巧高频操作；多模态动作分布；50 Hz | 专有数据；73 ms 推理延迟；开放世界泛化有限 |
+| π₀ | PaliGemma 3B | 流匹配动作专家（约 3 亿参数），H=50 动作块 | 10,000+ 小时专有多机器人数据 | 是（权重于 2025 年 2 月在 openpi 发布；训练数据未公开） | 灵巧高频操作；多模态动作分布；50 Hz | 专有数据；73 ms 推理延迟；开放世界泛化有限 |
 | GR00T N1 | Eagle-2（总计 2.2B，VLM 1.34B） | 扩散 Transformer (DiT) + 特定具身的动作解码器 | 5 万条轨迹 + 300 万段第一人称视频 + Isaac Sim 合成数据 | 是（2.2B 版本在 HuggingFace） | 人形全身控制；强大的仿真到真实流水线；支持可变自由度 | 发布时基准数据仅限内部评估 |
 | π0.5 | 基于 PaliGemma（~3B 量级） | 流匹配专家（+ 采用 KI 的 FAST token） | 异构：机器人、移动操作、网络、口头指令 | 是（openpi，2025 年 9 月） | 对未见家庭的开放世界泛化；分层子任务预测 | 训练数据专有；长时程可靠性仍有限 |
 | π\*0.6 | π0.6（大于 π0.5） | 流匹配专家，优势条件化 | π0.6 数据 + 自主经验 + 人类纠正 | 否 | 从部署中学习；复杂任务吞吐量 >2 倍 | 需要价值模型、纠正与逐任务强化学习；仅有公司报告结果 |
 | π0.7 | Gemma 3 4B | 动作专家（约 8.6 亿参数） | 异构的机器人 + 非机器人数据，附带子任务 / 子目标图像上下文 | 否 | 初步的组合泛化；单个通用模型 ≈ π\*0.6 专用模型 | 长任务需逐步指导；无标准化外部基准 |
 | Gemini Robotics 1.5 | Gemini（未公开） | 专有 | 多具身（ALOHA、Franka、Apollo） | 否（ER 1.5 通过 API 提供） | 先思考后行动；运动迁移；带工具的 ER 编排 | 权重封闭；第三方评估有限 |
 | Gemini Robotics 2 | Gemini（未公开） | 专有，全身 | 未公开 | 否（ER 2 可在 AI Studio 使用；VLA 与 On-Device 2 仅限早期访问） | 全身人形控制；ER 2 规划器在 ASIMOV-2 上被评为最安全 | 闭源；仅限早期访问；第三方评估有限 |
-| GR00T N1.6 / N1.7 | Cosmos-Reason(2)-2B | 流匹配 DiT，相对动作 | 10k+ 小时机器人数据；N1.7 增加 2 万小时人类视频 | 是（N1.7 为 Apache 2.0） | 强大的开源基线（LIBERO 约 97%）；支持边缘部署 | 以人形为中心；通用真实世界表现低于前沿闭源模型 |
+| GR00T N1.6 / N1.7 | Cosmos-Reason(2)-2B | 流匹配 DiT，相对动作 | 10k+ 小时机器人数据；N1.7 增加 2 万小时人类视频 | 是（N1.7：代码 Apache 2.0，权重 NVIDIA Open Model License） | 强大的开源基线（LIBERO 约 97%）；支持边缘部署 | 以人形为中心；通用真实世界表现低于前沿闭源模型 |
 | SmolVLA | SmolVLM2（截断），450M | 流匹配专家 | 社区 LeRobot 数据集 | 是 | 可在消费级 GPU/CPU 上运行；异步推理 | 在复杂灵巧任务上上限较低 |
 | OpenVLA-OFT | Prismatic-7B | 并行解码的连续动作块（L1） | OXE + 任务数据 | 是 | LIBERO 97.1%；比 OpenVLA 快 26 倍 | 7B 显存占用；单具身微调 |
 | Helix (Figure) | 7B VLM (S2) + 80M 视觉运动模型 (S1) | 200 Hz 连续 35 自由度 | 约 500 小时遥操作（报告值） | 否 | 机载全上半身人形控制 | 无学术基准数值 |
 | Helix 02 (Figure) | VLM (S2) + 视觉运动策略 (S1) + 约 1 kHz 控制器 (S0) | 连续全身控制 | 未公开（遥操作 + 用于 S0 的 1,000+ 小时人类运动数据，报告值） | 否 | 以单一学习型系统完成平衡、运动与操作；约 4 分钟的自主洗碗机演示 | 无吞吐量/错误率指标，也无学术基准 |
+| Helix 2.5 (Figure) | 在人类数据（Index）上从零训练 | 连续全身控制 | Index + 任务数据 | 否 | 在 30 个未见家庭中零样本成功率 56% | 仅三项任务；闭源 |
+| Gemini Robotics 2.5 | Gemini（未公开） | 专有 | 未公开 | 否（仅限合作伙伴） | 200+ 项灵巧任务；工厂试点 96% | 未公开各任务成功率 |
+| GR00T 2 (WAM) | Cosmos-Predict2.5-2B | 视频-动作联合去噪 | 402,730 小时人类视频 + UMI + 遥操作 | 已宣布开放；截至 2026 年 12 月 29 日权重未发布 | 少样本适应；有可机载的 Lightning 变体 | 多为 NVIDIA 自测；长任务仍约 70% |
+| π1 | 8B VLM | 生成动作与视频的部分 + 价值预测 | 未公开 | 否（合作伙伴 API） | 任务时域约 7 分钟；可控制未见过的机器人 | 仅有公司报告结果 |
 
 ---
 
@@ -462,7 +557,7 @@ graph LR
 
 | 论文 | 作者 | 年份 | 发表载体 | 主要贡献 |
 |-------|---------|------|-------|-----------------|
-| RT-1: Robotics Transformer for Real-World Control at Scale | Brohan, Brown et al. | 2022 | CoRL / RSS 2023 | 首个大规模 Transformer 机器人策略；13 万示范训练；700+ 任务上 97% |
+| RT-1: Robotics Transformer for Real-World Control at Scale | Brohan, Brown et al. | 2022 | RSS 2023 | 首个大规模 Transformer 机器人策略；13 万示范训练；700+ 任务上 97% |
 | RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control | Brohan/Zitkovich et al. | 2023 | CoRL | 用于机器人控制的 VLM 协同微调；"动作即文本 token"范式；涌现思维链 |
 | Open X-Embodiment: Robotic Learning Datasets and RT-X Models | Open X-Embodiment Collaboration | 2023 | ICRA 2024 (Best Paper) | 22 种具身、527 项技能的跨具身数据集；机器人间正迁移 |
 | OpenVLA: An Open-Source Vision-Language-Action Model | Kim et al. | 2024 | CoRL | 首个在标准基准上达到 RT-2 水平的开放权重、开放数据 7B VLA |
@@ -484,6 +579,12 @@ graph LR
 | Helix 02 | Figure AI | 2026 | 公司博客 | Figure 03 上的 System 0/1/2 全身人形控制 |
 | π0.7: a Steerable Generalist Robotic Foundation Model | Physical Intelligence | 2026 | arXiv 2604.15483 | 富上下文提示（子任务、子目标图像）；初步的组合泛化；通用模型 ≈ π\*0.6 专用模型 |
 | Gemini Robotics 2 / ER 2 / On-Device 2 | Google DeepMind | 2026 | DeepMind 博客 + 模型卡 | 全身人形 VLA；ER 2 规划器，采用 ASIMOV-2 / ASIMOV-Agentic 安全评测 |
+| RoboTTT: Context Scaling for Robot Policies | Jiang et al. (NVIDIA, Stanford, UT Austin) | 2026 | CoRL 2026 (Best Student Paper); arXiv 2607.15275 | 以测试时训练实现 8K 时间步上下文 |
+| Helix 2.5: Zero-Shot 30-Home Generalization | Figure AI | 2026 | 公司博客 | 在人类数据上从零预训练 |
+| GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation | NVIDIA | 2026 | 白皮书（2026 年 11 月） | 取代 GR00T 系列 VLA 的世界动作模型 |
+| Gemini Robotics 2.5 | Google DeepMind | 2026 | DeepMind 博客 | 灵巧操作覆盖面广的 VLA；工业配套试点 |
+| π1 | Physical Intelligence | 2026 | 公司发布（2026 年 12 月） | 以动作作为预训练模态；物理任务时域指标 |
+| An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond | Zhang et al. | 2026 | arXiv 2609.24170 | 将冻结的通用 LLM 用作操作策略；其优势与不安全的失败 |
 
 ---
 
@@ -516,6 +617,9 @@ graph LR
 | π0.7（单个通用模型） | 真实叠衣 / 意式咖啡 / 纸箱组装 | 任务性能 | ≈ π\*0.6 强化学习专用模型 | 公司报告；无标准化外部基准 |
 | Helix 02 (Figure AI) | 自主洗碗机卸载/装载（Figure 03） | 连续自主运行时长 | 约 4 分钟 | 公司演示；声称可完成 8 小时班次，但无吞吐量/错误率指标 |
 | DreamZero-DROID | RoboArena（真实、众包） | 排行榜名次 | 第 1（2026 年 2 月） | 仅在 DROID 上训练的世界动作模型 |
+| 最佳 WAM / 最佳 VLA / Praxis-1 / FLUX 3 Action / π0.5 | RoboLab-120（仿真） | 成功率 | 66.8% / 61.0% / 46.2% / 42.9% / 28.0% | 实时榜单，2026 年 12 月下旬（CamUVA-Cosmos3-Nano；TG-WGI-RSI）；LLM 智能体达到 89.2% |
+| GR00T 2 / π0.5 / GR00T N1.7 | YAM 长时程任务（真实，6 项） | 平均成功率 | 71.7% / 12.5% / 8.3% | NVIDIA 报告；每项任务最多 20 次试验 |
+| GPT-6 Astra（未经机器人训练） | RoboDojo-Sim（42 项任务） | 平均成功率 | 22.5% | 2,100 次试验；在 2026 年 9 月 10 日的榜单快照上排名第一；真机测试因安全原因中止 |
 
 ---
 
@@ -532,21 +636,22 @@ graph LR
 | 小型 VLA（SmolVLA、X-VLA-0.9B） | 可在普通硬件上训练与运行；迭代快；学术界易于使用 | 语义泛化和长时程任务的容量较低 |
 | ER 规划器 + VLA 执行器（Gemini Robotics 1.5 / 2） | 语言接口可解释；可使用工具；复用前沿模型的推理能力 | 双模型延迟；语言接口处的错误；模型封闭 |
 | 三层全身控制（Helix 02 System 0/1/2） | 学习型约 1 kHz 平衡层使单一系统能同时行走与操作；长时间自主动作序列 | 无公开指标；硬件与数据专有；难以复现 |
+| 以世界动作模型取代 VLA（GR00T 2、FLUX 3 Action、Praxis-1） | 可直接从人类视频中学习；在 NVIDIA 的测试中跨具身迁移更强；预测的未来可供检查和引导 | 视频 token 带来额外成本；自带的语言推理较弱；不同模型之间结果差异很大；独立评测很少 |
 
 ---
 
 ## 开放问题与研究空白
 
 - **大规模下弥合离散与连续动作表示：** 离散 token 化保留了 VLM 结构但损失动作保真度；流匹配获得了保真度但失去了下一个 token 预测的简洁性。同时兼顾二者的有原则方法——可能通过向量量化潜动作空间或自适应 token 化——仍是开放问题。
-- **大型主干的端侧推理：** 在嵌入式硬件（如 NVIDIA Jetson Orin、40 TOPS NPU）上以 50 Hz 部署 7B+ 参数的 VLA，需要激进的量化、投机解码或专用推理引擎。Gemini Robotics On-Device 系列的发布（2025 年，以及 2026 年仅需数小时数据即可适配新具身的 On-Device 2）是重要的进展，但将该方法推广到各种架构仍未解决。
-- **接触丰富与可变形物体操作：** 主要在抓取-放置任务上训练的 VLA，在插入、轴孔装配、布料操作或倒液体等任务上泛化很差。这些任务需要将力反馈整合进 VLA 回路，目前尚无架构能稳健地处理。
+- **大型主干的端侧推理：** 在嵌入式硬件（如 NVIDIA Jetson Orin、40 TOPS NPU）上以 50 Hz 部署 7B+ 参数的 VLA，需要激进的量化、投机解码或专用推理引擎。Gemini Robotics On-Device 系列的发布（2025 年，以及 2026 年仅需数小时数据即可适配新具身的 On-Device 2）是重要的进展；GR00T N1.7（约 28 Hz）和 GR00T 2 Lightning（每次预测 124 ms）如今也能在 Jetson AGX Thor 上运行。这些都是 2–3B 的模型；更大的主干仍较难在机载端运行。
+- **接触丰富与可变形物体操作：** 主要在抓取-放置任务上训练的 VLA，在插入、轴孔装配、布料操作或倒液体等任务上泛化很差。这些任务需要将力反馈整合进 VLA 回路，目前很少有架构能稳健地处理。真实世界强化学习如今能使范围较窄的精密技能变得可靠（GR00T 2 达 88–98%），但每项任务仍需单独训练。
 - **人类示范与机器人执行之间的动作分布偏移：** 通过遥操作收集的示范带有人类运动伪影（犹豫、超调、重试），对机器人模仿而言并非最优。从不完美示范中提取意图而非轨迹级行为，是一个活跃的研究方向（参见 DAgger 变体、隐式行为克隆）。
 - **有原则的不确定性量化：** VLA 没有良好校准的不确定性估计。策略应能识别自己何时处于分布外，并请求人工干预或尝试保守的回退——这是当前自回归和流匹配动作头都无法提供的能力。Gemini Robotics ER 2 的 ASIMOV-Agentic 基准会检查模型在不确定时是否向人类求助，是在规划器层面评估这一能力的早期尝试。
 - **共享主干权重中的多任务干扰：** 在文本任务和机器人控制上协同微调 VLM，存在语言能力灾难性遗忘以及机器人任务之间相互干扰的风险。最优的数据混合比例和训练课程在理论上尚未被充分理解。
-- **评测标准化：** 该领域缺乏一个类似 ImageNet 或 BOP 的、被普遍采用的操作基准。每篇论文使用不同的机器人平台、任务和成功标准，使跨论文比较不可靠。社区驱动的工作（LIBERO、SimplerEnv、RoboSuite）在 2025 年被广泛使用，但 LIBERO 现已饱和（许多模型约 97–98%），扰动变体显示这些分数背后的泛化很脆弱。分布式真实机器人评测（RoboArena，arXiv 2506.18123）、大型家居仿真器（BEHAVIOR-1K、RoboCasa）以及基于世界模型的评估（Veo 世界模拟器、Ctrl-World）是 2026 年的候选方案。
+- **评测标准化：** 该领域缺乏一个类似 ImageNet 或 BOP 的、被普遍采用的操作基准。每篇论文使用不同的机器人平台、任务和成功标准，使跨论文比较不可靠。社区驱动的工作（LIBERO、SimplerEnv、RoboSuite）在 2025 年被广泛使用，但 LIBERO 现已饱和（许多模型约 97–98%），扰动变体显示这些分数背后的泛化很脆弱。分布式真实机器人评测（RoboArena，arXiv 2506.18123）、大型家居仿真器（BEHAVIOR-1K、RoboCasa）以及基于世界模型的评估（Veo 世界模拟器、Ctrl-World）是 2026 年的候选方案。RoboLab-120（arXiv 2604.09860）和 RoboDojo 在 2026 年末成为常用榜单，但其排名并不总与真实机器人结果一致。
 - **用于强化学习的奖励、价值与成功检测：** Recap 及相关方法依赖价值函数和成功标签。要让强化学习扩展到少数精选任务之外，需要通用的跨任务进度估计器——可能由 ER-VLM 提供。
-- **记忆与长上下文：** VLA 通常只以一帧或少数几帧为条件。多尺度记忆（PI 的 MEM，2026；MemER，ICLR 2026）是针对需要记住数分钟前所做之事的任务的早期解决方案。
-- **组合泛化：** π0.7 展现出初步的技能重组能力（例如在没有叠衣数据的机器人上叠衣服），但在长任务上仍需逐步指导，且目前尚无标准化的外部基准来衡量组合泛化。
+- **记忆与长上下文：** VLA 通常只以一帧或少数几帧为条件。多尺度记忆（PI 的 MEM，2026；MemER，ICLR 2026）是针对需要记住数分钟前所做之事的任务的早期解决方案；RoboTTT 的快速权重（8K 个时间步）是另一种方案。长达数小时的记忆仍是开放问题。
+- **组合泛化：** π0.7 展现出初步的技能重组能力（例如在没有叠衣数据的机器人上叠衣服），但在长任务上仍需逐步指导，且目前尚无标准化的外部基准来衡量组合泛化。据报道，π1 能自行将长指令分解为子目标，但外部团队尚未对此进行测试。
 
 ---
 
@@ -573,3 +678,8 @@ graph LR
 - [π0.7（arXiv 2604.15483）](https://arxiv.org/abs/2604.15483) 与[博客](https://www.pi.website/blog/pi07) —— 具备初步组合泛化能力的可引导通用模型
 - [Gemini Robotics 2（DeepMind 博客）](https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/) 与 [ER 2 模型卡](https://deepmind.google/models/model-cards/gemini-robotics-er-2/) —— 全身 VLA、ER 2 与 On-Device 2
 - [Figure Helix 02](https://figure.ai/news/helix-02) —— System 0/1/2 全身人形控制
+- [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/) 与[白皮书](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf) —— 世界动作模型、消融实验与局限
+- [RoboTTT（arXiv 2607.15275）](https://arxiv.org/abs/2607.15275) —— 用于长上下文机器人策略的测试时训练
+- [Gemini Robotics 2.5（DeepMind 博客）](https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/) —— 灵巧操作、工厂试点与安全评测
+- [Helix 2.5](https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization) 与 [The Loop](https://www.figure.ai/news/introducing-the-loop-real-world-reinforcement-learning-at-fleet-scale) —— 人类数据预训练与机群规模的强化学习
+- [π1 报道（The Next Web）](https://thenextweb.com/news/physical-intelligence-1-5bn-20-6bn-valuation-pi1) 与 [Humanoids Daily](https://www.humanoidsdaily.com/news/physical-intelligence-1-5-billion-20-6-billion-valuation) —— 发布细节与任务时域数据

@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/01_history/03_detection_segmentation_era.md](../../cv-knowledge-base/01_history/03_detection_segmentation_era.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：**
 > - [深度学习革命](./02_deep_learning_revolution.md)
@@ -10,7 +10,9 @@
 > - [语义分割](../02_core_tasks/02_semantic_segmentation.md)
 > - [实例分割与全景分割](../02_core_tasks/03_instance_panoptic_segmentation.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：** 补充了 R-CNN 获得的 2024 年 Longuet-Higgins 奖，使十年回顾奖项的列表完整。本文所列后继者没有变化：SAM 3.1 仍是该系列最新版本（没有 SAM 4），YOLO26 是 Ultralytics 的现行版本（YOLO27 仅有预告），RF-DETR 则代表仍在积极维护的 DETR 式实时检测分支。
+
+> **2026年10月更新：**
 > - 新增章节 **“十年之后：时间检验奖与后继者（2025–2026）”**：Faster R-CNN 获 NeurIPS 2025 时间检验奖；Fast R-CNN 获 ICCV 2025 Helmholtz 奖；FCN（2025）和 YOLO（2026）获 CVPR Longuet-Higgins 奖。
 > - 追溯了该时代的谱系如何延续到 2025–2026 年的基础模型：SAM 3 的可提示概念分割融合了开放词汇检测、实例分割和跟踪。
 > - 在关键论文中加入 Fast R-CNN，并新增延伸阅读（NeurIPS 2025 获奖公告、Kaiming He 的演讲、SAM 3）。
@@ -56,9 +58,9 @@ graph TD
 
 ## 十年之后：时间检验奖与后继者（2025–2026）
 
-在 2025 年至 2026 年间，这个时代的几乎每一根支柱都获得了十年回顾奖项。在 **NeurIPS 2025** 上，时间检验奖授予了 **Faster R-CNN**（Ren、He、Girshick、Sun），NeurIPS 委员会指出该论文已被引用超过 56,700 次，并成为大量后续工作的基础；它的核心贡献——用可学习的区域候选网络取代手工设计的区域候选——正是上文所述从流水线走向端到端学习的那一步。获奖公告还向已于 2022 年去世的合著者 Jian Sun 致以哀悼。Kaiming He 在圣地亚哥的会议上作了获奖报告 *A Brief History of Visual Object Detection*。在 **ICCV 2025** 上，Helmholtz 奖授予了 **Fast R-CNN**（Girshick）；在 **CVPR** 上，Longuet-Higgins 奖授予了 **FCN**（2025）和 **YOLO**（2026），后者与 ResNet 共享。
+在 2024 年至 2026 年间，这个时代的几乎每一根支柱都获得了十年回顾奖项。最先获奖的是 **R-CNN**，它于 2024 年获得 CVPR Longuet-Higgins 奖。在 **NeurIPS 2025** 上，时间检验奖授予了 **Faster R-CNN**（Ren、He、Girshick、Sun），NeurIPS 委员会指出该论文已被引用超过 56,700 次，并成为大量后续工作的基础；它的核心贡献——用可学习的区域候选网络取代手工设计的区域候选——正是上文所述从流水线走向端到端学习的那一步。获奖公告还向已于 2022 年去世的合著者 Jian Sun 致以哀悼。Kaiming He 在圣地亚哥的会议上作了获奖报告 *A Brief History of Visual Object Detection*。在 **ICCV 2025** 上，Helmholtz 奖授予了 **Fast R-CNN**（Girshick）；在 **CVPR** 上，Longuet-Higgins 奖授予了 **FCN**（2025）和 **YOLO**（2026），后者与 ResNet 共享。
 
-这个时代的技术谱系也走到了一个自然的终点。**SAM 3** [Carion2026]（2025 年 11 月；ICLR 2026）在单个可提示模型中统一了该时代作为独立系统构建的能力：对某一概念所有实例的开放词汇*检测*、逐实例*掩码*，以及保持身份一致的*视频跟踪*；其"存在性头"（presence head）将识别与定位分离，呼应了 RPN 的目标性（objectness）得分。与此同时，实时检测——YOLO 的遗产——作为一条快速发展的工程路线仍在延续，越来越多地建立在采用无 NMS 集合预测的 Transformer（DETR 风格）检测器之上（参见[目标检测](../02_core_tasks/01_object_detection.md)）。
+这个时代的技术谱系也走到了一个自然的终点。**SAM 3** [Carion2026]（2025 年 11 月；ICLR 2026）在单个可提示模型中统一了该时代作为独立系统构建的能力：对某一概念所有实例的开放词汇*检测*、逐实例*掩码*，以及保持身份一致的*视频跟踪*；其"存在性头"（presence head）将识别与定位分离，呼应了 RPN 的目标性（objectness）得分。与此同时，实时检测——YOLO 的遗产——作为一条快速发展的工程路线仍在延续，越来越多地建立在采用无 NMS 集合预测的 Transformer（DETR 风格）检测器之上，例如 RF-DETR（参见[目标检测](../02_core_tasks/01_object_detection.md)）。
 
 ---
 
@@ -66,7 +68,7 @@ graph TD
 
 | 论文 | 作者 | 年份 | 会议/期刊 | 主要贡献 |
 |-------|---------|------|-------|-----------------|
-| R-CNN | Girshick, Donahue, Darrell, Malik | 2014 | CVPR | 在区域候选上使用 CNN 特征 |
+| R-CNN | Girshick, Donahue, Darrell, Malik | 2014 | CVPR | 在区域候选上使用 CNN 特征（2024 年 Longuet-Higgins 奖） |
 | Fast R-CNN | Girshick | 2015 | ICCV | RoI 池化；计算共享；多任务损失（2025 年 Helmholtz 奖） |
 | Faster R-CNN | Ren, He, Girshick, Sun | 2015 | NeurIPS | 可学习 RPN；接近端到端的两阶段检测（2025 年 NeurIPS 时间检验奖） |
 | YOLO | Redmon, Divvala, Girshick, Farhadi | 2016 | CVPR | 实时单阶段检测 |

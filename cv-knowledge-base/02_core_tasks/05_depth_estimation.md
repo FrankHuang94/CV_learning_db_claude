@@ -1,10 +1,16 @@
 # Depth Estimation: Monocular, Stereo, and Foundation Models
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Pose Estimation](./04_pose_estimation.md) | [3D Vision and Scene Understanding](../04_3d_vision_and_scene/00_3d_representations.md) | [3D Reconstruction](./09_3d_reconstruction.md) | [Any-Model Paradigm](../12_research_frontier_2024_2026/02_any_model_paradigm.md) | [Perception for Robotics](../06_robotics_and_embodied_ai/08_perception_for_robotics.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Depth Pro 2** (Apple, arXiv 2611.26603, Nov 2026) handles images and video with one network and leads on metric accuracy, boundary sharpness and temporal consistency at once.
+> - **Vision-language models now read depth directly:** Molmo 3 (Ai2, Dec 2026) predicts metric depth and surface normals at queried points, and matches a specialist normal estimator.
+> - Two failure analyses (Nov–Dec 2026) show that the remaining metric-depth problem is mostly **scale**, not structure, and that digital zoom breaks current models.
+> - Venues confirmed: Depth Anything 3 (ICLR 2026 Oral), MoGe-3 (NeurIPS 2026), Fast-FoundationStereo (CVPR 2026).
+
+> **October 2026 update:**
 > - Added the 2024–2025 generation of depth foundation models the file was missing: Marigold (diffusion-based), UniDepth/UniDepthV2 and Depth Pro (intrinsics-free metric depth), MoGe/MoGe-2 (metric point maps), Video Depth Anything (long-video consistency) and FoundationStereo (zero-shot stereo, CVPR 2025 best-paper nominee).
 > - New section on **Depth Anything 3** (ByteDance Seed, Nov 2025): one plain DINO transformer and a single depth-ray target for monocular, multi-view and posed/unposed inputs, plus DA3-Streaming for long videos.
 > - 2026 releases: **MoGe-3** (Aug 2026, sparse volumetric refinement for fine detail) and **Fast-FoundationStereo** (Dec 2025, real-time stereo).
@@ -107,9 +113,11 @@ Marigold [Ke2024] (CVPR 2024 Oral, Best Paper Award Candidate) fine-tunes a pret
 
 **Depth Pro** [Bochkovskii2025] (Apple, ICLR 2025) targets *sharp* zero-shot metric depth. A multi-scale ViT applies a shared patch encoder to overlapping patches at several scales and fuses them into a 1536×1536 prediction. A separate head estimates focal length from the image alone. The authors report a 2.25-megapixel metric depth map in 0.3 s on a standard GPU, and state-of-the-art boundary accuracy measured with new edge-based metrics on matting and segmentation datasets.
 
+**Depth Pro 2** [Hu2026] (Apple, arXiv 2611.26603, Nov 2026) removes the old trade-off between sharp single-image models and stable video models. A DINOv3-initialised transformer alternates attention within and across frames, a DPT decoder predicts inverse depth at native resolution, and a small separate network estimates field of view when EXIF data is missing. It is trained on clips of 1–32 frames that mix images, video and multi-view data. On eleven zero-shot datasets the largest model has the best average rank for metric accuracy (2.4 with ground-truth intrinsics, 2.7 with predicted ones). It also ranks first in boundary F1 and in jitter along point tracks. In streaming use the smallest model (24 M parameters) runs at 53 fps and the largest (872 M) at 8 fps on 1080p video (NVIDIA B200). Code and weights are public under Apple's research license.
+
 ### Monocular Geometry: MoGe, MoGe-2 and MoGe-3 (Microsoft, 2025–2026)
 
-**MoGe** [Wang2025a] (CVPR 2025 Oral) reframes monocular depth as **affine-invariant point-map** prediction (a 3D point per pixel, up to a global scale and a z-shift). A robust, optimal alignment solver recovers the shift, and the camera field of view is computed from the point map. **MoGe-2** [Wang2025b] (NeurIPS 2025) adds **metric scale** without sacrificing relative geometry. It factors the prediction into a relative point map plus a global scale. A data-refinement pipeline filters and completes noisy real labels using sharp synthetic supervision, which recovers fine details. Variants range from ViT-S (35M) to ViT-L (≈330M) and include an optional normal head. Inference takes about 60 ms per image on an A100. **MoGe-3** (arXiv 2607.17967, released Aug 2026) adds **self-guided sparse volumetric refinement** for fine-detail point maps, with ViT-L (370M) and ViT-G (1.25B) checkpoints.
+**MoGe** [Wang2025a] (CVPR 2025 Oral) reframes monocular depth as **affine-invariant point-map** prediction (a 3D point per pixel, up to a global scale and a z-shift). A robust, optimal alignment solver recovers the shift, and the camera field of view is computed from the point map. **MoGe-2** [Wang2025b] (NeurIPS 2025) adds **metric scale** without sacrificing relative geometry. It factors the prediction into a relative point map plus a global scale. A data-refinement pipeline filters and completes noisy real labels using sharp synthetic supervision, which recovers fine details. Variants range from ViT-S (35M) to ViT-L (≈330M) and include an optional normal head. Inference takes about 60 ms per image on an A100. **MoGe-3** (NeurIPS 2026; arXiv 2607.17967) adds **self-guided sparse volumetric refinement** for fine-detail point maps, with ViT-L (370M) and ViT-G (1.25B) checkpoints.
 
 ```latex
 % Point-map formulation (MoGe family): per-pixel 3D points up to scale s and z-shift t_z
@@ -119,7 +127,7 @@ Marigold [Ke2024] (CVPR 2024 Oral, Best Paper Award Candidate) fine-tunes a pret
 
 ### Depth Anything 3 (Lin 2025)
 
-Depth Anything 3 [Lin2025] (ByteDance Seed, arXiv 2511.10647, Nov 2025) extends the Depth Anything line from single images to **any number of views, with or without known camera poses**. It makes two minimal design choices:
+Depth Anything 3 [Lin2025] (ByteDance Seed, ICLR 2026 Oral, arXiv 2511.10647) extends the Depth Anything line from single images to **any number of views, with or without known camera poses**. It makes two minimal design choices:
 
 1. **A single plain transformer** (a vanilla DINO-pretrained ViT) serves as the backbone. An *input-adaptive cross-view self-attention* rearranges tokens across views when more than one image is given, so no specialized multi-view architecture is needed.
 2. **A single depth-ray prediction target** replaces the separate depth, point-map and pose heads used by multi-task geometry models. Each pixel gets a depth and a ray (origin and direction), and the 3D point is their composition:
@@ -151,7 +159,11 @@ Applying single-image models frame by frame flickers. **Video Depth Anything** [
 
 ### Stereo Foundation Models: FoundationStereo (Wen 2025)
 
-FoundationStereo [Wen2025] (NVIDIA, CVPR 2025 Oral, Best Paper nomination) brings the foundation-model recipe to stereo. It trains on a ~1M-pair synthetic dataset with automatic self-curation. A **side-tuning** adapter injects monocular priors from a frozen depth foundation model (Depth Anything V2) into the feature backbone, and long-range context reasoning filters the cost volume. It ranked first on the Middlebury and ETH3D leaderboards at release and generalizes zero-shot without per-domain fine-tuning. A real-time variant, **Fast-FoundationStereo**, followed in Dec 2025.
+FoundationStereo [Wen2025] (NVIDIA, CVPR 2025 Oral, Best Paper nomination) brings the foundation-model recipe to stereo. It trains on a ~1M-pair synthetic dataset with automatic self-curation. A **side-tuning** adapter injects monocular priors from a frozen depth foundation model (Depth Anything V2) into the feature backbone, and long-range context reasoning filters the cost volume. It ranked first on the Middlebury and ETH3D leaderboards at release and generalizes zero-shot without per-domain fine-tuning. A real-time variant, **Fast-FoundationStereo**, followed in Dec 2025 (CVPR 2026). **WAFT-Stereo** (ECCV 2026) carries over the cost-volume-free warping idea from optical flow (see [Optical Flow & Tracking](./06_optical_flow_tracking.md)).
+
+### Depth and Normals from Vision-Language Models (2026)
+
+**Molmo 3** (Ai2, 3 Dec 2026; 4B/8B, Apache 2.0) treats geometry as another grounding output: asked about a point, it returns metric depth, a surface normal, the matching point in another view, or "no answer" where none is defined. On Ai2's own Depth-Eval (17 datasets) the 8B model places 83.0% of points within a factor of 1.25 of the true depth, against 62.0% for Gemini 4 Argon. On Normal-Eval it reaches 74.7% within 11.25°, slightly above the specialist Metric3D v2 (72.4%). These are sparse point queries scored on the developer's own benchmarks, so dense depth networks remain the tool for full maps. For edge devices, Ultralytics also added **YOLO26-depth** models, with NYU δ₁ of 0.783–0.860 at a single scale (0.882–0.933 with test-time augmentation and least-squares alignment).
 
 ---
 
@@ -200,8 +212,9 @@ For relative depth evaluation (scale-ambiguous models), standard practice is to 
 | Video Depth Anything: Consistent Depth Estimation for Super-Long Videos | Chen, Guo, Zhu, Zhang, Huang, Feng, Kang | 2025 | CVPR (Highlight) | Spatio-temporal head on DA-V2; temporal consistency for arbitrarily long videos |
 | FoundationStereo: Zero-Shot Stereo Matching | Wen, Trepte, Aribido, Kautz, Gallo, Birchfield | 2025 | CVPR (Oral) | Stereo foundation model; 1M synthetic pairs; side-tuned monocular priors; best-paper nominee |
 | MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details | Wang, Xu et al. (Microsoft) | 2025 | NeurIPS | Metric-scale point maps + sharp details via synthetic-guided label refinement |
-| Depth Anything 3: Recovering the Visual Space from Any Views | Lin, Chen, Liew, Chen, Li, Shi, Feng, Kang | 2025 | arXiv 2511.10647 | Plain DINO transformer + depth-ray target; any-view depth and pose; beats VGGT and DA-V2 |
-| Fine-Detail Monocular Geometry Estimation with Self-Guided Sparse Volumetric Refinement (MoGe-3) | Microsoft MoGe team | 2026 | arXiv 2607.17967 | Sparse volumetric refinement for fine-grained point-map geometry; ViT-G 1.25B |
+| Depth Anything 3: Recovering the Visual Space from Any Views | Lin, Chen, Liew, Chen, Li, Shi, Feng, Kang | 2025 | ICLR 2026 (Oral) | Plain DINO transformer + depth-ray target; any-view depth and pose; beats VGGT and DA-V2 |
+| MoGe-3: Fine-Detail Monocular Geometry Estimation with Self-Guided Sparse Volumetric Refinement | Kong, Li, Wang, Xu et al. (Microsoft) | 2026 | NeurIPS | Sparse volumetric refinement for fine-grained point-map geometry; ViT-G 1.25B |
+| Depth Pro 2: Sharp and Temporally Consistent Metric Monocular Depth | Hu, Mihajlovic, Duong, Lipson, Dong, Delaunoy, Richter, Koltun (Apple) | 2026 | arXiv 2611.26603 | One network for images and video; native-resolution sharp, stable metric depth |
 
 ---
 
@@ -223,6 +236,9 @@ For relative depth evaluation (scale-ambiguous models), standard practice is to 
 | FoundationStereo | Middlebury / ETH3D leaderboards | Rank | 1st | At release (early 2025); zero-shot stereo |
 | Depth Pro | — | Runtime | 0.3 s / 2.25 MP | Metric depth + focal length on a standard GPU |
 | Depth Anything 3 vs. VGGT | DA3 visual-geometry benchmark | Rel. gain ↑ | ~35–44% pose, ~24–25% geometry | Average relative improvement claimed in [Lin2025]; varies by arXiv version |
+| Depth Pro 2-H+ | ETH3D | δ₁ ↑ | 97.8 / 91.8 | Zero-shot metric; ground-truth / predicted intrinsics (UniDepthV2-L in the same table: 87.5 / 73.9) |
+| Depth Pro 2-H+ | KITTI | δ₁ ↑ | 98.2 / 87.9 | Same protocol; clearly weaker when intrinsics must be predicted |
+| D4RT | Sintel (video) | AbsRel ↓ | 0.171 | Scale-aligned video depth; π³ 0.241, VGGT 0.318 in the same table [Zhang2026] |
 
 *Scores from respective papers or official repositories; some values depend on evaluation protocol details (cap, sparse vs. dense GT, scale alignment). Direct comparisons require identical protocols. Since 2025, depth models are increasingly compared on multi-dataset zero-shot suites (e.g. the MoGe and DA3 benchmark suites) rather than on NYU/KITTI alone.*
 
@@ -245,13 +261,14 @@ For relative depth evaluation (scale-ambiguous models), standard practice is to 
 
 ## Open Problems & Research Gaps
 
-- **Metric depth from uncalibrated monocular cameras:** Metric3D and ZoeDepth need approximate intrinsics. UniDepth, Depth Pro and MoGe-2 now estimate the camera jointly, but a 2026 follow-up (arXiv 2606.02379) reports that even MoGe-2 suffers *scale collapse* in unconstrained open-domain scenes and needs targeted data to fix it. Reliable metric scale for arbitrary cameras and unusual scene scales (aerial, macro, tiny or giant objects) is not solved.
+- **Metric depth from uncalibrated monocular cameras:** Metric3D and ZoeDepth need approximate intrinsics. UniDepth, Depth Pro and MoGe-2 now estimate the camera jointly, but a 2026 follow-up (arXiv 2606.02379) reports that even MoGe-2 suffers *scale collapse* in unconstrained open-domain scenes and needs targeted data to fix it. Reliable metric scale for arbitrary cameras and unusual scene scales (aerial, macro, tiny or giant objects) is not solved. A Nov 2026 audit of 12 models (arXiv 2611.20518) finds that even the best one fails badly on 7.7% of everyday images, and that in 79.3% of those failures the structure is right and only the scale is wrong. Digital zoom, which leaves true distances unchanged, raises depth error by up to 136% for Depth Pro, MoGe and UniDepthV2 (arXiv 2612.32398).
 - **Dynamic scene handling in self-supervised depth:** Photometric loss violates the rigid-world assumption for moving objects; mask-based and 3D scene-flow methods partially address this but add complexity.
 - **Night and adverse-weather depth:** Depth foundation models trained on daytime data exhibit significant domain gap in low-light, rain, fog, or snow; specialized training regimes and sensor fusion are needed.
 - **Depth for transparent and specular surfaces:** Glass, water, mirrors, and metals violate the Lambertian assumption behind photometric losses; stereo, ToF, and structured light also fail; depth completion from complementary sensors is an active research direction.
-- **Temporal consistency without video training:** Single-image models applied frame by frame produce flickering depth maps. Video Depth Anything and multi-view models (DA3, π³) largely fix this offline. *Causal, streaming* consistency at low latency on edge hardware is still open.
+- **Temporal consistency without video training:** Single-image models applied frame by frame produce flickering depth maps. Video Depth Anything and multi-view models (DA3, π³) largely fix this offline. Depth Pro 2 now gives causal, streaming consistency at video rate on a datacenter GPU; doing so on edge hardware is still open.
 - **Unified monocular + stereo + multi-view models:** Depth Anything 3 and MapAnything unify monocular and multi-view (posed or unposed) geometry in one network. Rectified stereo with a known baseline still uses separate models (FoundationStereo). A single model that degrades gracefully from stereo to monocular remains an open architectural challenge.
-- **Fine detail versus global accuracy:** Diffusion-based and refinement-based models (Marigold, MoGe-3) win on sharpness. Feed-forward regressors win on speed and global consistency. Getting both at video rate is unsolved.
+- **Fine detail versus global accuracy:** Diffusion-based and refinement-based models (Marigold, MoGe-3) win on sharpness. Feed-forward regressors win on speed and global consistency. Depth Pro 2 narrows this gap, but its most accurate model still runs at only 8 fps at 1080p.
+- **Panoramic images:** Encoders trained on perspective images lose accuracy near the poles of 360° panoramas. **360°-JEPA** (arXiv 2612.22573, Dec 2026) adapts frozen-architecture encoders with one self-supervised pass over 85K unlabelled panoramas (1.5 GPU-hours) and raises DINOv3-L depth accuracy by over 10 points, but labelled 360° geometry benchmarks remain small.
 - **Licensing and reproducibility:** Several of the strongest checkpoints (DA3-Giant/Large, UniDepth, π³) are released under non-commercial licenses, while training data mixtures differ widely. This complicates fair comparison and deployment.
 - **Benchmark saturation and out-of-distribution generalization:** NYU and KITTI benchmarks are near-saturated; new evaluation protocols covering reflective, thin, and far-field objects are needed to expose remaining failure modes.
 
@@ -269,6 +286,7 @@ For relative depth evaluation (scale-ambiguous models), standard practice is to 
 - [MoGe / MoGe-2 / MoGe-3 GitHub (microsoft)](https://github.com/microsoft/MoGe) — Monocular metric point maps [Wang2025a, Wang2025b]
 - [Video Depth Anything GitHub](https://github.com/DepthAnything/Video-Depth-Anything) — CVPR 2025 Highlight [Chen2025]
 - [Depth Pro GitHub (apple)](https://github.com/apple/ml-depth-pro) — ICLR 2025 [Bochkovskii2025]
+- [Depth Pro 2 project page (Apple)](https://apple-aiml-research.github.io/ml-depth-pro-2/) — Paper, code and weights [Hu2026]
 - [UniDepth / UniDepthV2 GitHub](https://github.com/lpiccinelli-eth/UniDepth) — Camera-conditioned metric depth [Piccinelli2024]
 - [Marigold GitHub (prs-eth)](https://github.com/prs-eth/Marigold) — Diffusion-based depth, normals and intrinsics [Ke2024]
 - [FoundationStereo GitHub (NVlabs)](https://github.com/NVlabs/FoundationStereo) — Zero-shot stereo foundation model [Wen2025]

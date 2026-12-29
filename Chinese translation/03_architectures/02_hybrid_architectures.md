@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/03_architectures/02_hybrid_architectures.md](../../cv-knowledge-base/03_architectures/02_hybrid_architectures.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级
 > **相关章节：**
 > - [视觉 Transformer](./01_vision_transformers.md)
@@ -10,7 +10,12 @@
 > - [状态空间模型](./05_state_space_models.md)
 > - [高效架构](../09_efficiency_and_deployment/01_efficient_architectures.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **LFM3-VL-2B**（Liquid AI，2026年10月）用一个 164M 的卷积-注意力编码器取代 SigLIP 2 ViT，为小型 VLM 中的混合架构提供了新的例证。
+> - C-RADIO 编码器现在也用于 Nemotron 3.5 Super VL 和 Nemotron 3.5 Bolt 74B（2026年10月）。
+> - 更正了 MobileViT-S 与 DeiT-S 的比较：它以四分之一的参数量接近后者，但并未超过。
+
+> **2026年10月更新：**
 > - 新增章节 **基础模型时代的混合架构（2023–2026）**：面向 VLM 的混合编码器（FastViT → FastVLM 中的 FastViTHD，CVPR 2025）、层级式 Hiera，以及卷积 + Mamba + 注意力骨干网络（MambaVision，CVPR 2025）。
 > - **聚合式混合模型**：AM-RADIO → C-RADIOv3（2025年6月）→ C-RADIOv4（2026年1月），将 SigLIP 2、DINOv3 和 SAM 3 蒸馏进同一个学生模型。C-RADIOv4-H 是 NVIDIA Nemotron 3 Nano Omni 的视觉编码器。
 > - 更新了关键论文、基准性能（使用 IN-21K 时 MambaVision 最高达 88.1%）与开放问题。
@@ -59,7 +64,7 @@ graph LR
 **LeViT** [Graham2021]（ICCV 2021，Meta）以**推理速度**为目标：4 层卷积主干、基于注意力的下采样、取代位置嵌入的逐头可学习**注意力偏置**，以及逐级减少的头数。LeViT-128S 以约 1/4 的 FLOPs 追平 DeiT-Tiny 的 76.6%。
 
 ### MobileViT —— 移动端友好的混合模型
-**MobileViT** [Mehta2022]（ICLR 2022，Apple）把 Transformer 当作卷积来用：展开不重叠的 patch，在 patch 间的对应位置上施加全局注意力，再折叠回去，并与 MBConv 模块交错排列。MobileViT-S（5.6M）达到 78.4%，在相近规模下超过 MobileNetV3-Large（约 75.2%），并以约 1/4 的参数量超过 DeiT-S（79.8%）。
+**MobileViT** [Mehta2022]（ICLR 2022，Apple）把 Transformer 当作卷积来用：展开不重叠的 patch，在 patch 间的对应位置上施加全局注意力，再折叠回去，并与 MBConv 模块交错排列。MobileViT-S（5.6M）达到 78.4%，在相近规模下超过 MobileNetV3-Large（约 75.2%），并以约 1/4 的参数量将与 DeiT-S（79.8%）的差距缩小到 1.4 个百分点以内。
 
 ### MaxViT —— 多轴视觉 Transformer
 **MaxViT** [Tu2022]（ECCV 2022，Google + UT Austin）交替使用**分块局部注意力**（P×P 窗口内）和**空洞网格注意力**（覆盖稀疏全局网格），二者均为线性复杂度，前面接 MBConv。MaxViT-Base 达到 85.0%（224²）/ 86.7%（512²）；MaxViT-XLarge 在 IN-21K 下达到 88.7%。
@@ -76,6 +81,8 @@ graph LR
 ### 面向 VLM 的混合编码器：FastViT → FastViTHD
 **FastViT** [Vasu2023]（ICCV 2023，Apple）在早期阶段使用结构重参数化的卷积 token 混合器（RepMixer），在后期阶段使用注意力，以实现移动端低延迟。**FastVLM** [Vasu2025]（CVPR 2025）将其扩展为 **FastViTHD**——一种在高分辨率下输出*更少 token* 的混合编码器，使 VLM 的首 token 延迟（time-to-first-token, TTFT）不再由视觉编码器主导。作者报告称，0.5B 的 FastVLM 优于 LLaVA-OneVision-0.5B，TTFT 快 85 倍，视觉编码器小 3.4 倍。其背后的教训是：在编码器和 LLM 的二次复杂度层*之前*用卷积下采样阶段削减视觉 token 数，是成本最低的方式。
 
+**LFM3-VL-2B**（Liquid AI，2026年10月）将同样的思路用于一个 1.9B 的端侧 VLM。其自研的 164M 编码器混合使用卷积与注意力，并将视频帧两两联合嵌入，使时间长度减半。Liquid AI 报告其计算量仅为所取代的 SigLIP 2 编码器的三分之一，并以少 2.2 倍的 FLOPs 达到与 Qwen3.5-2B 编码器相同的精度。其语言模型本身也是门控短卷积、滑动窗口注意力与全局注意力的混合。
+
 ### 学习偏置的层级式 ViT：Hiera
 **Hiera** [Ryali2023]（ICML 2023 Oral）是手工设计混合模型的一个反例。它没有添加卷积或专用模块，而是将 MViT 式的层级结构精简为普通注意力 + 池化，并依靠 MAE 预训练来*教会*模型原本由卷积硬编码的空间偏置。它是 SAM 2 的图像编码器（参见[视觉 Transformer](./01_vision_transformers.md)）。
 
@@ -91,7 +98,7 @@ graph LR
 | C-RADIOv3 | 2025年6月 | SigLIP2-g、DINOv2、SAM、CLIP | 允许商用的许可证；FeatSharp（ICML 2025）上采样 |
 | C-RADIOv4 | 2026年1月 | SigLIP2-g-384、**DINOv3-7B**、**SAM 3** | SO400M 和 H 变体；迄今最强的 RADIO |
 
-聚合式模型在*监督*意义上是"混合"的：一个骨干网络同时具备 SigLIP 的语言对齐语义、DINO 的密集几何特征以及 SAM 的边界精度。它们正越来越多地被用作 VLM 前端。NVIDIA 的 Nemotron 3 Nano Omni 使用 **C-RADIOv4-H** 作为视觉编码器，后接混合 Mamba-Transformer LLM；Nemotron 3.5 Super 也使用 C-RADIO 编码器（参见[多模态架构](./04_multimodal_architectures.md)）。
+聚合式模型在*监督*意义上是"混合"的：一个骨干网络同时具备 SigLIP 的语言对齐语义、DINO 的密集几何特征以及 SAM 的边界精度。它们正越来越多地被用作 VLM 前端。NVIDIA 的 Nemotron 3 Nano Omni 使用 **C-RADIOv4-H** 作为视觉编码器，后接混合 Mamba-Transformer LLM；Nemotron 3.5 Super VL（120B）和 Nemotron 3.5 Bolt 74B 也使用 C-RADIO 编码器（参见[多模态架构](./04_multimodal_architectures.md)）。
 
 ### 再论趋同
 ConvNeXt 的教训（"配方比算子更重要"）在 2025 年从另一个方向得到了强化。**DINOv3** 将 7B ViT 蒸馏为 ConvNeXt 学生模型，**MambaOut** 则表明不含任何 SSM 的门控 CNN 模块在 ImageNet 上胜过视觉 Mamba 模型（参见 [CNN 架构](./00_cnn_architectures.md)）。在 2026 年的实践中，算子的选择主要由 token 数、延迟和显存等部署约束决定，而表征质量则来自教师模型和数据。
@@ -168,3 +175,4 @@ ConvNeXt 的教训（"配方比算子更重要"）在 2025 年从另一个方向
 - [FastVLM / FastViTHD (arXiv:2412.13303)](https://github.com/apple/ml-fastvlm) —— 面向 VLM 的高效混合视觉编码
 - [Hiera (arXiv:2306.00989)](https://github.com/facebookresearch/hiera) —— 去除繁复组件的层级式 ViT
 - [RADIO 家族（AM-RADIO、RADIOv2.5、C-RADIOv3/v4）](https://github.com/NVlabs/RADIO) —— 聚合式视觉基础模型
+- [LFM3（Liquid AI）](https://www.liquid.ai/blog/lfm3) —— 采用卷积-注意力视觉编码器的端侧模型家族

@@ -1,6 +1,6 @@
 # Vision Transformers
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate
 > **Related Sections:**
 > - [CNN Architectures](./00_cnn_architectures.md)
@@ -8,7 +8,12 @@
 > - [State Space Models](./05_state_space_models.md)
 > - [Scaling Laws in Vision](../12_research_frontier_2024_2026/01_scaling_laws_vision.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **CausalViT** (Dec 2026) extends the native-resolution ViT to long video, with constant history memory.
+> - New evidence on artifacts in SSL ViTs ("pareidolia" in DINOv2/DINOv3, Nov 2026).
+> - Corrected the DeiT-B entry: 85.2% is the distilled model at 384², after 1,000 epochs, not at 224². DINOv3 remains the newest DINO release.
+
+> **October 2026 update:**
 > - New section **The Modern ViT Recipe (2023–2026)**: registers (trained and test-time), 2D RoPE, SwiGLU, and simplified hierarchical ViTs (Hiera).
 > - **Native-resolution ViTs**: NaViT patch packing, Qwen2-VL/2.5-VL/3-VL dynamic-resolution encoders, SigLIP 2 NaFlex and AIMv2's native-resolution variant.
 > - **7B-scale vision encoders**: DINOv3 ViT-7B (Aug 2025), Web-DINO 7B, Perception Encoder G (intermediate-layer features), with a new reference architecture table.
@@ -56,7 +61,7 @@ ViT-B/16 uses 12 layers, D=768, 12 heads, ~86M params; ViT-L/16 has 24 layers, D
 
 ### Data Efficiency: DeiT
 
-**DeiT** [Touvron2021] (ICML 2021) showed ViT-scale models *can* train competitively on ImageNet-1K alone (1.2M images) with aggressive augmentation (RandAugment, Mixup, CutMix) and a novel **distillation token**: a second learnable token trained via hard-label distillation from a CNN teacher (RegNet). DeiT-B reaches 81.8% top-1 (no distillation) and 85.2% with token distillation—erasing ViT's dependence on JFT-300M.
+**DeiT** [Touvron2021] (ICML 2021) showed ViT-scale models *can* train competitively on ImageNet-1K alone (1.2M images) with aggressive augmentation (RandAugment, Mixup, CutMix) and a novel **distillation token**: a second learnable token trained via hard-label distillation from a CNN teacher (RegNet). DeiT-B reaches 81.8% top-1 at 224² without distillation and 83.4% with the distillation token, rising to 85.2% at 384² with a 1,000-epoch schedule—erasing ViT's dependence on JFT-300M.
 
 ### Hierarchy & Locality: Swin
 
@@ -107,6 +112,7 @@ Classical ViTs resize every image to a fixed square (e.g., 224² or 384²), whic
 - **Qwen2-VL** (2024) introduced *Naive Dynamic Resolution*: images are processed at native resolution into a variable number of tokens, merged 2×2 before the LLM, and combined with M-RoPE. **Qwen2.5-VL** (Jan 2025) re-engineered the ViT with **windowed attention in most layers** (only a few layers use full attention) so that cost grows roughly linearly with pixel count. **Qwen3-VL** (Sep–Oct 2025, tech report Nov 2025) uses patch 16 with 32× spatial compression to LLM tokens and adds **DeepStack**, which injects multi-level ViT features into the LLM rather than only the last layer.
 - **SigLIP 2 NaFlex** [Tschannen2025] (Feb 2025) supports multiple sequence lengths at native aspect ratio within a single contrastive encoder (B/16 and So400m/16 checkpoints).
 - **AIMv2** [Fini2025] (CVPR 2025) provides a native-resolution AIMv2-L variant fine-tuned to accept 112–4096 patches with 2D sinusoidal positional embeddings.
+- **CausalViT** [Diao2026] (Kling AI Research, Dec 2026) carries the idea to long video. Images enter as one-frame videos at native resolution. Attention is bidirectional within a frame but strictly causal across frames, and three of every four blocks use linear attention with a fixed-size state (see [State Space Models](./05_state_space_models.md)). Frames can therefore be encoded as they arrive, instead of independently or all at once.
 
 ```mermaid
 graph LR
@@ -153,6 +159,7 @@ The Perception Encoder finding is architecturally important: a contrastively tra
 | Perception Encoder | Bolya, Huang, Sun, et al. | 2025 | arXiv | Best features in intermediate layers; PE-Core/Lang/Spatial |
 | Vision Transformers Don't Need *Trained* Registers | Jiang, Dravid, Efros, Gandelsman | 2025 | NeurIPS (Spotlight) | Training-free test-time registers via register neurons |
 | DINOv3 | Siméoni, Vo, Seitzer, et al. | 2025 | arXiv | 7B SSL ViT with Gram anchoring; RoPE + registers |
+| CausalViT | Diao, Yang, Chen, et al. | 2026 | arXiv | Causal native-resolution video encoder with constant history memory |
 
 ---
 
@@ -161,7 +168,7 @@ The Perception Encoder finding is architecturally important: a contrastively tra
 | Model | Pretraining | Resolution | ImageNet top-1 | Notes |
 |-------|-------------|-----------|----------------|-------|
 | ViT-H/14 | JFT-300M | 224 | 88.55% | Largest ViT in original paper |
-| DeiT-B (distil.) | IN-1K | 224 | 85.2% | No external data |
+| DeiT-B (distil., 1,000 epochs) | IN-1K | 384 | 85.2% | No external data; 83.4% at 224² with 300 epochs |
 | Swin-L | IN-22K→1K | 384 | 87.3% | Hierarchical backbone |
 | BEiT-L | self-sup + 22K FT | 512 | 88.6% | Masked image modeling |
 | EVA | masked CLIP feat. | 336 | 89.6% | ~1B params |
@@ -193,7 +200,7 @@ The Perception Encoder finding is architecturally important: a contrastively tra
 - **Quadratic attention at high resolution.** Window/linear-attention and state-space models (see [State Space Models](./05_state_space_models.md)) mitigate but don't fully resolve the cost.
 - **Small-data training.** ViTs still trail CNNs/hybrids without large-scale pretraining (see [Hybrid Architectures](./02_hybrid_architectures.md)).
 - **Positional encoding for variable resolution.** 2D RoPE and native-resolution packing (NaViT, NaFlex, Qwen-VL) have largely replaced fixed-grid learned embeddings, but robust extrapolation far beyond training resolutions/aspect ratios, and the right RoPE frequency allocation across axes (cf. Interleaved-MRoPE), remain imperfect.
-- **Artifact tokens and dense-feature degradation.** Registers (trained or test-time) and DINOv3's Gram anchoring treat symptoms of how large ViTs allocate global information to patch tokens; a mechanistic account of why this happens at scale is missing.
+- **Artifact tokens and dense-feature degradation.** Registers (trained or test-time) and DINOv3's Gram anchoring treat symptoms of how large ViTs allocate global information to patch tokens; a mechanistic account of why this happens at scale is missing. A Nov 2026 study [Lin2026] adds a related symptom: DINOv2 and DINOv3 features form coherent patterns even on white noise, and suppressing those directions restores unsupervised object discovery without retraining.
 - **Which layer to read out.** Perception Encoder shows that the best general-purpose features of contrastive ViTs lie in intermediate layers; principled multi-layer readout for VLMs and dense heads (DeepStack-style fusion vs. alignment tuning) is unsettled.
 - **Interpretability.** Attention maps are not faithful explanations; mechanistic understanding of ViT features is immature.
 - **Compute-optimal scaling.** No agreed vision Chinchilla law; exponents differ from language.
@@ -216,3 +223,5 @@ The Perception Encoder finding is architecturally important: a contrastively tra
 - [Perception Encoder (arXiv:2504.13181)](https://github.com/facebookresearch/perception_models) — intermediate-layer features, PE-Core/Lang/Spatial
 - [DINOv3 (arXiv:2508.10104)](https://github.com/facebookresearch/dinov3) — 7B ViT, Gram anchoring, distilled family
 - [Qwen3-VL (arXiv:2511.21631)](https://github.com/QwenLM/Qwen3-VL) — native-resolution VLM encoder with DeepStack and Interleaved-MRoPE
+- [CausalViT (arXiv:2612.11463)](https://arxiv.org/abs/2612.11463) — causal vision encoder for long video
+- [Modern Self-Supervised ViTs Are Pareidolic (arXiv:2611.31238)](https://arxiv.org/abs/2611.31238) — spurious feature patterns in DINOv2/DINOv3

@@ -1,6 +1,6 @@
 # 4D and Dynamic Scene Reconstruction
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Research Frontier
 > **Related Sections:**
 > - [3D Gaussian Splatting](../04_3d_vision_and_scene/02_gaussian_splatting.md)
@@ -8,7 +8,13 @@
 > - [Perception for Robotics](../06_robotics_and_embodied_ai/08_perception_for_robotics.md)
 > - [Future Trends](./07_future_trends.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - Added **D4RT's benchmark numbers** from the paper (camera pose, video depth, 3D tracking, throughput). There is still no official code or weight release; community OpenD4RT weights fill the gap.
+> - New subsection on **streaming 4D reconstruction** (Delta3R, HIST3R, Stream4D, DynStream) and D4RT follow-ups (CROSSBOW, FastD4RT).
+> - Generative worlds: **Genie 4**, World Labs' **Atlas** and **Martel**.
+> - Corrected: SC-GS uses about 512 control points (not ~100K) and its author list was wrong; PSNR entries for Deformable 3D Gaussians, 4D-GS and SC-GS now match the papers.
+
+> **October 2026 update:**
 > - Added **D4RT** (Google DeepMind / UCL / Oxford), the **CVPR 2026 Best Paper**: a feed-forward, query-based model that jointly recovers depth, 3D correspondence and full camera parameters from a single video.
 > - New section on **feed-forward 4D reconstruction** (MonST3R, CUT3R, MegaSaM, Stereo4D, St4RTrack, SpatialTrackerV2) and the multi-view geometry foundation models it builds on (VGGT, π³, MapAnything, Depth Anything 3, **VGGT-Ω**, a CVPR 2026 Best Paper finalist).
 > - Updated 4D generation with CAT4D and NVIDIA Lyra / Lyra 2.0, and linked it to interactive world models (Genie 3, World Labs Marble, Cosmos 3).
@@ -74,7 +80,7 @@ F_4D encodes joint (x,y,z,t) features via factored planes:
 
 **Deformable 3D Gaussians for High-Fidelity Monocular Dynamic Scene Reconstruction** (Yang et al., CVPR 2024) approaches the same problem with a cleaner deformation-field framing. A canonical 3D-GS scene is maintained; a deformation network — conditioned on time via sinusoidal positional encoding — predicts per-Gaussian offset vectors in position, rotation quaternion, and scale. The canonical scene is initialized from the first frame's SfM reconstruction, providing stable geometry before optimization begins.
 
-Key design choices that distinguish it from 4D-GS include: (1) direct temporal embeddings rather than neural voxel grids, making the model lighter and faster to train on short sequences; (2) an annealing schedule for the deformation loss that encourages rigidity early in training; and (3) an explicit regularization term penalizing implausibly large deformations. On the D-NeRF benchmark, the method reports 39.31 dB PSNR, the highest published result on that dataset as of mid-2025, outperforming prior NeRF-based approaches by a substantial margin.
+Key design choices that distinguish it from 4D-GS include: (1) direct temporal embeddings rather than neural voxel grids, making the model lighter and faster to train on short sequences; (2) an annealing schedule for the deformation loss that encourages rigidity early in training; and (3) an explicit regularization term penalizing implausibly large deformations. On the D-NeRF benchmark at 800×800, the method reports a mean PSNR of 39.51 dB, well above prior NeRF-based approaches.
 
 **Authors:** Ziyi Yang, Xinyu Gao, Wen Zhou, Shaohui Jiao, Yuqing Zhang, Xiaogang Jin.
 
@@ -82,14 +88,14 @@ Key design choices that distinguish it from 4D-GS include: (1) direct temporal e
 
 ## SC-GS: Sparse-Controlled Gaussian Splatting [Huang2024]
 
-**SC-GS: Sparse-Controlled Gaussian Splatting for Editable Dynamic Scenes** (Huang et al., CVPR 2024, arXiv:2312.14937) addresses a key limitation of per-Gaussian deformation fields: they are dense, high-dimensional, and cannot be easily edited by a human or downstream controller. SC-GS decomposes scene dynamics into a small set of **sparse control points** (~100K) and a large set of **dense Gaussians**. The control points learn compact 6-DoF SE(3) transformation bases that are locally interpolated (via learned skinning weights) to produce the motion field for all Gaussians.
+**SC-GS: Sparse-Controlled Gaussian Splatting for Editable Dynamic Scenes** (Huang et al., CVPR 2024, arXiv:2312.14937) addresses a key limitation of per-Gaussian deformation fields: they are dense, high-dimensional, and cannot be easily edited by a human or downstream controller. SC-GS decomposes scene dynamics into a small set of **sparse control points** (~512) and a large set of **dense Gaussians** (~100K). The control points learn compact 6-DoF SE(3) transformation bases that are locally interpolated (via learned skinning weights) to produce the motion field for all Gaussians.
 
 This architecture is motivated by the physical observation that real-world motions tend to be **locally rigid** and **spatially continuous** — the same prior exploited in blend-shape models for human bodies. The learned control-point representation directly exposes an editable, semantically meaningful motion parameterization: a user can grab a control point and drag it to produce plausible novel motions, enabling downstream applications in content editing, re-targeting, and animation synthesis.
 
 ```mermaid
 graph TD
     A[Monocular Video Input] --> B[Initialize 3D Gaussians]
-    B --> C[Sparse Control Points ~100K]
+    B --> C[Sparse Control Points ~512]
     C --> D[Deformation MLP - 6-DoF per control point]
     D --> E[Skinning Weight Interpolation]
     E --> F[Dense Gaussian Deformation Field]
@@ -101,7 +107,7 @@ graph TD
     J --> E
 ```
 
-**Authors:** Yi-Hua Huang, Yang-Tian Sun, Ziyi Yang, Xiaolong Jia, Xiaolong Wang, and Xiaojuan Qi.
+**Authors:** Yi-Hua Huang, Yang-Tian Sun, Ziyi Yang, Xiaoyang Lyu, Yan-Pei Cao, and Xiaojuan Qi.
 
 ---
 
@@ -121,7 +127,9 @@ Beyond reconstruction from real captured video, a parallel line of work addresse
 
 **CAT4D** (Wu et al., CVPR 2025) converts a monocular video into multi-view videos with a multi-view video diffusion model and then reconstructs a dynamic 3D Gaussian scene from them. **NVIDIA Lyra** (ICLR 2026) performs feed-forward 3D *and* 4D scene generation from a single image or video by **self-distilling a video diffusion model** into an explicit 3D Gaussian decoder; **Lyra 2.0** (April 2026) targets explorable, long-horizon, 3D-consistent generated worlds.
 
-At the scale of whole environments, generative 4D now overlaps with **interactive world models**: Google DeepMind's **Genie 3** (August 2025) generates navigable worlds in real time at 720p / 24 fps with consistency over several minutes; World Labs' **Marble** (launched November 2025) produces persistent, exportable 3D worlds (Gaussian splats, meshes) from text, images, video or coarse 3D layouts; and NVIDIA's **Cosmos 3** (May 2026) unifies world prediction, transfer and action generation for physical AI (see [World Models for Robotics](../06_robotics_and_embodied_ai/02_world_models.md)).
+At the scale of whole environments, generative 4D now overlaps with **interactive world models**: Google DeepMind's **Genie 3** (August 2025) generates navigable worlds in real time at 720p / 24 fps with consistency over several minutes; its successor **Genie 4** (October 2026) adds native audio, live language control and more realism, but currently supports only about a minute of continuous interaction; World Labs' **Marble** (launched November 2025) produces persistent, exportable 3D worlds (Gaussian splats, meshes) from text, images, video or coarse 3D layouts; and NVIDIA's **Cosmos 3** (May 2026) unifies world prediction, transfer and action generation for physical AI (see [World Models for Robotics](../06_robotics_and_embodied_ai/02_world_models.md)).
+
+**Reconstruction and generation are converging.** World Labs (part of AMD since late 2026) published **Atlas** (arXiv:2612.12474, December 2026), a 14B autoregressive diffusion model that represents a world as posed, timestamped images and predicts new views in space and time. On dynamic scenes it beats explicit 4D methods even where most target pixels were observed: LPIPS 0.189 on Cam×Time against 0.256 for MoVieS, and 0.236 on NVDynScene against 0.406 for Shape of Motion. The authors still report drift on long rollouts, and Atlas needs camera poses as input. **Martel** (arXiv:2612.35454) fine-tunes Atlas to generate geometry directly on a voxel grid, so one image becomes a persistent *static* 3D world (splats or PBR meshes). Code and weights for Atlas are planned for early 2027.
 
 The emerging consensus (2025–2026) is that **video diffusion models are the preferred 4D prior**: they are trained on far more diverse real-world dynamics than any 3D-specific model and naturally encode physics and temporal coherence.
 
@@ -184,7 +192,7 @@ Special cases of the same query interface:
   camera pose    : fit rigid transform between point sets decoded in different t_cam
 ```
 
-Because queries are independent, they can be batched in parallel and only as many as needed are decoded, which makes training and inference markedly cheaper. DeepMind describes D4RT as up to **300× more efficient** than previous methods, and the paper reports state-of-the-art accuracy across depth, point-cloud, camera-pose and 3D point-tracking benchmarks. The project page demonstrates **all-pixel tracking** (holistic world-frame 4D reconstruction from the 3D tracks of every pixel) and deduplicated dynamic point clouds. As of this update, code and weights have not been publicly confirmed, which limits independent reproduction.
+Because queries are independent, they can be batched in parallel and only as many as needed are decoded, which makes training and inference markedly cheaper. The "up to **300×**" efficiency claim refers to 3D-tracking throughput: on one A100, D4RT sustains 550 full-video tracks at 60 fps against 29 for SpatialTrackerV2 (the paper quotes 18–300× overall). Camera pose runs at 200+ fps, about 9× faster than VGGT and 100× faster than MegaSaM. Accuracy also leads: on Sintel, pose ATE is **0.065** (MegaSaM 0.074, π³ 0.086, VGGT 0.168) and scale-aligned video-depth AbsRel is **0.171** (SpatialTrackerV2 0.209, π³ 0.241). It does not win everywhere: π³ stays ahead on Bonn depth, and SpatialTrackerV2 on the ADT tracking split without known intrinsics. The project page demonstrates **all-pixel tracking** (holistic world-frame 4D reconstruction from the 3D tracks of every pixel) and deduplicated dynamic point clouds. As of December 2026 the project page links no code or weights; third-party papers build on community **OpenD4RT** weights instead.
 
 **Why it matters.** D4RT collapses depth estimation, structure-from-motion and 3D tracking into one model with a single query interface — the 4D analogue of VGGT's unification of static 3D tasks — and makes dense 4D reconstruction of ordinary video fast enough to be a practical input to robot perception and world-model training.
 
@@ -201,6 +209,18 @@ graph LR
     P --> T4[Camera poses]
 ```
 
+**Follow-ups.** **CROSSBOW** (arXiv:2612.15486) injects frozen 2D foundation-model features into D4RT's frozen encoder to recover thin structures and sharp boundaries. **FastD4RT** (arXiv:2611.28193) needs no training: it decodes only sparse anchors and interpolates the rest, for about 5× average speed-up.
+
+### Streaming and Long-Video 4D (Late 2026)
+
+The open question moved from accuracy on short clips to **bounded memory over long streams**. Three approaches recur:
+
+- **Better recurrent state.** **Delta3R** (arXiv:2612.31363) updates a fixed-size state with content-adaptive write strengths plus anchored local attention. **HIST3R** (NeurIPS 2026, arXiv:2611.12011) shows that existing training-free fixes to CUT3R change only the size of a state update, not its direction, and corrects both.
+- **Separating motion from static structure.** **Stream4D** (ACM Multimedia 2026, arXiv:2610.31320) reads motion cues from the KV cache of causal transformers and masks dynamic regions, which reduces pose drift without retraining.
+- **Renderable output.** **DynStream** (arXiv:2610.09720) reconstructs 4D *Gaussians* online from long unposed video by fusing local windows, without per-scene optimization.
+
+A related line forecasts instead of reconstructing: the **Video-Point Model** (arXiv:2610.28594) jointly predicts future multi-view video and 3D point trajectories, and also serves as a robot policy.
+
 ---
 
 ## Key Papers
@@ -211,8 +231,8 @@ graph LR
 | Nerfies: Deformable Neural Radiance Fields | Park, Sinha, Barron, Bouaziz, Goldman, Seitz, Martin-Brualla | 2021 | ICCV | SE(3) deformation field for casual handheld capture |
 | HyperNeRF | Park, Sinha, Hedman, Barron, Bouaziz, Goldman, Martin-Brualla, Seitz | 2021 | ACM TOG (SIGGRAPH Asia) | Higher-dimensional NeRF slice for topology-varying scenes |
 | 4D Gaussian Splatting for Real-Time Dynamic Scene Rendering [Wu2024] | Wu, Yi, Fang, Xie, Zhang, Wei, Liu, Tian, Wang | 2024 | CVPR | 4D neural voxel + Gaussian deformation; real-time rendering |
-| Deformable 3D Gaussians [Yang2024] | Yang, Gao, Zhou, Jiao, Zhang, Jin | 2024 | CVPR | Per-Gaussian deformation MLP; 39.31 dB PSNR on D-NeRF |
-| SC-GS: Sparse-Controlled Gaussian Splatting [Huang2024] | Huang, Sun, Yang, Jia, Wang, Qi | 2024 | CVPR | Sparse control points + skinning; supports interactive editing |
+| Deformable 3D Gaussians [Yang2024] | Yang, Gao, Zhou, Jiao, Zhang, Jin | 2024 | CVPR | Per-Gaussian deformation MLP; 39.51 dB PSNR on D-NeRF |
+| SC-GS: Sparse-Controlled Gaussian Splatting [Huang2024] | Huang, Sun, Yang, Lyu, Cao, Qi | 2024 | CVPR | Sparse control points + skinning; supports interactive editing |
 | 4Real: Towards Photorealistic 4D Scene Generation [Yang4Real24] | (4Real team) | 2024 | NeurIPS | Video diffusion prior for text-to-4D; no multi-view model needed |
 | Prior-Enhanced Gaussian Splatting for Dynamic Scene Reconstruction | (SIGGRAPH Asia team) | 2025 | SIGGRAPH Asia | Depth and flow priors for monocular dynamic GS; gains on DyCheck |
 | MonST3R: A Simple Approach for Estimating Geometry in the Presence of Motion | Zhang, Herrmann, Hur, Jampani, Darrell, Cole, Sun, Yang | 2025 | ICLR | Dynamic pointmaps + per-frame poses, largely feed-forward |
@@ -224,6 +244,10 @@ graph LR
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time [Zhang2026] | Zhang, Le Moing, Koppula, Rocco, …, Zisserman, Zhang, Sajjadi | 2026 | CVPR (Best Paper) | Encode-once, query-anywhere 4D decoder: depth, tracks, poses in one model |
 | VGGT-Ω | Wang, Chen, Zhang, Karaev, Schönberger, Labatut, Bojanowski, Novotny, Vedaldi, Rupprecht | 2026 | CVPR (Best Paper Finalist) | Scaling laws for feed-forward reconstruction; register attention; static + dynamic |
 | Lyra: Generative 3D Scene Reconstruction via Video Diffusion Self-Distillation | NVIDIA Spatial Intelligence Lab | 2026 | ICLR | Feed-forward 3D/4D Gaussian scene generation from one image or video |
+| HIST3R | Yang, Wang | 2026 | NeurIPS; arXiv:2611.12011 | History-based correction of recurrent streaming state |
+| Delta3R: Delta Memory for Streaming 3D Reconstruction | Liu, Wang, Guo, et al. | 2026 | arXiv:2612.31363 | Fixed-size recurrent state with frame-wise delta attention |
+| DynStream | Xian, Zhou, Xiong, Wang, Yang | 2026 | arXiv:2610.09720 | Online 4D Gaussian reconstruction from long unposed video |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv:2612.12474 | One 14B model across reconstruction, generation and dynamic view synthesis |
 
 ---
 
@@ -231,15 +255,18 @@ graph LR
 
 | Model | Dataset | Metric | Score | Notes |
 |-------|---------|--------|-------|-------|
-| Deformable 3D Gaussians [Yang2024] | D-NeRF (synthetic) | PSNR (dB) | 39.31 | Highest published on D-NeRF as of 2025 |
+| Deformable 3D Gaussians [Yang2024] | D-NeRF (synthetic) | PSNR (dB) | 39.51 | 800×800, mean over 8 scenes |
 | 4D-Rotor Gaussian Splatting | D-NeRF (synthetic) | PSNR (dB) | 34.26 | 2024, real-time capable |
-| 4D-GS [Wu2024] | Plenoptic Video (multi-view) | PSNR (dB) | 32.01 | 30+ fps real-time rendering |
-| SC-GS [Huang2024] | D-NeRF + HyperNeRF | PSNR/SSIM | Not publicly reported as single number | Competitive with 4D-GS; editability is primary gain |
+| 4D-GS [Wu2024] | D-NeRF / Neu3D (multi-view) | PSNR (dB) | 34.05 / 31.15 | 82 fps at 800×800 / 30 fps at 1352×1014 |
+| SC-GS [Huang2024] | D-NeRF (synthetic) | PSNR (dB) | 43.31 | At 400×400, so not comparable with the 800×800 rows |
 | HyperNeRF | HyperNeRF dataset | PSNR (dB) | ~23–26 (scene-dependent) | Slower than GS methods; handles topology |
 | D-NeRF | D-NeRF (synthetic) | PSNR (dB) | ~29–31 | Original baseline; NeRF-based |
 | Prior-Enhanced GS | DyCheck (monocular real) | PSNR (dB) | Not publicly reported as final number | Gains over prior monocular DGS systems |
 | VGGT-Ω | Sintel (dynamic) | Camera-estimation accuracy | +77% vs. previous best | Feed-forward; author-reported |
-| D4RT [Zhang2026] | Depth / pose / 3D tracking suites | Efficiency vs. prior methods | Up to 300× | DeepMind-reported; SOTA accuracy claimed across 4D tasks |
+| D4RT [Zhang2026] | Sintel (dynamic) | Pose ATE ↓ | 0.065 | MegaSaM 0.074; π³ 0.086; VGGT 0.168 |
+| D4RT [Zhang2026] | Sintel (dynamic) | Video-depth AbsRel, scale-aligned ↓ | 0.171 | SpatialTrackerV2 0.209; π³ 0.241; VGGT 0.318 |
+| D4RT [Zhang2026] | TAPVid-3D DriveTrack, world frame | APD₃D ↑ (no given intrinsics) | 0.373 | CoTracker3 + VGGT 0.205; SpatialTrackerV2 0.101 |
+| D4RT [Zhang2026] | 3D tracking on one A100 | Full-video tracks at 60 fps ↑ | 550 | SpatialTrackerV2 29; DELTA 0 |
 | Depth Anything 3 | Multi-view depth + pose (5 datasets) | vs. VGGT | Outperforms (author-reported) | Also DA3-Streaming for long videos (< 12 GB) |
 
 *Note: feed-forward 4D reconstruction is evaluated with geometric metrics (camera ATE/RPE, depth AbsRel/δ<1.25, 3D tracking APD/AJ on TAPVid-3D-style suites) rather than rendering PSNR, so the rows above are not directly comparable with the novel-view-synthesis rows.*
@@ -255,13 +282,13 @@ graph LR
 | **Native 4D Representations (joint space-time)** | Handles topology changes; single unified model; no explicit canonical assumption | Larger memory footprint; training harder to converge; temporal regularization critical to avoid overfitting |
 | **4D Generation (text/video prior)** | No multi-view capture required; leverages large pre-trained video models; high diversity | Lacks metric accuracy; no ground-truth geometry supervision; prone to temporal inconsistencies |
 | **Monocular Reconstruction** | Practical (single camera); applicable to legacy and consumer footage | Severe depth-motion ambiguity; requires depth/flow auxiliary networks for quality results |
-| **Feed-Forward 4D Reconstruction (D4RT, VGGT-Ω, CUT3R)** | Seconds per video; unified depth, pose and tracking; scales with data; good initialization for Gaussians and world models | Geometry only (no photoreal rendering); large training compute; key models (e.g., D4RT) lack public weights; long-sequence drift persists |
+| **Feed-Forward 4D Reconstruction (D4RT, VGGT-Ω, CUT3R)** | Seconds per video; unified depth, pose and tracking; scales with data; good initialization for Gaussians and world models | Geometry only (no photoreal rendering); large training compute; no official D4RT weights; long-sequence drift persists |
 
 ---
 
 ## Open Problems & Research Gaps
 
-1. **Scalable long-sequence reconstruction.** Current methods assume clips of seconds to tens of seconds. Scene-level reconstruction over minutes or hours of video — where objects appear, disappear, deform, and interact — remains unsolved. Temporal drift in deformation fields is a key bottleneck. Streaming feed-forward models (CUT3R's persistent state, DA3-Streaming) reduce memory but still accumulate drift and lack loop closure for dynamic content.
+1. **Scalable long-sequence reconstruction.** Current methods assume clips of seconds to tens of seconds. Scene-level reconstruction over minutes or hours of video — where objects appear, disappear, deform, and interact — remains unsolved. Temporal drift in deformation fields is a key bottleneck. Streaming feed-forward models (CUT3R, DA3-Streaming, Delta3R, HIST3R) bound memory and reduce drift, but loop closure for dynamic content is still missing.
 
 2. **Physics-grounded dynamics.** Learned deformation fields are purely data-driven and do not respect physical constraints (Newton's laws, contact, inertia). Integrating differentiable physics simulators (e.g., MPM, position-based dynamics) with Gaussian primitives is an active area but not yet production-quality.
 
@@ -275,7 +302,7 @@ graph LR
 
 7. **Evaluation benchmarks for real-world dynamic scenes.** The D-NeRF benchmark is synthetic; HyperNeRF and DyCheck are small-scale. Large-scale, diverse, real-world benchmarks with accurate ground-truth geometry and motion — comparable to ScanNet for static scenes — do not yet exist for dynamic scenes. Stereo4D and WorldTrack are steps forward, but evaluation of feed-forward 4D models still leans heavily on synthetic Sintel-style data.
 
-8. **Bridging feed-forward geometry and photoreal 4D rendering.** Feed-forward models (D4RT, VGGT-Ω) output points, depth and tracks; dynamic Gaussian methods output renderable scenes but need per-scene optimization. A single feed-forward model that produces renderable, physically plausible 4D Gaussians from casual video remains open.
+8. **Bridging feed-forward geometry and photoreal 4D rendering.** Feed-forward models (D4RT, VGGT-Ω) output points, depth and tracks; dynamic Gaussian methods output renderable scenes but need per-scene optimization. DynStream produces renderable 4D Gaussians online, and Atlas renders new views without explicit 4D geometry; making either physically plausible remains open.
 
 9. **Openness and reproducibility.** Several 2025–2026 landmark models are released without training code or weights (or under gated access), and VGGT-Ω had to publish a reproduction checkpoint to address concerns about its original benchmark checkpoint. Reproducible baselines are essential as the field moves to large-scale training.
 
@@ -296,3 +323,6 @@ graph LR
 - [Depth Anything 3 (arXiv:2511.10647)](https://github.com/ByteDance-Seed/Depth-Anything-3), [π³ (arXiv:2507.13347)](https://github.com/yyfz/Pi3), [MapAnything (arXiv:2509.13414)](https://github.com/facebookresearch/map-anything)
 - [Stereo4D (arXiv:2412.09621)](https://stereo4d.github.io/) and [St4RTrack (arXiv:2504.13152)](https://st4rtrack.github.io/)
 - [NVIDIA Lyra / Lyra 2.0](https://github.com/nv-tlabs/lyra) — generative 3D/4D worlds via video diffusion self-distillation
+- [Delta3R (arXiv:2612.31363)](https://arxiv.org/abs/2612.31363), [HIST3R (arXiv:2611.12011)](https://arxiv.org/abs/2611.12011), [Stream4D (arXiv:2610.31320)](https://arxiv.org/abs/2610.31320), [DynStream (arXiv:2610.09720)](https://arxiv.org/abs/2610.09720) — streaming reconstruction
+- [CROSSBOW (arXiv:2612.15486)](https://arxiv.org/abs/2612.15486) and [FastD4RT (arXiv:2611.28193)](https://arxiv.org/abs/2611.28193) — D4RT follow-ups
+- [Atlas paper page](https://www.worldlabs.ai/blog/atlas-paper) and [Martel](https://www.worldlabs.ai/blog/martel) (World Labs); [Genie 4](https://deepmind.google/models/genie/) (Google DeepMind)

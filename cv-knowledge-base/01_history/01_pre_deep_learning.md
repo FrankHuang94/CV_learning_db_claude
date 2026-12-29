@@ -1,10 +1,12 @@
 # Pre-Deep-Learning Computer Vision: Classical Methods and Engineered Features
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Foundational
 > **Related Sections:** [Timeline Overview](./00_timeline_overview.md) | [Feature Engineering](../00_foundations/03_feature_engineering.md) | [Deep Learning Revolution](./02_deep_learning_revolution.md) | [Object Detection](../02_core_tasks/01_object_detection.md)
 
-> **🆕 October 2026 update:** No major changes to the classical history. Added a note that feed-forward learned reconstruction (VGGT, CVPR 2025 Best Paper; D4RT, CVPR 2026 Best Paper) now challenges the SIFT-based structure-from-motion pipeline, plus a VGGT reference in Further Reading.
+> **🆕 December 2026 update:** No changes to the classical history since October. SIFT and incremental SfM remain the reference baseline for the feed-forward reconstruction models discussed below.
+
+> **October 2026 update:** No major changes to the classical history. Added a note that feed-forward learned reconstruction (VGGT, CVPR 2025 Best Paper; D4RT, CVPR 2026 Best Paper) now challenges the SIFT-based structure-from-motion pipeline, plus a VGGT reference in Further Reading.
 
 ---
 

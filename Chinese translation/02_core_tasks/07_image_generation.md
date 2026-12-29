@@ -2,11 +2,17 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/07_image_generation.md](../../cv-knowledge-base/02_core_tasks/07_image_generation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [扩散模型](../10_generative_vision/01_diffusion_models.md) | [GAN 与 VAE](../10_generative_vision/00_gans_and_vaes.md) | [视频生成](../10_generative_vision/02_video_generation.md) | [视频理解](./08_video_understanding.md) | [研究前沿 2024–2026](../12_research_frontier_2024_2026/02_any_model_paradigm.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 闭源模型更新：**Nano Banana 3**（Google，12月8日）、**Images 2.6**（OpenAI，11月4日）和 **Seedream 5.5**（ByteDance，11月）。它们比拼的是可编辑性：分层、透明（RGBA）输出、SVG 导出，以及不触动画面其余部分的编辑。
+> - 新的开放权重：**Qwen-Image-2.1**（7B，9月）、**FLUX 3 Image Klein**（5.6B，10月）和 **MiniMax-H3-Image**（11月）。前两者比 2025 年的 20–80B 模型小得多。
+> - 像素空间扩散：补充了 JiT（现为 CVPR 2026）的 FID 成绩（256 像素 1.82，512 像素 1.78），以及开源的像素空间文生图模型 Nitro-P。
+> - **Sora 已停止服务**（应用于 2026年4月26日，API 于 2026年9月24日），欧盟的机器可读标记规则也已适用于生成模型。
+
+> **2026年10月更新：**
 > - 新增 2025–2026 年前沿系统一节。开放权重：**FLUX.1 Kontext** 和 **FLUX.2**（32B [dev]，2025年11月；[klein] 4B/9B，2026年1月）、**Qwen-Image**（20B MMDiT，2025年8月，随后推出 Edit、Layered 和 2512 版本；Qwen-Image-2.0 于 2026年2月发布预告）、**HunyuanImage 3.0**（总参数 80B 的 MoE，原生多模态自回归）以及 **Z-Image**（6B 单流 DiT，8 步 Turbo）。闭源：GPT-4o 原生图像生成、Google 的 Nano Banana 系列和 Seedream 4.0。
 > - 统一生成与编辑（在一个模型中完成指令编辑/多参考图编辑）已取代分离的"生成器 + 适配器"流程，成为默认的产品形态。
 > - 新增研究方向一节：下一尺度自回归（VAR）、表征对齐与表征自编码器（REPA、RAE）、像素空间"x 预测"扩散（JiT）以及一步生成的 MeanFlow。
@@ -22,7 +28,7 @@
 
 第三个范式是**流匹配（flow matching）基础模型**（FLUX.1 [Black Forest Labs 2024]）和一体化的文本-图像架构。FLUX 使用整流流匹配（rectified flow matching）——一条从噪声到数据更简单、更直的 ODE 轨迹——并以一个 12B 参数的混合多模态 Transformer（MM-DiT）联合处理文本和图像 token。这些模型为照片真实感和提示遵循树立了新的质量标杆。通过适配器（ControlNet [Zhang2023]、IP-Adapter [Ye2023]）实现的可控生成，把生成从开放式的创作工具变成了精确的设计工具。
 
-第四个阶段——**统一的多模态生成与编辑**（2025–2026）——如今定义了前沿。OpenAI 的 GPT-4o 原生图像生成（2025年3月）和 Google 基于 Gemini 的"Nano Banana"模型（2025年8月起）表明，以 LLM 为中心的多模态模型可以通过对话生成和编辑图像，并具备强大的世界知识、文字渲染和多图一致性。开放权重系统随后跟进。FLUX.1 Kontext 和 FLUX.2 为整流流 Transformer 加入了上下文内编辑和多参考图编辑。Qwen-Image（20B MMDiT）在文字渲染（尤其是中文）方面领先。HunyuanImage 3.0 是一个 80B 参数的 MoE，在自回归多模态 LLM 内部原生地生成图像。研究界也重新审视了基础问题：表征对齐的潜空间（REPA、RAE）、像素空间扩散（JiT）、下一尺度自回归（VAR）以及一步流模型（MeanFlow）。
+第四个阶段——**统一的多模态生成与编辑**（2025–2026）——如今定义了前沿。OpenAI 的 GPT-4o 原生图像生成（2025年3月）和 Google 基于 Gemini 的"Nano Banana"模型（2025年8月起）表明，以 LLM 为中心的多模态模型可以通过对话生成和编辑图像，并具备强大的世界知识、文字渲染和多图一致性。开放权重系统随后跟进。FLUX.1 Kontext 和 FLUX.2 为整流流 Transformer 加入了上下文内编辑和多参考图编辑。Qwen-Image（20B MMDiT）在文字渲染（尤其是中文）方面表现突出。HunyuanImage 3.0 是一个 80B 参数的 MoE，在自回归多模态 LLM 内部原生地生成图像。研究界也重新审视了基础问题：表征对齐的潜空间（REPA、RAE）、像素空间扩散（JiT）、下一尺度自回归（VAR）以及一步流模型（MeanFlow）。到 2026 年末，各产品已趋同于面向生产的编辑：输出为分层、透明或矢量文件，可连续进行数十次编辑而不漂移。
 
 ---
 
@@ -147,9 +153,13 @@ FLUX.1 [BlackForestLabs2024] 是一个 12B 参数的文生图模型，采用**�
 
 **FLUX.1 Kontext** [BlackForestLabs2025]（2025年5月）在潜空间中执行**上下文内生成与编辑**。上下文图像的 token 与目标 token 拼接在同一个流匹配 Transformer 序列中，因此一个模型即可处理文生图、局部和全局指令编辑，以及多轮编辑中的角色/风格一致性。**FLUX.2**（2025年11月25日）扩展了这一方案。FLUX.2 [dev] 是一个 **32B 参数的流匹配 Transformer**，配有新的 FLUX.2 自编码器，并使用 Mistral Small 3.2（24B）视觉-语言模型进行文本编码和提示扩写（prompt upsampling）。它在一个检查点中同时支持文生图以及单参考图和**多参考图编辑**。蒸馏得到的 **FLUX.2 [klein]** 系列（4B 和 9B，2026年1月15日）面向实时生成。4B 模型采用 Apache 2.0 许可；9B 和 [dev] 模型采用非商用许可。
 
+**FLUX 3**（2026）以一个在图像、视频和音频上联合训练的模型取代了纯图像产品线。**FLUX 3 Image**（2026年10月1日）最多接受十张参考图，并支持在提示中用显式**边界框**放置、移动或缩放元素，输出最高 4K。**FLUX 3 Image Klein**（2026年10月15日）是其开放权重的 5.6B 版本（FLUX Kommunity License；可在 RTX 3090 上运行），提供 16 步蒸馏版和基础版。**FLUX 3.1 Image**（2026年12月3日，API）增加了涂抹掩码和联网落地。
+
 ### Qwen-Image 系列（阿里巴巴 Qwen）
 
 **Qwen-Image** [QwenTeam2025]（2025年8月，技术报告 arXiv 2508.02324）是一个以 Qwen2.5-VL 多模态编码器为条件的 **20B MMDiT**。其主要优势是复杂文字渲染，尤其是多行中文和混合文字排版，这得益于从无文字到段落级文字的渐进式课程学习。按月迭代推出了 **Qwen-Image-Edit**（2025年8月；Edit-2509 支持多图输入；Edit-2511 提升了身份一致性）、**Qwen-Image-Layered**（2025年12月，分解为可编辑的 RGBA 图层）和 **Qwen-Image-2512**（2025年12月，人物和纹理更真实）。以上均为 Apache 2.0 许可。**Qwen-Image-2.0** 于 2026 年 2 月发布预告，支持原生 2K 输出、长（约 1K token）排版指令以及统一的生成与编辑。
+
+2026 年后续版本分为大型 API 模型（**Qwen-Image-3.0**，2026年7月）和紧凑的开放系列。**Qwen-Image-2.1**（2026年9月）将视觉生成部分缩小到 **7B 参数**（32 层单流 DiT），并把原先分开的 Edit 与 Layered 模型合而为一。它最多接受 10 张参考图，可用圈选、涂抹标记或掩码指定局部编辑，并原生生成和编辑透明的 RGBA 图像。文本使用 token 级因果掩码，图像使用块级掩码，因此提示和参考图只需计算一次并缓存。其权重采用 Qwen 研究许可，而非 2025 年的 Apache 2.0。Qwen-Image-Layered 发表于 CVPR 2026。
 
 ### HunyuanImage 3.0：原生多模态自回归（腾讯）
 
@@ -161,9 +171,10 @@ HunyuanImage 3.0 [Tencent2025]（2025年9月28日，arXiv 2509.23951）脱离了
 
 ### 闭源前沿
 
-- **GPT-4o 图像生成**（OpenAI，2025年3月；API 为 `gpt-image-1`，2025年4月）：在多模态 LLM 内部原生生成，具备非常强的指令遵循、文字渲染和对话式编辑能力。
-- **Nano Banana**（Google；Gemini 2.5 Flash Image，2025年8月）和 **Nano Banana Pro**（基于 Gemini 3 Pro，2025年11月）：多图合成、保持身份一致的编辑、基于搜索的生成以及最高 4K 输出。输出带有 SynthID 水印。Google 的 Gemini API cookbook 后来列出了 Nano Banana 2 和 2.1 作为后续版本，具备"思考"（thinking）和搜索落地（search grounding）能力。
-- **Seedream 4.0**（ByteDance Seed，2025年9月）：统一的生成与编辑，可快速输出高分辨率（最高 4K）图像。
+- **OpenAI：** GPT-4o 图像生成（2025年3月；API 为 `gpt-image-1`）率先在多模态 LLM 内部原生生成图像，随后是 GPT Image 2（2026年4月）和 2.5（9月）。**Images 2.6**（2026年11月4日）比前一代快约 50%。API 提供快速的 *Flare* 模型（低质量档最快 6 秒）和更高质量的 *Sunburst* 模型，并支持区域标注、SVG 导出、循环 GIF，以及控制模型规划程度的"complexity"参数。
+- **Google：** Nano Banana（Gemini 2.5 Flash Image，2025年8月）、Nano Banana Pro（Gemini 3 Pro，2025年11月），随后在 2026 年推出 2 和 2.1。**Nano Banana 3**（2026年12月8日）可通过点击或一句话分离任意物体，将平面图像拆分为背景、物体和文字图层并补全被遮挡的部分，按精确的十六进制颜色编辑，并输出透明图像或带可编辑文字的 SVG。原生输出为 1K/2K，可放大至 8K。每张图像都带有 SynthID 和 C2PA 凭证。
+- **ByteDance：** Seedream 4.0（2025年9月）统一了生成与编辑，最高输出 4K。**Seedream 5.5**（2026年11月）经过专门训练，使未编辑区域在像素级保持不变，ByteDance 以连续 100 次编辑进行演示。它可直接生成 RGBA 图像，并在自家测试中报告严重文字错乱率为 0.4%。
+- **其他：** Meta 的 Muse Image 2（2026年12月15日）和 Microsoft 的 MAI-Image-2.7（2026年11月）同样位列 Artificial Analysis 前十。
 
 | 系统 | 开发者 | 发布时间 | 架构 | 开放权重 |
 |---|---|---|---|---|
@@ -173,8 +184,12 @@ HunyuanImage 3.0 [Tencent2025]（2025年9月28日，arXiv 2509.23951）脱离了
 | FLUX.2 [dev] | Black Forest Labs | 2025年11月 | 32B 流 Transformer + Mistral Small 3.2 VLM | 非商用 |
 | Z-Image(-Turbo) | 阿里巴巴通义 | 2025年11月 | 6B 单流 DiT；8 步蒸馏 | 是 |
 | FLUX.2 [klein] | Black Forest Labs | 2026年1月 | 4B / 9B 蒸馏版 | 4B 为 Apache 2.0 |
-| GPT-4o image gen / gpt-image-1 | OpenAI | 2025年3–4月 | 多模态 LLM 原生生成 | 否 |
-| Nano Banana / Pro | Google DeepMind | 2025年8月 / 11月 | Gemini 2.5 Flash / Gemini 3 Pro 图像生成 | 否 |
+| Qwen-Image-2.1 | 阿里巴巴 Qwen | 2026年9月 | 7B 单流 DiT；统一编辑与 RGBA | 研究许可 |
+| FLUX 3 Image Klein | Black Forest Labs | 2026年10月 | 5.6B；边界框布局控制；最多 10 张参考图 | 是（FLUX Kommunity License） |
+| MiniMax-H3-Image | MiniMax | 2026年11月 | 基于 H3（视频）构建的图像模型；4K 不到 10 秒（厂商数据） | 是（社区许可） |
+| GPT-4o image gen → Images 2.6 | OpenAI | 2025年3月 → 2026年11月 | 多模态 LLM 原生生成 | 否 |
+| Nano Banana → Nano Banana 3 | Google DeepMind | 2025年8月 → 2026年12月 | 基于 Gemini 的图像生成；分层、SVG | 否 |
+| Seedream 5.5 | ByteDance Seed | 2026年11月 | 像素级保持的多轮编辑；原生 RGBA | 否 |
 
 ---
 
@@ -186,7 +201,7 @@ VAR [Tian2024]（NeurIPS 2024 最佳论文）用**下一尺度预测**取代了�
 
 ### 表征对齐与表征自编码器
 
-**REPA** [Yu2025]（ICLR 2025）加入一个正则项，将 DiT 的中间隐状态与冻结自监督编码器（如 DINOv2）的特征对齐。这显著加快了 DiT/SiT 的训练。**RAE** [Zheng2025]（NYU，arXiv 2510.11690）更进一步，完全取代了 VAE。一个**冻结的预训练表征编码器**（DINOv2、SigLIP2）与一个训练得到的 ViT 解码器配对，扩散过程在这一语义潜空间中运行，并使用一个宽而浅的"DDT 头"（DiT^DH）。使用 DINOv2-B 编码器时，作者报告重建 rFID 为 0.57，仅训练 80 个 epoch 后生成 gFID 为 2.16（DiT^DH-XL）。他们的论点是，语义结构化的潜变量比仅为重建而训练的 VAE 潜变量更容易建模。
+**REPA** [Yu2025]（ICLR 2025）加入一个正则项，将 DiT 的中间隐状态与冻结自监督编码器（如 DINOv2）的特征对齐。这显著加快了 DiT/SiT 的训练。**RAE** [Zheng2025]（NYU，ICLR 2026，arXiv 2510.11690）更进一步，完全取代了 VAE。一个**冻结的预训练表征编码器**（DINOv2、SigLIP2）与一个训练得到的 ViT 解码器配对，扩散过程在这一语义潜空间中运行，并使用一个宽而浅的"DDT 头"（DiT^DH）。使用 DINOv2-B 编码器时，作者报告重建 rFID 为 0.57，仅训练 80 个 epoch 后生成 gFID 为 2.16（DiT^DH-XL）；延长训练并使用引导后，在 ImageNet 256×256 上达到 1.13。他们的论点是，语义结构化的潜变量比仅为重建而训练的 VAE 潜变量更容易建模。
 
 ```latex
 % REPA：将投影后的 DiT 隐状态 h_t（加噪输入）与干净图像的冻结编码器特征 y* 对齐
@@ -195,11 +210,13 @@ VAR [Tian2024]（NeurIPS 2024 最佳论文）用**下一尺度预测**取代了�
 
 ### 像素空间扩散："让去噪模型去噪"（JiT）
 
-JiT [Li2025]（Tianhong Li 与 Kaiming He，arXiv 2511.13720）用朴素的大图像块 ViT（"Just image Transformers"，例如在 256–512 像素下使用 16×16 或 32×32 的图像块）重新审视**像素空间**扩散，不使用分词器、预训练或辅助损失。其核心论点是网络应当**预测干净图像（x 预测）**，而不是预测噪声或速度。自然图像位于低维流形上，而噪声不是，因此只有在 x 预测下，高维的图像块 token 才易于处理。这挑战了"高分辨率扩散必须依赖潜在自编码器"的假设。
+JiT [Li2025]（Tianhong Li 与 Kaiming He，CVPR 2026，arXiv 2511.13720）用朴素的大图像块 ViT（"Just image Transformers"，例如在 256–512 像素下使用 16×16 或 32×32 的图像块）重新审视**像素空间**扩散，不使用分词器、预训练或辅助损失。其核心论点是网络应当**预测干净图像（x 预测）**，而不是预测噪声或速度。自然图像位于低维流形上，而噪声不是，因此只有在 x 预测下，高维的图像块 token 才易于处理。这挑战了"高分辨率扩散必须依赖潜在自编码器"的假设。JiT-G（2B 参数）报告的 FID 为 **256×256 下 1.82、512×512 下 1.78**，两种分辨率的 token 数相同、计算量几乎相同。这接近使用 VAE 的 SiT（2.06 / 2.62），但落后于使用预训练 DINOv2 特征的潜空间模型（RAE：1.13）。
+
+这一思路正在进入文生图领域。**Nitro-P**（AMD，2026年11月；开放权重与训练代码）将一个在图像块层面进行规划的 Transformer 与一个恢复像素的轻量 U-Net 配对。AMD 报告其在 512×512 下 GenEval 为 0.88，并提供蒸馏得到的一步版本。
 
 ### 一步生成：MeanFlow
 
-MeanFlow [Geng2025]（Geng、Deng、Bai、Kolter、He；arXiv 2505.13447）训练网络预测一个区间上的**平均速度**，而不是流匹配中的瞬时速度。这使其无需蒸馏即可一步（1-NFE）采样：
+MeanFlow [Geng2025]（Geng、Deng、Bai、Kolter、He；NeurIPS 2025 Oral，arXiv 2505.13447）训练网络预测一个区间上的**平均速度**，而不是流匹配中的瞬时速度。这使其无需蒸馏即可一步（1-NFE）采样：
 
 ```latex
 % 区间 [r, t] 上的平均速度，以及作为训练目标的 MeanFlow 恒等式
@@ -283,11 +300,11 @@ CLIPScore 越高 → 文本-图像对齐越好。局限：CLIP 存在已知偏�
 | Visual Autoregressive Modeling: Scalable Image Generation via Next-Scale Prediction (VAR) | Tian, Jiang, Yuan, Peng, Wang | 2024 | NeurIPS (Best Paper) | 由粗到细的下一尺度预测；GPT 式自回归在 ImageNet 上超越 DiT |
 | Representation Alignment for Generation: Training Diffusion Transformers Is Easier Than You Think (REPA) | Yu et al. | 2025 | ICLR | 将 DiT 隐状态与冻结 SSL 特征对齐；收敛大幅加快 |
 | FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space | Black Forest Labs | 2025 | arXiv | 序列拼接的上下文 token；统一生成与多轮编辑 |
-| Mean Flows for One-step Generative Modeling (MeanFlow) | Geng, Deng, Bai, Kolter, He | 2025 | arXiv 2505.13447 | 平均速度训练；从零训练在 ImageNet 256 上 1-NFE FID 3.43 |
+| Mean Flows for One-step Generative Modeling (MeanFlow) | Geng, Deng, Bai, Kolter, He | 2025 | NeurIPS (Oral) | 平均速度训练；从零训练在 ImageNet 256 上 1-NFE FID 3.43 |
 | Qwen-Image Technical Report | Qwen Team (Alibaba) | 2025 | arXiv 2508.02324 | 20B MMDiT；复杂文字与中文渲染达最先进水平；编辑变体 |
 | HunyuanImage 3.0 Technical Report | Tencent Hunyuan | 2025 | arXiv 2509.23951 | 总参数 80B 的 MoE 原生多模态自回归生成 |
-| Diffusion Transformers with Representation Autoencoders (RAE) | Zheng, Ma, Tong, Xie | 2025 | arXiv 2510.11690 | 以冻结 DINOv2/SigLIP2 编码器 + ViT 解码器作为扩散潜空间 |
-| Back to Basics: Let Denoising Generative Models Denoise (JiT) | Li, He | 2025 | arXiv 2511.13720 | 采用 x 预测的像素空间大图像块 ViT 扩散；无需分词器 |
+| Diffusion Transformers with Representation Autoencoders (RAE) | Zheng, Ma, Tong, Xie | 2025 | ICLR 2026 | 以冻结 DINOv2/SigLIP2 编码器 + ViT 解码器作为扩散潜空间 |
+| Back to Basics: Let Denoising Generative Models Denoise (JiT) | Li, He | 2025 | CVPR 2026 | 采用 x 预测的像素空间大图像块 ViT 扩散；无需分词器 |
 | Z-Image (technical report) | Tongyi-MAI (Alibaba) | 2025 | arXiv 2511.22699 | 6B 单流 DiT；通过 Decoupled-DMD + RL 得到 8 步 Turbo |
 
 ---
@@ -305,8 +322,11 @@ CLIPScore 越高 → 文本-图像对齐越好。局限：CLIP 存在已知偏�
 | FLUX.1-dev | GenEval Overall | Accuracy ↑ | 0.66 | 提示遵循基准；12B 参数 |
 | ControlNet (SD1.5) | COCO val2017 | FID ↓ | ~16.0 | Canny 条件；仅供参考，对协议敏感 |
 | MeanFlow (XL) | ImageNet 256 类别条件 | FID ↓ (1-NFE) | 3.43 | 一步生成，从零训练 [Geng2025] |
-| RAE: DiT^DH-XL + DINOv2-B | ImageNet 类别条件 | gFID ↓ | 2.16 | 仅 80 个 epoch；rFID 0.57（官方仓库）[Zheng2025] |
-| Z-Image-Turbo | Artificial Analysis T2I Arena | 排名 | 总第 8，开放权重第 1 | 2025年12月；基于 Elo 的人类偏好 |
+| RAE: DiT^DH-XL + DINOv2-B | ImageNet 类别条件 | gFID ↓ | 2.16 | 仅 80 个 epoch；rFID 0.57（官方仓库）；完整训练并使用引导时为 1.13 [Zheng2025] |
+| JiT-G/16（像素空间） | ImageNet 256 类别条件 | FID ↓ | 1.82 | 2B 参数；无分词器、无预训练；512 像素下 1.78（JiT-G/32）[Li2025] |
+| Z-Image-Turbo | Artificial Analysis T2I Arena | 排名 | 总第 8，开放权重第 1 | 2025年12月；基于 Elo 的人类偏好；在 2026年12月的榜单上为第 80 |
+| GPT Image 2.6 Sunburst | Artificial Analysis T2I v2.1 | Elo ↑ | 1265（第 1） | 2026年12月29日；Nano Banana 3：1214（第 5）；Seedream 5.5：1134（第 18） |
+| Ming-Image-0.2-Design | Artificial Analysis T2I v2.1 | Elo ↑ | 1094（第 27） | 2026年12月29日最佳开放权重模型；其后为 H3-Image（1064）和 Qwen-Image-2.1（1046） |
 
 *注：许多 FLUX 和 SDXL 的分数并未按标准化 FID 协议报告；人类偏好评估（ELO 评分、用户研究）越来越受青睐。到 2026 年，前沿文生图系统主要在公开的偏好竞技场（如 Artificial Analysis、LMArena）以及组合性或文字渲染评测套件（GenEval、DPG-Bench、OneIG-Bench、LongText-Bench）上比较，而厂商报告的数字常常使用不完全相同的协议。*
 
@@ -322,7 +342,7 @@ CLIPScore 越高 → 文本-图像对齐越好。局限：CLIP 存在已知偏�
 | 流匹配（FLUX） | ODE 路径更直 → 推理步数更少；扩展性更好；多模态联合注意力 | 模型极大（12B+）；显存需求高；专有细节未完全公开 |
 | 统一生成 + 编辑（FLUX.2、Qwen-Image-Edit、Nano Banana） | 一个模型完成文生图、指令编辑和多参考图合成；身份一致性强 | 参数量 20–32B+；多轮编辑中的编辑局部性和身份漂移问题；许可各异 |
 | 原生多模态自回归生成（HunyuanImage 3.0、GPT-4o） | 生成过程中可利用世界知识和推理；对话式编辑 | 部署成本很高（80B MoE 至少需 3×80 GB GPU）；比蒸馏后的 DiT 慢 |
-| 少步 / 紧凑模型（Z-Image-Turbo、MeanFlow、FLUX.2 [klein]） | 在消费级 GPU 上亚秒级生成；部署成本低 | 蒸馏导致多样性下降；在困难提示上的质量上限低于最大模型 |
+| 少步 / 紧凑模型（Z-Image-Turbo、MeanFlow、FLUX.2 [klein]、Qwen-Image-2.1、FLUX 3 Klein） | 在消费级 GPU 上亚秒级生成；部署成本低 | 蒸馏导致多样性下降；在困难提示上的质量上限低于最大模型 |
 
 ---
 
@@ -334,10 +354,11 @@ CLIPScore 越高 → 文本-图像对齐越好。局限：CLIP 存在已知偏�
 - **超越适配器的细粒度可控性：** ControlNet 提供结构控制，但同时对内容、风格、身份和空间布局进行无伪影的联合优化仍未解决。
 - **超越 FID 的评估：** 在文生图中 FID 与人类偏好相关性较差；需要更好的指标来衡量属性绑定、计数准确性和组合理解。
 - **记忆与版权：** 大型扩散模型会记忆训练样本；量化并缓解非预期的复现，是一个尚未解决的技术和法律挑战。
-- **视频生成一致性：** 将图像生成扩展到时间一致的视频，同时保持逐帧质量和长程连贯性，仍是前沿挑战。自 2025 年以来，Sora 2（OpenAI）、Veo 3/3.1（Google，原生音频）以及开放权重的 Wan 2.2（总参数 27B 的 MoE，含高噪声和低噪声专家，Apache 2.0）大幅改善了物理合理性和音画同步，但分钟级的一致性和可控性仍是开放问题（参见[视频生成](../10_generative_vision/02_video_generation.md)）。
+- **视频生成一致性：** 将图像生成扩展到时间一致的视频，同时保持逐帧质量和长程连贯性，仍是前沿挑战。Veo 3/3.1 和 Gemini Omni（Google）、Seedance 2.5（ByteDance；单次生成 30 秒）以及 Wan 2.2、MiniMax H3 等开放权重模型大幅改善了物理合理性和音画同步，但分钟级的一致性和可控性仍是开放问题。OpenAI 的 Sora 2 曾是 2025 年末的标志性模型，已于 2026 年停止服务（参见[视频生成](../10_generative_vision/02_video_generation.md)）。
 - **应该使用哪种潜空间？** RAE、REPA 和 JiT 挑战了标准的 VAE 潜空间。生成应当在语义编码器空间、重建潜空间还是原始像素中进行，以及这一选择如何影响文字渲染和精细细节保真度，目前尚无定论。
-- **长篇排版与布局：** 短文本渲染如今已基本解决（Qwen-Image、Nano Banana Pro、GPT-4o）。由约 1K token 指令生成的密集多段落版式、信息图和精确的多语言排版仍容易出错。
-- **溯源与滥用：** 消费级规模、照片级逼真且保持身份的编辑引发了深度伪造和归属问题。部分厂商部署了水印（如 SynthID）和 C2PA 元数据，但它们并不能抵御所有变换，且大多数开放权重模型都没有采用。
+- **多次编辑后的漂移：** 厂商如今宣传 100 轮编辑（Seedream 5.5）和精确到图层的修改（Nano Banana 3），但目前的证据主要来自厂商自己的演示和测试，而非衡量未编辑区域累积损伤的共享基准。
+- **长篇排版与布局：** 短文本渲染如今已基本解决（Qwen-Image、Nano Banana、GPT Image）。由约 1K token 指令生成的密集多段落版式、信息图和精确的多语言排版仍容易出错。
+- **溯源与滥用：** 消费级规模、照片级逼真且保持身份的编辑引发了深度伪造和归属问题。部分厂商部署了水印（如 SynthID）和 C2PA 元数据，但它们并不能抵御所有变换，且大多数开放权重模型都没有采用。法律正在跟上：欧盟《人工智能法案》第 50(2) 条要求对合成图像进行机器可读标记。该条自 2026年8月2日起适用于新系统，宽限期过后自 2026年12月2日起也适用于已上市的系统。
 
 ---
 
@@ -355,5 +376,8 @@ CLIPScore 越高 → 文本-图像对齐越好。局限：CLIP 存在已知偏�
 - [Z-Image GitHub（Tongyi-MAI）](https://github.com/Tongyi-MAI/Z-Image) — 6B 单流 DiT 及 Turbo
 - [RAE GitHub](https://github.com/bytetriper/RAE) — 表征自编码器 [Zheng2025]
 - [JiT GitHub](https://github.com/LTH14/JiT) — 像素空间 x 预测扩散 [Li2025]
+- [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/) · [Images 2.6](https://openai.com/index/introducing-images-2-6/) · [Seedream 5.5](https://seed.bytedance.com/en/blog/more-realistic-images-more-stable-editing-across-100-rounds-introducing-seedream-5-5) — 2026 年末的厂商公告
+- [Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) · [MiniMax-H3-Image](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image) · [FLUX 发布说明](https://docs.bfl.ml/release-notes) — 2026 年末的开放权重
+- [Artificial Analysis 文生图排行榜](https://artificialanalysis.ai/image/leaderboard/text-to-image) — 基于成对人工投票的 Elo
 - [MeanFlow GitHub](https://github.com/Gsunshine/meanflow) — 一步生成建模 [Geng2025]
 - [VAR 论文（arXiv:2404.02905）](https://arxiv.org/abs/2404.02905) — NeurIPS 2024 最佳论文 [Tian2024]

@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/07_autonomous_driving/01_perception_stack.md](../../cv-knowledge-base/07_autonomous_driving/01_perception_stack.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [自动驾驶技术栈概览](./00_overview.md) · [占用预测](./02_occupancy_prediction.md) · [端到端驾驶](./03_end_to_end_driving.md) · [仿真与数据](./04_simulation_and_data.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 传感器之争有了更多证据：采用激光雷达的 Waymo 每周出行超过 92.5 万次，Tesla 已运营无方向盘的纯视觉 Cybercab，而 **NAVSIM v2+**（2026 年 12 月）则量化了激光雷达何时对端到端规划器有帮助。
+> - 新增 GAIA-4 的生成式毫米波雷达，以及 Alpamayo 2 将 2D 定位与自动标注作为感知副产品的用法。
+> - 依据原论文更正基准数字：BEVFusion 72.9 NDS（test）/ 71.4（val），CenterPoint L2 mAPH 71.8 / 66.4（车辆 / 行人），BEVDepth 60.9 NDS（test）。
+
+> **2026年10月更新：**
 > - 新增 **“2025–2026：基础主干网络、稀疏查询与驾驶基础模型中的感知”** 一节：DINOv3/SAM 3 作为主干网络和自动标注工具，Point Transformer V3 / Sonata 用于激光雷达，稀疏远距离检测器，以及 EMMA 式“以文本生成完成检测”。
 > - 更新传感器之争：Waymo 第 6 代驾驶系统（13 个相机、4 个激光雷达、6 个毫米波雷达），Tesla 与小鹏的纯视觉 Robotaxi 分别处于运营与测试阶段，以及 Waymo 的生成式激光雷达仿真。
 > - 修正 Waymo 传感器套件与里程数据；新增关键论文、开放问题和延伸阅读条目。
@@ -66,10 +71,10 @@ BEVFusion [Liu2022]（MIT，ICRA 2023，arXiv:2205.13542）认为，激光雷达
 3. **融合**：在同一网格中拼接相机 BEV 和激光雷达 BEV 特征图，然后使用卷积融合头进行联合检测和地图分割。
 
 关键洞见在于，激光雷达 BEV 特征与相机 BEV 特征在同一度量空间中**天然对齐**，从而避免了前融合（原始传感器对齐）或后融合（独立 3D 框合并）中的几何不一致。作者报告：
-- **nuScenes 验证集上 73.4% NDS**
+- **nuScenes 测试集上 72.9% NDS 和 70.2% mAP**（验证集为 71.4% / 68.5%）
 - 在测试集上 **mAP 和 NDS 均比 TransFusion 高 1.3%**（此前的 SOTA）
 - BEV 地图分割 **mIoU 高 13.6%**
-- 在精度相当时，**MACs 比 TransFusion 降低 1.9 倍**
+- **MACs 比 TransFusion 降低 1.9 倍**
 
 北京理工大学的一项同期工作也名为 BEVFusion [Liang2022]，提出了类似思路；MIT 版本是被引用更广泛的版本。
 
@@ -81,9 +86,9 @@ BEVFusion [Liu2022]（MIT，ICRA 2023，arXiv:2205.13542）认为，激光雷达
 
 **纯视觉（Tesla）**：Tesla 认为人类驾驶员仅靠视觉驾驶，因此只要训练数据规模足够，相机就已足够。FSD v12 通过大型 Transformer 主干处理八路相机输入，任何阶段都不使用激光雷达。该系统已在 **1,000 万个视频片段**上训练 [Tesla2024]，并展现出涌现的泛化能力。其关键工程优势在于成本：一个量产激光雷达会使物料成本增加 200 至 2,000 美元以上。其关键科学弱点是**度量深度歧义**：任何单目深度估计都存在固有的尺度歧义，只能通过多帧时序融合或几何先验来消除，这在深度快速变化的场景中（如加塞、急停）会引入失效模式。
 
-**以激光雷达为主（Waymo）**：Waymo 第 5 代驾驶系统（Jaguar I-PACE）配备 5 个激光雷达、29 个相机和 6 个毫米波雷达。第 6 代驾驶系统（2024 年发布，搭载于极氪和 Hyundai Ioniq 5 平台）将其减少为 13 个相机、4 个激光雷达和 6 个毫米波雷达，在保持重叠冗余的同时降低成本。激光雷达以 10 Hz 提供无歧义的度量 3D 坐标和 360° 覆盖；FMCW 激光雷达还能为每个点提供径向速度。Waymo 公开的安全数据从 710 万英里纯乘客（无安全员）里程 [Waymo2023Safety] 增长到 2025 年 6 月的约 9,600 万英里。2026 年，Waymo 每周运营约 50 万次付费出行。随着车规级激光雷达价格下降（尤其是禾赛 Hesai、速腾聚创 RoboSense 等中国供应商），激光雷达在成本与机械可靠性方面的历史劣势已逐渐减弱。
+**以激光雷达为主（Waymo）**：Waymo 第 5 代驾驶系统（Jaguar I-PACE）配备 5 个激光雷达、29 个相机和 6 个毫米波雷达。第 6 代驾驶系统（2024 年发布，搭载于极氪和 Hyundai Ioniq 5 平台）将其减少为 13 个相机、4 个激光雷达和 6 个毫米波雷达，在保持重叠冗余的同时降低成本。激光雷达以 10 Hz 提供无歧义的度量 3D 坐标和 360° 覆盖；FMCW 激光雷达还能为每个点提供径向速度。Waymo 公开的安全数据从 710 万英里纯乘客（无安全员）里程 [Waymo2023Safety] 增长到 2025 年 6 月的约 9,600 万英里。截至 2026 年 12 月，Waymo 报告累计无人驾驶里程超过 4.2 亿英里，每周出行超过 92.5 万次。随着车规级激光雷达价格下降（尤其是禾赛 Hesai、速腾聚创 RoboSense 等中国供应商），激光雷达在成本与机械可靠性方面的历史劣势已逐渐减弱。
 
-**2026 年的争论现状。** 问题已从 *“相机的感知能力够不够？”* 转变为 *“纯视觉技术栈能否在车队规模上达到无人驾驶级可靠性？”*。Tesla 于 2026 年 1 月在 Austin 开始提供无安全员 Robotaxi 出行，小鹏的 VLA 2.0 Robotaxi（无激光雷达、无高精地图）于 2026 年 3 月进入公开道路测试。Waymo、Zoox、百度、Pony.ai 和 WeRide 都保留了激光雷达。目前尚无纯视觉运营方发布可与 Waymo 相比的无人驾驶安全数据。
+**2026 年的争论现状。** 问题已从 *“相机的感知能力够不够？”* 转变为 *“纯视觉技术栈能否在车队规模上达到无人驾驶级可靠性？”*。Tesla 于 2026 年 1 月在 Austin 开始提供无安全员 Robotaxi 出行，并于 9 月将没有方向盘的纯视觉 Cybercab 投入服务。小鹏的 VLA 2.0 Robotaxi（无激光雷达、无高精地图）于 2026 年 3 月进入公开道路测试。Waymo、Zoox、百度、Pony.ai 和 WeRide 都保留了激光雷达。目前尚无纯视觉运营方发布可与 Waymo 相比的无人驾驶安全数据。激光雷达也不是万全之策：由于车辆驶入封闭施工区，Waymo 自 2026 年 11 月起暂停了无人驾驶高速公路出行。在研究方面，**NAVSIM v2+** [Jin2026] 为 NAVSIM v2 增加了经过验证的合成激光雷达和合成夜间划分。它发现，只要架构真正利用激光雷达，就能改善规划，收益主要来自更精确的远距离道路边界；而纯视觉规划器在夜间的性能下降更大。
 
 nuScenes 上的基准证据清楚表明，在架构复杂度相当的情况下，激光雷达-相机融合比纯视觉方案高出 **15–20 个 NDS 点**，这说明度量深度确实是对感知有用的信号。不过，随着更大规模训练数据推动相机深度估计的改进，这一差距可能会缩小。
 
@@ -108,7 +113,7 @@ CenterPoint（CVPR 2021，arXiv:2006.11275）受 CenterNet 启发，用**中心�
 3. 从检测到的中心回归偏移、高度、尺寸和旋转。
 4. 通过简单的基于速度的卡尔曼滤波器传播中心轨迹（CenterPoint 两阶段版本在裁剪特征上增加了第二阶段细化）。
 
-CenterPoint 在 **Waymo 上达到 71.9 mAPH**（单模型、两阶段），在 Level 2 上精度几乎是 PointPillars 的**两倍**（行人 + 车辆合计 66.4 mAPH）。它在多届 Waymo 挑战赛的纯激光雷达提交中名列第一。CenterPoint 如今已是事实上的标准激光雷达检测头，被用作 BEVFusion 及许多其他多模态架构中的激光雷达分支。
+CenterPoint 在 **Waymo 测试集上的 Level 2 mAPH 达到 71.8（车辆）/ 66.4（行人）**（单模型、两阶段）。发表时它在纯激光雷达提交中名列第一。CenterPoint 如今已是事实上的标准激光雷达检测头，被用作 BEVFusion 及许多其他多模态架构中的激光雷达分支。
 
 ---
 
@@ -132,7 +137,7 @@ CenterPoint 在 **Waymo 上达到 71.9 mAPH**（单模型、两阶段），在 L
 
 **稀疏与远距离相机检测。** 稠密 BEV 范式正让位于**完全稀疏查询**检测器（SparseBEV、Sparse4D v3、StreamPETR），它们避免了 $O(HW)$ 的 BEV 网格。Far3D [Jiang2024Far3D]（AAAI 2024）通过从 2D 检测和深度先验生成 3D 查询，在 Argoverse 2 上将相机检测范围扩展到约 150 m。稀疏查询也能自然地与端到端规划器（SparseDrive、DiffusionDrive）集成。
 
-**作为驾驶基础模型副产品的感知。** Waymo 的 EMMA [Hwang2024EMMA] 通过基于 Gemini 的多模态大模型*以文本形式生成边界框坐标*来完成纯视觉 3D 检测，并在 Waymo Open Dataset 上具有竞争力。对规划、检测和道路图估计的协同训练提升了三者的表现。量产 VLA 和世界行为技术栈（小鹏 VLA 2.0、华为 ADS 4、Tesla FSD v14）不再将经典的边界框列表作为主要接口；显式感知输出主要作为辅助头和可视化而保留。在仿真方面，**Waymo World Model**（构建于 Genie 3 之上，2026 年 2 月）可*同时*生成相机视频和 Waymo 专属的激光雷达回波，从而能在合成的长尾场景上对感知进行压力测试（参见[仿真与数据](./04_simulation_and_data.md)）。
+**作为驾驶基础模型副产品的感知。** Waymo 的 EMMA [Hwang2024EMMA] 通过基于 Gemini 的多模态大模型*以文本形式生成边界框坐标*来完成纯视觉 3D 检测，并在 Waymo Open Dataset 上具有竞争力。对规划、检测和道路图估计的协同训练提升了三者的表现。量产 VLA 和世界行为技术栈（小鹏 VLA 2.0、华为 ADS 4、Tesla FSD v14）不再将经典的边界框列表作为主要接口；显式感知输出主要作为辅助头和可视化而保留。大型推理模型也在离线环节服务于感知：NVIDIA 开放的 **Alpamayo 2 Super**（340 亿参数，2026 年 8 月）用预测轨迹的同一组权重完成 2D 定位、VQA 和结构化自动标注。在仿真方面，**Waymo World Model**（构建于 Genie 3 之上，2026 年 2 月）可*同时*生成相机视频和 Waymo 专属的激光雷达回波。Wayve 的 **GAIA-4**（2026 年 8 月）则在相机视频之外增加了带多普勒信息的生成式*毫米波雷达*。这使得能在合成的长尾场景上对感知进行压力测试（参见[仿真与数据](./04_simulation_and_data.md)）。
 
 ---
 
@@ -142,10 +147,10 @@ CenterPoint 在 **Waymo 上达到 71.9 mAPH**（单模型、两阶段），在 L
 |-------|---------|------|-------|-----------------|
 | Lift, Splat, Shoot | Philion & Fidler | 2020 | ECCV | 通过深度分布实现可微的相机到 BEV 投影；奠基性的 LSS |
 | BEVFormer | Li et al. | 2022 | ECCV | 空间交叉注意力 + 时序自注意力；纯视觉 56.9% NDS |
-| BEVFusion (MIT) | Liu et al. | 2022 | ICRA 2023 | 统一的激光雷达-相机 BEV 融合；73.4% NDS |
+| BEVFusion (MIT) | Liu et al. | 2022 | ICRA 2023 | 统一的激光雷达-相机 BEV 融合；72.9% NDS（test） |
 | BEVDepth | Li et al. | 2022 | AAAI 2023 | 显式深度监督；相比纯 LSS 显著提升 NDS |
 | PointPillars | Lang et al. | 2019 | CVPR | 基于柱体伪图像的实时激光雷达检测 |
-| CenterPoint | Yin et al. | 2021 | CVPR | 中心热力图 3D 检测；Waymo 上 71.9 mAPH |
+| CenterPoint | Yin et al. | 2021 | CVPR | 中心热力图 3D 检测；Waymo 上 L2 mAPH 为 71.8 / 66.4（车辆 / 行人） |
 | PETR | Liu et al. | 2022 | ECCV | 用于纯视觉检测的 3D 位置编码，无需 BEV 网格 |
 | StreamPETR | Wang et al. | 2023 | ICCV | 通过稀疏传播查询实现长时序融合 |
 | Far3D | Jiang et al. | 2024 | AAAI | 通过 2D 引导的 3D 查询实现远距离（约 150 m）相机 3D 检测 |
@@ -153,6 +158,7 @@ CenterPoint 在 **Waymo 上达到 71.9 mAPH**（单模型、两阶段），在 L
 | Sonata | Wu et al. | 2025 | CVPR | 基于 PTv3 的自监督点云预训练 |
 | EMMA | Hwang et al. (Waymo) | 2024 | arXiv 2410.23262 | 基于多模态大模型的驾驶模型；以文本生成实现纯视觉 3D 检测 |
 | DINOv3 | Siméoni et al. (Meta) | 2025 | arXiv | 70 亿参数自监督视觉主干，稠密特征强；广泛用于冻结特征感知 |
+| NAVSIM v2+ | Jin et al. | 2026 | arXiv 2612.18155 | 为 NAVSIM v2 增加合成激光雷达与夜间划分；厘清激光雷达何时有助于端到端规划 |
 
 ---
 
@@ -162,9 +168,9 @@ CenterPoint 在 **Waymo 上达到 71.9 mAPH**（单模型、两阶段），在 L
 |-------|---------|--------|-------|-------|
 | BEVFormer | nuScenes test | NDS | 56.9% | 纯视觉；ECCV 2022 |
 | BEVFormer v2 | nuScenes test | NDS | ~63.4% | 纯视觉 + 透视视角检测头 |
-| BEVFusion (MIT) | nuScenes test | NDS | 73.9% | 激光雷达 + 相机 |
-| BEVDepth | nuScenes val | NDS | ~60.0% | 纯视觉 + 激光雷达深度监督 |
-| CenterPoint | Waymo val | mAPH L2 | ~66.4% | 纯激光雷达（车辆 + 行人） |
+| BEVFusion (MIT) | nuScenes test | NDS | 72.9% | 激光雷达 + 相机；val 上为 71.4% |
+| BEVDepth | nuScenes test | NDS | 60.9% | 纯视觉 + 激光雷达深度监督 |
+| CenterPoint | Waymo test | mAPH L2 | 71.8 / 66.4 | 纯激光雷达；车辆 / 行人 |
 | PointPillars | Waymo val | mAP L1 | 63.3% | 纯激光雷达；实时基线 |
 
 ---
@@ -189,6 +195,7 @@ CenterPoint 在 **Waymo 上达到 71.9 mAPH**（单模型、两阶段），在 L
 - **4D 雷达集成**：新兴的 4D 成像雷达可提供稠密、全天候的点云；如何在 BEV 中将其与相机和激光雷达最优融合仍是开放研究问题。
 - **远距离检测**：用相机在 150–300 m 处检测和分类目标仍具挑战性；该距离范围对高速汇入和高速场景至关重要。
 - **VLA 技术栈中的感知可观测性**：当感知隐含在 VLA 或世界行为模型中时，标准感知指标（mAP、NDS）已无法衡量规划器“看到”了什么。用于审计隐式感知的探测方法和辅助头方法尚不成熟。
+- **临时道路布局**：锥桶、封闭车道和警方交通管制很少出现在检测类别体系中，却导致了 Waymo 2026 年的高速公路停运。目前几乎没有用于评测在高速行驶中识别封闭道路的基准。
 - **基础模型自动标注质量**：开放词汇自动标注工具（SAM 3、VLM）可扩展长尾标注，但其系统性错误可能传播到训练数据中；车队规模的标签噪声审计仍未解决。
 
 ---
@@ -203,5 +210,6 @@ CenterPoint 在 **Waymo 上达到 71.9 mAPH**（单模型、两阶段），在 L
 - [arXiv:2401.06542 鲁棒性感知 3D 检测综述](https://arxiv.org/abs/2401.06542) — 自动驾驶检测鲁棒性综述
 - [Pointcept / Point Transformer V3 GitHub](https://github.com/Pointcept/PointTransformerV3) — PTv3 与 Sonata 代码
 - [arXiv:2410.23262 EMMA](https://arxiv.org/abs/2410.23262) — 在单一多模态大模型中完成检测与规划
+- [NAVSIM v2+ (arXiv:2612.18155)](https://arxiv.org/abs/2612.18155) — 激光雷达何时有助于端到端驾驶
 - [Meta DINOv3](https://ai.meta.com/dinov3/) — 自监督视觉主干网络（2025年8月）
 - [Waymo 第 6 代驾驶系统博客](https://waymo.com/blog/2024/08/meet-the-6th-generation-waymo-driver/) — 传感器套件重新设计

@@ -2,11 +2,17 @@
 
 > **英文原文：** [cv-knowledge-base/04_3d_vision_and_scene/04_3d_generation.md](../../cv-knowledge-base/04_3d_vision_and_scene/04_3d_generation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [3D 生成（生成式视觉）](../10_generative_vision/03_3d_generation.md) · [高斯泼溅](./02_gaussian_splatting.md) · [3D 表示](./00_3d_representations.md) · [空间智能](../12_research_frontier_2024_2026/06_spatial_intelligence.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增一节，介绍 **3D 即代码**：模型写出程序而不是网格（Code-Any-Shape、Dust 9B、3DCodeVerse，以及该领域的一篇综述）。
+> - **世界生成走向原生 3D**：World Labs 的 **Martel**（2026年12月21日）把一张图像变成持久场景，输出为泼溅高斯或 PBR 网格。补充了腾讯开源的 **HY-World 2.0**。
+> - **Hy3D 3.6**（腾讯，2026年11月30日）面向高模生产资产，仅通过 API 提供。
+> - 已确认：**SAM 3D** 为 CVPR 2026 Oral，也是两篇最佳论文荣誉提名之一。
+
+> **2026年10月更新：**
 > - 新增一节，介绍如今已成为主导范式的**原生 3D 潜变量生成模型**，涵盖 TRELLIS（CVPR 2025 Spotlight，SLAT 潜变量）和 **TRELLIS.2**（“Native and Compact Structured Latents for 3D Generation”，**CVPR 2026 最佳学生论文**；O-Voxel、4B 流 Transformer，最高 1536³ 并带 PBR 材质）。
 > - **Hunyuan3D** 系列：2.0（2025年1月）、2.1（2025年6月，首个完全开源的 PBR 管线）、2.5、Omni（2025年9月，可控生成）以及 3.0（2025年9月，1536³，通过腾讯云提供服务）。另涵盖 TripoSG 和 Direct3D-S2（NeurIPS 2025）。
 > - **SAM 3D**（Meta，2025年11月）：SAM 3D Objects（从单张图像得到形状、纹理和布局，对遮挡鲁棒）和 SAM 3D Body（基于 Momentum Human Rig 的可提示人体网格恢复）。
@@ -23,6 +29,8 @@ DreamFusion [Poole2022] 确立了 SDS（Score Distillation Sampling，分数蒸�
 前馈方法于 2023 年兴起：Zero-1-to-3 [Liu2023]（通过微调扩散模型，从单张图像进行视点条件的新视角合成）、LRM [Hong2023]（大型 Transformer 在 5 秒内直接从单张图像预测 NeRF）以及 TripoSR [Tochilkin2024]（改进了数据与训练的开源 LRM）。Shap-E 和 Point-E（OpenAI）分别探索了直接生成隐式函数和点云。MeshGPT [Siddiqui2024] 以自回归的原生网格生成补上了最后一环。
 
 从 2025 年起，第三种范式成为主导：**原生 3D 潜变量生成**。一个 3D VAE 把资产压缩为结构化（通常是稀疏体素或向量集）潜变量，再以图像或文本为条件，直接在该潜空间中训练大型扩散/流 Transformer。TRELLIS [Xiang2025]、Hunyuan3D 2.x [Tencent2025]、TripoSG [Li2025] 和 Direct3D-S2 [Wu2025b] 确立了这一范式。TRELLIS.2 [Xiang2026] 将其扩展到任意拓扑和最高 1536³ 的 PBR 材质，获得了 **CVPR 2026 最佳学生论文奖**。Meta 的 SAM 3D [SAM3DTeam2025] 则把问题从干净的物体图像推向带遮挡和布局的*真实场景*。
+
+2026 年下半年出现了第四条路线：**生成构建资产的程序**，依靠的是语言模型而非 3D 解码器。在人造物体上，部件和尺寸比表面细节更重要，它在这里可与潜变量生成竞争。
 
 ---
 
@@ -237,6 +245,7 @@ TRELLIS.2（清华大学、微软研究院、中国科学技术大学、Microsof
 - **Hunyuan3D 2.1**（2025年6月，arXiv 2506.15442）被其作者称为首个完全开源的 **PBR** 资产管线。它包括形状模型（3.3B）和能生成反照率、金属度和粗糙度贴图的 PBR 纹理模型（2B），并一同发布了数据处理和训练代码。
 - **Hunyuan3D 2.5**（技术报告 2025年6月）和 **Hunyuan3D-Omni**（2025年9月，arXiv 2509.21245）分别是更高保真度的扩展版本，以及基于 2.1 构建的可控框架。Omni 支持点云、体素、骨架和包围盒控制。
 - **Hunyuan3D 3.0**（2025年9月16日发布）：据腾讯公告，其几何分辨率达 1536³，精度约为此前版本的 3 倍。它通过 Hunyuan3D 引擎和腾讯云 API 提供，而非开放权重。
+- **Hy3D 3.6**（2026年11月30日；该系列现已改用 Hy3D 品牌）专注于角色、道具和服装类高模资产：表面更干净、部件边界更清晰、PBR 纹理更好。几何与纹理由同一个 VAE 和同一个 DiT 处理，后训练包含偏好优化。腾讯提到了由专业美术人员参与的盲测，但未公布分数。该模型通过腾讯云及腾讯自家工具提供；最新的开放权重仍是 2.x 系列及其 2025 年 9 月的衍生模型（Omni 和 Part）。
 
 ### 其他开源原生 3D 生成器
 
@@ -247,14 +256,34 @@ TRELLIS.2（清华大学、微软研究院、中国科学技术大学、Microsof
 
 Meta 的 SAM 3D（2025年11月19日发布，arXiv 2511.16624）把 SAM 的理念——可提示的模型、配合模型在环（model-in-the-loop）的数据引擎训练——带入 3D 领域。它包含两个模型：
 
-- **SAM 3D Objects** 从单张自然图像重建被掩码物体的**形状、纹理和布局**（相机坐标系下的物体位姿和尺度）。它对遮挡和杂乱背景鲁棒，多个物体可以组合成一个场景。Meta 的数据引擎让人类对模型生成的候选进行排序和挑选，为近 100 万张真实图像产出了约 314 万个网格。训练是渐进式的：先在合成数据上预训练，再在真实图像上后训练，以弥合仿真到真实的差距。Meta 提出了 **SA-3DAO**（3D Artist Objects）基准，并报告在人类偏好测试中显著胜过此前的单图像方法（有报道称胜率 ≥5:1）。代码和权重以 SAM License 发布。
+- **SAM 3D Objects** 从单张自然图像重建被掩码物体的**形状、纹理和布局**（相机坐标系下的物体位姿和尺度）。它对遮挡和杂乱背景鲁棒，多个物体可以组合成一个场景。Meta 的数据引擎让人类对模型生成的候选进行排序和挑选，为近 100 万张真实图像产出了约 314 万个网格。训练是渐进式的：先在合成数据上预训练，再在真实图像上后训练，以弥合仿真到真实的差距。Meta 提出了 **SA-3DAO**（3D Artist Objects）基准，并报告在人类偏好测试中显著胜过此前的单图像方法（据论文，在真实物体和场景上胜率至少为 5:1）。代码和权重以 SAM License 发布。
 - **SAM 3D Body** 是可提示（掩码、2D 关键点）的全身人体网格恢复模型，包括手和脚。它使用新的 **Momentum Human Rig（MHR）**，这是一种把骨架与表面形状解耦的参数化模型。
 
-据报道，SAM 3D 入选了 CVPR 2026 最佳论文荣誉提名。Meta 指出，当前的局限包括一次只能预测一个物体，以及无法推理物理接触或相互穿插。
+SAM 3D 以 CVPR 2026 Oral 形式发表，并获得两个**最佳论文荣誉提名**之一。3D Artist Objects 数据集和公开的 Hugging Face 排行榜随后于 2026 年 6 月上线。Meta 指出，当前的局限包括一次只能预测一个物体，以及无法推理物理接触或相互穿插。
 
 ### 从物体到世界
 
-原生 3D 生成器越来越多地服务于**世界生成**。腾讯的 **HunyuanWorld 1.0**（2025年7月）生成可探索、可用于仿真的 3D 世界。World Labs 的 **Marble** 产品生成持久的 3D 世界；World Labs 还维护着开源的 THREE.js 高斯泼溅渲染器 **Spark**，这也反映出世界生成在多大程度上依赖泼溅高斯作为输出格式。WorldMirror（ICML 2026）和其他前馈重建模型打通了从生成视频到 3D 的闭环。见 [空间智能](../12_research_frontier_2024_2026/06_spatial_intelligence.md)。
+原生 3D 生成器越来越多地服务于**世界生成**。目前有两条路线在竞争。
+
+**先生成视图，再重建。** 腾讯的 **HunyuanWorld 1.0**（2025年7月）从全景图出发。其后继 **HY-World 2.0** [HYWorld2026]（2026年4月，开放权重）分为四个阶段：全景图生成、轨迹规划、基于关键帧的世界扩展，以及借助前馈重建模型 WorldMirror 2.0 合成为 3DGS。World Labs 的 **Marble** 产品同样以泼溅高斯输出持久世界，该公司还维护着开源的 THREE.js 泼溅渲染器 **Spark**。其 **Atlas** 模型 [AtlasTeam2026]（2026年9月公布，11月通过网页应用和 API 发布）生成一致的带位姿视图，Atlas-3D 变体还能输出深度和泼溅高斯。
+
+**直接在 3D 中生成世界。** **Martel** [Martel2026]（World Labs，2026年12月21日，arXiv 2612.35454）对 Atlas 进行微调，使其输出体数据而非视图，从而不必用相机覆盖每一个隐藏表面。它由粗到细地工作：先根据图像、俯视地图或两者生成整个区域的体素布局，再联合细化 10 米区块，最后生成外观，输出为高斯泼溅（光照已固化）或带 PBR 材质的网格（可重光照）。每个区块约需一分钟，论文展示了约 80 米跨度的场景。修改地图时只重新生成受影响的部分。World Labs 称 Martel 是一项研究性探索，其技术报告没有与其他系统的基准对比，因此质量方面的说法只能依据演示判断。
+
+World Labs 自身也已易主：AMD 于 2026 年 9 月 28 日宣布收购（全股票交易，据报道约 82 亿美元），该公司在 12 月 8 日已自称是 AMD 的一部分。它计划于 2027 年初发布 Atlas 的代码和权重。
+
+见 [空间智能](../12_research_frontier_2024_2026/06_spatial_intelligence.md)。
+
+---
+
+## 3D 即代码（2026）
+
+潜变量生成器输出的是成品几何。另一类方法让语言模型写出构建资产的**程序**（Blender Python、CadQuery 或专用语言）。其输出始终可编辑：改一个数字再运行一次即可。3D Coding 综述 [He2026]（arXiv 2612.17181）涵盖了该领域的 50 个数据集和 71 个基准。
+
+- **Code-Any-Shape** [Zheng2026]（arXiv 2612.11712）在单次前向传播中从一张图像得到程序。它采用新的几何语言 GeoFunc，在 61.7 万个图像-代码三元组上先做监督学习，再对执行结果做强化学习。作者报告其效果与基于智能体的方法相当，而成本低约 200 倍。
+- **Dust** [Neveu2026]（Sandflow，arXiv 2612.20963；2026年12月15日）包含基于 Qwen3.5 的 2B、4B 和 9B 开放权重模型。它们使用 **Sand3D** 编写程序，这是一种紧凑语言，每个部件都放置在另一部件的某个具名面上。训练库包含超过 11 万个程序。奖励把形状和外观与若干检查结合起来：程序能否运行、部件是否相连、尺寸是否正确。权重采用 CC BY-NC 4.0，语言库采用 Apache-2.0。
+- **3DCodeVerse** [Gao2026]（arXiv 2610.22341）走智能体路线：一个约 200 万个可执行程序的数据集，加上一套多智能体框架，负责运行代码、测量结果并进行修改。
+
+**效果如何？** 在 3DCodeBench 上，Sandflow 报告 Dust 9B 的刚性 F1（rigid F1）为 0.475，99.5% 的程序能成功构建。这与 GPT-5.5（0.468）和 Claude Opus 5.5（0.485）持平，低于 GPT-6.2 Sol（0.537）。F1 接近 0.5 也说明，单次生成的程序离准确匹配目标形状还有多远。这种方法适合家具、工具和机械零件；有机形态仍以原生 3D 模型为佳。
 
 ---
 
@@ -280,8 +309,12 @@ flowchart TD
     T --> N["原生 3D 潜变量"]
     I --> N
     N --> TR["TRELLIS / TRELLIS.2<br/>稀疏体素潜变量 + 流<br/>PBR，最高 1536³"]
-    N --> HY["Hunyuan3D 2.x / 3.0<br/>形状 DiT + PBR Paint"]
+    N --> HY["Hunyuan3D 2.x 至 Hy3D 3.6<br/>形状 DiT + PBR 纹理"]
     N --> S3D["SAM 3D Objects<br/>真实场景中的形状 + 布局"]
+    I --> W["原生 3D 世界：Martel<br/>体素布局 → 泼溅高斯或 PBR 网格"]
+    T --> C["3D 即代码<br/>Dust、Code-Any-Shape、智能体"]
+    I --> C
+    C --> X["执行程序<br/>可编辑的参数化资产"]
 ```
 
 ---
@@ -304,8 +337,12 @@ flowchart TD
 | Hunyuan3D 2.1: From Images to High-Fidelity 3D Assets with Production-Ready PBR Material | Tencent Hunyuan3D Team | 2025 | arXiv | 完全开源的 PBR 管线（反照率/金属度/粗糙度）；发布训练代码 |
 | TripoSG: High-Fidelity 3D Shape Synthesis using Large-Scale Rectified Flow Models | Li et al. (VAST) | 2025 | arXiv | 基于 SDF VAE 的 1.5B 整流流；约 200 万训练对 |
 | Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention | Wu et al. (DreamTech) | 2025 | NeurIPS | 空间稀疏注意力；用 8 张 GPU 实现 1024³ SDF 生成 |
-| SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | arXiv | 真实场景单图像的形状、纹理和布局；数据引擎；SA-3DAO 基准 |
+| SAM 3D: 3Dfy Anything in Images | Chen, Chu, Gleize, Liang, Sax, Tang et al. (Meta) | 2025 | CVPR 2026（Oral，最佳论文荣誉提名） | 真实场景单图像的形状、纹理和布局；数据引擎；SA-3DAO 基准 |
 | Native and Compact Structured Latents for 3D Generation (TRELLIS.2) | Xiang et al. (Tsinghua, MSR, USTC, Microsoft AI) | 2026 | CVPR（最佳学生论文） | 带 PBR 的 O-Voxel；任意拓扑；最高 1536³ 的 4B 流模型 |
+| HY-World 2.0: A Multi-Modal World Model for Reconstructing, Generating, and Simulating 3D Worlds | Tencent HY-World Team | 2026 | arXiv 2604.14268 | 从文本或图像到可漫游 3DGS 世界的开源四阶段管线 |
+| Code Any Shape: Feedforward 3D Program Generation from a Single Image | Zheng, Cao, Wang, Wang, Fei, Xie et al. | 2026 | arXiv 2612.11712 | GeoFunc 语言，61.7 万个图像-代码三元组；单次前向传播由图像得到程序 |
+| Dust: Small Open Models That Write 3D Assets as Code | Neveu, Loy, Paureau, Jusseaux, Avezoux, Qorchi et al. (Sandflow) | 2026 | arXiv 2612.20963 | 2B–9B 开放权重模型；Sand3D 语言；基于执行结果的强化学习奖励 |
+| Martel: A Persistent 3D World Generator | Martel Team (World Labs) | 2026 | arXiv 2612.35454 | 由单张图像生成大型原生 3D 场景，输出泼溅高斯或 PBR 网格 |
 
 ---
 
@@ -322,7 +359,8 @@ flowchart TD
 | Shap-E | ShapeNet Eval | FID | 未公开报告 | 生成更快但质量较低 |
 | TRELLIS.2 (4B) | — | 生成时间（H100） | ~3 s @512³ / ~17 s @1024³ / ~60 s @1536³ | 形状 + PBR 材质；据官方仓库 |
 | Direct3D-S2 | — | 注意力加速（SSA） | 前向 3.9× / 反向 9.6× | 相对稀疏体上的稠密注意力；作者声称 |
-| SAM 3D Objects | SA-3DAO + 人类偏好 | 相对此前方法的胜率 | ≥5:1（据报道） | 单张真实场景图像；Meta 声称 |
+| SAM 3D Objects | SA-3DAO + 人类偏好 | 相对此前方法的胜率 | ≥5:1 | 单张真实场景图像；论文中的人类偏好测试 |
+| Dust 9B | 3DCodeBench | Rigid F1 / 构建成功率 | 0.475 / 99.5% | 每个任务一次尝试；GPT-6.2 Sol 为 0.537，Claude Opus 5.5 为 0.485；开发方自报 |
 
 ---
 
@@ -335,6 +373,8 @@ flowchart TD
 | 原生网格生成（MeshGPT） | 紧凑、干净的美术品质拓扑；可直接用于渲染/仿真 | 局限于类 ShapeNet 物体；尚不能生成纹理；泛化有限 |
 | 原生 3D 潜变量流模型（TRELLIS.2、Hunyuan3D、TripoSG） | 高分辨率几何（最高 1536³）；PBR 材质；数秒到一分钟；多个模型开放权重 | 生产中仍需重新网格化/重拓扑；需要大规模 3D 数据集；许可各异（部分仅提供 API） |
 | 真实场景重建-生成（SAM 3D） | 能处理遮挡、杂乱背景和场景布局；可提示 | 一次只处理一个物体；无物理接触推理；受 SAM License 条款约束 |
+| 3D 即代码（Dust、Code-Any-Shape） | 可编辑、参数化、文件极小；天然适合智能体、CAD 和仿真；小型开放模型已具竞争力 | 不擅长有机形态；形状精度有限；程序可能无法运行 |
+| 原生 3D 世界（Martel） | 几何持久，包含隐藏表面；可选可重光照的 PBR；支持局部编辑 | 尚无基准对比；3D 训练数据稀缺；权重未发布 |
 
 ---
 
@@ -342,12 +382,12 @@ flowchart TD
 
 - **Janus 问题在规模化场景下仍未解决：** 多视图一致的生成从根本上需要多视图扩散训练（MVDream、Zero123++）或显式的 3D 一致性约束。当前方法在复杂提示词上仍会出现类似 Janus 的伪影。
 - **纹理质量与细节：** 与基于优化的方法相比，前馈方法（LRM、TripoSR）产生的纹理较模糊。大规模生成高频纹理是一个关键的开放问题。带 PBR 输出头的原生 3D 模型（Hunyuan3D 2.1、TRELLIS.2）已大幅缩小这一差距。可重光照的、物理正确的材质，以及无 UV 的纹理表示（参见 [00_3d_representations.md](./00_3d_representations.md) 中的 ECCV 2026 最佳论文 HKTex）是下一个前沿。
-- **场景生成（不只是物体）：** 3D 生成大多聚焦于单个物体。文本到场景（具有空间关系、背景和光照的多个物体）依然困难；SceneWiz3D 和 Set-the-Scene 是早期尝试。2025–2026 年，SAM 3D 增加了从真实图像获取的逐物体布局，世界生成系统（HunyuanWorld、Marble）则能生成可探索的场景。组合式、可编辑、物理一致的多物体场景仍是开放问题。
-- **拓扑与生产可用性：** O-Voxel（TRELLIS.2）能处理开放曲面和非流形曲面。直接从生成器得到美术级拓扑、UV、绑定和部件分解，在很大程度上仍未解决。
+- **场景生成（不只是物体）：** 3D 生成大多聚焦于单个物体。文本到场景（具有空间关系、背景和光照的多个物体）依然困难；SceneWiz3D 和 Set-the-Scene 是早期尝试。2025–2026 年，SAM 3D 增加了从真实图像获取的逐物体布局，世界生成系统（HY-World 2.0、Marble）则能生成可探索的场景。Martel 在街区尺度上加入了显式几何、可重光照材质和基于地图的编辑。物体可分离、可移动且物理一致的场景仍是开放问题。
+- **拓扑与生产可用性：** O-Voxel（TRELLIS.2）能处理开放曲面和非流形曲面。直接从生成器得到美术级拓扑、UV、绑定和部件分解，在很大程度上仍未解决。腾讯把这些列为下一阶段的竞争焦点，而基于代码的生成天然就能给出清晰的部件。
 - **物理合理性：** 生成的 3D 资产常常违反物理规律——部件悬空、几何相互穿插、比例错误。在生成过程中引入物理先验或基于仿真的反馈是一个新兴方向。
 - **视频到 3D：** 鉴于视频数据极为丰富，从单目视频（而非带位姿的多视图数据）学习 3D 生成极具价值，但需要解决外观与几何之间的歧义。
-- **可控生成：** 对生成的 3D 资产进行细粒度控制（形状、材质、部件铰接）的能力有限。文本过于粗糙，无法精确指定几何；需要类似 CAD 的控制接口。
-- **评测指标：** PSNR/FID/CLIP 相似度无法同时充分衡量 3D 一致性、几何精度和感知质量，目前缺乏统一的 3D 生成基准。SAM 3D 的 SA-3DAO 及其 Hugging Face 排行榜（2026）是迈向真实图像评测的一步，但大多数原生 3D 论文仍依赖用户研究和内部比较。
+- **可控生成：** 对生成的 3D 资产进行细粒度控制（形状、材质、部件铰接）的能力有限。文本过于粗糙，无法精确指定几何。程序能暴露精确尺寸，俯视地图（Martel）能暴露布局，但二者目前都无法控制精细的有机细节。
+- **评测指标：** PSNR/FID/CLIP 相似度无法同时充分衡量 3D 一致性、几何精度和感知质量，目前缺乏统一的 3D 生成基准。SAM 3D 的 SA-3DAO 及其 Hugging Face 排行榜（2026）是迈向真实图像评测的一步，但大多数原生 3D 论文仍依赖用户研究和内部比较。基于代码的生成，其得分还取决于是否计入执行失败的程序。
 
 ---
 
@@ -367,3 +407,7 @@ flowchart TD
 - [SAM 3D Body GitHub（Meta）](https://github.com/facebookresearch/sam-3d-body) — 基于 MHR 的可提示人体网格恢复
 - [TripoSG GitHub（VAST）](https://github.com/VAST-AI-Research/TripoSG) — 1.5B 整流流形状模型
 - [Direct3D-S2 GitHub](https://github.com/DreamTechAI/Direct3D-S2) — NeurIPS 2025 稀疏注意力超大规模生成
+- [HY-World 2.0 GitHub（腾讯）](https://github.com/Tencent-Hunyuan/HY-World-2.0) — 开源 3D 世界生成与 WorldMirror 2.0
+- [Martel（World Labs）](https://www.worldlabs.ai/blog/martel) — 交互示例与技术报告
+- [Sand3D GitHub（Sandflow）](https://github.com/Sandflow-ai/sand3d) — Dust 所用的建模语言
+- [3D Coding 综述项目主页](https://halley-lab.github.io/3d-coding) — 分类体系、数据集与基准

@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/01_history/02_deep_learning_revolution.md](../../cv-knowledge-base/01_history/02_deep_learning_revolution.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：**
 > - [时间线概览](./00_timeline_overview.md)
@@ -10,7 +10,9 @@
 > - [CNN 架构](../03_architectures/00_cnn_architectures.md)
 > - [检测与分割时代](./03_detection_segmentation_era.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：** 没有新的历史内容需要补充。10 月依据二手来源写下的两项内容已对照一手页面核实无误：2025–2026 年 Longuet-Higgins 奖（IEEE PAMI TC 列表），以及 AlexNet 原始代码的发布（计算机历史博物馆与 Google 合作，2025年3月）。另补充了李飞飞的 ImageNet 故事在 2026 年的后续。
+
+> **2026年10月更新：**
 > - 新增章节 **“十年之后：认可与保存（2025–2026）”**：CVPR Longuet-Higgins 奖授予了 GoogLeNet（2025）和 ResNet（2026）；ICCV 2025 Helmholtz 奖授予了 He 等人的 PReLU 论文（*Delving Deep into Rectifiers*）。
 > - 记录了 2025 年 3 月计算机历史博物馆（Computer History Museum）与 Google 公开发布 AlexNet 原始源代码一事。
 > - 在关键论文中加入 *Delving Deep into Rectifiers*（PReLU / He 初始化），并新增延伸阅读链接。
@@ -58,7 +60,7 @@ graph LR
 
 ## 十年之后：认可与保存（2025–2026）
 
-上述论文在发表十年后的 2025–2026 年获得了正式的"时间检验"评判。IEEE PAMI 技术委员会的 **Longuet-Higgins 奖**（在 CVPR 上授予十年前的 CVPR 论文）于 2025 年授予了 GoogLeNet《Going Deeper with Convolutions》与 FCN，于 2026 年授予了 ResNet《Deep Residual Learning for Image Recognition》与 YOLO。每两年颁发一次的 **Helmholtz 奖**在 ICCV 2025 上授予了 *Delving Deep into Rectifiers*（He、Zhang、Ren、Sun）以及 Fast R-CNN。这个时代的奠基性"文物"也得到了保存：2025 年 3 月，计算机历史博物馆与 Google 合作，公开发布了由 Krizhevsky 编写的 2012 年 AlexNet 原始源代码，使引发这场革命的代码作为历史档案得以公开。
+上述论文在发表十年后的 2025–2026 年获得了正式的"时间检验"评判。IEEE PAMI 技术委员会的 **Longuet-Higgins 奖**（在 CVPR 上授予十年前的 CVPR 论文）于 2025 年授予了 GoogLeNet《Going Deeper with Convolutions》与 FCN，于 2026 年授予了 ResNet《Deep Residual Learning for Image Recognition》与 YOLO。每两年颁发一次的 **Helmholtz 奖**在 ICCV 2025 上授予了 *Delving Deep into Rectifiers*（He、Zhang、Ren、Sun）以及 Fast R-CNN。这个时代的奠基性"文物"也得到了保存：2025 年 3 月，计算机历史博物馆与 Google 合作，公开发布了由 Krizhevsky 编写的 2012 年 AlexNet 原始源代码以及训练好的参数，使引发这场革命的代码作为历史档案得以公开。当年的人物也已走上新的道路：领导 ImageNet 的李飞飞后来联合创办了 World Labs，并在 AMD 于 2026 年 11 月收购该公司时出任 AMD 首席科学家。
 
 这些认可提醒我们，2012–2015 年的工具箱有多少仍存活在 2026 年的系统中：残差连接存在于每一个 ViT 和扩散 Transformer 之中，He 初始化仍是 ReLU 系列层在框架中的默认设置，而 ResNet 主干在已部署模型和边缘模型中依然常见。
 

@@ -1,10 +1,15 @@
 # Pose Estimation: 2D, 3D Human Mesh Recovery, and 6-DoF Object Pose
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Depth Estimation](./05_depth_estimation.md) | [Optical Flow & Tracking](./06_optical_flow_tracking.md) | [Perception for Robotics](../06_robotics_and_embodied_ai/08_perception_for_robotics.md) | [3D Vision and Scene Understanding](../04_3d_vision_and_scene/00_3d_representations.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - SAM 3D Body (arXiv 2602.15989 confirmed) was published at **CVPR 2026**. The follow-up work is mostly about speed: Fast SAM 3D Body (ECCV 2026), UniBody and **InstantHMR** (Nov 2026; 5.5 ms per person on a phone NPU).
+> - Added **OmniHMR** (Dec 2026), which predicts vertices instead of body-model parameters and covers infants and people with limb loss.
+> - Venues confirmed: Human3R (ICLR 2026), Anny (ECCV 2026).
+
+> **October 2026 update:**
 > - Added **SAM 3D Body** (Meta, Nov 2025; paper arXiv 2602.15989): promptable full-body HMR on the new **Momentum Human Rig (MHR)** body model, DINOv3-H+ backbone, 54.8 mm MPJPE on 3DPW and 61.7 mm on EMDB.
 > - Added the 2024–2026 wave of **foundation-scale HMR**: NLF (NeurIPS 2024), Multi-HMR (ECCV 2024), GVHMR (SIGGRAPH Asia 2024), PromptHMR (CVPR 2025), SMPLest-X (TPAMI 2025), Human3R (2025), plus alternative body models (MHR, Anny).
 > - Added **human-centric foundation models** Sapiens (ECCV 2024) and **Sapiens2** (ICLR 2026; 1 B human images, up to 5 B params), and real-time end-to-end 2D pose (YOLO26-pose with RLE; RF-DETR keypoint preview).
@@ -93,7 +98,7 @@ M(\beta, \theta) = W\!\left(T_P(\beta,\theta),\, J(\beta),\, \theta,\, \mathcal{
 
 where T_P is the shaped+posed template, J(β) are joint locations regressed from shape, and W is the linear blend skinning function. SMPL-X extends SMPL to hands and face expression.
 
-**Alternative body models (2025–2026).** **MHR — Momentum Human Rig** [MHR2025] (Meta, arXiv 2511.15586) decouples skeletal structure from surface shape and provides 45 identity (shape) parameters, 204 articulation parameters, 72 facial-expression parameters, seven levels of detail and neural-network pose-corrective deformations; it is the output representation of SAM 3D Body. **Anny** (NAVER LABS) is an open, differentiable body model derived from MakeHuman that spans infants to elders with a single topology; a Multi-HMR checkpoint predicting Anny was released in Feb 2026. The coexistence of SMPL(-X), MHR and Anny makes cross-model evaluation and conversion a practical concern.
+**Alternative body models (2025–2026).** **MHR — Momentum Human Rig** [MHR2025] (Meta, arXiv 2511.15586) decouples skeletal structure from surface shape and provides 45 identity (shape) parameters, 204 articulation parameters, 72 facial-expression parameters, seven levels of detail and neural-network pose-corrective deformations; it is the output representation of SAM 3D Body. **Anny** (NAVER LABS) is an open, differentiable body model derived from MakeHuman that spans infants to elders with a single topology; a Multi-HMR checkpoint predicting Anny was released in Feb 2026, and the model was published at ECCV 2026. The coexistence of SMPL(-X), MHR and Anny makes cross-model evaluation and conversion a practical concern.
 
 ---
 
@@ -122,11 +127,19 @@ VIBE [Kocabas2020] extends HMR to video by processing frame-level ResNet feature
 - **GVHMR** [Shen2024] (SIGGRAPH Asia 2024): world-grounded human motion recovery from monocular video using **gravity-view coordinates**, decoupling motion from camera rotation.
 - **SMPLest-X** [Yin2025] (TPAMI 2025): extends SMPLer-X with "ultimate scaling" of data and model size for expressive (body + hands + face) human pose and shape estimation.
 - **PromptHMR** [Wang2025b] (CVPR 2025): a promptable HMR model that conditions on spatial and semantic prompts (e.g. boxes and masks for the target person), improving robustness in crowded and interacting scenes.
-- **Human3R** [Chen2025h] (arXiv 2510.06219): "Everyone Everywhere All at Once" — online, feed-forward joint reconstruction of multiple humans and the surrounding 4D scene from video, building on the CUT3R streaming 3D reconstruction model.
+- **Human3R** [Chen2025h] (ICLR 2026; arXiv 2510.06219): "Everyone Everywhere All at Once" — online, feed-forward joint reconstruction of multiple humans and the surrounding 4D scene from video, building on the CUT3R streaming 3D reconstruction model.
 
 ### SAM 3D Body (Meta, 2025)
 
-**SAM 3D Body (3DB)** [Yang2026] (Meta Superintelligence Labs; released with checkpoints and data on 19 Nov 2025 alongside SAM 3D Objects; paper arXiv 2602.15989) is a **promptable single-image full-body HMR model**. It estimates body, feet and hands in the **MHR** parameterisation with an encoder–decoder architecture (a separate hand decoder can refine hands), and accepts auxiliary **2D keypoint and mask prompts** in the style of the SAM family. Training uses a multi-stage annotation pipeline combining differentiable optimisation, multi-view geometry, dense keypoint detection and a data engine that mines rare poses and viewpoints; the dataset is released. With a DINOv3-H+ (840 M) backbone it reports **54.8 mm MPJPE on 3DPW**, **61.7 mm on EMDB**, 60.3 mm PVE on RICH and 5.5 mm PA-MPJPE on FreiHAND hands, and qualitatively outperforms CameraHMR, NLF and HMR 2.0 under occlusion and unusual viewpoints.
+**SAM 3D Body (3DB)** [Yang2026] (Meta Superintelligence Labs; released with checkpoints and data on 19 Nov 2025 alongside SAM 3D Objects; paper arXiv 2602.15989, CVPR 2026) is a **promptable single-image full-body HMR model**. It estimates body, feet and hands in the **MHR** parameterisation with an encoder–decoder architecture (a separate hand decoder can refine hands), and accepts auxiliary **2D keypoint and mask prompts** in the style of the SAM family. Training uses a multi-stage annotation pipeline combining differentiable optimisation, multi-view geometry, dense keypoint detection and a data engine that mines rare poses and viewpoints; the dataset is released. With a DINOv3-H+ (840 M) backbone it reports **54.8 mm MPJPE on 3DPW**, **61.7 mm on EMDB**, 60.3 mm PVE on RICH and 5.5 mm PA-MPJPE on FreiHAND hands, and qualitatively outperforms CameraHMR, NLF and HMR 2.0 under occlusion and unusual viewpoints.
+
+**From seconds to real time.** The released model takes several seconds per image, and 2026 follow-ups attack that cost:
+
+- **Fast SAM 3D Body** (ECCV 2026, arXiv 2603.15603) needs no retraining. It parallelises multi-crop feature extraction, prunes the decoder and replaces iterative MHR-to-SMPL fitting with a feed-forward mapping, for up to 10.9× end-to-end speedup. The authors use it for vision-only humanoid teleoperation.
+- **UniBody** (arXiv 2612.24195, Dec 2026) distils that model into a single decoder for body and hands: 8.9× faster than SAM 3D Body for one person and 7.5× for 16 people.
+- **InstantHMR** (arXiv 2611.09195, Nov 2026) trains small MHR regressors on the public SAM 3D Body annotations. It runs in 5.5 ms per person on a Samsung Galaxy S23 NPU with 40.0 mm PA-MPJPE on 3DPW and 48.8 mm on EMDB.
+
+**Bodies outside the training population.** Parametric regressors resize infants to adult proportions and invent missing limbs. **OmniHMR** (arXiv 2612.13981, Dec 2026) predicts mesh vertices directly and omits absent ones, so infant, child and adult body models can supervise one network. It reports 80.1 mm MPJPE on toddlers (baselines: 101–206 mm) and detects 98 % of missing arms and all missing legs on its LimbLoss benchmark.
 
 ```mermaid
 graph LR
@@ -229,8 +242,11 @@ where d_k is the Euclidean distance between predicted and ground-truth keypoint 
 | Any6D: Model-free 6D Pose Estimation of Novel Objects | Lee et al. | 2025 | CVPR | 6-DoF pose + size from a single RGB-D anchor image |
 | SMPLest-X: Ultimate Scaling for Expressive Human Pose and Shape Estimation | Yin et al. | 2025 | TPAMI | Data/model scaling for SMPL-X recovery |
 | MHR: Momentum Human Rig | Meta | 2025 | arXiv | Parametric body model decoupling skeleton and surface; LODs; pose correctives |
-| SAM 3D Body: Robust Full-Body Human Mesh Recovery | Yang, Kukreja, Pinkus et al. | 2026 | arXiv | Promptable full-body HMR on MHR; DINOv3 backbone; released Nov 2025 |
+| SAM 3D Body: Robust Full-Body Human Mesh Recovery | Yang, Kukreja, Pinkus et al. | 2026 | CVPR | Promptable full-body HMR on MHR; DINOv3 backbone; released Nov 2025 |
 | Sapiens2 | Khirodkar, Wen, Martinez, Dong, Su, Saito | 2026 | ICLR | 1 B human-image pre-training; 0.1 B–5 B params |
+| Fast SAM 3D Body | Yang, He, Jing et al. | 2026 | ECCV | Training-free acceleration of SAM 3D Body; up to 10.9× |
+| InstantHMR: Real-Time Human Mesh Recovery on Your Phone | Adjel, Chalabi, Bonnet | 2026 | arXiv 2611.09195 | Mobile MHR regressors; 5.5 ms per person on a phone NPU |
+| OmniHMR: Non-parametric Human Mesh Recovery across Ages and Anatomies | Kratimenos, Chatzichristodoulou, Wang, Maragos, Daniilidis | 2026 | arXiv 2612.13981 | Direct vertex prediction; infants, children and limb loss |
 
 ---
 
@@ -250,6 +266,7 @@ where d_k is the Euclidean distance between predicted and ground-truth keypoint 
 | RF-DETR Keypoint (preview) | COCO val | AP (OKS) | 71.8 | 9.7 ms T4 (Roboflow protocol) |
 | SAM 3D Body (DINOv3-H+) | 3DPW | MPJPE (mm) | 54.8 | Single image; MHR output; official checkpoint |
 | SAM 3D Body (DINOv3-H+) | EMDB | MPJPE (mm) | 61.7 | Same checkpoint; RICH PVE 60.3 mm |
+| InstantHMR | 3DPW | PA-MPJPE (mm) | 40.0 | 5.5 ms per person on Galaxy S23 NPU; authors' unified protocol |
 
 *Note: exact FoundationPose BOP scores vary by split; reported values are from the original paper.*
 
@@ -279,7 +296,7 @@ where d_k is the Euclidean distance between predicted and ground-truth keypoint 
 - **6-DoF pose of deformable or transparent objects:** Rigid-body pose methods fail for soft bodies, cloth, liquids, or transparent objects; category-level 6-DoF estimation is nascent.
 - **Real-time 6-DoF tracking on edge devices:** FoundationPose's render-and-compare pipeline is GPU-heavy; neural light-field or implicit-representation approaches must be distilled for embedded robotics.
 - **Unified body+hand+face reconstruction:** SMPL-X recovery at video frame rates with accurate finger and facial expression estimation remains a significant challenge.
-- **Body-model fragmentation:** SMPL/SMPL-X, MHR (SAM 3D Body) and Anny now coexist; benchmarks such as 3DPW/EMDB assume SMPL topology, so fair comparison requires lossy model-to-model fitting. Shared evaluation protocols or topology-agnostic metrics are needed.
+- **Body-model fragmentation:** SMPL/SMPL-X, MHR (SAM 3D Body) and Anny now coexist; benchmarks such as 3DPW/EMDB assume SMPL topology, so fair comparison requires lossy model-to-model fitting. Shared evaluation protocols or topology-agnostic metrics are needed. InstantHMR's re-evaluation of 11 methods under one protocol is a first step.
 - **From single-image foundation HMR to consistent 4D humans:** SAM 3D Body and Sapiens2 are per-image; combining their robustness with world-grounded temporal models (GVHMR, Human3R) and scene reconstruction without drift remains open.
 - **Data engines and pseudo-label bias:** Modern HMR relies on pseudo-labels from optimisation and multi-view fitting; how annotation-pipeline biases (e.g. towards common shapes and camera models) propagate into foundation models is largely unmeasured.
 
@@ -294,6 +311,8 @@ where d_k is the Euclidean distance between predicted and ground-truth keypoint 
 - [COCO Keypoints Challenge](https://cocodataset.org/#keypoints-2023) — Standard 2D pose benchmark and OKS metric definition
 - [BOP Benchmark](https://bop.felk.cvut.cz/home/) — 6-DoF object pose leaderboard with VSD/MSSD/MSPD metrics
 - [SAM 3D Body (arXiv:2602.15989)](https://arxiv.org/abs/2602.15989) · [code & checkpoints](https://github.com/facebookresearch/sam-3d-body) — Promptable full-body HMR [Yang2026]
+- [Fast SAM 3D Body (arXiv:2603.15603)](https://arxiv.org/abs/2603.15603) · [UniBody (arXiv:2612.24195)](https://arxiv.org/abs/2612.24195) · [InstantHMR (arXiv:2611.09195)](https://arxiv.org/abs/2611.09195) — Real-time successors
+- [OmniHMR (arXiv:2612.13981)](https://arxiv.org/abs/2612.13981) — Non-parametric HMR across ages and anatomies
 - [MHR: Momentum Human Rig (arXiv:2511.15586)](https://arxiv.org/abs/2511.15586) — Parametric body model used by SAM 3D Body [MHR2025]
 - [Sapiens (arXiv:2408.12569)](https://arxiv.org/abs/2408.12569) · [Sapiens2 (arXiv:2604.21681)](https://arxiv.org/abs/2604.21681) — Human-centric foundation models [Khirodkar2024, Khirodkar2026]
 - [Neural Localizer Fields (arXiv:2407.07532)](https://arxiv.org/abs/2407.07532) — Continuous 3D human pose and shape [Sarandi2024]

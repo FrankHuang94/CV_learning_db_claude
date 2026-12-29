@@ -1,6 +1,6 @@
 # Model Compression: Pruning, Quantization, Distillation, and Low-Rank Factorization
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:**
 > - [Efficient Architectures](./01_efficient_architectures.md)
@@ -8,7 +8,13 @@
 > - [Edge Deployment](./03_edge_deployment.md)
 > - [Core Architectures](../03_architectures/00_cnn_architectures.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Two-bit weights become practical for MoE models**: Nemotron 3.5 Bolt 74B ships natively at 2 bits in 24 GB, and NVIDIA published 2-bit recipes for GLM-5.3-Flash and DeepSeek-V4-Flash.
+> - First side-by-side **NVFP4 vs. BF16 results for a large VLM** (Nemotron 3.5 Super VL): document, OCR and video scores move by less than one point.
+> - **Visual-token reduction** gains two learned selectors (VisionWeave, CausalViT's PatchSelector) and a note on speculative decoding for VLMs (MMFlash).
+> - Corrected DeiT-S: 81.2% with distillation. The 79.8% quoted before is the *undistilled* model.
+
+> **October 2026 update:**
 > - New subsection on **block-scaled low-precision formats**: FP8 (E4M3/E5M2), OCP **MXFP4** and NVIDIA **NVFP4** (E2M1 values + FP8 micro-block scales), now native on Blackwell-class GPUs and Jetson Thor, with W4A4 NVFP4 + quantization-aware distillation (QAD) recipes.
 > - New section on **visual-token pruning and merging for VLMs** (FastV, SparseVLM/SparseVLM+, VisionZip, VisionThink, InternVL3.5's Visual Resolution Router), the main compression lever specific to multimodal models.
 > - Added pruning-plus-distillation pipelines for LLM/VLM backbones (Minitron, Puzzletron in NVIDIA Model Optimizer) and FP8 KV-cache quantisation.
@@ -85,7 +91,7 @@ The quantized value can be stored in $b$ bits; dequantization recovers $\hat{x} 
 | FP16 / BF16 | 2 bytes | Mixed-precision training |
 | INT8 | 1 byte | Inference (CNN, ViT) |
 | INT4 | 0.5 bytes | LLM inference (GPTQ, AWQ) |
-| INT2 | 0.25 bytes | Extreme compression; accuracy loss |
+| INT2 / IQ2 (2-bit) | ≥0.25 bytes | Mostly MoE expert weights; needs QAT, QAD or GPTQ initialization to hold accuracy |
 | FP8 (E4M3 / E5M2) | 1 byte | Inference and training on Hopper/Blackwell; FP8 KV cache |
 | MXFP4 (OCP) | ~0.53 bytes | E2M1 values, 32-element blocks, power-of-two (E8M0) scale; e.g. gpt-oss MoE weights |
 | NVFP4 | ~0.56 bytes | E2M1 values, 16-element blocks, FP8 (E4M3) scale + per-tensor FP32 scale; Blackwell / Jetson Thor |
@@ -141,7 +147,11 @@ Dequantisation of element i in block b:
   x_hat_i = s_tensor * s_b * q_i,   q_i in E2M1
 ```
 
-The smaller block and non-power-of-two scale make NVFP4 noticeably more accurate than MXFP4 at the same bit width, at a storage cost of ~4.5 bits per value. Because both weights *and* activations can be FP4, NVFP4 enables genuine **W4A4** inference on Blackwell data-center GPUs, RTX 50-series cards and the Jetson Thor (SM110) edge module (see [Hardware Acceleration](./02_hardware_acceleration.md)). Recipes in NVIDIA Model Optimizer (renamed from TensorRT Model Optimizer in Dec 2025) combine NVFP4 PTQ with **quantization-aware distillation (QAD)**, where the FP4 student is trained against the BF16 teacher's outputs; a Sept 2026 tutorial for Qwen3.6-35B-A3B reports up to 1.30× vLLM throughput over BF16 and 3.1× smaller checkpoints with the W4A4 accuracy loss recovered. Model producers increasingly *release* low-precision checkpoints directly: OpenAI's gpt-oss MoE weights ship in MXFP4, Qwen3-VL has official FP8 checkpoints, and NVIDIA's Nemotron 3 family (including the Nemotron 3.5 Super VL vision-language model, Oct 2026) ships NVFP4 versions. **FP8 KV-cache** quantization roughly halves KV memory for long multimodal contexts.
+The smaller block and non-power-of-two scale make NVFP4 noticeably more accurate than MXFP4 at the same bit width, at a storage cost of ~4.5 bits per value. Because both weights *and* activations can be FP4, NVFP4 enables genuine **W4A4** inference on Blackwell data-center GPUs, RTX 50-series cards and the Jetson Thor (SM110) edge module (see [Hardware Acceleration](./02_hardware_acceleration.md)). Recipes in NVIDIA Model Optimizer (renamed from TensorRT Model Optimizer in Dec 2025) combine NVFP4 PTQ with **quantization-aware distillation (QAD)**, where the FP4 student is trained against the BF16 teacher's outputs; a Sept 2026 tutorial for Qwen3.6-35B-A3B reports up to 1.30× vLLM throughput over BF16 and 3.1× smaller checkpoints with the W4A4 accuracy loss recovered. Model producers increasingly *release* low-precision checkpoints directly: OpenAI's gpt-oss MoE weights ship in MXFP4, Qwen3-VL has official FP8 checkpoints, and NVIDIA's Nemotron 3 family (including the Nemotron 3.5 Super VL vision-language model, Oct 2026) ships NVFP4 versions. **FP8 KV-cache** quantization roughly halves KV memory for long multimodal contexts, and late-2026 serving recipes (Qwen4 on vLLM, Muse Glimmer 1.5) go further with NVFP4 KV caches.
+
+**Evidence for vision-language models.** NVIDIA's model card for the 120B Nemotron 3.5 Super VL reports the same evaluation at both precisions. NVFP4 with QAD matches BF16 on document and OCR tasks (MMLongBench-Doc 62.8 for both; OCRBench v2 English 68.1 → 68.3) and nearly so on video (Video-MME v2 32.9 → 32.5). Multi-step web agents are less stable: WebVoyager drops from 77.7 to 66.3. Vision encoders are usually treated more gently than the language model. Muse Glimmer 1.5, for example, mixes NVFP4 weights with 8-bit layers in its encoder and keeps 16-bit activations.
+
+**Below 4 bits.** In a mixture-of-experts model most weights sit in experts that are rarely active, so they tolerate coarser formats. **Nemotron 3.5 Bolt 74B-A9B** (Oct 2026) uses quantization-aware training at 2 bits to fit a 74B vision-language model in 24 GB. For GLM-5.3-Flash, NVIDIA kept only the expert weights at 2 bits, with their more sensitive down projections in NVFP4, and matched the FP8 checkpoint at less than half its size. The vision tower, router and attention stayed in BF16.
 
 ---
 
@@ -167,7 +177,7 @@ The **temperature** $\tau > 1$ softens the probability distribution, revealing *
 | DeiT | Distillation token for ViT training from CNN teacher | Touvron2021 |
 | DIST | Pearson correlation loss for relation-preserving distillation | Huang2022 |
 
-DeiT [Touvron2021] showed that a ViT-S/16 trained with distillation from a RegNetY-16GF teacher achieves **79.8% top-1 on ImageNet** with only 22M parameters—demonstrating that distillation is indispensable for training ViTs in the data-limited setting (ImageNet-1K without JFT-300M).
+DeiT [Touvron2021] showed that a ViT-S/16 trained with distillation from a RegNetY-16GF teacher achieves **81.2% top-1 on ImageNet** with only 22M parameters, against 79.8% without distillation. Distillation is therefore a cheap and reliable gain for ViTs in the data-limited setting (ImageNet-1K without JFT-300M).
 
 **Foundation-model distillation (2025–2026).** Distillation is now how vision foundation models are *shipped*: DINOv3's 7B self-supervised teacher is distilled into ViT-S/B/L/H+ and ConvNeXt students, and MobileCLIP2 (TMLR 2025) uses multi-modal reinforced training (teacher ensembles plus synthetic captions) to reach SigLIP-SO400M-level zero-shot accuracy with roughly half the parameters (see [Efficient Architectures](./01_efficient_architectures.md)). For LLM/VLM backbones, **structured pruning followed by distillation** (NVIDIA's Minitron recipe, and the 2026 *Puzzletron* heterogeneous pruning/NAS algorithm for LLMs and VLMs in Model Optimizer) is used to derive smaller models from a trained parent instead of training them from scratch.
 
@@ -210,8 +220,10 @@ Generic attention-guided pruning at LLM layer K:
 | VisionThink (2025) | Input resolution | RL policy decides when to request a high-resolution image | Keeps OCR-heavy accuracy that fixed pruning loses |
 | ViR in InternVL3.5 | Per patch, before the LLM | Learned router chooses compression rate | Trained via visual consistency learning; part of a reported up-to-4.05× speedup |
 | FastVLM / FastViTHD | Vision encoder design | Fewer tokens emitted by a hybrid encoder | CVPR 2025; 85× faster TTFT than LLaVA-OneVision-0.5B for the smallest variant |
+| VisionWeave [Feng2026] | Inside the VLM, before the LLM layers | Trained router picks one coarse or four fine tokens per region | Built into Qwen3.5-4B and Qwen3.8-27B by self-distillation; 2.3× throughput, 54% lower TTFT on SGLang |
+| PatchSelector in CausalViT [Diao2026] | After a causal video encoder | Query-independent selector on temporally contextualized features | Drops 60–75% of video tokens; 2.23× faster prefill at 256K context |
 
-Two lessons have emerged: (1) *text-guided* pruning inside the LLM preserves accuracy best but conflicts with prefix/KV caching and with fused attention kernels that never materialise attention maps; (2) aggressive fixed-ratio pruning hurts dense-text tasks (OCR, charts, documents), which is why adaptive schemes (VisionThink, ViR) and compact document encoders (see [Document & OCR](../05_multimodal_vision_language/04_document_and_ocr.md)) are preferred there.
+Three lessons have emerged: (1) *text-guided* pruning inside the LLM preserves accuracy best but conflicts with prefix/KV caching and with fused attention kernels that never materialise attention maps; (2) aggressive fixed-ratio pruning hurts dense-text tasks (OCR, charts, documents), which is why adaptive schemes (VisionThink, ViR) and compact document encoders (see [Document & OCR](../05_multimodal_vision_language/04_document_and_ocr.md)) are preferred there; (3) fewer prompt tokens mainly cut prefill and memory. Per-request *decoding* speed comes from speculative decoding, which works less well on visual content: MMFlash [Feng2026b] measures draft acceptance falling from 46% to 22% as output tokens depend more on the image, and recovers part of the gap by up-weighting those tokens in training (up to 3.58× lossless speedup).
 
 ---
 
@@ -225,12 +237,14 @@ Two lessons have emerged: (1) *text-guided* pruning inside the LLM preserves acc
 | GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers | Frantar et al. | 2022 | ICLR 2023 | OBQ-based layer-wise INT4 PTQ for LLMs; first practical 4-bit LLM inference |
 | AWQ: Activation-Aware Weight Quantization for LLM Compression and Acceleration | Lin et al. | 2023 | arXiv/MLSys 2024 | Salient weight protection via per-channel scale; outperforms GPTQ on academic benchmarks |
 | LoRA: Low-Rank Adaptation of Large Language Models | Hu et al. | 2022 | ICLR 2022 | Low-rank fine-tuning at <1% trainable params; merge-at-inference |
-| Training Data-Efficient Image Transformers & Distillation (DeiT) | Touvron et al. | 2021 | ICML | Distillation token for ViT; 79.8% ImageNet top-1 from ImageNet-1K only |
+| Training Data-Efficient Image Transformers & Distillation (DeiT) | Touvron et al. | 2021 | ICML | Distillation token for ViT; DeiT-S rises from 79.8% to 81.2% on ImageNet-1K only |
 | An Image is Worth 1/2 Tokens After Layer 2 (FastV) | Chen et al. | 2024 | ECCV (oral) | Training-free visual-token pruning inside the LLM |
 | SparseVLM: Visual Token Sparsification for Efficient VLM Inference | Zhang et al. | 2025 | ICML | Text-guided, training-free progressive token sparsification |
 | VisionZip: Longer is Better but Not Necessary in VLMs | Yang et al. | 2025 | CVPR | Select dominant + contextual visual tokens before the LLM |
 | OCP Microscaling (MX) Formats v1.0 | Open Compute Project | 2023 | Specification | Block-scaled FP8/FP6/FP4 formats (MXFP4) |
 | NVFP4 (Introducing NVFP4 for Efficient and Accurate Low-Precision Inference) | NVIDIA | 2025 | Technical blog | 16-element blocks with E4M3 scales; W4A4 on Blackwell |
+| VisionWeave: Weaving Elastic Visual Representations | Feng, Yang, Chen, et al. | 2026 | arXiv | Coarse/fine visual tokens chosen by a router trained into the VLM |
+| MMFlash: Faster Speculative Decoding for VLMs | Feng, Chen, Wang, et al. | 2026 | arXiv | Drafting that accounts for visually dependent tokens |
 
 ---
 
@@ -242,12 +256,14 @@ Two lessons have emerged: (1) *text-guided* pruning inside the LLM preserves acc
 | AWQ (INT4) | LLaMA-2 7B | OpenLLM avg | Score | FP16 − 0.23 pts | Avg over 6 tasks (0–100 scale) |
 | W8A8-INT | ResNet-50 | ImageNet top-1 | Accuracy | ~75.5% | vs. FP32 baseline 76.1%; ~0.6% loss |
 | Structured pruning (50%) | ResNet-50 | ImageNet top-1 | Accuracy | ~74.9% | With fine-tuning; filter L1 criterion |
-| DeiT-S + distillation | ViT-S/16 | ImageNet top-1 | Accuracy | 79.8% | Teacher: RegNetY-16GF; 22M params |
+| DeiT-S + distillation | ViT-S/16 | ImageNet top-1 | Accuracy | 81.2% | 79.8% without distillation; teacher RegNetY-16GF; 22M params |
 | Knowledge distillation (ResNet-50→MobileNetV2) | MobileNetV2 | ImageNet top-1 | Accuracy | 72.0% | vs. 68.8% without distillation |
 | FastV (token pruning) | LLaVA-1.5 | Multimodal benchmarks | Theoretical FLOPs | −45% | Reported without performance loss [Chen2024] |
 | NVFP4 W4A4 + QAD | Qwen3.6-35B-A3B | vLLM serving | Throughput / size | 1.30× / 3.1× smaller | vs. BF16; NVIDIA Model Optimizer tutorial (Sept 2026) |
 | Pruning + distillation + FP8 | Nemotron-3-Nano-30B-A3B | vLLM serving | Throughput / memory | 2.6× / 2.6× lower | NVIDIA Model Optimizer tutorial (May 2026) |
 | FP8 KV cache | LLM/VLM decoders | Context attention | KV memory | ~−50% | TensorRT Edge-LLM docs; 9–17% faster attention on Blackwell |
+| NVFP4 + QAD | Nemotron 3.5 Super VL (120B) | OCRBench v2 (English) | Score | 68.3 vs. 68.1 (BF16) | NVIDIA model card; WebVoyager falls from 77.7 to 66.3 |
+| 2-bit experts, GPTQ + QAD | DeepSeek-V4-Flash | Checkpoint | Tensor storage | 167 → 91 GB | vs. the official MXFP4 release; Model Optimizer blog (Dec 2026) |
 
 ---
 
@@ -271,8 +287,8 @@ Two lessons have emerged: (1) *text-guided* pruning inside the LLM preserves acc
 - **Theoretical understanding of quantization error accumulation**: layer-wise PTQ methods (GPTQ, AWQ) greedily minimize per-layer reconstruction loss, but joint error accumulation across layers is not optimized; end-to-end PTQ objectives remain an open problem.
 - **Automated joint compression**: simultaneously searching over pruning ratios, quantization bit-widths, and distillation teacher architectures (using NAS-like multi-objective optimization) without manual configuration is unsolved at scale.
 - **Sparse training vs. post-hoc pruning**: the lottery ticket hypothesis motivated training sparse networks from scratch; recent work (Sparse Transformers, RigL) shows dynamic sparse training can match dense training accuracy at 80%+ sparsity, but reliable protocols for ViTs and large models are still emerging.
-- **Quantization for activations (W4A4)**: while W4A8 (4-bit weights, 8-bit activations) is well-studied, W4A4 causes severe accuracy degradation due to activation outlier values; rotation-based quantization (QuaRot, SpinQuant) partially addresses this but is not general. Block-scaled NVFP4 with QAD narrows the gap on Blackwell hardware, but behaviour on vision encoders and small edge models is far less documented than for LLMs.
-- **Query-aware visual-token budgets**: token pruning ratios are mostly fixed by hand; deciding per image and per question how many visual tokens (and what resolution) are needed, without breaking caching, remains open.
+- **Quantization for activations (W4A4)**: while W4A8 (4-bit weights, 8-bit activations) is well-studied, W4A4 causes severe accuracy degradation due to activation outlier values; rotation-based quantization (QuaRot, SpinQuant) partially addresses this but is not general. Block-scaled NVFP4 with QAD narrows the gap on Blackwell hardware. Results for one large VLM are now public (Nemotron 3.5 Super VL), but behaviour on vision encoders, dense prediction heads and small edge models is still far less documented than for LLMs.
+- **Query-aware visual-token budgets**: token pruning ratios are mostly fixed by hand; deciding per image and per question how many visual tokens (and what resolution) are needed, without breaking caching, remains open. VisionWeave learns the choice per region, but not yet per question.
 - **Compression and grounding**: pruning or low-bit quantization of VLMs is evaluated mainly on QA accuracy; effects on grounding, OCR exactness and hallucination rates are rarely reported.
 - **Compression under distribution shift**: models compressed on in-distribution calibration data may fail more severely under domain shift than their full-precision counterparts; compression-robustness is understudied.
 - **Cross-task distillation**: distilling from a single teacher specializing in one task to a student handling multiple tasks (multi-task distillation) without negative transfer or capacity bottlenecks is an open design challenge.
@@ -294,3 +310,6 @@ Two lessons have emerged: (1) *text-guided* pruning inside the LLM preserves acc
 - [FastV (arXiv:2403.06764)](https://arxiv.org/abs/2403.06764) — visual-token pruning inside the LLM
 - [SparseVLM (arXiv:2410.04417)](https://arxiv.org/abs/2410.04417) — text-guided visual-token sparsification
 - [VisionZip (arXiv:2412.04467)](https://arxiv.org/abs/2412.04467) — pre-LLM visual-token selection and merging
+- [VisionWeave (arXiv:2610.07987)](https://arxiv.org/abs/2610.07987) — learned coarse/fine visual tokens
+- [MMFlash (arXiv:2611.18482)](https://arxiv.org/abs/2611.18482) — speculative decoding for vision-language models
+- [Two- to three-bit experts for GLM-5.3-Flash (NVIDIA Model Optimizer blog)](https://nvidia.github.io/Model-Optimizer/announcements/20261028-glm53-flash-iq2.html) — PTQ and QAD recipes below 4 bits

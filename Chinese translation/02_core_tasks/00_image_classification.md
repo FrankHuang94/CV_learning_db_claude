@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/00_image_classification.md](../../cv-knowledge-base/02_core_tasks/00_image_classification.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级 → 高级
 > **相关章节：** [CNN 架构](../03_architectures/00_cnn_architectures.md) · [视觉 Transformer](../03_architectures/01_vision_transformers.md) · [数据集与基准](../11_datasets_and_benchmarks/00_core_datasets.md) · [研究前沿](../12_research_frontier_2024_2026/00_overview_latest.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 尚无新的分类架构取代 70 亿参数级的冻结编码器：DINOv3 仍是 Meta 最新的 DINO 版本。其在标准 ImageNet-1k 上的线性探测成绩（88.4 %）现与 ReaL 成绩一并给出。
+> - 已确认的发表出处：DINOv3（TMLR）、Perception Encoder（NeurIPS 2025 Oral）、Web-SSL（ICCV 2025）。
+> - 更正了 DINOv3 在 ObjectNet 上的线性探测精度：应为 79.0 %（论文表 7）；官方模型卡中印出的 91.1 % 似乎重复了 ImageNet-R 的数值。并补充其 ImageNet-A 成绩（86.9 %）。
+
+> **2026年10月更新：**
 > - 新增 **DINOv3** [Simeoni2025]（Meta，2025年8月）：在 LVD-1689M 上以 Gram anchoring（Gram 锚定）训练的 70 亿参数自监督 ViT；冻结骨干的线性探测在 ImageNet-ReaL 上达到 90.4 %、在 ImageNet-R 上达到 91.1 %，并提供蒸馏得到的 ViT-S→H+ 与 ConvNeXt 学生模型。
 > - 新增 **Web-SSL** [Fan2025]（在 20 亿图像的 MC-2B 语料上扩展到 70 亿参数的无语言自监督学习）与 **Perception Encoder** [Bolya2025]（PE-Core G/14：ImageNet-1k 零样本 85.4 %，ImageNet-A 92.6 %）。
 > - 新增聚合式蒸馏（**C-RADIOv4**，2026，教师模型为 SigLIP2-g + DINOv3-7B + SAM 3）以及 YOLO26-cls 边缘端分类器。
@@ -75,7 +80,7 @@ ResNet-50/101/152 树立了新标准；ResNet-152 在 ILSVRC 2015 上取得了 1
 
 ### 前沿视觉编码器（2025–2026）
 
-**DINOv3** [Simeoni2025]（Meta FAIR，arXiv 2508.10104，2025年8月）将 DINO 式自蒸馏扩展到 **ViT-7B/16（67 亿参数）**，在 **LVD-1689M**（一个精选的 17 亿图像网络语料；DINOv2 使用 1.42 亿）上训练。关键技术新增是 **Gram anchoring（Gram 锚定）**：在长训练周期中，超大模型的稠密 patch 特征会退化，尽管全局（CLS）指标仍在提升；Gram 锚定将学生模型的 patch 相似度（Gram）矩阵正则化到较早的"Gram 教师"检查点的 Gram 矩阵，从而保持局部特征质量。高分辨率适配阶段和事后蒸馏产生了从 ViT-S/16（2,100 万）到 ViT-H+/16（8.4 亿）的 ViT 学生模型和 ConvNeXt-T/S/B/L 学生模型，以及在 SAT-493M 上训练的卫星影像变体。根据官方模型卡，冻结的 ViT-7B 使用线性头在 **ImageNet-ReaL 上达到 90.4 %**、**ImageNet-R 上达到 91.1 %**、**ObjectNet 上达到 91.1 %**，同时在 ADE20K 上给出 55.9 mIoU 的线性探测分割结果——即一个冻结骨干同时服务于全局任务与稠密任务。
+**DINOv3** [Simeoni2025]（Meta FAIR，arXiv 2508.10104，2025年8月；发表于 TMLR）将 DINO 式自蒸馏扩展到 **ViT-7B/16（67 亿参数）**，在 **LVD-1689M**（一个精选的 17 亿图像网络语料；DINOv2 使用 1.42 亿）上训练。关键技术新增是 **Gram anchoring（Gram 锚定）**：在长训练周期中，超大模型的稠密 patch 特征会退化，尽管全局（CLS）指标仍在提升；Gram 锚定将学生模型的 patch 相似度（Gram）矩阵正则化到较早的"Gram 教师"检查点的 Gram 矩阵，从而保持局部特征质量。高分辨率适配阶段和事后蒸馏产生了从 ViT-S/16（2,100 万）到 ViT-H+/16（8.4 亿）的 ViT 学生模型和 ConvNeXt-T/S/B/L 学生模型，以及在 SAT-493M 上训练的卫星影像变体。根据论文，冻结的 ViT-7B 使用线性头在 **ImageNet-1k val 上达到 88.4 %**、**ImageNet-ReaL 上达到 90.4 %**、**ImageNet-R 上达到 91.1 %**、**ObjectNet 上达到 79.0 %**，同时在 ADE20K 上给出 55.9 mIoU 的线性探测分割结果——即一个冻结骨干同时服务于全局任务与稠密任务。
 
 ```latex
 % Gram anchoring（示意）：X_S、X_G 分别为学生模型与 Gram 教师
@@ -84,9 +89,9 @@ ResNet-50/101/152 树立了新标准；ResNet-152 在 ILSVRC 2015 上取得了 1
 % 在后期"精炼"阶段加到 DINO/iBOT 目标之上
 ```
 
-**Web-SSL** [Fan2025]（arXiv 2504.01017）在 20 亿图像的 MetaCLIP 语料 MC-2B 上（最多见过 80 亿样本）、*不使用任何语言监督*，训练了参数量从 3 亿到 70 亿的 Web-DINO 模型，表明视觉自监督学习会随规模持续提升，并能达到甚至超过 CLIP 式模型（尤其在 VQA 类多模态评测上），同时不牺牲经典分类性能——这削弱了"语义"特征必须依赖语言监督的假设。
+**Web-SSL** [Fan2025]（ICCV 2025；arXiv 2504.01017）在 20 亿图像的 MetaCLIP 语料 MC-2B 上（最多见过 80 亿样本）、*不使用任何语言监督*，训练了参数量从 3 亿到 70 亿的 Web-DINO 模型，表明视觉自监督学习会随规模持续提升，并能达到甚至超过 CLIP 式模型（尤其在 VQA 类多模态评测上），同时不牺牲经典分类性能——这削弱了"语义"特征必须依赖语言监督的假设。
 
-**Perception Encoder（PE）** [Bolya2025]（Meta，arXiv 2504.13181）是一个对比训练的图像-视频编码器家族，其最佳中间层特征被分别对齐到语言（PE-lang）和空间任务（PE-spatial）。官方检查点报告 **PE-Core-G/14（448 px）：ImageNet-1k 零样本 85.4 %、ImageNet-v2 80.2 %、ImageNet-A 92.6 %、ObjectNet 88.2 %**，在零样本分类上超过 SigLIP 2。
+**Perception Encoder（PE）** [Bolya2025]（Meta，NeurIPS 2025 Oral，arXiv 2504.13181）是一个对比训练的图像-视频编码器家族，其最佳中间层特征被分别对齐到语言（PE-lang）和空间任务（PE-spatial）。官方检查点报告 **PE-Core-G/14（448 px）：ImageNet-1k 零样本 85.4 %、ImageNet-v2 80.2 %、ImageNet-A 92.6 %、ObjectNet 88.2 %**，在零样本分类上超过 SigLIP 2。
 
 **聚合式编码器。** NVIDIA 的 RADIO 系列将多个教师模型蒸馏到一个学生模型中；**C-RADIOv4**（技术报告 arXiv 2601.17237，2026）使用 SigLIP2-g-384、DINOv3-7B 和 SAM 3 作为教师，得到单个可商用许可的 ViT-SO400M / ViT-H 骨干，兼具类 CLIP 的零样本分类能力和类 DINO 的稠密特征。
 
@@ -173,9 +178,9 @@ CLIP [Radford2021] 在来自网络的 4 亿图文对上，用对比损失训练�
 | Learning Transferable Visual Models (CLIP) | Radford et al. | 2021 | ICML | 对比式图像-语言预训练；零样本 |
 | DINOv2: Learning Robust Visual Features | Oquab et al. | 2023 | TMLR | 自监督 ViT-g；ImageNet 线性探测 86.5 %；稠密迁移 |
 | A ConvNet for the 2020s (ConvNeXt) | Liu et al. | 2022 | CVPR | 按 ViT 设计选择现代化改造 ResNet |
-| Scaling Language-Free Visual Representation Learning (Web-SSL) | Fan, Tong et al. | 2025 | arXiv | 在网络数据上训练的 7B 自监督 ViT，无需语言即可匹敌 CLIP |
-| Perception Encoder | Bolya, Huang et al. | 2025 | arXiv | 对比式图像/视频编码器；G/14 零样本 IN-1k 85.4 % |
-| DINOv3 | Siméoni, Vo et al. | 2025 | arXiv | 7B 自监督 ViT，Gram 锚定；17 亿图像 LVD-1689M；全局与稠密特征俱佳 |
+| Scaling Language-Free Visual Representation Learning (Web-SSL) | Fan, Tong et al. | 2025 | ICCV | 在网络数据上训练的 7B 自监督 ViT，无需语言即可匹敌 CLIP |
+| Perception Encoder | Bolya, Huang et al. | 2025 | NeurIPS (Oral) | 对比式图像/视频编码器；G/14 零样本 IN-1k 85.4 % |
+| DINOv3 | Siméoni, Vo et al. | 2025 | TMLR | 7B 自监督 ViT，Gram 锚定；17 亿图像 LVD-1689M；全局与稠密特征俱佳 |
 | C-RADIOv4 (tech report) | NVIDIA | 2026 | arXiv | 以 SigLIP2 + DINOv3 + SAM 3 为教师的聚合式蒸馏 |
 
 ---
@@ -198,7 +203,7 @@ CLIP [Radford2021] 在来自网络的 4 亿图文对上，用对比损失训练�
 | DINOv2 ViT-g/14 (linear probe) | 2023 | 1.1 B | 86.5 | — | 仅自监督；无微调 |
 | CLIP ViT-L/14@336px (zero-shot) | 2021 | 307 M | 76.2 | — | 零样本；未使用 ImageNet 标签 |
 | PE-Core-G/14 @448px (zero-shot) | 2025 | — | 85.4 | — | Perception Encoder；零样本，官方检查点 |
-| DINOv3 ViT-7B/16 (linear probe) | 2025 | 6.7 B | 90.4 (ReaL) | — | 仅自监督；冻结骨干；ImageNet-ReaL 标签 |
+| DINOv3 ViT-7B/16 (linear probe) | 2025 | 6.7 B | 88.4 | — | 仅自监督；冻结骨干；使用 ImageNet-ReaL 标签时为 90.4 |
 | YOLO26x-cls | 2026 | 29.6 M | 79.9 | 95.0 | 边缘端分类器；T4 TensorRT 3.8 ms |
 
 ---
@@ -211,7 +216,7 @@ CLIP [Radford2021] 在来自网络的 4 亿图文对上，用对比损失训练�
 | ViT-L/16 (JFT) | 49.0 | 77.1 | 鲁棒性更好 |
 | DINOv2 ViT-L/14 | 59.9 | 78.7 | 精选预训练数据提升鲁棒性 |
 | CLIP ViT-L/14 | 70.0 | 88.9 | 语言监督显著帮助分布外泛化 |
-| DINOv3 ViT-7B/16 (linear) | — | 91.1 | 纯自监督模型的分布外鲁棒性已与语言监督模型相当（ObjectNet 91.1 %） |
+| DINOv3 ViT-7B/16 (linear) | 86.9 | 91.1 | 纯自监督模型的分布外鲁棒性已接近语言监督模型（ObjectNet 79.0 %；PE-Core-G/14 线性探测为 80.2 %） |
 | PE-Core-G/14 (zero-shot) | 92.6 | — | 对比学习；ObjectNet 88.2 % |
 
 ---
@@ -262,7 +267,7 @@ flowchart LR
 - **细粒度类别的可扩展零样本分类：** CLIP 类模型难以处理细粒度区分（物种、飞机型号），因为这些类别名称在网络文本中存在歧义或重叠；需要更好的文本条件化或层次化类别表示。
 - **分类任务的高效缩放定律：** Chinchilla 式最优缩放定律 [Hoffmann2022] 已在语言模型上建立，但尚未系统地应用于纯视觉或视觉-语言分类；最优的数据:参数比例在经验上仍不明确。
 - **事后标签分配与噪声监督：** ImageNet 本身包含不可忽视的标签噪声和多标签图像；在无法获得干净标签的情况下大规模地学习结构化噪声仍未解决。
-- **基准饱和：** 随着冻结的 7B 编码器在 ImageNet-ReaL 及 ImageNet-R/ObjectNet 上超过 90 %，剩余错误越来越多地源于标签歧义而非模型失败；ImageNet 式 top-1 已无法区分前沿模型，而社区公认的"分类"后继基准仍然缺失。
+- **基准饱和：** 随着冻结的 7B 编码器在 ImageNet-ReaL 和 ImageNet-R 上超过 90 %，剩余错误越来越多地源于标签歧义而非模型失败；ImageNet 式 top-1 已无法区分前沿模型，而社区公认的"分类"后继基准仍然缺失。
 - **前沿编码器的蒸馏：** DINOv3、PE 和 C-RADIOv4 都依赖将数十亿参数的教师蒸馏为可部署的学生模型；蒸馏后能保留多少稠密特征质量与分布外鲁棒性，以及如何平衡多个教师，仍主要依靠经验。
 - **大规模下的稠密与全局权衡：** DINOv3 需要 Gram 锚定这一事实表明，在长时间、大规模训练中全局目标会损害 patch 特征；为何如此以及如何从原理上避免，仍是开放问题。
 

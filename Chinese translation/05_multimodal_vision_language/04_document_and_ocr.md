@@ -2,14 +2,19 @@
 
 > **英文原文：** [cv-knowledge-base/05_multimodal_vision_language/04_document_and_ocr.md](../../cv-knowledge-base/05_multimodal_vision_language/04_document_and_ocr.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：**
 > - [大型视觉-语言模型](./02_large_vision_language_models.md)
 > - [概述：视觉-语言](./00_overview.md)
 > - [多模态大模型 2025–2026](../12_research_frontier_2024_2026/03_multimodal_llm_2025_2026.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **Granite Docling V2**（IBM，2026年11月；500M 和 2B）输出 DocLang——一种以紧凑 token 保留元素类型、位置和阅读顺序的标记语言。Granite Vision 5.0 4B 面向图表、复杂表格和表单。
+> - **PaddleOCR-VL-1.8**（2026年12月）在 OmniDocBench 上达到 97.4。前五名系统的差距已不到半个点，该基准实际上已经饱和。
+> - 将原先简短的 OmniDocBench 说明替换为取自官方排行榜的表格（2026年12月）。
+
+> **2026年10月更新：**
 > - 新增 **2025–2026 年紧凑型端到端文档解析器浪潮**一节：DeepSeek-OCR（光学上下文压缩）与 DeepSeek-OCR 2、PaddleOCR-VL 0.9B（→ 1.5 → 1.6）、dots.ocr / dots.mocr、olmOCR 2（以单元测试为奖励的强化学习），以及 MinerU2.5。
 > - 新基准：**OmniDocBench**（v1.5/v1.6，页面级解析）和 **olmOCR-Bench**（7,000+ 单元测试）；新增一张经核实的 olmOCR-Bench 对比表。
 > - 通用 VLM 更新：Qwen3-VL 将 OCR 扩展到 32 种语言，并支持长文档结构解析。
@@ -56,27 +61,28 @@ graph LR
 
 ## 2025–2026 年浪潮：紧凑型端到端文档解析器
 
-“通用 VLM 将吸收文档 AI”的预测只对了一半。从 2025 年年中开始，出现了一批**小型（0.9B–7B）、专门面向文档的 VLM**：它们一次性读取整页并输出结构化的 Markdown/HTML/JSON（文本、表格、公式、阅读顺序），在页面级解析基准上超越了大得多的通用 VLM，同时足够便宜，可以处理数百万份 PDF（例如用于构建 LLM 预训练语料）。
+“通用 VLM 将吸收文档 AI”的预测只对了一半。从 2025 年年中开始，出现了一批**小型（0.5B–7B）、专门面向文档的 VLM**：它们一次性读取整页并输出结构化的 Markdown/HTML/JSON（文本、表格、公式、阅读顺序），在页面级解析基准上超越了大得多的通用 VLM，同时足够便宜，可以处理数百万份 PDF（例如用于构建 LLM 预训练语料）。
 
 - **DeepSeek-OCR** [Wei2025]（DeepSeek-AI，2025年10月）。一个 *DeepEncoder*（用于高分辨率局部感知的窗口注意力 → 16× 卷积 token 压缩器 → 全局注意力）为 DeepSeek3B-MoE-A570M 解码器提供输入。其定位是“上下文光学压缩”：当文本 token 数在视觉 token 数的 10 倍以内时，OCR 精度约 97%，在 20 倍时约 60%。在 OmniDocBench 上，它以每页少于 800 个视觉 token 超越了 GOT-OCR2.0 和 MinerU2.0。**DeepSeek-OCR 2**（“Visual Causal Flow”，2026年1月）重新设计了编码器，使视觉 token 的排列顺序更接近人类的阅读方式。
-- **PaddleOCR-VL** [Cui2025]（百度，2025年10月）。一个 0.9B 的 VLM，将 NaViT 式动态分辨率编码器与 ERNIE-4.5-0.3B 语言模型配对，支持 109 种语言以及文本、表格、公式和图表；由独立的版面分析阶段为元素级识别提供输入。**PaddleOCR-VL-1.5**（2026年1月）报告在 OmniDocBench v1.5 上达到 94.5%，**PaddleOCR-VL-1.6**（2026年5月）在架构不变的情况下报告在 OmniDocBench v1.6 上达到 96.3%。
+- **PaddleOCR-VL** [Cui2025]（百度，2025年10月）。一个 0.9B 的 VLM，将 NaViT 式动态分辨率编码器与 ERNIE-4.5-0.3B 语言模型配对，支持 109 种语言以及文本、表格、公式和图表；由独立的版面分析阶段为元素级识别提供输入。**PaddleOCR-VL-1.5**（2026年1月）报告在 OmniDocBench v1.5 上达到 94.5%，**PaddleOCR-VL-1.6**（2026年5月）在架构不变的情况下报告在 OmniDocBench v1.6 上达到 96.3%。**PaddleOCR-VL-1.8** [Cui2026]（2026年12月）沿用同样的 0.9B 识别模型，报告达到 97.4%。其提升来自一个能预测四边形框并校正页面形变的新版面模型，以及针对生僻字和中国八种少数民族文字的训练数据。
 - **dots.ocr**（rednote hilab，2025年7月）。一个基于 1.7B LLM 的单一 VLM，通过切换提示完成版面检测和内容识别，并保持阅读顺序；在低资源语言上表现强劲。后更名/扩展为 **dots.mocr**（2026年3月，约 3B），另有 **dots.mocr-svg** 变体可将图表和示意图转换为 SVG 代码。
 - **olmOCR 2** [Poznanski2025]（Ai2，2025年10月）。olmOCR-2-7B-1025 在 Qwen2.5-VL-7B 基础上微调，然后采用**以二元单元测试为奖励的 GRPO 强化学习**（文本存在/缺失、阅读顺序、表格单元格、数学公式渲染），这些测试由真实页面的合成 HTML 重渲染生成。它在 olmOCR-Bench 上得分 82.4，在数学、表格和多栏版面上的提升最大；模型、代码和数据完全开放。
 - **MinerU2.5** [Niu2025]（上海人工智能实验室 / OpenDataLab，2025年9月）。一个约 1.2B 的**解耦式由粗到细**解析器：先在降采样页面上进行全局版面分析，再对裁剪区域进行原生分辨率识别，避免了以高分辨率编码整页的 token 开销；2026 年又发布了 “MinerU2.5 Pro” 报告。
+- **Granite Docling V2** [Nassar2026]（IBM，2026年11月，Apache 2.0；500M 和 2B）。它一次性将页面转换为 **DocLang**——一种每个标签和每个坐标都只占一个 token 的标记语言。元素类型、边界框、阅读顺序和完整的表格结构都得以保留，而 token 数少于 HTML。用简短提示即可只请求表格、公式或文本。IBM 报告在单张 H100 上约为每秒 10 页（2B）和 18.5 页（500M）。在其自行重新标注、来自十个基准的 20,502 页数据上，2B 模型得分 95.8，dots.mocr 为 93.5，MinerU2.5-Pro 为 93.0，不过在其中的 OmniDocBench 子集上它落后于后两者。配套的 **Granite Vision 5.0 4B** 处理转换所遗漏的内容：以 JSON 返回图表数据、复杂表格和表单字段。
 
 ```mermaid
 graph LR
     P["PDF 页面图像"] --> L["版面 / 阅读顺序分析<br/>低分辨率"]
     L --> C["区块裁剪<br/>原生分辨率"]
     C --> R["元素识别<br/>文本 · 表格 · 公式 · 图表"]
-    P -. "单遍替代方案" .-> E["端到端 VLM<br/>DeepSeek-OCR / dots.ocr / olmOCR 2"]
+    P -. "单遍替代方案" .-> E["端到端 VLM<br/>DeepSeek-OCR / dots.ocr / olmOCR 2 / Granite Docling V2"]
     R --> O["Markdown / HTML / JSON"]
     E --> O
     style L fill:#1d3557,color:#fff
     style E fill:#2d6a4f,color:#fff
 ```
 
-**新基准。** **OmniDocBench**（OpenDataLab，CVPR 2025）评测多样化 PDF 的页面级解析（文本编辑距离、表格 TEDS、公式 CDM、阅读顺序），2026 年的结果多使用其 v1.5 和 v1.6 修订版。**olmOCR-Bench**（Ai2，2025年5月）在约 1,400 份文档（arXiv 论文、旧扫描件、表格、页眉/页脚、多栏、小字号文本）上包含 7,000 多个二元单元测试，检验的是事实是否正确，而非编辑距离。
+**新基准。** **OmniDocBench**（OpenDataLab，CVPR 2025）评测多样化 PDF 的页面级解析（文本编辑距离、表格 TEDS、公式 CDM、阅读顺序），2026 年的结果多使用其 v1.5 和 v1.6 修订版（v1.6 新增 296 个更难的页面，总计 1,651 页）。**olmOCR-Bench**（Ai2，2025年5月）在约 1,400 份文档（arXiv 论文、旧扫描件、表格、页眉/页脚、多栏、小字号文本）上包含 7,000 多个二元单元测试，检验的是事实是否正确，而非编辑距离。
 
 ---
 
@@ -95,6 +101,8 @@ graph LR
 | DeepSeek-OCR | Wei, Sun, Li | 2025 | arXiv | 光学上下文压缩；DeepEncoder + 3B MoE 解码器 |
 | olmOCR 2 | Poznanski, Soldaini, Lo | 2025 | arXiv | 以单元测试为奖励的文档 OCR 强化学习 |
 | dots.ocr | rednote hilab | 2025 | arXiv | 在一个基于 1.7B LLM 的 VLM 中统一版面与识别 |
+| Granite Docling V2 | Nassar, Omenetti, Auer, et al. (IBM) | 2026 | arXiv | 以 500M 和 2B 规模一次性完成页面到 DocLang 的转换 |
+| PaddleOCR-VL-1.8 | Cui, Liu, Zhang, et al. (Baidu) | 2026 | arXiv | 四边形版面模型；长尾字符与文字系统 |
 
 ---
 
@@ -122,7 +130,21 @@ graph LR
 | olmOCR 2 (v0.4.0) | 82.4 | 84.9 | 82.3 | 83.7 | 7B，以单元测试为奖励的强化学习 |
 | Chandra OCR 0.1.0* | 83.1 | 88.0 | 80.3 | 81.2 | Datalab |
 
-**OmniDocBench（总体，开发者报告）：** PaddleOCR-VL-1.5 为 94.5%（v1.5，2026年1月）；PaddleOCR-VL-1.6 为 96.3%（v1.6，2026年5月）。基准版本不同，跨版本比较需谨慎。
+**OmniDocBench 端到端排行榜**（官方仓库，2026年12月；文本编辑距离越低越好，其余各列越高越好）：
+
+| 系统 | 规模 | 总体 | 文本编辑距离 | 公式 CDM | 表格 TEDS |
+|--------|------|---------|-----------------|-------------|------------|
+| Uzhi-OCR Luma 3.1 | 0.85B | 97.52 | 0.023 | 98.8 | 96.1 |
+| PaddleOCR-VL-1.8 | 0.9B | 97.43 | 0.026 | 98.3 | 96.6 |
+| PaddleOCR-VL-1.6 | 0.9B | 96.34 | 0.033 | 97.5 | 94.8 |
+| MinerU2.5-Pro | 1.2B | 95.75 | 0.036 | 97.5 | 93.4 |
+| PaddleOCR-VL-1.5 | 0.9B | 94.93 | 0.038 | 96.9 | 91.7 |
+| Gemini 3 Pro（通用 VLM） | — | 92.91 | 0.064 | 96.0 | 89.2 |
+| dots.ocr | 3B | 90.77 | 0.048 | 90.0 | 87.2 |
+| DeepSeek-OCR 2 | 3B | 90.25 | 0.050 | 91.8 | 83.9 |
+| Qwen3-VL-235B（通用 VLM） | 235B | 89.78 | 0.063 | 92.6 | 83.1 |
+
+*各论文在 v1.5 上报告的分数不能与此表比较。*
 
 ---
 
@@ -148,7 +170,7 @@ graph LR
 - **手写体与低资源文字。** 跨文字系统和手写体的稳健识别尚不成熟。
 - **抽取中的幻觉。** VLM 可能编造文档中不存在的字段值——这对金融/法律用途至关重要。
 - **评测。** 基准侧重问答，而非忠实的端到端结构化抽取。OmniDocBench 和 olmOCR-Bench（2025）部分解决了这一问题，但分数取决于版本、匹配协议以及外围流水线（渲染、旋转、重试）。
-- **基准饱和。** 顶尖解析器在 OmniDocBench 上已超过 90%；更难的真实场景划分（扫描件、手写、拍摄的页面）和跨页表格成为新的前沿。
+- **基准饱和。** 顶尖解析器在 OmniDocBench 上已超过 97%，领先者之间仅相差约 0.1 个点。IBM 对十个公开基准的重新标注改变了部分系统的排名，这表明真值错误的影响如今已与模型差异相当；更难的真实场景划分（扫描件、手写、拍摄的页面）和跨页表格成为新的前沿。
 - **超越 OCR 的光学压缩。** DeepSeek-OCR 式的压缩视觉上下文能否支持对长文档的*推理*（而不仅是转写），尚未经过检验。
 
 ---
@@ -165,4 +187,6 @@ graph LR
 - [olmOCR 2 (arXiv:2510.19817)](https://arxiv.org/abs/2510.19817) — 面向文档 OCR 的单元测试奖励；[olmOCR-Bench](https://github.com/allenai/olmocr/tree/main/olmocr/bench)
 - [MinerU2.5 (arXiv:2509.22186)](https://arxiv.org/abs/2509.22186) — 面向高分辨率文档解析的解耦式 VLM
 - [dots.ocr (arXiv:2512.02498)](https://arxiv.org/abs/2512.02498) — 在一个 VLM 中完成多语言版面与内容解析
+- [Granite Docling V2 (arXiv:2611.37727)](https://arxiv.org/abs/2611.37727) — DocLang 与紧凑的文档转换；[IBM 公告](https://research.ibm.com/blog/new-granite-models-help-agents-put-enterprise-documents-to-work)
+- [PaddleOCR-VL-1.8 (arXiv:2612.04209)](https://arxiv.org/abs/2612.04209) — 版面、生僻字与少数民族文字
 - [OmniDocBench](https://github.com/opendatalab/OmniDocBench) — 页面级文档解析基准

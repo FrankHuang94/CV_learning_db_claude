@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/01_history/04_generative_era.md](../../cv-knowledge-base/01_history/04_generative_era.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：**
 > - [检测与分割时代](./03_detection_segmentation_era.md)
@@ -10,7 +10,11 @@
 > - [扩散模型](../10_generative_vision/01_diffusion_models.md)
 > - [Transformer 时代](./05_transformer_era.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **DCGAN** 获得 ICLR 2026 时间检验奖（与 DDPG 同获），成为继 VAE 和 GAN 之后第三篇获此类认可的生成时代论文。VAE（ICLR 2024）和 GAN（NeurIPS 2024）的奖项已在会议官方博客上核实。
+> - **Sora 已于 2026 年停止服务**（应用 4 月 26 日，API 9 月 24 日）；正文现将其作为历史叙述。**Genie 4**（2026 年 10 月）接替 Genie 3。
+
+> **2026年10月更新：**
 > - 新增章节 **“遗产：从图像合成到世界模拟（2024–2026）”**：该时代奠基论文获得的时间检验认可（ICLR 2024 授予 VAE；NeurIPS 2024 授予 GAN），以及其思想如何延续到 2025–2026 年的视频生成器（Veo 3、Sora 2）和交互式世界模型（Genie 3、Waymo World Model）。
 > - 新增一个开放问题（生成模型作为经过验证的模拟器）以及新的延伸阅读链接。
 
@@ -61,9 +65,9 @@ graph LR
 
 ## 遗产：从图像合成到世界模拟（2024–2026）
 
-这个时代的奠基论文在十年后得到了正式认可。**VAE** 论文（Kingma 与 Welling）于 2024 年获得首届 **ICLR 时间检验奖**，**Generative Adversarial Nets**（Goodfellow 等）则与 Seq2Seq 共同获得 **NeurIPS 2024 时间检验奖**。这些认可到来之时，上文所述的范式更替已经完全尘埃落定：GAN 主要以*对抗损失*的形式存活于潜在自编码器和少步扩散蒸馏之中，VAE 则成为几乎所有现代扩散模型与流模型运行所在的*潜空间*，而扩散本身也已在很大程度上从 U-Net 迁移到扩散/流匹配（flow matching）Transformer（参见[扩散模型](../10_generative_vision/01_diffusion_models.md)）。
+这个时代的奠基论文在十年后得到了正式认可。**VAE** 论文（Kingma 与 Welling）于 2024 年获得首届 **ICLR 时间检验奖**，**Generative Adversarial Nets**（Goodfellow 等）则与 Seq2Seq 共同获得 **NeurIPS 2024 时间检验奖**。随后，**DCGAN**（Radford、Metz 与 Chintala，ICLR 2016）获得 **ICLR 2026 时间检验奖**，同时获奖的还有强化学习论文 DDPG。这些认可到来之时，上文所述的范式更替已经完全尘埃落定：GAN 主要以*对抗损失*的形式存活于潜在自编码器和少步扩散蒸馏之中，VAE 则成为几乎所有现代扩散模型与流模型运行所在的*潜空间*，而扩散本身也已在很大程度上从 U-Net 迁移到扩散/流匹配（flow matching）Transformer（参见[扩散模型](../10_generative_vision/01_diffusion_models.md)）。
 
-该时代开启的雄心——将视觉分布建模到足以*模拟*它的程度——在 2025–2026 年变得具体可见。Google 的 **Veo 3**（2025 年，可原生生成音频）和 OpenAI 的 **Sora 2**（2025 年 9 月）等视频生成器实现了广泛的公众可用性，生成模型也跨入了*交互式模拟*：**Genie 3**（2025 年 8 月）能够实时生成可导航的环境，而基于 Genie 3 的 **Waymo World Model**（2026 年 2 月）能够为罕见驾驶场景生成相机和激光雷达数据，用于测试自动驾驶车辆。因此，下文列出的"从图像到世界模型"这一开放问题已不再是推测；它如今是一个工程与验证问题（参见[基础模型时代](./06_foundation_model_era.md)和[世界模型](../06_robotics_and_embodied_ai/02_world_models.md)）。
+该时代开启的雄心——将视觉分布建模到足以*模拟*它的程度——在 2025–2026 年变得具体可见。Google 的 **Veo 3**（2025 年，可原生生成音频）和 OpenAI 的 **Sora 2**（2025 年 9 月）等视频生成器实现了广泛的公众可用性。但 Sora 未能延续：OpenAI 于 2026 年 4 月关闭应用、9 月关闭 API，而 Google、字节跳动、快手以及开放权重模型继续推动该领域前进。生成模型也跨入了*交互式模拟*：**Genie 3**（2025 年 8 月）能够实时生成可导航的环境，其后继者 **Genie 4**（2026 年 10 月）新增原生音频和实时语言控制，而基于 Genie 3 的 **Waymo World Model**（2026 年 2 月）能够为罕见驾驶场景生成相机和激光雷达数据，用于测试自动驾驶车辆。因此，下文列出的"从图像到世界模型"这一开放问题已不再是推测；它如今是一个工程与验证问题（参见[基础模型时代](./06_foundation_model_era.md)和[世界模型](../06_robotics_and_embodied_ai/02_world_models.md)）。
 
 ---
 

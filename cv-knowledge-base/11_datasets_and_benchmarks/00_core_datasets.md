@@ -1,10 +1,15 @@
 # Core Vision Datasets: Classification, Detection, Segmentation, and Scene Understanding
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate / Advanced
 > **Related Sections:** [Image Classification](../02_core_tasks/00_image_classification.md) · [Object Detection](../02_core_tasks/01_object_detection.md) · [Semantic Segmentation](../02_core_tasks/02_semantic_segmentation.md) · [Evaluation Metrics](./04_evaluation_metrics.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New section on **agent-era vision benchmarks**: MarrBench (54 classic vision tasks the agent must solve by drawing the output itself; best model 65.2/100) and AutoCV-Bench (46 problems where a frontier model must *build* the vision system).
+> - Confirmed DINOv3's frozen-backbone numbers from the paper: 66.1 COCO AP and 63.0 ADE20K mIoU with trained decoders, 55.9 mIoU with a linear head. Corrected the CHMv2 note: it uses the satellite ViT-L, not the 7B model.
+> - Corrected the ILSVRC test split (100 images per class, not 50). SAM 3.1 and DINOv3 are still the newest models behind SA-Co and LVD-1689M.
+
+> **October 2026 update:**
 > - Added **SA-1B** and Meta's **SA-Co** (Segment Anything with Concepts, Nov 2025): an open-vocabulary concept-segmentation benchmark with ~270K unique concepts, built by the SAM 3 data engine. SAM 3 reaches 54.1 cgF1 on SA-Co/Gold against a 72.8 human reference.
 > - Added the DINOv3 web-scale curated pretraining corpora **LVD-1689M** and **SAT-493M** (Aug 2025). These continue the shift from labelled ImageNet-21K pretraining to curated, label-free image pools.
 > - Added **RF100-VL** (Roboflow + CMU, 2025), a 100-dataset multi-domain detection benchmark now reported alongside COCO by real-time detectors (e.g. RF-DETR-2XL reports 60.1 COCO AP at 17.2 ms).
@@ -29,7 +34,7 @@ A third theme, which dominated 2025–2026, is the rise of **model-in-the-loop d
 **Full name:** ImageNet Large Scale Visual Recognition Challenge (ILSVRC)
 **Citation:** [Deng2009] Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., & Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. *CVPR 2009*. [Russakovsky2015] Russakovsky, O. et al. (2015). ImageNet Large Scale Visual Recognition Challenge. *IJCV*.
 
-The full ImageNet database contains over 14 million images organized under the WordNet noun hierarchy, covering more than 20,000 synsets. The ILSVRC benchmark uses a curated 1,000-class, 1.28M training / 50K validation / 100K test-image subset. Each training class contains approximately 1,300 images; validation and test sets have 50 images per class.
+The full ImageNet database contains over 14 million images organized under the WordNet noun hierarchy, covering more than 20,000 synsets. The ILSVRC benchmark uses a curated 1,000-class, 1.28M training / 50K validation / 100K test-image subset. Each training class contains approximately 1,300 images; the validation set has 50 images per class and the test set 100.
 
 **Annotation:** Single image-level labels per image in ILSVRC-CLS; ILSVRC-DET adds bounding boxes for 200 object classes. ImageNet-21K (the full superset) is commonly used for pretraining.
 
@@ -54,7 +59,7 @@ COCO contains 328K images annotated with 80 object categories, 2.5 million label
 
 **Caption annotations:** Each of the 328K images has 5 independently written captions, yielding a total of ~1.5M reference captions used for image captioning evaluation (CIDEr, BLEU-4, METEOR, SPICE).
 
-**Current state of the leaderboard (2026):** Closed-vocabulary COCO detection is close to ceiling. Co-DETR with a 304M-parameter ViT-L reported 66.0 box AP on test-dev in 2023, and later systems have added only marginal gains. Research attention has moved to two regimes. The first is (i) **real-time detection**, where DETR-family detectors now beat YOLO-family detectors. For example, RF-DETR-2XL reports 60.1 AP<sub>50:95</sub> at 17.2 ms, and RF-DETR-M reports 54.7 AP at 4.4 ms, with all numbers re-measured in-house by Roboflow. The second is (ii) **zero-shot / open-vocabulary transfer**. Here SAM 3 reports 53.6 COCO box AP when prompted with category names, without COCO-specific training [Carion2025].
+**Current state of the leaderboard (2026):** Closed-vocabulary COCO detection is close to ceiling. Co-DETR with a 304M-parameter ViT-L reported 66.0 box AP on test-dev in 2023, and later systems have added only marginal gains. DINOv3 matches it (66.1 AP on val with test-time augmentation) while keeping its 7B backbone *frozen* and training only a 100M-parameter detector. Research attention has moved to two regimes. The first is (i) **real-time detection**, where DETR-family detectors now beat YOLO-family detectors. For example, RF-DETR-2XL reports 60.1 AP<sub>50:95</sub> at 17.2 ms, and RF-DETR-M reports 54.7 AP at 4.4 ms, with all numbers re-measured in-house by Roboflow. The second is (ii) **zero-shot / open-vocabulary transfer**. Here SAM 3 reports 53.6 COCO box AP when prompted with category names, without COCO-specific training [Carion2025].
 
 ---
 
@@ -141,7 +146,7 @@ Places365-Standard: 1.8M training images × 365 scene categories + 50 val / 900 
 
 ## SA-1B and SA-Co (Segment Anything Data Engines)
 
-**Citation:** [Kirillov2023] Kirillov, A. et al. (2023). Segment Anything. *ICCV 2023*. [Carion2025] Carion, N., Gustafson, L., Hu, Y.-T., et al. (2025). SAM 3: Segment Anything with Concepts. Meta Superintelligence Labs.
+**Citation:** [Kirillov2023] Kirillov, A. et al. (2023). Segment Anything. *ICCV 2023*. [Carion2025] Carion, N., Gustafson, L., Hu, Y.-T., et al. (2025). SAM 3: Segment Anything with Concepts. arXiv:2511.16719 (Meta Superintelligence Labs).
 
 **SA-1B** (2023) contains ~11M licensed, privacy-protected images with ~1.1B class-agnostic masks, produced by a three-stage model-in-the-loop data engine (assisted-manual → semi-automatic → fully automatic). It defined the *promptable segmentation* task. Its masks carry no semantic labels.
 
@@ -159,7 +164,7 @@ Places365-Standard: 1.8M training images × 365 scene categories + 50 val / 900 
 
 **Citation:** [Simeoni2025] Siméoni, O., Vo, H. V., Seitzer, M., et al. (2025). DINOv3. arXiv:2508.10104 (Meta FAIR).
 
-DINOv3 (Aug 2025) was trained without labels on **LVD-1689M**, a curated pool of roughly 1.7B web images, and in a separate variant on **SAT-493M**, ~493M satellite images. Its 7B-parameter ViT teacher was distilled into ViT-S/B/L/H+ and ConvNeXt students. The datasets themselves are not released. They matter as evidence that *curation by retrieval/clustering around a seed distribution* scales label-free pretraining beyond ImageNet-21K. Frozen DINOv3 features are reported to outperform specialised state-of-the-art models across many dense tasks without fine-tuning. That makes ADE20K, COCO and NYUv2 increasingly *probe* benchmarks for frozen backbones. Downstream releases include a COCO2017 detection head, an ADE20K segmentation head, and the Canopy Height Maps v2 model (Mar 2026), all built on the frozen 7B backbone.
+DINOv3 (Aug 2025) was trained without labels on **LVD-1689M**, a pool of roughly 1.7B images curated by balanced clustering from about 17B public Instagram images, and in a separate variant on **SAT-493M**, ~493M satellite images. Its 7B-parameter ViT teacher was distilled into ViT-S/B/L/H+ and ConvNeXt students. The datasets themselves are not released. They matter as evidence that *curation by retrieval/clustering around a seed distribution* scales label-free pretraining beyond ImageNet-21K. Frozen DINOv3 features match or beat specialised state-of-the-art models on many dense tasks. With the 7B backbone frozen, the paper reports **66.1 COCO AP** (Plain-DETR head) and **63.0 ADE20K mIoU** (Mask2Former-style decoder), both with test-time augmentation; without it the scores are 65.6 and 62.6. A plain linear classifier already reaches 55.9 mIoU on ADE20K. That makes ADE20K, COCO and NYUv2 increasingly *probe* benchmarks for frozen backbones. Downstream releases include the COCO2017 detection and ADE20K segmentation heads for the 7B backbone, and the Canopy Height Maps v2 model (Mar 2026), which uses the satellite-trained ViT-L.
 
 ---
 
@@ -168,6 +173,17 @@ DINOv3 (Aug 2025) was trained without labels on **LVD-1689M**, a curated pool of
 **Citation:** [Robicheaux2025] Robicheaux, P., Popov, M., Madan, A., Robinson, I., Nelson, J., Ramanan, D., & Peri, N. (2025). Roboflow100-VL: A Multi-Domain Object Detection Benchmark for Vision-Language Models. Roboflow / CMU.
 
 RF100-VL is a curated set of 100 real-world detection datasets hosted on Roboflow Universe and distributed in COCO-JSON format. Most of its domains are under-represented in web pretraining data. It has a few-shot variant (**RF100-VL-FSOD**) and a 20-dataset subset (**RF20-VL**), so it can evaluate both conventional fine-tuned detectors and VLM-style zero-shot and few-shot detection. It has quickly become the *second axis* reported by real-time detectors next to COCO. RF-DETR, for example, reports both COCO AP and RF100-VL AP, because COCO gains increasingly fail to transfer to out-of-distribution domains.
+
+---
+
+## Agent-Era Vision Benchmarks (Late 2026)
+
+By late 2026 the systems being tested are often general-purpose agents rather than task-specific networks. Two November–December 2026 benchmarks ask different questions about them.
+
+- **MarrBench** [Tang2026] (arXiv 2611.38006) asks whether the agent itself can *see* precisely. The image reaches only the model's vision encoder. The model must then write a program that draws the result map (edges, masks, reflectance, motion, and so on), and the program is re-run without the image. This blocks the usual shortcut of calling a segmentation or depth network. Across 54 tasks in eight families, Gemini 4 Argon leads ten models with 65.2/100. Every model scores 14–36 points higher on coarse criteria than on pixel-level ones: recognition is much easier than delineation.
+- **AutoCV-Bench** [Rasheed2026] (arXiv 2612.29408) asks the opposite: can a frontier model act as the *engineer*? It has 46 application-level problems, each with a human-expert reference and a compute budget, and the model must train and ship a specialist pipeline. Frontier models match the human references on average. The hard cases are hidden distribution shift, noisy labels and pipelines with several trained models.
+
+Together they suggest a division of labour: general models are poor direct replacements for dense vision networks but increasingly good at building them.
 
 ---
 
@@ -185,9 +201,11 @@ RF100-VL is a curated set of 100 real-world detection datasets hosted on Roboflo
 | Places365 | Zhou, Lapedriza et al. (MIT) | 2018 | TPAMI | 1.8M train images, 365 scene categories; largest scene recognition DB |
 | ImageNet-21K | Deng et al. / Ridnik et al. (2021) | 2009/2021 | CVPR/arXiv | 14.2M images, 21.8K classes; preferred pretraining for ViT-based models |
 | SA-1B | Kirillov et al. (Meta AI) | 2023 | ICCV | ~11M images, ~1.1B class-agnostic masks; model-in-the-loop data engine |
-| SA-Co (SAM 3) | Carion, Gustafson, Hu et al. (Meta) | 2025 | Meta tech report | ~270K-concept open-vocabulary segmentation benchmark (Gold/Silver/VEval); 4M+ auto-annotated concepts; cgF1 metric |
+| SA-Co (SAM 3) | Carion, Gustafson, Hu et al. (Meta) | 2025 | arXiv 2511.16719 | ~270K-concept open-vocabulary segmentation benchmark (Gold/Silver/VEval); 4M+ auto-annotated concepts; cgF1 metric |
 | LVD-1689M / SAT-493M (DINOv3) | Siméoni et al. (Meta FAIR) | 2025 | arXiv | ~1.7B curated web images / ~493M satellite images for label-free 7B ViT pretraining (not released) |
 | RF100-VL | Robicheaux, Popov et al. (Roboflow/CMU) | 2025 | arXiv | 100 multi-domain detection datasets + few-shot (FSOD) variant; OOD complement to COCO |
+| MarrBench | Tang et al. | 2026 | arXiv 2611.38006 | 54 classic vision tasks; agent must draw the output from its own perception, no vision tools |
+| AutoCV-Bench | Rasheed et al. | 2026 | arXiv 2612.29408 | 46 application-level problems; frontier model builds the vision system under a compute budget |
 
 ---
 
@@ -206,6 +224,7 @@ RF100-VL is a curated set of 100 real-world detection datasets hosted on Roboflo
 | SA-1B | ~11M | none (class-agnostic) | Mask | Promptable seg | mIoU (prompted) |
 | SA-Co/Gold | eval only | ~270K concepts (full benchmark) | Phrase → all instance masks + negatives | Concept seg / det | cgF1 (IL_MCC × pmF1) |
 | RF100-VL | 100 datasets (varied) | per-dataset | BBox | Multi-domain det | AP<sub>50:95</sub> (avg) |
+| MarrBench | eval only | 54 tasks | Hidden per-task ground truth | Classic vision by agents | Weighted checkpoints (0–100) |
 
 ---
 
@@ -228,6 +247,7 @@ RF100-VL is a curated set of 100 real-world detection datasets hosted on Roboflo
 ## Open Problems & Research Gaps
 
 - **Long-tail and open-vocabulary evaluation:** LVIS exposes failure at 1,203 categories; real-world systems encounter millions. SA-Co (2025) raises the vocabulary to ~270K concepts with negative prompts. Even so, the best model (SAM 3, 54.1 cgF1 on SA-Co/Gold) remains well below human agreement (72.8), and general-purpose VLMs score far lower (Gemini 2.5: 13.0). Long referring expressions, compositional attributes and relations are still outside the benchmark's noun-phrase scope.
+- **Pixel-precise perception in general models:** MarrBench shows a 14–36 point gap between coarse and pixel-level credit for every model tested. Whether scale closes it, or whether agents will simply keep calling dedicated networks, is open.
 - **Machine-annotated ground truth:** As data engines (SA-1B, SA-Co) replace manual labelling, benchmarks risk measuring agreement with the *previous model generation*. Protocols for auditing model-in-the-loop labels, such as triple human annotation in SA-Co/Gold and oracle-over-annotators scoring, are still ad hoc.
 - **Dataset bias and spurious correlations:** ImageNet models rely on texture cues [Geirhos2019]. Systematic tools for measuring and correcting distribution shift remain an open area, especially as synthetic data increasingly enters training pipelines.
 - **Annotation noise quantification:** Ground-truth labels in crowdsourced datasets contain systematic errors (e.g., COCO instance boundaries). Benchmarks for measuring annotation noise impact on model performance are underdeveloped.
@@ -250,5 +270,7 @@ RF100-VL is a curated set of 100 real-world detection datasets hosted on Roboflo
 - [SAM 3 and the SA-Co benchmark — official repository](https://github.com/facebookresearch/sam3)
 - [Kirillov et al. (2023) — Segment Anything (SA-1B) arXiv:2304.02643](https://arxiv.org/abs/2304.02643)
 - [DINOv3 (LVD-1689M / SAT-493M) — arXiv:2508.10104 and code](https://github.com/facebookresearch/dinov3)
+- [MarrBench (arXiv:2611.38006)](https://arxiv.org/abs/2611.38006) — classic vision tasks for multimodal agents
+- [AutoCV-Bench (arXiv:2612.29408)](https://arxiv.org/abs/2612.29408) — autonomous computer-vision engineering
 - [RF100-VL benchmark repository](https://github.com/roboflow/rf100-vl)
 - [RF-DETR — real-time detection benchmarked on COCO and RF100-VL](https://github.com/roboflow/rf-detr)

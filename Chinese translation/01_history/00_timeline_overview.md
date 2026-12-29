@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/01_history/00_timeline_overview.md](../../cv-knowledge-base/01_history/00_timeline_overview.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：** [深度学习革命](./02_deep_learning_revolution.md) | [计算机视觉基础概述](../00_foundations/00_overview.md) | [CNN 架构](../03_architectures/00_cnn_architectures.md) | [基础模型时代](./06_foundation_model_era.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增关于 2026 年第四季度的收尾段落：从 VLA 转向**世界动作模型**（GR00T 2 及开放模型）、**π1**、**Genie 4**、机队规模的真实世界强化学习、**CoRL 2026** 奖项（SuperMimic、RoboTTT）、AMD 收购 World Labs，以及 OpenAI **关停 Sora**。
+> - 已确认：ECCV 2026 最佳论文（*Heat Kernel Textures*）以及本文引用的十年回顾奖项，均已对照 IEEE PAMI TC、NeurIPS 和 ICLR 页面核实。新增 ICLR 2026 授予 DCGAN 的时间检验奖。
+> - 修正的错误：R-CNN 在 VOC 2012 上的提升是*相对*超过 30%（而非百分点）；LeCun 1989 年的卷积网络识别的是邮政编码（MNIST 出现更晚）；Genie 发表于 2024 年 2 月；以及 "Thirty Years After Marr's Vision" 的引用信息。
+
+> **2026年10月更新：**
 > - 新增章节 **“概念级感知、交互式世界模型与时间检验认可（2025–2026）”**，涵盖 DINOv3（2025年8月）、SAM 3 / SAM 3D（2025年11月）、Genie 3 → Project Genie → Waymo World Model（2025年8月 – 2026年2月）、π\*0.6 与 Gemini Robotics 1.5，以及 AMI Labs 的 10.3 亿美元种子轮融资（2026年3月）。
 > - 修正 Mermaid 时间线：SAM 2、π₀ 和 Genie 2 移至 2024 年（其实际发布年份）；以经过核实的里程碑重建 2025 和 2026 年条目，包括 CVPR 2026 最佳论文（D4RT）与 ECCV 2026。
 > - 补充了为深度学习时代"正名"的十年回顾奖项：2025 年 Longuet-Higgins 奖（GoogLeNet、FCN）与 2026 年 Longuet-Higgins 奖（ResNet、YOLO）、2025 年 Helmholtz 奖（Fast R-CNN、PReLU）、NeurIPS 2025 时间检验奖（Faster R-CNN）。
@@ -60,9 +65,9 @@ PASCAL 视觉目标类别（VOC）基准 [Everingham2010] 从 2005 年持续到 
 
 ## 检测与分割走向成熟（2014–2017）
 
-Ross Girshick 的 R-CNN [Girshick2014] 发表于 CVPR 2014，是第一个将深度卷积特征应用于区域候选（region proposal）的方法，相对 DPM 将 VOC 2012 的 mAP 提升了 30 多个百分点。Girshick 的 Fast R-CNN（2015）将特征提取并入共享主干网络；Shaoqing Ren、Kaiming He、Ross Girshick 和 Jian Sun 的 Faster R-CNN [Ren2015] 发表于 NeurIPS 2015，用与检测主干共享的可学习区域候选网络（Region Proposal Network, RPN）取代了选择性搜索，将候选生成时间从秒级缩短到毫秒级。
+Ross Girshick 的 R-CNN [Girshick2014] 发表于 CVPR 2014，是第一个将深度卷积特征应用于区域候选（region proposal）的方法，将 VOC 2012 的 mAP 相对此前最佳结果提升了 30% 以上，达到 53.3%。Girshick 的 Fast R-CNN（2015）将特征提取并入共享主干网络；Shaoqing Ren、Kaiming He、Ross Girshick 和 Jian Sun 的 Faster R-CNN [Ren2015] 发表于 NeurIPS 2015，用与检测主干共享的可学习区域候选网络（Region Proposal Network, RPN）取代了选择性搜索，将候选生成时间从秒级缩短到毫秒级。
 
-Kaiming He、Xiangyu Zhang、Shaoqing Ren 和 Jian Sun 的残差网络 [He2016] 发表于 CVPR 2016，通过引入恒等捷径连接（使梯度可以直接穿过各层）解决了退化问题——即用反向传播训练的深层网络表现反而不如较浅的网络。ResNet-152 在 ILSVRC 2015 上取得了 3.57% 的 top-5 错误率，残差网络的集成赢得了该竞赛的多个赛道。ResNet 成为几乎所有下游视觉任务的默认主干网络，并在 2026 年仍被广泛部署。
+Kaiming He、Xiangyu Zhang、Shaoqing Ren 和 Jian Sun 的残差网络 [He2016] 发表于 CVPR 2016，通过引入恒等捷径连接（使梯度可以直接穿过各层）解决了退化问题——即用反向传播训练的深层网络表现反而不如较浅的网络。由最深达 152 层的残差网络组成的集成在 ILSVRC 2015 上取得了 3.57% 的 top-5 错误率，残差网络赢得了该竞赛的多个赛道。ResNet 成为几乎所有下游视觉任务的默认主干网络，并在 2026 年仍被广泛部署。
 
 Jonathan Long、Evan Shelhamer 和 Trevor Darrell 的全卷积网络（FCN）[LongShelhamer2015] 发表于 CVPR 2015，表明通过用卷积替换全连接层并添加上采样操作，分类 CNN 可以转换为分割网络。Olaf Ronneberger、Philipp Fischer 和 Thomas Brox 的 U-Net [Ronneberger2015] 发表于 MICCAI 2015，在 FCN 概念的基础上增加了编码器与解码器之间的跳跃连接，使得在有限训练数据下也能实现精确定位；它成为医学图像分割的主导架构。Joseph Redmon、Santosh Divvala、Ross Girshick 和 Ali Farhadi 的 YOLO [Redmon2016] 发表于 CVPR 2016，将检测重新表述为通过网络单次前向传播求解的单一回归问题，在具有竞争力的精度下达到 45 fps。
 
@@ -74,7 +79,7 @@ Kaiming He、Georgia Gkioxari、Piotr Dollár 和 Ross Girshick 的 Mask R-CNN [
 
 Ian Goodfellow、Jean Pouget-Abadie、Mehdi Mirza、Bing Xu、David Warde-Farley、Sherjil Ozair、Aaron Courville 和 Yoshua Bengio 在 NeurIPS 2014（第 27 届 NIPS 会议论文集，第 2 卷，第 2672–2680 页）上提出了生成对抗网络（Generative Adversarial Networks）[Goodfellow2014]。生成器与判别器之间的对抗极小极大博弈，为学习隐式生成模型提供了一个新框架，避免了 VAE 解码图像的模糊问题。DCGAN（2015）、Pix2Pix [Isola2017] 和 CycleGAN [Zhu2017]（均为 2017 年 ICCV/CVPR）展示了条件图像合成和非配对图像到图像转换。StyleGAN [Karras2019] 发表于 CVPR 2019，引入了基于风格、以 AdaIN 调制中间潜空间的生成器，生成的逼真人脸与照片难以区分。
 
-Jonathan Ho、Ajay Jain 和 Pieter Abbeel 的去噪扩散概率模型（DDPM）[Ho2020] 发表于 NeurIPS 2020，建立了扩散过程与分数匹配之间的联系，表明一个简单的高斯加噪-去噪过程即可生成质量可与 GAN 竞争的图像样本，且没有对抗训练的不稳定性。Robin Rombach、Andreas Blattmann、Dominik Lorenz、Patrick Esser 和 Björn Ommer 的潜在扩散模型（Latent Diffusion Models, LDMs）[Rombach2022] 作为 CVPR 2022 口头报告论文发表，通过预训练的 VQ-VAE 编码器将扩散过程移入压缩的潜空间，大幅降低了计算成本，并使大规模文本条件图像合成成为可能——这就是 *Stable Diffusion*，第一个高质量的开源文本到图像模型。
+Jonathan Ho、Ajay Jain 和 Pieter Abbeel 的去噪扩散概率模型（DDPM）[Ho2020] 发表于 NeurIPS 2020，建立了扩散过程与分数匹配之间的联系，表明一个简单的高斯加噪-去噪过程即可生成质量可与 GAN 竞争的图像样本，且没有对抗训练的不稳定性。Robin Rombach、Andreas Blattmann、Dominik Lorenz、Patrick Esser 和 Björn Ommer 的潜在扩散模型（Latent Diffusion Models, LDMs）[Rombach2022] 作为 CVPR 2022 口头报告论文发表，通过预训练的自编码器（KL 或 VQ 正则化）将扩散过程移入压缩的潜空间，大幅降低了计算成本，并使大规模文本条件图像合成成为可能——这就是 *Stable Diffusion*，第一个高质量的开源文本到图像模型。
 
 ---
 
@@ -96,15 +101,15 @@ Meta AI 的 Alexander Kirillov、Eric Mintun、Nikhila Ravi 及其同事提出�
 
 DINOv2 [Oquab2023]（arXiv:2304.07193）在经过筛选的 1.42 亿图像数据集上扩展了 DINO 风格的自监督 ViT 训练，产生的特征可在深度估计、分割、分类和检索中作为强大的现成主干。Depth Anything [Yang2024] 发表于 CVPR 2024（V2 发表于 NeurIPS 2024），结合 150 万张有标签深度图像和超过 6200 万张无标签图像，构建了单目深度基础模型。
 
-视觉与语言在大型预训练模型层面的融合（GPT-4V、Gemini 1.5、Claude 3），以及视觉-语言-动作（VLA）模型的出现——例如 Google DeepMind 的 RT-2 [Brohan2023]（2023 年 7 月）和 Physical Intelligence 的 π0（2024 年 10 月）——代表着将机器人动作作为一种模态纳入其中，使基于自然语言指令的通用操作成为可能。Google DeepMind 于 2024 年 3 月提出的 Genie [Bruce2024] 展示了一个在无动作标签的互联网视频上训练、参数量为 110 亿的生成式世界模型（World Model），并衍生出 Genie 2（2024 年 12 月）和 Genie 3（2025 年 8 月）。NVIDIA 的 Cosmos（2025 年 1 月）及相关项目将世界模型能力推向大规模、物理上准确的视频预测。
+视觉与语言在大型预训练模型层面的融合（GPT-4V、Gemini 1.5、Claude 3），以及视觉-语言-动作（VLA）模型的出现——例如 Google DeepMind 的 RT-2 [Brohan2023]（2023 年 7 月）和 Physical Intelligence 的 π0（2024 年 10 月）——代表着将机器人动作作为一种模态纳入其中，使基于自然语言指令的通用操作成为可能。Google DeepMind 于 2024 年 2 月提出的 Genie [Bruce2024] 展示了一个在无动作标签的互联网视频上训练、参数量为 110 亿的生成式世界模型（World Model），并衍生出 Genie 2（2024 年 12 月）、Genie 3（2025 年 8 月）和 Genie 4（2026 年 10 月）。NVIDIA 的 Cosmos（2025 年 1 月）及相关项目将世界模型能力推向大规模、物理上准确的视频预测。
 
-到 2026 年中，主导范式结合了大规模预训练视觉编码器（通常基于 ViT）、语言解码器（通常为自回归 LLM），以及通过指令微调或检索增强进行的任务特定适配。研究前沿包括样本高效的适配、组合性、从单目视频进行三维场景理解，以及生成式世界模型中的物理模拟保真度。
+到 2026 年末，主导范式结合了大规模预训练视觉编码器（通常基于 ViT）、语言解码器（通常为自回归 LLM），以及通过指令微调或检索增强进行的任务特定适配。研究前沿包括样本高效的适配、组合性、从单目视频进行三维场景理解，以及生成式世界模型中的物理模拟保真度。
 
 ---
 
 ## 概念级感知、交互式世界模型与时间检验认可（2025–2026）
 
-从 2025 年中到 2026 年末的十八个月并没有引入新的范式，而是沿着三个维度同时推进了基础模型范式：感知模型可以用*什么*来提示、学习得到的世界模拟器可以*多么具有交互性*，以及具身策略在部署后*如何*持续改进。
+从 2025 年中到 2026 年底的十八个月并没有引入新的范式，而是沿着三个维度同时推进了基础模型范式：感知模型可以用*什么*来提示、学习得到的世界模拟器可以*多么具有交互性*，以及具身策略在部署后*如何*持续改进。
 
 **7B 规模的自监督特征。** Meta 的 DINOv3 [Simeoni2025]（arXiv:2508.10104，2025 年 8 月）将 DINO 风格的自蒸馏扩展到一个 70 亿参数的 ViT 教师模型，在约 17 亿张经过筛选的图像上训练。其核心技术贡献 *Gram 锚定*（Gram anchoring）将图像块特征的 Gram 矩阵向较早检查点的 Gram 矩阵正则化，解决了长训练过程中稠密特征图退化这一长期已知的问题；随后该 7B 教师模型被蒸馏为 ViT-S 至 ViT-H+ 以及 ConvNeXt 等一系列学生模型。DINOv3 由此闭合了 DINO 在 2021 年开启的循环：单个冻结的、无标签训练的主干网络，在全局任务和稠密任务上都具有竞争力。
 
@@ -116,7 +121,9 @@ DINOv2 [Oquab2023]（arXiv:2304.07193）在经过筛选的 1.42 亿图像数据�
 
 **具身策略从经验中学习。** Physical Intelligence 的 π\*0.6（2025 年 11 月）在 π0.6 VLA 之上加入了 RECAP（*Reinforcement learning with Experience and Corrections via Advantage-conditioned Policies*，基于优势条件策略、利用经验与纠正的强化学习），将示范、专家干预和自主执行结合起来；该公司报告在制作浓缩咖啡和叠衣服等困难任务上吞吐量提升了一倍以上。Google DeepMind 的 Gemini Robotics 1.5 和 Gemini Robotics-ER 1.5（2025 年 9 月）将机器人控制拆分为一个具身推理"规划器"模型（可通过 Gemini API 使用）和一个 VLA"执行器"；NVIDIA 的 GR00T N1.6 则采用 Cosmos-Reason-2B 视觉-语言主干和 32 层扩散 Transformer 动作头。2026 年，这些路线继续推进：π0.7（4 月）、GR00T N1.7 以及 Google DeepMind 的 Gemini Robotics 2（7 月），后者将单一 VLA 扩展到人形机器人的全身控制。这些进展在[基础模型时代](./06_foundation_model_era.md)一文中有深入论述。
 
-**深度学习时代被"正名"。** 2025–2026 年的十年回顾奖项正式认可了本时间线前面各节所叙述的论文：CVPR Longuet-Higgins 奖授予了 GoogLeNet 和 FCN（2025）以及 ResNet 和 YOLO（2026）；ICCV 2025 Helmholtz 奖授予了 Fast R-CNN 以及 He 等人的 PReLU 论文（*Delving Deep into Rectifiers*）；NeurIPS 2025 时间检验奖授予了 Faster R-CNN，其作者于 2025 年 12 月在圣地亚哥进行了报告，Kaiming He 的配套演讲题为 *A Brief History of Visual Object Detection*。在 ECCV 2026（马尔默，2026 年 9 月；投稿超过 10,000 篇）上，据报道最佳论文授予了 *Heat Kernel Textures*（伦敦帝国理工学院）。
+**深度学习时代被"正名"。** 2025–2026 年的十年回顾奖项正式认可了本时间线前面各节所叙述的论文：CVPR Longuet-Higgins 奖授予了 GoogLeNet 和 FCN（2025）以及 ResNet 和 YOLO（2026）；ICCV 2025 Helmholtz 奖授予了 Fast R-CNN 以及 He 等人的 PReLU 论文（*Delving Deep into Rectifiers*）；NeurIPS 2025 时间检验奖授予了 Faster R-CNN，其作者于 2025 年 12 月在圣地亚哥进行了报告，Kaiming He 的配套演讲题为 *A Brief History of Visual Object Detection*；ICLR 2026 时间检验奖授予了 DCGAN（与 DDPG 同获）。在 ECCV 2026（马尔默，2026 年 9 月；投稿 10,473 篇，录用 2,834 篇）上，最佳论文授予了 *Heat Kernel Textures*（伦敦帝国理工学院）。
+
+**2026 年第四季度：动作进入生成模型。** 三项进展为这一年收尾。第一，同时预测未来视频和机器人动作的*世界动作模型*从研究走向旗舰产品。NVIDIA 在 CoRL（2026 年 11 月）上发布了 GR00T 2，这个 20 亿参数的模型建立在其 Cosmos 视频模型之上，并在约 40 万小时第一视角人类视频上预训练，取代了 N1 系列的 VLA 设计；Black Forest Labs（FLUX 3 Action）和 Runway（Praxis-1）的开放模型走的是同一路线。Physical Intelligence 的 π1（2026 年 12 月）更进一步，把机器人动作作为与语言、图像和视频同等地位的预训练模态。第二，*从经验中学习*从单台机器人扩展到机队：Figure 的 The Loop（2026 年 12 月）让 400 台机器人执行同一项强化学习任务，每五分钟汇总一次数据，不过尚未公布成功率。效率也有所提高：CoRL 2026 最佳论文 SuperMimic 在学习得到的可微分世界模型中，用一块 GPU 三小时即可训练出人形机器人全身控制策略；最佳学生论文 RoboTTT 则通过测试时训练为策略提供 8,000 个时间步的记忆。第三，*产业走向整合*。NVIDIA 于 9 月同意收购开放模型的主要分发中心 Hugging Face（预计 2027 年完成）。Genie 4（2026 年 10 月）为交互式世界带来了原生音频和实时语言控制；AMD 于 11 月完成对 World Labs 的收购，李飞飞（其 ImageNet 开启了本时间线中的深度学习时代）出任 AMD 首席科学家；而 OpenAI 的 Sora，这个在 2024 年让"视频生成器即世界模拟器"的理念广为人知的模型，已停止服务（应用于 2026 年 4 月，API 于 9 月）。
 
 ---
 
@@ -135,7 +142,7 @@ timeline
         1980 : Fukushima 新认知机（Neocognitron）
         1982 : Marr — Vision（MIT Press，遗著）
         1986 : Canny 边缘检测器 — IEEE TPAMI
-        1989 : LeCun 卷积网络 + 反向传播用于 MNIST
+        1989 : LeCun 卷积网络 + 反向传播用于邮政编码识别
     section 1990年代–2000年代
         1998 : LeCun LeNet-5 — 支票识别系统
         1999 : Lowe SIFT（ICCV 初步版本）
@@ -163,7 +170,7 @@ timeline
     section 2022–2025
         2022 : Stable Diffusion / LDM（CVPR 口头报告）
         2023 : SAM（ICCV）；DINOv2（arXiv）；RT-2 VLA（7 月）
-        2024 : Depth Anything（CVPR）；Genie 世界模型（3 月）；GPT-4V 广泛部署
+        2024 : Depth Anything（CVPR）；Genie 世界模型（2 月）；GPT-4V 广泛部署
         2024 : SAM 2 视频分割（7 月）；π0 VLA（10 月）；Genie 2（12 月）
         2025 : Cosmos 世界基础模型（1 月）；VGGT 获 CVPR 最佳论文
         2025 : Genie 3 实时世界模型（8 月）；DINOv3 7B 自监督（8 月）
@@ -174,7 +181,9 @@ timeline
         2026 : AMI Labs 获 10.3 亿美元种子轮用于 JEPA 世界模型（3 月）；π0.7（4 月）
         2026 : Gemini Robotics 2 全身人形机器人 VLA（7 月）
         2026 : CVPR 最佳论文 D4RT 四维重建；ResNet 与 YOLO 获 Longuet-Higgins 奖
-        2026 : ECCV 马尔默（9 月）；概念可提示感知与 VLA 基础模型
+        2026 : ECCV 马尔默（9 月），最佳论文 Heat Kernel Textures；OpenAI Sora 全面关停（9 月）
+        2026 : Genie 4（10 月）；GR00T 2 世界动作模型与 CoRL 最佳论文 SuperMimic（11 月）
+        2026 : AMD 完成收购 World Labs（11 月）；π1（12 月）
 ```
 
 ---
@@ -202,7 +211,8 @@ timeline
 | VGGT: Visual Geometry Grounded Transformer | Wang, Chen, Karaev, Vedaldi, Rupprecht, Novotny | 2025 | CVPR（最佳论文） | 前馈预测相机、深度、点图和轨迹；SfM 的学习式替代方案 |
 | DINOv3 | Siméoni et al. | 2025 | arXiv:2508.10104 | 70 亿参数自蒸馏 ViT；Gram 锚定保持稠密特征；蒸馏模型家族 |
 | SAM 3: Segment Anything with Concepts | Carion et al. | 2026 | ICLR | 基于名词短语/示例的可提示概念分割；存在性头；SA-Co 基准 |
-| Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Google DeepMind, UCL, Oxford | 2026 | CVPR（最佳论文） | 前馈四维重建：从视频中预测几何、相机、深度和对应关系 |
+| SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model | Liao, Shao, Long, et al. (UC Berkeley) | 2026 | CoRL（最佳论文），arXiv:2610.28480 | 通过一个所有动作共享的学习型世界模型计算策略梯度；GPU 小时数比集群训练的基线少 1000 倍以上 |
+| Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing, Koppula, et al. (Google DeepMind, UCL, Oxford) | 2026 | CVPR（最佳论文），arXiv:2512.08924 | 前馈四维重建：从视频中预测几何、相机、深度和对应关系 |
 
 ---
 
@@ -214,7 +224,7 @@ timeline
 | 工程化特征（1970–2011） | 实时人脸检测；可靠的多尺度特征匹配 | 对域偏移脆弱；特征设计需要专家知识；语义鸿沟 |
 | 深度 CNN 监督学习时代（2012–2017） | ImageNet top-5 错误率低于 5%；高精度实时检测 | 需要数百万带标签样本；跨任务的泛化能力有限 |
 | Transformer + 自监督学习时代（2017–2022） | 强大的零样本迁移；注意力图中涌现的分割结构 | 注意力的二次方代价；需要大规模语料；位置编码脆弱 |
-| 基础模型时代（2023–2026） | 可提示与概念级分割（SAM → SAM 3）；前馈三维/四维重建；结合强化学习微调的 VLA 机器人控制；被用作生产级模拟器的实时交互式世界模型 | 幻觉与事实错误；高计算成本；无法保证三维一致性；缺乏公认的生成式模拟器验证协议 |
+| 基础模型时代（2023–2026） | 可提示与概念级分割（SAM → SAM 3）；前馈三维/四维重建；结合强化学习微调的 VLA 机器人控制，以及随后的视频-动作联合预测（世界动作模型）；被用作生产级模拟器的实时交互式世界模型 | 幻觉与事实错误；高计算成本；无法保证三维一致性；缺乏公认的生成式模拟器验证协议 |
 
 ---
 
@@ -228,7 +238,7 @@ timeline
 - **伦理与社会维度**：在网络爬取数据上训练的基础模型会继承并放大人口统计偏见；训练数据的来源、归属和版权问题在法律和技术上仍未解决。
 - **语言在感知中的落地（grounding）**：VLM 能够流畅地描述图像，但将语言 token 与视觉基元联系起来的表示尚未被很好地理解，引发了关于多模态模型中"理解"究竟意味着什么的问题。
 - **生成式模拟器的验证**：随着基于 Genie 3 的模型被用于生成罕见驾驶场景（Waymo World Model，2026），如何证明学习得到的模拟器在罕见事件分布上足够忠实、可用于安全论证，这一问题已从学术问题变为运营问题。
-- **从部署经验中学习**：在模仿预训练的 VLA 之上进行 π\*0.6 式强化学习，在基础模型规模上重新提出了信用分配、奖励设定、安全探索等经典问题，而用于评估的共享方法论却很少。
+- **从部署经验中学习**：在模仿预训练的 VLA 之上进行 π\*0.6 式强化学习，在基础模型规模上重新提出了信用分配、奖励设定、安全探索等经典问题，而用于评估的共享方法论却很少。机队规模的版本（Figure 的 The Loop，2026）使问题更加突出，因为只有少数公司能够运行或检验它们。
 - **概念级长尾**：SAM 3 的概念提示暴露出一个新的失效面——歧义的、细粒度的或组合式的名词短语——这是封闭词汇基准从未衡量过的。
 
 ---
@@ -239,7 +249,7 @@ timeline
 - [A Survey on Visual Transformer (Han et al., 2022)](https://arxiv.org/abs/2012.12556) — ViT 变体的全面综述
 - [Object Detection in 20 Years: A Survey (Zou et al., 2019)](https://arxiv.org/abs/1905.05055) — 从滑动窗口到 Transformer 的检测发展脉络
 - [On the Opportunities and Risks of Foundation Models (Bommasani et al., 2022)](https://arxiv.org/abs/2108.07258) — 斯坦福 CRFM 关于基础模型影响的报告
-- [Thirty Years After Marr's Vision (Carandini, 2012)](https://www.researchgate.net/publication/273330363) — 从计算神经科学视角对 Marr 框架的回顾
+- [Thirty Years After Marr's Vision: Levels of Analysis in Cognitive Science (Peebles & Cooper, 2015)](https://www.researchgate.net/publication/273330363) — 从认知科学视角对 Marr 三层次框架的回顾
 - [Segment Anything (Kirillov et al., 2023)](https://arxiv.org/abs/2304.02643) — 确立可提示基础模型范式的 SAM 论文
 - [SAM 3: Segment Anything with Concepts (Carion et al., 2025)](https://arxiv.org/abs/2511.16719) — 图像与视频中的可提示概念分割
 - [DINOv3 (Siméoni et al., 2025)](https://arxiv.org/abs/2508.10104) — 采用 Gram 锚定的 70 亿参数自监督视觉主干
@@ -247,3 +257,5 @@ timeline
 - [The Waymo World Model (Waymo, Feb 2026)](https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation) — 基于 Genie 3 的自动驾驶生成式模拟器
 - [Project Genie (Google, Jan 2026)](https://blog.google/innovation-and-ai/models-and-research/google-deepmind/project-genie/) — Genie 3 世界模型的公开研究原型
 - [NeurIPS 2025 Test of Time Award: Faster R-CNN](https://blog.neurips.cc/2025/11/26/announcing-the-test-of-time-paper-award-for-neurips-2025/) — 对可学习区域候选十年历程的回顾
+- [Longuet-Higgins 奖历届获奖论文（IEEE PAMI TC）](https://tc.computer.org/tcpami/longuet-higgins-prize/)与 [ECCV 2026 奖项](https://eccv.ecva.net/virtual/2026/awards_detail) — 上文奖项历史的来源
+- [SuperMimic (Liao et al., 2026)](https://arxiv.org/abs/2610.28480) 与 [GR00T 2 项目页面 (NVIDIA, 2026)](https://research.nvidia.com/labs/gear/gr00t-2/) — 2026 年末机器人策略内部引入世界模型的转向

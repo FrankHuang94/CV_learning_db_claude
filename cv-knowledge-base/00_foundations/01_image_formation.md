@@ -1,10 +1,12 @@
 # Image Formation: Cameras, Radiometry, and Color
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Foundational
 > **Related Sections:** [Image Processing](./02_image_processing.md) · [Classical Geometry](./04_classical_geometry.md) · [SfM and SLAM](../04_3d_vision_and_scene/03_sfm_and_slam.md) · [CV Overview](./00_overview.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:** No changes to this topic since October. The calibration tooling below is current: COLMAP 4.2.1 (29 Sept 2026) is a bug-fix release with no new camera models listed.
+
+> **October 2026 update:**
 > - The physics of image formation is unchanged; the main development is on the *inverse* side: model-agnostic single-image calibration (AnyCalib, ICCV 2025) and 3D foundation models that predict intrinsics/field of view as a by-product (VGGT, MoGe-2, Depth Anything 3). A new section summarises these.
 > - Camera-model table extended with generic per-pixel ray models, EUCM and equirectangular (360°) models, reflecting what COLMAP 4.x (2026) now supports.
 > - Open problem on in-the-wild calibration updated to reflect this progress.

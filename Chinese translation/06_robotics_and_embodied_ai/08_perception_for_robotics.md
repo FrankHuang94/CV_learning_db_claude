@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/06_robotics_and_embodied_ai/08_perception_for_robotics.md](../../cv-knowledge-base/06_robotics_and_embodied_ai/08_perception_for_robotics.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级 | 研究前沿
 > **相关章节：**
 > - [操作与导航](./06_manipulation_navigation.md)
@@ -10,7 +10,13 @@
 > - [机器人数据与遥操作](./09_robot_data_and_teleoperation.md)
 > - [硬件与机器人平台](./12_hardware_robot_platforms.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **触觉有了共享表示：** LingBot-Touch 和 TouchWAM 把压阻式、磁式和基于相机的触觉传感器编码到同一个潜空间，使触觉数据终于可以跨硬件汇集。
+> - **位姿估计：** SAM 3、FoundationStereo 和 FoundationPose 现已打包为一个开源流程（SAM-FoundationX）。本文件中的 BOP 数字已更正：FoundationPose 的排行榜 AR 是 73.4%，而非 83.3%；2026 年底的提交已达到 86–89%。
+> - **几何与定位：** Depth Pro 2（时间一致的度量深度）、内存有界的流式重建（Delta3R），以及 GroundingPI，一个作为机器人视觉主干而构建的 4B 指点模型。
+> - 新增关于**面向全身控制的感知**的短节：Figure 以立体视觉为条件的 System 0 只在仿真中训练，便可攀爬楼梯。
+
+> **2026年10月更新：**
 > - **视觉基础模型作为机器人前端：** **SAM 3**（Meta，2025 年 11 月；可提示的*概念*分割与跟踪，8.48 亿参数；2026 年 3 月发布 SAM 3.1）、**DINOv3**（2025 年 8 月；7B 教师模型加上用于稠密特征的蒸馏版 ViT/ConvNeXt 主干）以及 **SAM 3D**（单图像 3D 物体重建）。
 > - **前馈式 3D 几何：** VGGT（CVPR 2025 最佳论文）、MapAnything（3DV 2026，度量尺度，12+ 种任务）、**Depth Anything 3**（2025 年 11 月，任意视角深度 + 位姿），以及在 CVPR 2026 获得认可的动态场景重建（D4RT）。
 > - **面向机器人的学习式立体深度：** **FoundationStereo**（CVPR 2025 口头报告，最佳论文提名；发布时在 Middlebury 和 ETH3D 排名第一）与 **Fast-FoundationStereo**（CVPR 2026；快 10 倍以上，TensorRT 下约 14–23 ms）。这是 2025–26 年应对主动式深度传感器在透明和镜面物体上失效的最实用方案。
@@ -61,7 +67,9 @@ FoundationPose（CVPR 2024 Highlight，NVLabs）是一个统一的 6-DoF 位姿�
 2. 通过比较渲染特征图与观测特征图为位姿假设打分的渲染-比较 Transformer。
 3. 迭代更新估计结果的神经位姿精化器。
 
-截至 2024 年 3 月，FoundationPose 在基于模型的新物体位姿估计上**位居 BOP 排行榜第一**，在 BOP 核心未见数据集上达到 AR = 83.3%，大幅领先此前的最优水平。
+截至 2024 年 3 月，FoundationPose 在基于模型的新物体位姿估计上**位居 BOP 排行榜第一**，其官方排行榜条目（2024 年 8 月提交）列出的七个 BOP-Classic-Core 数据集平均值为 **AR = 73.4%**；2024 年 3 月之前最强的条目 SAM-6D 为 70.4%。
+
+此后该基准继续推进。在同一排行榜上（未见物体的 6D 定位，2026 年 12 月 29 日查询），不使用多视角的条目达到约 86% AR（LingBot-PoseV2），多视角条目达到 89.4%（Auto-6DPose）。排名靠前的方法大多是没有论文的近期提交，其中若干方法每张图像需要 20–60 s，因此开源且兼具跟踪能力的 FoundationPose 仍是机器人系统中的常见选择。
 
 ```mermaid
 flowchart LR
@@ -79,6 +87,8 @@ flowchart LR
 **Any6D**（CVPR 2025；FoundationPose 的作者为合著者）去除了对带纹理 CAD 模型或多视角参考采集的需求。它从**单张 RGB-D 锚点图像**估计未知物体的 **6D 位姿*及度量尺寸***。联合物体对齐步骤改善了 2D–3D 对齐和度量尺度估计，随后的渲染-比较阶段生成并精化位姿假设。作者报告该方法对遮挡、无重叠视角以及光照或环境变化都具有鲁棒性。
 
 2025–26 年的另一条互补路线是**生成式重建**。**SAM 3D Objects**（Meta，2025 年 11 月；arXiv:2511.16624）可以从*单张*图像重建完整的 3D 形状、纹理和布局，即使存在杂乱和遮挡也能工作。原则上，它可以提供 FoundationPose 等基于模型的跟踪器所需的网格。对这类"先生成网格再跟踪"流程的系统性机器人评估仍然有限。
+
+**从组件到流程。** **SAM-FoundationX**（arXiv:2612.29622，2026 年 12 月）把 SAM 3（文本提示的候选）、FoundationStereo（度量深度）和 FoundationPose（配准）串成一个开放的、基于 CAD 的系统，无需在目标物体上训练，并在真实机械臂上做了展示。到了这一步，标定、视角选择和候选质量对精度的限制不亚于网络本身。
 
 ---
 
@@ -134,7 +144,7 @@ C(p) = \sum_{i \in \mathcal{N}} c_i \alpha_i \prod_{j < i}(1 - \alpha_j)
 - **ManiGaussian**（2024）为 3DGS 加入动态场景建模，用于多任务机器人操作。
 - **RL-GSBridge**（2024）使用 3DGS 实现真实到仿真到真实（Real2Sim2Real）迁移，从真实机器人观测构建仿真环境。
 
-自 2025 年起，仿真器开始直接使用高斯泼溅或神经重建资产，例如 Genesis 的 Nyx 渲染器和 Isaac Lab 3.0 beta 版中的神经重建渲染支持（参见[仿真与数据](./05_simulation_and_data.md)）。这让 Real2Sim2Real 从研究流程变成了框架功能。
+自 2025 年起，仿真器开始直接使用高斯泼溅或神经重建资产，例如 Genesis 的 Nyx 渲染器和 Isaac Lab 3.0 beta 版引入的神经重建渲染支持（3.0 稳定版随后于 2026 年 10 月 29 日发布；参见[仿真与数据](./05_simulation_and_data.md)）。这让 Real2Sim2Real 从研究流程变成了框架功能。
 
 ### 前馈式 3D 基础模型（2025–2026）
 
@@ -143,7 +153,9 @@ C(p) = \sum_{i \in \mathcal{N}} c_i \alpha_i \prod_{j < i}(1 - \alpha_j)
 - **VGGT** [Wang2025]（牛津 VGG + Meta；**CVPR 2025 最佳论文**）。可以从一张、几张或数百张视图中推断相机内外参、深度图、点图和 3D 点轨迹，通常**每个场景不到一秒**。输出可导出为 COLMAP 格式，并可选做光束法平差。
 - **MapAnything** [Keetha2025]（Meta；arXiv:2509.13414；3DV 2026）。它从图像回归**分解式的度量 3D 几何**，在有标定、位姿或深度时还可以将其作为可选条件；单个模型覆盖 **12+ 种重建任务**。度量尺度对机器人至关重要，因为没有外部尺度参考，仅确定到尺度的重建无法用于抓取。
 - **Depth Anything 3** [Lin2025]（字节跳动 Seed；arXiv:2511.10647；2025 年 11 月）。它使用普通的 DINO 式 Transformer 和单一的**深度-射线**表示，仅在公开学术数据上训练。一个模型即可覆盖单目深度、多视角深度、位姿条件深度、相机位姿估计和 3D 高斯估计。作者报告其在多视角深度和位姿上优于 VGGT。度量深度变体（DA3METRIC-LARGE）以及嵌套的任意视角 + 度量模型可输出度量尺度的深度。
-- **动态场景：** CVPR 2026 最佳论文"Efficiently Reconstructing Dynamic Scenes One D4RT at a Time"表明，前沿正从静态重建转向 **4D（动态）前馈重建**。机器人需要这种能力，因为机器人自身和人都会在场景中移动。
+- **动态场景：** CVPR 2026 最佳论文"Efficiently Reconstructing Dynamic Scenes One D4RT at a Time"（arXiv:2512.08924）表明，前沿正从静态重建转向 **4D（动态）前馈重建**。机器人需要这种能力，因为机器人自身和人都会在场景中移动。
+- **流式重建。** 机器人接收的是视频，而不是图像集合。**Delta3R**（arXiv:2612.31363，2026 年 12 月）对每个输入帧更新一个固定大小的循环状态，因此在长序列上内存和每帧计算量都保持有界。作者报告，在 119 个场景上，它在位姿、深度和点云精度上均优于流式基线和基于优化的基线。
+- **视频一致的度量深度。** **Depth Pro 2** [Hu2026]（Apple；arXiv:2611.26603，2026 年 11 月；代码和权重已发布）用一个网络以原生分辨率处理图像和视频。它兼顾锐利的边界和时间稳定性；闪烁的深度正是闭环控制中抖动的直接来源。
 
 ```mermaid
 graph LR
@@ -201,6 +213,10 @@ L(p) = \sum_{i \in \mathcal{N}} \ell_i \alpha_i \prod_{j < i}(1 - \alpha_j)
 
 对机器人而言，SAM 3 用单个模型取代了 2023–24 年"开放词汇检测器 + SAM"的级联方案（例如 Grounding-DINO + SAM）。它提供的实例掩码可供下游的位姿估计器、抓取生成器和 3D 特征场使用。
 
+### GroundingPI：以指点作为机器人主干 [Yu2026]
+
+VLA 和世界动作模型的感知能力继承自通用的 VLM 或视频主干，而这些主干常常漏掉细小或杂乱环境中的目标。**GroundingPI**（arXiv:2609.39601，2026 年 9 月；代码和权重开源）是一个专门为输出点和框而预训练的 4B 模型。在 34 个定位基准上，它的平均得分为 73.68%，而规模大得多的 GPT-6 Astra 为 71.54%。作为操作策略的视觉主干时，它在 RoboTwin 2.0 和 RoboCasa-GR1 的全部四个分布外设置中都优于其他被测主干，并且只用 50% 的演示就胜过用 75% 演示训练的对手（作者报告）。即使有前沿 VLM 可用，*专门的感知预训练*仍然值得。
+
 ### DINOv3 与稠密自监督特征 [Simeoni2025]
 
 **DINOv3**（Meta；arXiv:2508.10104；2025 年 8 月）将自监督学习（Self-Supervised Learning, SSL）扩展到一个 **67 亿参数的 ViT-7B/16 教师模型**，在 LVD-1689M 网络图像上训练，另有在 SAT-493M 上训练的卫星图像变体。它引入了 **Gram 锚定**（Gram anchoring），使稠密图像块特征在长时间训练中保持良好性质。教师模型被蒸馏为 ViT-S/B/L/H+（2100 万–8.4 亿参数）和 ConvNeXt-T/S/B/L（2900 万–1.98 亿参数）主干，适合机器人的算力预算。其冻结的稠密特征无需微调即可在广泛任务上胜过专用的最先进模型。这使 DINOv3 天然适合作为特征场、关键点对应（kPAM 式关键点的学习式后继）和视觉运动策略编码器的主干。在视频方面，**V-JEPA 2.1**（2026 年 3 月）面向时间一致的稠密视频特征，这对机器人自身运动下的跟踪很重要。
@@ -231,9 +247,16 @@ PointNet++ [Qi2017] 和稀疏 3D CNN（MinkowskiEngine、SpConv）是点云处�
 
 **GelSight** 传感器使用内嵌 LED 和相机的弹性凝胶表面，在凝胶接触物体时对其形变成像，从而获得高分辨率的表面几何（微米级）和剪切力估计。**DIGIT** 传感器 [Lambeta2021] 将其小型化为指尖尺寸，单价 $<$\$30。
 
-2024 年 10 月，Meta AI 发布了 **Digit 360**，由 GelSight 作为制造合作方。它是一款半球形指尖传感器，拥有**约 830 万个触觉单元**和 18 种以上的感知模态（包括法向力、剪切力、振动和温度），触觉灵敏度超越人类，相关论文为"Digitizing Touch with an Artificial Multimodal Fingertip" [Lambeta2024]。Meta AI 开源了全部设计和代码，并通过征集提案向研究者免费提供组装好的设备。
+2024 年 10 月，Meta AI 发布了 **Digit 360**，由 GelSight 作为制造合作方。它是一款半球形指尖传感器，拥有**约 830 万个触觉单元**和 18 种以上的感知模态（包括法向力、剪切力、振动和温度），触觉灵敏度超越人类，相关论文为"Digitizing Touch with an Artificial Multimodal Fingertip" [Lambeta2024]。Meta AI 开源了全部设计和代码，并通过征集提案向研究者提供组装好的设备。
 
 **Sparsh** [Higuera2024]（Meta FAIR + CMU；CoRL 2024）是一个**自监督触觉编码器**家族（MAE、DINO 和 JEPA 变体），在 DIGIT、GelSight'17 和 GelSight Mini 上训练。在 **TacBench** 下游任务（力估计、滑移检测、位姿）上，它大幅优于端到端模型，并支持以较少数据学习新的触觉任务。这相当于触觉领域的 DINO 式视觉预训练。在仿真方面，Isaac Lab 在 v2.3.2（2026 年 2 月）中加入了视觉触觉传感器。
+
+**跨传感器触觉（2026 年底）。** Sparsh 只覆盖基于相机的传感器，而多数机器人手使用电阻式或磁式皮肤，且每家厂商都有自己的格式。两篇论文直接针对这种碎片化：
+
+- **LingBot-Touch** [Han2026]（arXiv:2611.12806，2026 年 11 月）为压阻式、磁式和视触觉传感器学习同一种表示，并可扩展到新的传感器类型。其触觉 token 可直接接入扩散策略，以及 π0.5 和 LingBot-VLA 等 VLA；作者报告在仿真和多个真实平台上均有一致的提升。
+- **TouchWAM** [Zhou2026]（arXiv:2612.09653，2026 年 12 月）为视频-动作世界模型加入触觉流。一个视觉估计器从普通人类视频中预测手掌接触，因此触觉数据可随视频量增长。当实测触觉与预测触觉不一致时，"触觉反射"会重新规划。它在 8,048 小时的统一数据上预训练，在十项真实任务上达到 60.1%，最佳基线为 45.8%（作者报告）。
+
+有一项结果给这股热情降了温：GPT-6 Astra 在上下文中直接接收原始触觉图像后，在两个仿真接触基准上超过了已发表的最强专用基线（arXiv:2610.26846）。作者认为这在一定程度上是基准饱和的迹象，且该结果尚未在实体机器人上验证。
 
 触觉感知使机器人具备仅靠视觉无法实现的技能：在抓取时检测滑移、估计物体刚度，以及在装配中校准力。
 
@@ -253,6 +276,10 @@ graph TD
 ```
 
 模态融合方法包括：早期融合（在特征空间拼接）、晚期融合（对各模态预测进行集成），以及 Transformer 策略中使用的跨模态注意力机制。
+
+### 面向全身控制的感知
+
+平衡控制器过去一直是"盲"的，只使用关节状态、IMU 和接触信息。2026 年 4 月，Figure 报告 Helix 的 **System 0** 现在也能"看见"：学习式立体匹配模型把头部相机图像转换为 3D 表示，再输入用强化学习在仿真中训练的平衡策略。Figure 称它无需真实环境微调即可攀爬真实楼梯（公司报告；未给出成功率）。深度质量因此不仅是抓取问题，也成了*平衡*问题。控制方面参见[通用型与专用型](./11_generalist_vs_specialist.md)。
 
 ---
 
@@ -286,7 +313,7 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 | MegaPose | Labbe et al. | 2022 | NeurIPS | 基于 CAD 模型的未见物体 6-DoF 位姿估计 |
 | 3D Gaussian Splatting | Kerbl et al. | 2023 | SIGGRAPH | 基于各向异性高斯的实时显式辐射场 |
 | OpenScene | Peng et al. | 2023 | CVPR | 通过特征蒸馏实现开放词汇 3D 场景理解 |
-| FoundationPose | Wen et al. | 2024 | CVPR | 统一的 6-DoF 位姿估计+跟踪；BOP 排名第一（AR 83.3%） |
+| FoundationPose | Wen et al. | 2024 | CVPR | 统一的 6-DoF 位姿估计+跟踪；2024 年 3 月 BOP 排名第一（官方排行榜 AR 73.4%） |
 | LangSplat | Qin et al. | 2024 | CVPR | 嵌入语言的 3DGS，用于实时开放词汇 3D 查询 |
 | Sparsh: Self-supervised touch representations for vision-based tactile sensing | Higuera et al. | 2024 | CoRL | 跨 GelSight/DIGIT 的自监督触觉编码器；TacBench |
 | Digitizing Touch with an Artificial Multimodal Fingertip (Digit 360) | Lambeta et al. | 2024 | arXiv | 约 830 万触觉单元的多模态指尖；开放硬件 |
@@ -299,6 +326,10 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 | SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | arXiv:2511.16624 | 单图像 3D 形状、纹理与布局重建 |
 | Depth Anything 3: Recovering the Visual Space from Any Views | Lin et al. | 2025 | arXiv:2511.10647 | 以普通 Transformer 和深度-射线目标实现任意视角深度 + 位姿 |
 | Fast-FoundationStereo: Real-Time Zero-Shot Stereo Matching | Wen et al. | 2025 | CVPR 2026 | 比 FoundationStereo 快 10 倍以上，零样本精度几乎相当 |
+| GroundingPI: A Grounding Foundation Model towards Physical Intelligence with Visual Primitives | Yu et al. | 2026 | arXiv:2609.39601 | 4B 点/框定位模型；作为策略主干可改善分布外操作 |
+| Learning Heterogeneous Tactile Representation for General Dexterous Manipulation (LingBot-Touch) | Han et al. | 2026 | arXiv:2611.12806 | 用同一种触觉表示覆盖压阻式、磁式和视触觉传感器 |
+| Depth Pro 2: Sharp and Temporally Consistent Metric Monocular Depth | Hu et al. (Apple) | 2026 | arXiv:2611.26603 | 一个网络处理图像和视频；原生分辨率下锐利且稳定的度量深度 |
+| TouchWAM: Unification Unlocks Scale for Tactile Dexterous World Action Models | Zhou et al. | 2026 | arXiv:2612.09653 | 在视频-动作模型中加入触觉流；从人类视频估计触觉；8,048 小时预训练 |
 
 ---
 
@@ -306,7 +337,8 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 
 | 模型 | 数据集 / 任务 | 指标 | 得分 | 备注 |
 |-------|---------------|--------|-------|-------|
-| FoundationPose | BOP 核心（未见，基于模型） | AR | 83.3% | CVPR 2024 Highlight；2024 年 3 月 BOP 第一 |
+| FoundationPose | BOP-Classic-Core（未见，基于模型的定位） | AR | 73.4% | CVPR 2024 Highlight；2024 年 3 月 BOP 第一；官方排行榜条目 |
+| LingBot-PoseV2 / Auto-6DPose（多视角） | BOP-Classic-Core，同一任务 | AR | 86.0% / 89.4% | 2026 年 12 月 29 日排行榜；近期提交 |
 | MegaPose | BOP（未见物体） | AR | 未以单一数字公开报告 | 强基线；训练数据已公开 |
 | AnyGrasp | GraspNet-1Billion 未见测试集 | AP | SOTA（2023） | 实测料箱拣选成功率 93.3% |
 | Transporter Networks | CLIPort 抓放 | 任务成功率 | 已见任务 >90% | 样本效率为行为克隆的 100 倍 |
@@ -317,6 +349,8 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 | Fast-FoundationStereo | 640×480 立体，RTX 3090 | 延迟 | 约 14–23 ms（TensorRT） | 比 FoundationStereo 快 10 倍以上 |
 | VGGT | 多视角场景重建 | 运行时间 | 每个场景 <1 s（典型） | CVPR 2025 最佳论文 |
 | DIGIT 360 | 触觉感知模态 | — | >18 种感知特征；约 830 万触觉单元 | 2024 年 10 月发布 |
+| GroundingPI（4B） | 34 个定位基准 | 平均得分 | 73.68% | GPT-6 Astra：71.54%（作者报告） |
+| TouchWAM | 十项真实灵巧任务 | 成功率 | 60.1% | 最佳基线 45.8%（作者报告） |
 
 ---
 
@@ -324,12 +358,12 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 
 | 方面 | 优点 | 缺点 |
 |--------|------|------|
-| FoundationPose（基于模型的 6-DoF） | 无需逐物体微调；可退回免模型模式；BOP SOTA | 需要 CAD 模型或参考图像；若无对称性处理，在对称物体上会失败 |
+| FoundationPose（基于模型的 6-DoF） | 无需逐物体微调；可退回免模型模式；开源且兼具跟踪 | 需要 CAD 模型或参考图像；若无对称性处理，在对称物体上会失败 |
 | 3DGS 场景表示 | 实时渲染（100+ FPS）；显式几何；可通过 LangSplat 扩展语言能力 | 内存随场景复杂度增长；对动态物体的处理仍有限；训练需要多视角采集 |
 | 前馈式 3D 模型（VGGT、MapAnything、DA3） | 无需逐场景优化；约 1 s 内得到位姿 + 深度；度量变体可用于抓取 | 延迟为场景级而非逐帧；静态场景假设（4D 仍在发展中）；部分大型检查点为非商业许可（CC BY-NC） |
 | 概念分割（SAM 3） | 单个模型完成任意命名概念的检测 + 分割 + 跟踪；支持范例提示 | 8.48 亿参数对边缘端偏重；在 SA-Co 上仍比人类低约 25%；对空间关系（"左边的杯子"）较弱 |
 | 学习式立体（FoundationStereo 家族） | 在透明/镜面/深色表面上鲁棒；可利用现有立体/红外相机对；有实时变体 | 需要 GPU；精度依赖基线和标定；失效模式不如主动深度易于解释 |
-| 触觉感知（GelSight/DIGIT） | 亚毫米级力/几何感知；滑移检测；支持接触密集型操作；自监督编码器（Sparsh）减少标注 | 在恶劣环境中易损；接触面积有限；融入策略学习并不简单 |
+| 触觉感知（GelSight/DIGIT） | 亚毫米级力/几何感知；滑移检测；支持接触密集型操作；自监督编码器（Sparsh、LingBot-Touch）减少标注 | 在恶劣环境中易损；接触面积有限；融入策略学习并不简单 |
 | 开放词汇场（CLIP-Fields、LangSplat） | 零样本语言查询；无需任务特定标签；可增量构建地图 | CLIP 特征分辨率有限；空间上相近的物体查询存在歧义；有幻觉风险 |
 | 经典深度处理（PointNet++） | 快速、成熟；开源生态强大 | 在透明/镜面物体上失效；没有大型标注数据集就无法实现语义泛化 |
 
@@ -339,9 +373,9 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 
 1. **透明与反光物体感知**：在不受控光照下，目前没有任何深度传感器或神经重建方法能可靠恢复玻璃、液体或抛光金属的几何形状。偏振相机和热成像提供了部分解决方案，但缺乏大规模训练数据。学习式立体匹配（FoundationStereo、Fast-FoundationStereo）是 2025–26 年最强的缓解手段，但液体和完全透明的细薄结构仍然困难。
 
-2. **实时动态场景重建**：3DGS 假设场景是静态的，而机器人在动态环境中工作，移动的物体、人以及机器人自身都会遮挡场景的一部分。在机器人运动过程中高效更新动态 3DGS 仍是开放问题。前馈式 4D 重建（CVPR 2026 最佳论文 D4RT）指出了一条路线，但尚未展示以机器人所需速率逐帧运行。
+2. **实时动态场景重建**：3DGS 假设场景是静态的，而机器人在动态环境中工作，移动的物体、人以及机器人自身都会遮挡场景的一部分。在机器人运动过程中高效更新动态 3DGS 仍是开放问题。前馈式 4D 重建（CVPR 2026 最佳论文 D4RT）和内存有界的流式模型（Delta3R）指出了一条路线，但尚未展示在边缘硬件上以机器人所需速率逐帧运行。
 
-3. **触觉-视觉融合**：尽管已有低成本触觉传感器（DIGIT）和预训练触觉编码器（Sparsh），大多数操作策略仍然忽略触觉反馈。如何把触觉、视觉和本体感知信号融合进一个策略、且在部署时不出现模态缺失，研究仍不充分。
+3. **触觉-视觉融合**：尽管已有低成本触觉传感器（DIGIT）和预训练触觉编码器（Sparsh、LingBot-Touch），大多数操作策略仍然忽略触觉反馈。即使是 NVIDIA 的 GR00T 2（2026 年 11 月）也不接收触觉输入，其作者把"如何加入触觉而不削弱视觉先验"列为开放问题。如何把触觉、视觉和本体感知信号融合进一个策略、且在部署时不出现模态缺失，研究仍不充分。
 
 4. **遮挡下的长时域位姿跟踪**：当物体被完全遮挡时（例如杯子被放进抽屉），FoundationPose 及类似跟踪器会丢失目标。遮挡后的重新检测依赖启发式方法，需要对物体恒存性进行有原则的推理。SAM 3 基于记忆的概念跟踪有助于在 2D 中按身份重新捕获物体，但不维护 6-DoF 状态。
 
@@ -374,5 +408,11 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 - [GelSight / DIGIT 触觉传感器](https://www.gelsight.com/)
 - [3D 高斯泼溅项目主页](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/)
 - [OpenScene：开放词汇的 3D 场景理解](https://pengsongyou.github.io/openscene)
-- [BOP Challenge 2024 结果](https://bop.felk.cvut.cz/challenges/)
+- [BOP Challenge 2025 与排行榜](https://bop.felk.cvut.cz/challenges/)
 - [CLIP-Fields 论文（arXiv:2210.05663）](https://arxiv.org/abs/2210.05663)
+- [GroundingPI（GitHub，arXiv:2609.39601）](https://github.com/groundingpi/GroundingPI)
+- [LingBot-Touch（arXiv:2611.12806）](https://arxiv.org/abs/2611.12806)
+- [TouchWAM（arXiv:2612.09653）](https://arxiv.org/abs/2612.09653)
+- [Depth Pro 2（项目主页，arXiv:2611.26603）](https://apple-aiml-research.github.io/ml-depth-pro-2/)
+- [SAM-FoundationX（arXiv:2612.29622）](https://arxiv.org/abs/2612.29622)
+- [Figure：以感知为条件的全身控制（2026 年 4 月）](https://www.figure.ai/news/ramping-figure-03-production)

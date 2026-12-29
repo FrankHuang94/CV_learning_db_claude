@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/11_datasets_and_benchmarks/01_video_datasets.md](../../cv-knowledge-base/11_datasets_and_benchmarks/01_video_datasets.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级 / 高级
 > **相关章节：** [视频理解](../02_core_tasks/08_video_understanding.md) · [核心数据集](./00_core_datasets.md) · [3D 与机器人数据集](./02_3d_and_robotics_datasets.md) · [评估指标](./04_evaluation_metrics.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增**工业级第一人称视频**：NVIDIA 开放的 **Human-1M-100K**（10 万小时，CC BY 4.0，约为 Ego4D 的 27 倍）和 Figure 封闭的 **Index** 采集流程。
+> - 第一波长视频基准已经饱和：Google 报告 Gemini 4 Argon 在 **LVBench 上达到 91.7%**。新增其后继者 **Video-MME-v2**（发布时最佳模型 49.4，人类 90.7）和 OmniCompass。
+> - 新增**交互式世界模型基准**小节：LongWM-Bench（60–180 秒推演）和 WorldAtlas（44 个模型及变体）。
+
+> **2026年10月更新：**
 > - 新增前沿实验室如今会报告的 **MLLM 时代视频基准**：Video-MME（CVPR 2025）、Video-MMMU、MotionBench（CVPR 2025）、LongVideoBench 和 LVBench。前沿模型的自报分数目前在 Video-MME 上约为 85–88%，在 Video-MMMU 上约为 87.6%（Gemini 3 Pro，2025年11月）。
 > - 新增**空间视频基准与数据集**：VSI-Bench（CVPR 2025 Oral），以及 Cambrian-S（2025年11月）发布的 VSI-590K 和 VSI-SUPER。
 > - 新增**第一人称（egocentric）数据集**：HD-EPIC（CVPR 2025）和 EgoLife（CVPR 2025）。EgoDex 见 3D/机器人文件。
@@ -96,7 +101,7 @@ Charades 包含 9,848 个众包录制的日常室内活动视频（平均 30 秒
 
 **引用：** [Grauman2022] Grauman, K. et al. (2022). Ego4D: Around the World in 3,000 Hours of Egocentric Video. *CVPR 2022*.
 
-Ego4D 是规模最大、最多样的第一人称视频数据集，由 13 所大学组成的国际联盟在 9 个国家的 74 个地点采集。它包含 3,670 小时的第一人称视频，由 855 名以上的佩戴者在多样的日常生活场景（家庭、户外、工作场所、休闲）中拍摄。
+Ego4D 是由学术联盟构建的规模最大的第一人称视频数据集，由 13 所大学组成的国际联盟在 9 个国家的 74 个地点采集。它包含 3,670 小时的第一人称视频，由 855 名以上的佩戴者在多样的日常生活场景（家庭、户外、工作场所、休闲）中拍摄。
 
 **基准套件：** Ego4D 附带五项基准任务：
 1. **情景记忆（Episodic Memory）**（自然语言查询、Moments in Time、物体状态变化）
@@ -105,7 +110,19 @@ Ego4D 是规模最大、最多样的第一人称视频数据集，由 13 所大�
 4. **视听说话人分离（Audio-Visual Diarization）**
 5. **社交互动（Social Interaction）**
 
-**规模优势：** Ego4D 比此前任何第一人称数据集大 20 倍以上（EPIC-KITCHENS 约为 100 小时）。环境、文化背景和活动的多样性使其成为可泛化第一人称表征学习的主要资源。
+**规模优势：** Ego4D 比此前任何第一人称数据集大 20 倍以上（EPIC-KITCHENS 约为 100 小时）。环境、文化背景和活动的多样性使其在 2026 年之前一直是可泛化第一人称表征学习的主要资源。如今它在总量上已被工业级采集超越（见下一节），但其基准任务仍是参考标准。
+
+---
+
+## Human-1M-100K 与 Figure Index（工业级第一人称视频，2026）
+
+机器人公司如今正在采集人们工作时的第一人称视频，其规模是任何学术项目都未曾达到的。
+
+**Human-1M-100K** [NVIDIA2026]（Hugging Face 上的 `nvidia/PhysicalAI-Human-1M-100K`，2026年11月）是 NVIDIA 百万小时级 Human-1M 数据集的开放部分。它包含 **10 万小时**视频，共 340 万个片段（episode），来自 41,288 名采集者和 81,557 个场景，采用 CC BY 4.0 许可。每个片段都是一项有明确目标的真实工作，例如打包、装配或烹饪，并配有一到两句话的目标描述、完整切分为 1–10 秒的带时间戳动作、6 自由度头部相机位姿以及每只手 21 个关键点。部分片段还提供双目或腕部视角。数据采用 LeRobot v3.0 格式，因此同一批文件既可用于视频预训练，也可用于机器人学习。数据来自匿名供应商，并通过 NVIDIA 自己的质量关卡；目前还没有学术基准划分。
+
+**Index**（Figure，2026年8月公布）是一款专有应用，付费请人们录制家庭和工作场所中的任务。Figure 报告其下载量达 26.4 万次，覆盖 108 个国家，每秒上传约 30 分钟视频。数据并未公开。迄今其主要科学成果是一项受控实验：在 Index 上预训练使 30 个未见过的家庭中的零样本成功率从 9% 提高到 56%。
+
+这些语料如何用于机器人策略，参见[3D 与机器人数据集](./02_3d_and_robotics_datasets.md)。
 
 ---
 
@@ -162,10 +179,19 @@ WebVid-2.5M（初版）和 WebVid-10M 包含从素材视频网站抓取、带描
 这些是规模较小、精心构建的问答套件，用于衡量多模态大模型处理视频的能力。其核心数字在很大程度上取决于*帧采样预算*、是否使用字幕/音频以及"思考"预算，因此只有在协议一致时才可比较。
 
 - **Video-MME** [Fu2025]（CVPR 2025）：900 个新采集的视频（254 小时，11 秒至 1 小时），配有 2,700 个人工撰写的多项选择问答对，覆盖 6 个领域和 30 个子领域。它分为短（<2 分钟）、中（4–15 分钟）、长（30–60 分钟）三档，每档都在有字幕和无字幕两种设定下评估。它已成为*业界标准*的长上下文视频指标，在 GPT-4.1、Gemini 2.5 Pro（84.8%）、GPT-5 和 Gemini 3 Pro 的发布中都被引用。在官方提交排行榜上，排名最高的开放模型（video-SALMONN 2+，72B，2025年9月）在无字幕时为 79.7%，有字幕时为 81.6%。Moonshot 的 Kimi K2.5 报告（2026年1月）给出 Kimi K2.5 为 87.4%，并对 Gemini 3 Pro 重新评估得到 88.4%。因此该基准对前沿系统而言已接近饱和。
+- **Video-MME-v2** [Fu2026]（arXiv 2604.05015，2026年4月）：同一团队对这种饱和的回应。问题以**四个一组**的形式出现，要么以递增难度考察同一能力，要么沿同一条推理链展开。一组中答对 N 题得 (N/4)² 分；在推理链中，只有第一个错误之前的答案才计分，因此靠运气猜中几乎没有收益。发布时 Gemini 3 Pro 得 49.4（普通准确率 66.1%），人类专家为 90.7。到 2026年12月，它已出现在开放模型的发布中；Meta 报告 Muse Glimmer 1.5 为 66.0，但未说明是两种分数中的哪一种。
+- **OmniCompass** [Liu2026]（arXiv 2610.18829，2026年10月）：在同一批视频上同时评估*何时*、*何处*和*何事*（时序定位、空间定位与问答），设有面向视觉-语言模型的赛道，以及一个要求音频与视觉联合理解的赛道。
 - **Video-MMMU** [Hu2025]：300 个大学水平的讲座视频，覆盖 6 个学科，每个视频 3 道问答（共 900 道）。问题从感知、理解和应用三个层次考察*知识获取*能力。Gemini 3 Pro 报告 87.6%（2025年11月），Kimi K2.5 报告 86.6%。
 - **MotionBench** [Hong2025]（CVPR 2025，智谱/清华）：涵盖六类能力的细粒度运动级问答，使用网络视频、公开数据集视频和 Unity 合成视频。它还发布了 5,000 个带人工细粒度运动描述的视频。前沿模型得分约 70%（据 Moonshot 报告，Kimi K2.5 为 70.4，Gemini 3 Pro 为 70.3），表明运动感知落后于语义层面的视频问答。
-- **LongVideoBench** [Wu2024] 与 **LVBench** [Wang2024b]：长上下文交错式视频-语言问答，LVBench 的视频长达两小时。2026 年初报告的前沿分数在 75 分上下至约 80% 之间。
+- **LongVideoBench** [Wu2024] 与 **LVBench** [Wang2024b]：长上下文交错式视频-语言问答，LVBench 的视频长达两小时。报告的前沿分数从 2026 年初的 75% 左右上升到 Gemini 4 Argon 在 **LVBench 上的 91.7%**（Google，2026年9月30日）。
 - **空间视频：VSI-Bench 与 VSI-SUPER。** **VSI-Bench** [Yang2025a]（CVPR 2025 Oral，NYU/Yale/Stanford）包含 5,000 多个问答对，来自 ScanNet、ScanNet++ 和 ARKitScenes 验证集场景的 288 段第一人称漫游视频。其八项任务涵盖构型推理、测量估计和时空推理。**VSI-SUPER** [Yang2025b]（2025年11月）将其扩展到任意长度的视频流，包含空间回忆与持续计数任务，其设计使得单纯扩展上下文的蛮力方法会失效。它倡导*预测式感知*（基于"惊奇度"的记忆），而非更长的上下文窗口。基于图像的空间套件（MMSI-Bench、ERQA）见[多模态数据集](./03_multimodal_datasets.md)。
+
+### 交互式世界模型基准
+
+生成的视频如今也成为可以*在其中行动*的对象，而短片段对此几乎说明不了什么。
+
+- **LongWM-Bench** [Wang2026]（arXiv 2611.36088，2026年11月）：300 项任务，推演时长 60–180 秒。它考察持续控制和*重访*：当相机回到某处时，那里看起来还一样吗？在 12 个交互式世界模型上，视觉一致性并不能预测重访记忆，准确的相机响应也可能与糟糕的物理表现并存。
+- **WorldAtlas** [Tian2026]（arXiv 2612.29238，2026年12月）：5,000 个以图像为条件的世界规格，将视频、相机可控、3D/4D 和交互式模型纳入同一协议。在 44 个模型及变体的 113 次排行榜运行中，高视觉质量往往伴随着较弱的控制或不合理的动力学。在同时测试了 30 秒和 60 秒的 19 个模型中，有 18 个的动作准确率随时间下降。
 
 ---
 
@@ -194,6 +220,11 @@ WebVid-2.5M（初版）和 WebVid-10M 包含从素材视频网站抓取、带描
 | VSI-590K / VSI-SUPER (Cambrian-S) | Yang, Yang et al. (NYU/Stanford) | 2025 | arXiv | 59 万条空间问答训练集；流式空间回忆/计数基准 |
 | HD-EPIC | Perrett et al. (Bristol et al.) | 2025 | CVPR | 高度细致的无脚本第一人称厨房视频 + VQA 基准 |
 | EgoLife | Yang et al. (NTU et al.) | 2025 | CVPR | 为期一周的多人 Aria 眼镜生活日志；EgoIT-99K；超长上下文问答 |
+| Human-1M-100K | NVIDIA | 2026 | 数据集发布（CC BY 4.0） | 10 万小时第一人称工作视频；340 万个片段；带时间戳动作、头部位姿、21 个手部关键点 |
+| Video-MME-v2 | Fu et al. | 2026 | arXiv 2604.05015 | 800 个视频、3,200 道问答；分组问题与非线性计分；Gemini 3 Pro 49.4，人类 90.7 |
+| OmniCompass | Liu et al. | 2026 | arXiv 2610.18829 | 联合评估时序定位、空间定位与问答；视觉与视听两个赛道 |
+| LongWM-Bench | Wang et al. | 2026 | arXiv 2611.36088 | 面向交互式世界模型的 300 项长时程任务；重访记忆 |
+| WorldAtlas | Tian et al. | 2026 | arXiv 2612.29238 | 5,000 个世界规格；视频、3D/4D 与交互式模型共用一套协议 |
 
 ---
 
@@ -213,6 +244,9 @@ WebVid-2.5M（初版）和 WebVid-10M 包含从素材视频网站抓取、带描
 | Video-MMMU | 300 | 讲座长度 | 知识获取问答 | 准确率, Δknowledge | 中 |
 | MotionBench | — | 短片段 | 细粒度运动问答 | 准确率 | 高 |
 | VSI-Bench | 288 | 场景漫游 | 空间推理问答 | 准确率 / MRA（数值题） | 高（3D 记忆） |
+| Human-1M-100K | 共 100,000 小时 | 约 5–10 分钟/片段 | 预训练（视频、手部姿态、语言） | 下游机器人或视频任务 | 高 |
+| Video-MME-v2 | 800 | 平均 10.4 分钟 | 分组 MLLM 问答 | 非线性组分数 | 高 |
+| LongWM-Bench | 300 项任务 | 60–180 秒推演 | 交互式世界模型评估 | 自动度量 + 场景检查表 | 高（重访） |
 
 ---
 
@@ -229,6 +263,7 @@ WebVid-2.5M（初版）和 WebVid-10M 包含从素材视频网站抓取、带描
 | AVA | 密集原子标签；空间定位 | 片段数少（437 部电影）；标注仅限 1 fps 关键帧 |
 | Video-MME | 新采集数据（发布时泄漏风险低）；时长分档；被广泛采用 | 对前沿模型已接近饱和（约 85–88%）；分数强烈依赖帧预算与字幕 |
 | VSI-Bench / VSI-SUPER | 以 3D 扫描为依据 → 答案有客观度量；考察空间记忆 | 仅室内场景；扫描场景分布狭窄（ScanNet/ScanNet++/ARKitScenes） |
+| Human-1M-100K | 最大的开放第一人称语料；许可宽松；带姿态和带时间戳的语言 | 由供应商采集和标注；无标准基准划分；隐私保护依赖移除请求 |
 | Koala-36M / OpenVid-1M | 达到生成级质量的过滤；长描述 | 描述由模型生成；源视频的授权情况仍不明确 |
 
 ---
@@ -243,7 +278,7 @@ WebVid-2.5M（初版）和 WebVid-10M 包含从素材视频网站抓取、带描
 - **多摄像头与多模态视频：** 大多数基准都是单目视频，而真实世界系统使用多摄像头装置（来自电影的 AVA 是个例外）。将视频与 IMU、深度、视线（如 Ego4D 中）相结合的数据集在预训练中尚未得到充分探索。
 - **动作预判与预测：** 从部分观察中预测未来动作是具身智能的一项关键能力，已在 EPIC-KITCHENS 和 Ego4D 上评估，但可达到的准确率仍远低于人类水平，需要根本性进展。即使是 V-JEPA 2 在 2025 年的大幅跃升，在 EK-100 上也只达到 39.7% 的 recall@5。
 - **视频大模型基准的协议可比性：** Video-MME、LVBench 和 Video-MMMU 的分数取决于采样帧数（16 到 1,000+ 帧，或按 fps 采样）、分辨率、字幕/音频访问以及推理预算。自报的模型卡数字与独立重新评估之间常相差数个点（例如 Kimi K2.5 报告中带星号的重新评估结果）。目前仍缺少标准的"帧预算 × token 预算"报告惯例。
-- **第一波视频大模型基准的饱和：** 前沿系统在发布仅约 18 个月后，就在 Video-MME 上达到约 85–88%、在 Video-MMMU 上达到约 87%。细粒度运动（MotionBench 约 70%）和流式空间记忆（VSI-SUPER）仍明显未解决，很可能成为下一批目标。
+- **第一波视频大模型基准的饱和：** 前沿系统在发布仅约 18 个月后，就在 Video-MME 上达到约 85–88%、在 Video-MMMU 上达到约 87%。细粒度运动（MotionBench 约 70%）和流式空间记忆（VSI-SUPER）仍明显未解决，很可能成为下一批目标。LVBench 也在 2026年9月底步其后尘（91.7%）。替代基准改变的是*计分规则*，而不只是增加更难的题目：Video-MME-v2 的分组计分使 Gemini 3 Pro 从 66.1% 的准确率降到 49.4。
 - **空间超感知（spatial supersensing）：** VSI-Bench 和 VSI-SUPER 表明，MLLM 无法在长时第一人称视频流中维持持久的 3D 地图。预测式/世界模型（World Model）记忆（Cambrian-S、V-JEPA 风格的目标）与显式 3D 重建，哪一种才是正确的归纳偏置，仍是开放问题。
 
 ---
@@ -252,7 +287,7 @@ WebVid-2.5M（初版）和 WebVid-10M 包含从素材视频网站抓取、带描
 
 - [Ego4D 项目网站](https://ego4d-data.org/)
 - [EPIC-KITCHENS 数据集与挑战赛](https://epic-kitchens.github.io/)
-- [Papers With Code — 视频分类基准](https://paperswithcode.com/task/video-classification)
+- [Papers With Code — 视频分类基准](https://paperswithcode.com/task/video-classification)（已归档，不再更新）
 - [Zhu & Yang (2020) — ActBERT: Learning Global-Local Video-Text Representations. CVPR 2020](https://openaccess.thecvf.com/content_CVPR_2020/papers/Zhu_ActBERT_Learning_Global-Local_Video-Text_Representations_CVPR_2020_paper.pdf)
 - [Tran et al. (2018) — A Closer Look at Spatiotemporal Convolutions for Action Recognition. CVPR 2018](https://arxiv.org/abs/1711.11248)
 - [DeepMind Kinetics 数据集文档](https://deepmind.com/research/open-source/kinetics)
@@ -264,5 +299,8 @@ WebVid-2.5M（初版）和 WebVid-10M 包含从素材视频网站抓取、带描
 - [V-JEPA 2 / 2.1 代码与结果 (arXiv:2506.09985)](https://github.com/facebookresearch/vjepa2)
 - [HD-EPIC 标注 (CVPR 2025)](https://github.com/hd-epic/hd-epic-annotations)
 - [EgoLife 项目 (arXiv:2503.03803)](https://github.com/EgoLife-AI/EgoLife)
+- [Human-1M-100K 数据集卡片](https://huggingface.co/datasets/nvidia/PhysicalAI-Human-1M-100K) · [Introducing Index（Figure）](https://www.figure.ai/news/introducing-index)
+- [Video-MME-v2 (arXiv:2604.05015)](https://arxiv.org/abs/2604.05015) · [OmniCompass (arXiv:2610.18829)](https://arxiv.org/abs/2610.18829)
+- [LongWM-Bench (arXiv:2611.36088)](https://arxiv.org/abs/2611.36088) · [WorldAtlas (arXiv:2612.29238)](https://arxiv.org/abs/2612.29238)
 - [Koala-36M](https://github.com/KlingTeam/Koala-36M) · [OpenVid-1M](https://github.com/NJU-PCALab/OpenVid-1M) · [Panda-70M](https://github.com/snap-research/Panda-70M)
 - [Perception Models：PE-Video、PLM-Video-Human、PLM-VideoBench](https://github.com/facebookresearch/perception_models)

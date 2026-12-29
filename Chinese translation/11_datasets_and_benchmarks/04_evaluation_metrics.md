@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/11_datasets_and_benchmarks/04_evaluation_metrics.md](../../cv-knowledge-base/11_datasets_and_benchmarks/04_evaluation_metrics.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级
 > **相关章节：**
 > - [生成式评估与安全](../10_generative_vision/04_evaluation_and_safety.md)
@@ -10,7 +10,13 @@
 > - [多模态数据集](./03_multimodal_datasets.md)
 > - [目标检测](../02_core_tasks/01_object_detection.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增**分组非线性计分**（Video-MME-v2）和**仅经视觉编码器的计分**（MarrBench），这两种规则旨在杜绝侥幸猜中和借助工具的捷径。
+> - 新增**机器人智能体评估规则**：独立赛道、过程得分与完全成功率、成对盲测以及代码审查。RoboDojo 的审查发现，许多高分智能体背后是任务专用程序。
+> - 关于驾驶指标的两点提醒：NAVSIM v2 评估代码修复前后的 EPDMS 相差数个点；Bench2Drive 的舒适性指标会奖励静止不动。
+> - 将 ZeroBench 更新为 52.0 pass@5 / 35.0 pass^5。
+
+> **2026年10月更新：**
 > - 新增 **cgF1**（分类门控 F1，classification-gated F1），这是随 SAM 3 / SA-Co（2025年11月）引入的开放词汇概念分割指标。它将图像级存在性校准（IL_MCC）与正样本 micro-F1 相乘。
 > - 新增**端到端驾驶指标**：NAVSIM 的 PDMS → **EPDMS**（NAVSIM v2，CoRL 2025），以及 Waymo 的**评分者反馈分数（Rater Feedback Score）**（WOD-E2E，2025）。
 > - 新增 **LMM 评估协议**：循环评估、**pass@k 与 pass^k**（ZeroBench）、MMStar 的多模态增益/泄漏，以及用于数值型空间答案的 MRA（VSI-Bench）。
@@ -106,14 +112,24 @@ EPDMS = Π_{m ∈ {NC, DAC, DDC, TLC}} filter_m(agent, human)
 
 在 v2 中，分数在原始场景和合成扰动的后续场景上分两阶段聚合（*伪仿真*）。这在保持开环的同时近似了闭环评估。
 
+**两个协议陷阱（2026）。** 最初的 NAVSIM v2 评估代码存在一个现已修复的错误。同一规划器在两个版本上的得分可能相差数个点（例如 SpecDrive 在原始代码上为 88.4，在修正代码上为 92.3），因此论文现在会标明所用版本。此外，研究表明 Bench2Drive 的*舒适性*指标与车辆静止时间的相关系数高达 0.97（arXiv 2610.21741），而基于距离的修正可将其降至 0.06。
+
 **评分者反馈分数（Waymo WOD-E2E）。** 对于被评分的帧，人类评分者为最多三条候选未来轨迹给出 0–10 分。预测轨迹根据其与这些已评分备选轨迹的匹配程度计分，因此规划器选择一种不同但可接受的机动时不会被扣分。位移误差（ADE/FDE）仍作为次要诊断指标。
 
 **机器人策略。** 主流指标仍是**任务成功率**（长时程任务常给予部分进度分）。2025–2026 年有两个限定条件成为标准。其一是*受控扰动下的成功率*：LIBERO-Plus 报告了沿七个扰动维度的成功率，揭示出从约 95% 到不足 30% 的下降。其二是*分布式真实世界比较*：RoboArena 在多个机构共享的真实机器人平台上评估远程部署的策略，而不是在单一实验室的设置上评估。
 
+**当策略是 LLM 智能体时（2026 年末）。** 通用智能体如今在多个仿真排行榜上领先，这暴露了规则上的漏洞：
+- *得分与成功率。* RoboDojo 在完全成功率（SR）之外还报告过程**得分（Score）**。在 2026年9月的快照中，零样本使用的 GPT-6 Astra 两者分别为 29.0 和 22.5%。引用时务必确认是哪一个。
+- *时间。* 智能体思考时，仿真器通常会暂停。于是耗时 12 秒的决策与耗时 0.2 秒的决策被同等对待。
+- *通用性。* RoboDojo 会审查提交的智能体代码，对按任务名称选择程序、在提示词中加入评分规则或在评估布局上调参的条目加注星号。
+- *盲测比较。* RoboColosseum 让评估者在同一条新指令下观看两个匿名策略，并记录哪个更好。不同机器人上的排名仅弱相关（Kendall's W = 0.24），因此单一的汇总排名会产生误导。
+
 ## 多模态大模型评估协议
 
 - **循环评估（MMBench、OpenCompass 空间排行榜）：** 只有当模型在选项的每一种循环置换下都回答正确时，该多项选择题才算正确。这消除了位置偏差，并减少了侥幸猜中。
-- **pass@k 与 pass^k（ZeroBench）：** pass@k 表示 k 次采样中*任意*一次正确即算解出该题；pass^k 要求 k 次采样*全部*正确。在 ZeroBench 上，2026 年的最佳模型 pass@5 为 30.0，而 pass^5 为 13.0，因此两者分别衡量能力与可靠性。
+- **pass@k 与 pass^k（ZeroBench）：** pass@k 表示 k 次采样中*任意*一次正确即算解出该题；pass^k 要求 k 次采样*全部*正确。在 ZeroBench 上，2026年12月的最佳模型（GPT-6 Astra）pass@5 为 52.0，而 pass^5 为 35.0，因此两者分别衡量能力与可靠性。
+- **分组非线性计分（Video-MME-v2）：** 问题以四个为一组。一组中答对 N 题得 (N/4)² 分，因此四题中只对一题得 6%，而不是 25%。在推理链分组中，第一个错误之后的内容全部忽略。按此规则，Gemini 3 Pro 从 66.1% 的普通准确率降至 49.4。
+- **仅感知计分（MarrBench）：** 图像只进入模型的视觉编码器。模型编写一段画出答案的程序，该程序再在没有图像的情况下重新运行。这衡量的是模型自身看到了什么，而不是其工具看到了什么。
 - **多模态增益 / 泄漏（MMStar）：** MG = LVLM 带图像时的分数 − 同一 LVLM 不带图像时的分数。ML = LVLM 在*不带*图像时超出其基础 LLM 的幅度，表明基准样本泄漏进了多模态训练。两者合起来量化了一个"视觉"分数究竟在多大程度上依赖视觉。
 - **平均相对准确率（Mean Relative Accuracy, MRA，VSI-Bench）：** 对于数值型答案（距离、尺寸、计数），不采用精确匹配，而是在一系列相对误差容忍阈值上对准确率取平均，从而为近似正确的空间估计给出部分得分。
 - **必须报告的协议变量：** 视频的帧数（或 fps）与分辨率、字幕/音频访问、推理/"思考"预算、工具使用、采样次数以及答案抽取方法。由于这些选择的不同，第三方的重新评估经常与模型卡中的自报数字相差数个点。
@@ -137,6 +153,8 @@ EPDMS = Π_{m ∈ {NC, DAC, DDC, TLC}} filter_m(agent, human)
 | VBench-2.0 | Zheng et al. | 2025 | 视频生成 | 内在忠实度维度 |
 | cgF1 / pHOTA | Carion et al. (SAM 3 / SA-Co) | 2025 | 概念分割 | IL_MCC × 正样本 micro-F1 |
 | pass^k | Roberts et al. (ZeroBench) 等 | 2025 | LMM 评估 | 全部 k 次的可靠性 vs pass@k 能力 |
+| 分组非线性分数 | Fu et al. (Video-MME-v2) | 2026 | 视频 LMM 评估 | 每组 (N/4)²；首错截断 |
+| 机器人成对盲测 | Nguyen et al. (RoboColosseum) | 2026 | 机器人策略 | 124 个地点的真实世界偏好 |
 
 ---
 
@@ -151,18 +169,20 @@ EPDMS = Π_{m ∈ {NC, DAC, DDC, TLC}} filter_m(agent, human)
 | cgF1 | 惩罚为不存在的概念生成的幻觉掩码；单一工作点 | 与 AP 不可比；依赖所选阈值；较新，尚未广泛采用 |
 | EPDMS / RFS | 奖励可接受的行为，而非模仿单一日志 | 规则权重（EPDMS）和评分者主观性（RFS）包含设计选择；与真实世界安全性的相关性尚未证实 |
 | pass@k / pass^k | 区分能力与可靠性 | 需要 k 倍推理；为保证可比性必须报告 k |
+| 分组非线性分数 | 抑制猜测；奖励一致的理解 | 与普通准确率不可比；取决于分组方式 |
+| 成对盲测 | 无需固定的成功阈值；对地点差异稳健 | 缓慢且昂贵；给出的是排名而非绝对可靠性 |
 
 ---
 
 ## 开放问题与研究空白
 
 - **与人类判断相关性的差距。** FID/IS/CLIPScore 与人类判断相关性较弱；更好的自动生成指标仍未解决（参见[生成式评估与安全](../10_generative_vision/04_evaluation_and_safety.md)）。换用 DINOv2 特征有所帮助，但并未解决组合正确性或物理正确性问题。VBench-2.0 式的分解套件以多个只经过部分验证的维度取代了单一标量。
-- **基准钻空子。** 测试时增强、集成和过拟合会在没有真实进展的情况下抬高指标。在 LMM 时代，对应的手段是思考预算、工具使用、best-of-k 采样以及针对基准的提示设计。
+- **基准钻空子。** 测试时增强、集成和过拟合会在没有真实进展的情况下抬高指标。在 LMM 时代，对应的手段是思考预算、工具使用、best-of-k 采样以及针对基准的提示设计。2026 年末，这一问题蔓延到机器人领域：对 RoboDojo 智能体条目的代码审查发现，高分背后是硬编码的逐任务程序。
 - **组合性评估。** 指标很少检验属性绑定、计数或关系正确性。
 - **饱和。** 许多指标在标准数据集上已接近上限，丧失了区分能力。
 - **协议不一致。** 细微的实现差异（裁剪、阈值）破坏了论文之间的可比性。对于视频大模型，帧采样和字幕访问扮演着同样的角色。
 - **考虑校准的指标。** cgF1 展示了如何将存在性校准纳入开放词汇感知的定位指标。在 VLM 视觉定位、VQA 弃答以及具身系统的"我做不到"决策方面，类似的考虑校准的指标基本缺失。
-- **整体性/智能体评估。** 目前没有衡量 VLA/世界模型实用性（物理合理性、任务成功）的标准指标（参见[优缺点与路线图](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)）。已有进展包括：扰动下的成功率（LIBERO-Plus）、分布式真实世界竞技场（RoboArena）和基于人类偏好的规划分数（RFS）。一个能从离线评估预测真实世界部署可靠性的指标尚不存在。
+- **整体性/智能体评估。** 目前没有衡量 VLA/世界模型实用性（物理合理性、任务成功）的标准指标（参见[优缺点与路线图](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)）。已有进展包括：扰动下的成功率（LIBERO-Plus）、分布式真实世界竞技场（RoboArena、RoboColosseum）、基于人类偏好的规划分数（RFS），以及面向世界模型的长时推演测试（LongWM-Bench、WorldAtlas；参见[视频数据集](./01_video_datasets.md)）。一个能从离线评估预测真实世界部署可靠性的指标尚不存在。
 
 ---
 
@@ -179,4 +199,7 @@ EPDMS = Π_{m ∈ {NC, DAC, DDC, TLC}} filter_m(agent, human)
 - [NAVSIM EPDMS 定义](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md) — 以及 [Pseudo-Simulation (arXiv:2506.04218)](https://arxiv.org/abs/2506.04218)
 - [Waymo Open Dataset — E2E 驾驶与评分者反馈分数代码](https://github.com/waymo-research/waymo-open-dataset)
 - [MMStar (arXiv:2403.20330)](https://github.com/MMStar-Benchmark/MMStar) — 多模态增益/泄漏
+- [Video-MME-v2 (arXiv:2604.05015)](https://arxiv.org/abs/2604.05015) — 分组非线性计分
+- [RoboDojo 排行榜与智能体赛道规则](https://robodojo-benchmark.com/leaderboard) · [RoboColosseum (arXiv:2611.02497)](https://arxiv.org/abs/2611.02497)
+- [Comfortably Stuck (arXiv:2610.21741)](https://arxiv.org/abs/2610.21741) — 对 Bench2Drive 舒适性指标的审查
 - [ZeroBench (arXiv:2502.09696)](https://github.com/jonathan-roberts1/zerobench) — pass@k 与 pass^k 的报告

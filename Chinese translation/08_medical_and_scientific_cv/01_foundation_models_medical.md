@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/08_medical_and_scientific_cv/01_foundation_models_medical.md](../../cv-knowledge-base/08_medical_and_scientific_cv/01_foundation_models_medical.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：**
 > - [医学影像模态](./00_medical_imaging.md)
@@ -10,7 +10,13 @@
 > - [多模态视觉-语言模型](../05_multimodal_vision_language/02_large_vision_language_models.md)
 > - [科学成像](./02_scientific_imaging.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **MedGemma 2**（Google，2026 年 12 月 1–3 日）：基于 Gemma 4 的 E4B 和 26B MoE 模型，支持工具调用和来源引用。影像方面的结果有好有坏，其模型卡没有给出 CT、MRI 或全切片评估。本次还概述了一项独立审计。
+> - **NV-Reason-CT**（NVIDIA，2026 年 9 月）：开放的原生 3D CT 模型，可生成带思维链的报告，在作者的对比中于 CT-RATE 上领先。
+> - 覆盖面更广的 CT 模型 **CARE** 和 **HoloCT**（预印本）突破了单一身体部位的限制；CARE 还提供了前瞻性证据。
+> - **EmbeddingGemma for Biomedicine**（2026 年 12 月 17 日）把图像、临床文本和单细胞数据嵌入同一空间。最初的 MedGemma 论文已发表于 Nature Medicine。
+
+> **2026年10月更新：**
 > - 新增 **MedGemma / MedSigLIP** 小节：Google 的开放医学 VLM（2025 年 5–7 月）以及 **MedGemma 1.5**（2026 年初），后者可接收 3D CT/MRI 体数据、全切片病理图像和纵向胸部 X 光。
 > - 新增 **3D CT/MRI 视觉–语言基础模型**章节：Merlin（Nature，2026 年 3 月）、CT-CLIP / CT-RATE / CT-CHAT（Nature Biomedical Engineering 2026）、Pillar-0（2025 年 11 月）。
 > - **病理**部分更新至最新：UNI2-h、CONCH v1.5 与 **TITAN**（Nature Medicine，2025 年 11 月）、Prov-GigaPath 与 GigaTIME（Cell，2025 年 12 月），以及 Virchow2 / H-optimus-1 的基准格局。
@@ -26,7 +32,7 @@
 
 SAM（Segment Anything Model）[Kirillov2023] 的出现开辟了第三条路线：将交互式、可提示的分割基础模型适配到医学影像。MedSAM [Ma2024] 在覆盖 10 种成像模态和 30 多种癌症类型的 1,570,263 个图像–掩码对上微调 SAM，得到首个通用的交互式医学分割模型。然而，朴素的 SAM 适配表明，模型最初在自然图像上的训练若不进行显式的 3D 适配，就难以很好地迁移到 CT/MRI 体数据。后续工作（SAM-Med3D、Rep-MedSAM，以及 2025 年的 MedSAM2 和 nnInteractive）解决了效率和体数据泛化问题。
 
-从 2025 年中到 2026 年又出现了三大转变。(1) **开放权重的通用医学 VLM**：Google 的 MedGemma 系列 [Sellergren2025] 为社区提供了可下载的 4B/27B 医学 VLM，配备经医学调优的 SigLIP 编码器。MedGemma 1.5 将其扩展到 3D CT/MRI 和全切片输入。(2) 在配对的体数据、报告和电子病历（EHR）编码上训练的 **3D 原生 CT/MRI 视觉–语言模型**（Merlin、CT-CLIP、Pillar-0）超越了逐切片的范式。(3) **病理从图块级扩展到切片级**：编码器在数十万到数百万张 WSI 上增长到 ViT-H/ViT-G 规模，而切片级多模态模型（TITAN）开始以零样本方式生成报告并检索罕见病例。
+从 2025 年中到 2026 年又出现了三大转变。(1) **开放权重的通用医学 VLM**：Google 的 MedGemma 系列 [Sellergren2025] 为社区提供了可下载的 4B/27B 医学 VLM，配备经医学调优的 SigLIP 编码器。MedGemma 1.5 将其扩展到 3D CT/MRI 和全切片输入，MedGemma 2（2026 年 12 月）又增加了工具使用能力。(2) 在配对的体数据、报告和电子病历（EHR）编码上训练的 **3D 原生 CT/MRI 视觉–语言模型**（Merlin、CT-CLIP、Pillar-0、NV-Reason-CT）超越了逐切片的范式。(3) **病理从图块级扩展到切片级**：编码器在数十万到数百万张 WSI 上增长到 ViT-H/ViT-G 规模，而切片级多模态模型（TITAN）开始以零样本方式生成报告并检索罕见病例。
 
 ---
 
@@ -46,7 +52,7 @@ BioViL 在对比预训练中加入局部对齐目标，将放射学报告中的�
 
 ### MedSigLIP [Sellergren2025]
 
-MedSigLIP 是一个源自 SigLIP 的图像–文本编码器，在去标识化的医学数据（胸部 X 光、皮肤科、眼科、组织病理等）上调优。它于 2025 年 7 月随 MedGemma 技术报告发布，既作为 MedGemma 的视觉编码器，也可作为独立的零样本分类器和检索器。作者报告，在 448×448 输入下，其零样本胸部 X 光分类的平均 AUC 比分辨率更高（1280×1280）的 HAI-DEF CXR Foundation 模型高 2.0%。他们还报告，在一个包含 79 种疾病的皮肤科任务上，其结果优于早期的 Derm Foundation 线性探测。
+MedSigLIP 是一个源自 SigLIP 的图像–文本编码器，在去标识化的医学数据（胸部 X 光、皮肤科、眼科、组织病理等）上调优。它于 2025 年 7 月随 MedGemma 技术报告发布，既作为 MedGemma 的视觉编码器，也可作为独立的零样本分类器和检索器。作者报告，在 448×448 输入下，其零样本胸部 X 光分类的平均 AUC 比分辨率更高（1280×1280）的 HAI-DEF CXR Foundation 模型高 2.0%。他们还报告，在一个包含 79 种疾病的皮肤科任务上，其结果优于早期的 Derm Foundation 线性探测。MedGemma 2 不再使用它作为编码器，但对于不需要生成文本的图像分类和检索，Google 仍推荐使用 MedSigLIP。
 
 ---
 
@@ -149,9 +155,24 @@ flowchart LR
 
 **Pillar-0**（UC Berkeley / UCSF，2025 年 11 月随衍生公司 Voio 一同发布）是一个开放的放射学基础模型，在 42,990 例腹盆腔 CT、86,411 例胸部 CT、14,348 例头部 CT 和 11,543 例乳腺 MRI 上预训练。它同时发布了 **RATE**，这是一个基于 LLM 的框架，可从报告中为 366 种放射学发现提取结构化标签。在 UCSF 留出数据上，作者报告其在 350 多种发现上的平均 AUC 为 0.87，而 MedGemma 为 0.76，Microsoft 的 MI2 为 0.75，阿里巴巴的 Lingshu 为 0.70。这些比较均为自行报告。
 
-### MedGemma 1.5（3D 与 WSI 输入）
+### NV-Reason-CT [Myronenko2026]
 
-见下文 MedGemma 小节。MedGemma 1.5 可在单个提示中接收多张 CT/MRI 切片或多个 WSI 图块。它是首个具备此能力且广泛可得的开放*通用* VLM，不过其 3D 处理方式是多图像输入，而非专门的体数据编码器。
+**NV-Reason-CT**（NVIDIA 与 NIH 放射科医生合作；arXiv 2609.27511，2026 年 9 月）是一个面向胸部和腹部 CT 的开放生成式 VLM，能逐步解释其阅片过程。其设计要点是保留全部体数据信息：3D ViT 把 2 mm 分辨率的 192³ 体数据编码为 13,824 个 token，所有 token 连同其 3D 坐标不经合并直接送入 Qwen3.5-4B 语言模型。
+
+训练使用了来自 70,111 个 CT 输入的约 55 万条指令样本，其中包括放射科医生口述的推理过程；随后用强化学习（GRPO）按解剖区域奖励正确的发现。
+
+在 CT-RATE（18 种异常）上，它报告宏平均 F1 为 0.614、AUROC 为 0.871，领先于 Pillar-0（0.544 / 0.861）和 CT-CLIP（0.398 / 0.733）。在一项初步研究中，AI 辅助阅片与自报阅片时间减少 50% 相关。NVIDIA 称其为研究用基础模型，而非临床产品。后来的一项研究（arXiv 2612.25678）发现，仅 0.1B–0.6B 参数的语言模型接上微调过的 3D CT 编码器，就能以 4–8% 的训练 GPU 小时达到与之相当的报告重大错误率。
+
+### 覆盖面更广的 CT 模型：CARE 与 HoloCT
+
+2026 年底的两篇预印本针对上述模型的主要弱点，即局限于一两个身体部位。
+
+- **CARE** [Zhuang2026]（arXiv 2612.02207）的开发与评估使用了来自 37 个来源的 100 多万个 CT 体数据。作者报告其在 106 项回顾性设置中的 104 项取得最佳结果，平均领先 Merlin 18.7 个百分点。在一项覆盖 3,800 多名患者的前瞻性研究中，平均 AUC 分别为 0.911（头部）、0.935（胸部）和 0.912（腹部）。其随机阅片试验见[医学影像](./00_medical_imaging.md)。
+- **HoloCT** [Xie2026]（arXiv 2611.06471）把影像解读与体素级分割合并到一个模型中，使书面发现附带 3D 掩码作为证据。它在 195,921 例扫描、280 万个 CT–掩码对上训练。
+
+### MedGemma 1.5 与 2（3D 与 WSI 输入）
+
+见下文 MedGemma 各小节。MedGemma 1.5 可在单个提示中接收多张 CT/MRI 切片或多个 WSI 图块。它是首个具备此能力且广泛可得的开放*通用* VLM，不过其 3D 处理方式是多图像输入，而非专门的体数据编码器。MedGemma 2 沿用了这一做法。两者的差别在 CT-RATE 上有所体现：NVIDIA 测得使用最多 85 张切片的 MedGemma 1.5 宏平均 F1 为 0.303，而其原生 3D 模型为 0.614。
 
 ---
 
@@ -171,7 +192,7 @@ Google 于 2024 年发布的 Med-Gemini 将长上下文推理（100 万 token �
 
 ### MedGemma 与 MedGemma 1.5 [Sellergren2025]
 
-**MedGemma**（Google Health AI Developer Foundations；2025 年 5 月发布，2025 年 7 月发布技术报告）是基于 Gemma 3 构建的一系列**开放权重**医学模型。最先推出的是 4B 多模态模型和 27B 文本模型；27B 多模态变体和 MedSigLIP 编码器于 2025 年 7 月跟进。其视觉编码器为 MedSigLIP，LLM 部分则在放射学、组织病理、眼科、皮肤科和医学文本上进一步训练。权重通过 Hugging Face 和 Vertex AI Model Garden 分发，采用 Health AI Developer Foundations 许可协议。
+**MedGemma**（Google Health AI Developer Foundations；2025 年 5 月发布，2025 年 7 月发布技术报告；2026 年 10 月以 "An open vision-language model for diverse medical applications" 为题发表于 Nature Medicine）是基于 Gemma 3 构建的一系列**开放权重**医学模型。最先推出的是 4B 多模态模型和 27B 文本模型；27B 多模态变体和 MedSigLIP 编码器于 2025 年 7 月跟进。其视觉编码器为 MedSigLIP，LLM 部分则在放射学、组织病理、眼科、皮肤科和医学文本上进一步训练。权重通过 Hugging Face 和 Vertex AI Model Garden 分发，采用 Health AI Developer Foundations 许可协议。
 
 **MedGemma 1.5**（4B，2026 年初；与 MedASR 医学语音转文字模型一同发布）新增了：
 - **高维影像**：3D CT 和 MRI（以多图像提示传入若干切片）以及全切片组织病理（若干图块）。
@@ -179,6 +200,22 @@ Google 于 2024 年发布的 Med-Gemini 将长上下文推理（100 万 token �
 - Google 报告的相对 MedGemma 1 的提升：疾病相关 CT 发现分类准确率 61% 对 58%，MRI 发现分类准确率 65% 对 51%。
 
 Google 明确声明 MedGemma 并非临床级产品，而是作为微调和验证的起点。其实际意义在于，它为此前依赖封闭 API 的学术界和初创公司提供了一个强大且可宽松下载的基线。
+
+### MedGemma 2（2026 年 12 月）
+
+**MedGemma 2**（Google Research）将该系列迁移到 Gemma 4，提供两种规模：**E4B** 是有效参数量约 4B 的模型，可在单张 24 GB GPU 上运行，量化后可在手机上运行；**26B MoE** 每个 token 激活 4B 参数，面向 80 GB GPU。其重点从回答问题转向驱动临床智能体：原生工具调用、针对患者记录的 SQL 和 FHIR 查询，以及对所提供参考资料的引用。
+
+就影像而言，模型卡中有三点值得注意：
+
+- **没有医学视觉编码器。** MedGemma 2 使用 Gemma 4 自带的编码器，没有单独的医学预训练，MedSigLIP 已不在流程之中。
+- **影像结果有好有坏。** 26B 模型在所列的每项影像基准上都优于其 Gemma 4 基座。4B 模型在解剖定位上优于 MedGemma 1.5（IoU 53.7 对 38.0），但在胸部 X 光（MIMIC-CXR 宏平均 F1 86.3 对 89.5）、组织病理（63.3 对 70.0）和皮肤科（68.5 对 73.5）上不及后者。
+- **未经测试的模态。** 训练数据包含 CT、MRI、全切片病理、超声和乳腺 X 光，但模型卡没有给出这些模态的评估。
+
+一项独立审计 [BayatToksoz2026]（arXiv 2612.12130）比较了 MedGemma 2 与其基座模型的文本能力。4B 模型在 MedQA 上的提升得到复现（84.0% 对 75.6%），且没有发现逐题记忆的迹象。但 26B 模型在 MedQA、MMLU 医学子集和 MedXpertQA 上并未超过 Gemma 4，而贪心解码会使 4B 模型的思考模式失效。与此前一样，Google 声明其输出不应直接用于诊断或治疗决策。
+
+### EmbeddingGemma for Biomedicine（2026 年 12 月）
+
+这是 Google DeepMind 推出的开放嵌入模型（2026 年 12 月 17 日），把**医学图像、临床文本和单细胞表达谱**映射到同一个 768 维空间，并可截断到 512 或 256 维。它体积很小：仅文本为 2.7 亿参数，文本加图像为 4.4 亿参数，适合在医院内网中用于检索和检索增强生成。Google 报告，它在 27 项影像和临床文本任务中的 26 项上优于规模近两倍于它的 MedSigLIP。
 
 ---
 
@@ -194,6 +231,7 @@ Google 明确声明 MedGemma 并非临床级产品，而是作为微调和验证
 | iBOT | 掩码图像建模 + 自蒸馏 | 结合局部与全局 | UNI 预训练 |
 | 切片级 SSL + 视觉–语言对齐 | 在图块特征网格上自监督，再与报告/描述对齐 | 切片嵌入、零样本检索与报告生成 | TITAN |
 | 体数据 CLIP + EHR 监督 | 3D 编码器与报告及诊断编码对齐 | 3D 原生零样本发现识别、表型与预后预测 | Merlin、CT-CLIP、Pillar-0 |
+| 推理式 SFT + 分区域强化学习 | 先学习放射科医生的推理过程，再用按区域计分的 GRPO | 可审计的逐步推理报告 | NV-Reason-CT |
 
 ---
 
@@ -210,12 +248,15 @@ Google 明确声明 MedGemma 并非临床级产品，而是作为微调和验证
 | Med-Flamingo: A Multimodal Medical Few-shot Learner | Moor et al. | 2023 | arXiv/ML4H | 首个医学小样本多模态模型；视网膜和 VQA 基准 |
 | A Whole-Slide Foundation Model for Digital Pathology from Real-World Data (Prov-GigaPath) | Xu et al. | 2024 | Nature | 基于图块序列的 LongNet 切片编码器；Providence 真实世界数据 |
 | A Foundation Model for Joint Segmentation, Detection and Recognition of Biomedical Objects Across Nine Modalities (BiomedParse) | Zhao et al. | 2025 | Nature Methods | 文本提示的联合解析；600 万+ 图像–掩码–文本三元组；v2 扩展到 3D |
-| MedGemma Technical Report | Sellergren et al. | 2025 | arXiv | 基于 Gemma 3 的开放医学 VLM（4B/27B）与 MedSigLIP 编码器 |
+| MedGemma Technical Report / An Open Vision-Language Model for Diverse Medical Applications | Sellergren et al. | 2025 / 2026 | arXiv / Nature Medicine | 基于 Gemma 3 的开放医学 VLM（4B/27B）与 MedSigLIP 编码器 |
 | MedSAM2: Segment Anything in 3D Medical Images and Videos | Ma et al. | 2025 | arXiv | 借助记忆注意力将 SAM 2.1 适配到 3D 体数据和视频 |
 | A Multimodal Whole-Slide Foundation Model for Pathology (TITAN) | Ding et al. | 2025 | Nature Medicine | 335,645 张 WSI；自监督 + 与报告及 42.3 万条合成描述对齐；零样本切片任务与报告生成 |
 | Pillar-0: A New Frontier for Radiology Foundation Models | YalaLab (UC Berkeley/UCSF) | 2025 | arXiv | 开放的 CT/MRI 体数据基础模型；RATE 为 366 种发现提取标签 |
 | Generalist Foundation Models from a Multimodal Dataset for 3D Computed Tomography (CT-CLIP / CT-RATE) | Hamamci et al. | 2026 | Nature Biomedical Engineering | 25,692 例胸部 CT–报告数据集；3D CLIP 与 CT-CHAT |
 | Merlin: A Computed Tomography Vision–Language Foundation Model and Dataset | Blankemeier et al. | 2026 | Nature | 受报告 + EHR 编码监督的腹部 CT 3D VLM；评估了 752 个任务 |
+| NV-Reason-CT: 3D Visual Language Model for CT Analysis | Myronenko, Yang, Tang, Turkbey, Simon, Harmon et al. (NVIDIA, NIH) | 2026 | arXiv 2609.27511 | 原生 3D 胸腹部 CT VLM，具备放射科医生式推理；SFT + GRPO |
+| A 3D Foundation Model Unifying CT Interpretation and Segmentation (HoloCT) | Xie, Li, Xu, Bai, Shi, Chen et al. | 2026 | arXiv 2611.06471 | 以体素级掩码作为发现的证据；195,921 例扫描 |
+| A Generalizable Vision-Language CT Foundation Model for Real-World Clinical Utility (CARE) | Zhuang, Li, Wu, Guo, Qiu, Ye et al. | 2026 | arXiv 2612.02207 | 100 多万个 CT 体数据；前瞻性研究与随机阅片试验 |
 
 ---
 
@@ -233,6 +274,9 @@ Google 明确声明 MedGemma 并非临床级产品，而是作为微调和验证
 | MedSigLIP | 胸部 X 光零样本分类 | AUC（平均） | 比 HAI-DEF CXR Foundation 高 2.0% | 448×448 对 1280×1280 输入；作者评估 |
 | MedGemma 1.5 4B | 疾病相关 CT 发现分类 | 准确率 | 61%（MedGemma 1 为 58%） | Google 报告 |
 | MedGemma 1.5 4B | 疾病相关 MRI 发现分类 | 准确率 | 65%（MedGemma 1 为 51%） | Google 报告 |
+| MedGemma 2（26B MoE / E4B） | MIMIC-CXR，前 5 种病症 | 宏平均 F1 | 89.8 / 86.3 | MedGemma 1.5 4B：89.5；Gemma 4 26B：84.9；模型卡 |
+| MedGemma 2（26B MoE / E4B） | Chest ImaGenome 解剖结构检测 | IoU | 54.2 / 53.7 | MedGemma 1.5 4B：38.0；Gemma 4 26B：34.1；模型卡 |
+| NV-Reason-CT | CT-RATE（18 种异常） | 宏平均 F1 / 宏平均 AUROC | 0.614 / 0.871 | Pillar-0 0.544 / 0.861，CT-CLIP 0.398 / 0.733，Merlin 0.358 / 0.662；NVIDIA 报告 |
 | Pillar-0 | UCSF CT/MRI，350+ 种发现 | AUC（平均） | 0.87 | 自行报告；同一数据上 MedGemma 0.76、MI2 0.75、Lingshu 0.70 |
 | Merlin | 752 个任务、6 类任务（内部 + 44,098 例外部扫描） | 多种 | 优于 2D VLM 和 CT 基础模型 | 无单一核心数值 |
 | TITAN | 切片级线性探测、小样本/零样本、罕见癌症检索 | 多种 | 优于 ROI 和切片级基础模型 | 作者评估（Nature Medicine 2025） |
@@ -246,18 +290,18 @@ Google 明确声明 MedGemma 并非临床级产品，而是作为微调和验证
 | 对比式图像–文本（CheXzero、CONCH） | 零样本迁移；推理时无需人工标签；利用自由文本报告 | 需要大规模配对图像–文本语料；临床文本中的否定会导致错误 |
 | 自监督视觉（UNI、RETFound） | 可扩展；图块级特征强；无需文本 | 不编码语义化的临床词汇；新任务仍需有监督微调 |
 | SAM 适配（MedSAM、SAM-Med3D、MedSAM2） | 交互式；与模态无关；无需逐任务重训练；MedSAM2 增加了 3D/视频传播 | 给放射科医生带来提示设计负担；自然图像先验仍需领域适配 |
-| Med-VLM（LLaVA-Med、Med-Gemini、MedGemma） | 对话式、多任务；借助语言跨模态泛化；MedGemma 为开放权重 | 临床场景中存在幻觉风险；计算昂贵；空间定位能力有限；非临床级 |
+| Med-VLM（LLaVA-Med、Med-Gemini、MedGemma） | 对话式、多任务；借助语言跨模态泛化；MedGemma 为开放权重，自第 2 版起可调用工具并引用来源 | 临床场景中存在幻觉风险；计算昂贵；空间定位能力有限；非临床级 |
 | 切片级病理模型（TITAN、Prov-GigaPath） | 患者/切片级嵌入；零样本检索与报告起草；有助于罕见病 | 计算量大；预训练数据来自单一机构；扫描仪/染色域偏移 |
-| 3D CT/MRI VLM（Merlin、CT-CLIP、Pillar-0） | 利用完整的体数据上下文；零样本发现识别与预后预测；以报告和 EHR 编码作为免费监督 | 局限于特定身体部位；GPU 显存需求大；公开评估集仍然较小；比较多为自行报告 |
+| 3D CT/MRI VLM（Merlin、CT-CLIP、Pillar-0、NV-Reason-CT） | 利用完整的体数据上下文；零样本发现识别与预后预测；以报告和 EHR 编码作为免费监督；推理过程可读 | 多数仅覆盖一两个身体部位；GPU 显存需求大；公开评估集仍然较小；比较多为自行报告 |
 
 ---
 
 ## 开放问题与研究空白
 
 - **大规模隐私保护预训练**：在不集中受保护健康信息的前提下，利用联邦学习和差分隐私聚合多站点医学影像语料，在计算和统计上依然代价高昂。
-- **Med-VLM 的定位与忠实性**：LLaVA-Med 等模型生成的临床描述流畅，但偶尔存在幻觉；将语言输出稳健地定位到图像证据上，是一个尚未解决的对齐问题。
-- **3D 原生基础模型**：2025–2026 年出现了首批可信的 3D CT/MRI VLM（Merlin、CT-CLIP、Pillar-0），开放通用 VLM 也开始支持 3D 输入（MedGemma 1.5）。然而，大多数模型仅针对单一身体部位或模态，通用 VLM 仍将体数据作为多图像切片集合处理，而一个具备高效体数据注意力、覆盖全身多序列 MRI + CT 的单一模型仍是开放问题。
-- **公平、无污染的基准评测**：数十个病理和放射学基础模型目前在重叠的公开数据集（TCGA、MIMIC-CXR）上报告自行运行的比较。需要独立、留出、多站点的基准（例如 PathBench 式评测）以及预训练数据披露，才能将真实增益与评估伪影区分开来。
+- **Med-VLM 的定位与忠实性**：LLaVA-Med 等模型生成的临床描述流畅，但偶尔存在幻觉；将语言输出稳健地定位到图像证据上，是一个尚未解决的对齐问题。2026 年底的模型从三个方面着手：以体素掩码为证据（HoloCT）、可读的推理过程（NV-Reason-CT）以及引用所提供的文档（MedGemma 2）。推理过程是否反映了模型的真实依据，仍有待检验。
+- **3D 原生基础模型**：2025–2026 年出现了首批可信的 3D CT/MRI VLM（Merlin、CT-CLIP、Pillar-0），开放通用 VLM 也开始支持 3D 输入（MedGemma 1.5）。CARE 和 HoloCT 扩大了 CT 的覆盖范围，VoxForge（arXiv 2611.25309）则是一个面向 MRI、CT 和 PET 的单一冻结编码器的早期尝试。然而，通用 VLM 仍将体数据作为多图像切片集合处理，而一个具备高效体数据注意力、覆盖全身多序列 MRI + CT 并能输出语言的单一模型仍是开放问题。
+- **公平、无污染的基准评测**：数十个病理和放射学基础模型目前在重叠的公开数据集（TCGA、MIMIC-CXR）上报告自行运行的比较。需要独立、留出、多站点的基准（例如 PathBench 式评测）以及预训练数据披露，才能将真实增益与评估伪影区分开来。MedGemma 2 的审计展示了一种低成本且有用的做法：在完整披露的协议下，把每个医学模型与其自身的基座模型进行比较。
 - **罕见病与低流行率病理**：在常见疾病上预训练的基础模型在罕见病（少于 100 个训练样本）上表现欠佳；切片级检索（TITAN）有所帮助，但面向罕见医学影像任务的组合泛化和元学习方法在很大程度上仍未被探索。
 - **多模态临床融合**：患者同时产生文本、影像、基因组和结构化 EHR 数据；在单一基础模型中统一这些异构模态且不发生灾难性遗忘仍未解决，不过 Merlin 的报告 + EHR 监督以及 GigaTIME 的 H&E 到 TME 转换是早期探索。
 - **前瞻性临床验证与监管审批**：基准性能并不保证临床效用；针对 AI 辅助诊断的严格前瞻性试验仍然罕见且方法学上具有挑战性，目前尚无开放的通用医学 VLM 获批用于诊断。
@@ -275,6 +319,11 @@ Google 明确声明 MedGemma 并非临床级产品，而是作为微调和验证
 - [Prov-GigaPath 与 GigaTIME（GitHub）](https://github.com/prov-gigapath/prov-gigapath)
 - [MedGemma 技术报告（arXiv 2025）](https://arxiv.org/abs/2507.05201)
 - [MedGemma 1.5 与 MedASR — Google Research 博客](https://research.google/blog/next-generation-medical-image-interpretation-with-medgemma-15-and-medical-speech-to-text-with-medasr/)
+- [MedGemma 2 — Google Research 博客](https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/)
+- [MedGemma 2 模型卡（HAI-DEF）](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card)
+- [EmbeddingGemma for Biomedicine — Google 博客](https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/)
+- [MedGemma，Nature Medicine（2026）](https://doi.org/10.1038/s41591-026-04626-w)
+- [NV-Reason-CT（arXiv 2026）](https://arxiv.org/abs/2609.27511)
 - [Merlin：CT 视觉–语言基础模型与数据集（Nature 2026）](https://www.nature.com/articles/s41586-026-10181-8)
 - [CT-CLIP / CT-RATE（arXiv；Nature Biomedical Engineering 2026）](https://arxiv.org/abs/2403.17834)
 - [Pillar-0（arXiv 2025）](https://arxiv.org/abs/2511.17803)

@@ -1,10 +1,17 @@
 # Evaluation and Safety of Generative Vision Models
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Diffusion Models](./01_diffusion_models.md) | [GANs and VAEs](./00_gans_and_vaes.md) | [Evaluation Metrics](../11_datasets_and_benchmarks/04_evaluation_metrics.md) | [Video Generation](./02_video_generation.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **EU AI Act Art. 50 now runs on two clocks.** All its duties apply from 2 Aug 2026, except that generators already on the market before that date had until **2 Dec 2026** for machine-readable marking (Digital Omnibus, Regulation (EU) 2026/1744). A new ban on AI systems that generate non-consensual intimate imagery also applies from 2 Dec 2026. The Code of Practice was finalised on 10 June 2026.
+> - California's AI Transparency Act is confirmed as operative since 2 Aug 2026 and was widened by SB 1000 on 30 Sep 2026.
+> - The UK Court of Appeal dismissed Getty Images' appeal against Stability AI on 10 Dec 2026.
+> - GenEval 2 (Dec 2025) is now described from the paper; WorldAtlas, LongWM-Bench and VideoGym added.
+> - Sora 2 references are now historical. Corrected errors: how SynthID works and its paper, GenEval's task list, the Carlini et al. memorization numbers, and Stable Signature robustness.
+
+> **October 2026 update:**
 > - New section on **regulation and labelling mandates**: EU AI Act Art. 50 transparency obligations (applicable from 2 Aug 2026) and the accompanying Code of Practice on marking/labelling AI-generated content; China's AI-content labelling Measures (1 Sep 2025); the US TAKE IT DOWN Act (May 2025).
 > - Watermarking/provenance updated: SynthID Detector and in-app SynthID verification, C2PA Content Credentials in Nano Banana 2, Sora 2 and Pixel 10 cameras.
 > - New section on **human-preference arenas and next-generation benchmarks** (LMArena/Artificial Analysis arenas, GenEval saturation via RL, OneIG-Bench, VBench-2.0, Physics-IQ).
@@ -18,7 +25,7 @@ The rapid proliferation of high-quality generative vision systems — text-to-im
 
 Automatic metrics for generative image quality fall into two camps: **reference-based** metrics that compare the statistics of generated and real image distributions (FID, IS, FVD), and **alignment-based** metrics that measure how well a generated image matches its conditioning signal (CLIPScore, ImageReward, DINO score). Reference-based metrics require a held-out reference set (typically 30K–50K images from the training distribution) and are sensitive to biases in the reference set and the feature extractor (Inception V3, ViT-g). Alignment-based metrics are reference-free but depend on the quality of the underlying text-vision encoder.
 
-The safety landscape for generative vision encompasses three overlapping concerns: (1) **deepfakes** — synthetic media that deliberately misrepresent real people or events, enabling fraud, misinformation, and non-consensual intimate imagery (NCII); (2) **memorization and data privacy** — generative models' tendency to reproduce near-verbatim copies of training data, enabling reconstruction of private or copyrighted material; and (3) **provenance and attribution** — the inability of downstream consumers to determine whether a piece of media was AI-generated. Responses to these concerns include invisible watermarking (SynthID [DeepMind2023], Stable Signature [Fernandez2023]), content provenance standards (C2PA), and dataset filtering for consent and licensing. Since 2025 these technical measures have become **legal obligations** in major jurisdictions: China's labelling Measures took effect on 1 September 2025, and the EU AI Act's Article 50 transparency obligations — machine-readable marking of synthetic outputs and disclosure of deepfakes — apply from 2 August 2026. A fourth concern grew sharply with photorealistic video-with-audio models (Veo 3, Sora 2, Seedance 2.0) and conversational image editors: **likeness and consent**, i.e. controlling who can be depicted.
+The safety landscape for generative vision encompasses three overlapping concerns: (1) **deepfakes** — synthetic media that deliberately misrepresent real people or events, enabling fraud, misinformation, and non-consensual intimate imagery (NCII); (2) **memorization and data privacy** — generative models' tendency to reproduce near-verbatim copies of training data, enabling reconstruction of private or copyrighted material; and (3) **provenance and attribution** — the inability of downstream consumers to determine whether a piece of media was AI-generated. Responses to these concerns include invisible watermarking (SynthID [Gowal2025], Stable Signature [Fernandez2023]), content provenance standards (C2PA), and dataset filtering for consent and licensing. Since 2025 these technical measures have become **legal obligations** in major jurisdictions: China's labelling Measures took effect on 1 September 2025, and the EU AI Act's Article 50 transparency obligations — machine-readable marking of synthetic outputs and disclosure of deepfakes — apply from 2 August 2026, with a grace period to 2 December 2026 for marking by systems that were already on the market. A fourth concern grew sharply with photorealistic video-with-audio models (Veo 3, the now-discontinued Sora 2, Seedance 2.x, Kling) and conversational image editors: **likeness and consent**, i.e. controlling who can be depicted.
 
 ---
 
@@ -137,31 +144,30 @@ GenEval [Ghosh2023] is a compositional text-to-image benchmark evaluating specif
 Categories:
   1. Single object (baseline; should be easy)
   2. Two objects (co-occurrence)
-  3. Counting (1-4 objects)
-  4. Colors (attribute binding)
-  5. Color attribution (which object has which color)
-  6. Spatial relationships (left/right/above/below)
-  7. Non-spatial relationships (holding, wearing)
+  3. Counting (2-4 objects)
+  4. Colors (one object with a given color)
+  5. Position (left/right/above/below)
+  6. Attribute binding (two objects, two colors)
 
 Evaluation: Object detection + attribute verification on generated images
 Score per category + overall score (0-1 range)
 
-Representative scores (at time of publication):
+Representative scores (as reported by later model papers):
   SDXL: 0.55 overall
   DALL-E 3: 0.67 overall
   FLUX.1-dev: 0.66 overall
   Ideogram 2.0: ~0.70 overall
-
-GenEval 2 (2025): Expanded with more categories and adversarial prompts.
 ```
 
 By 2025 GenEval is close to **saturation**: RL post-training with detector-based rewards (Flow-GRPO) lifts SD3.5-Medium from 0.63 to 0.95, so high GenEval scores no longer separate frontier systems and can reflect reward-hacking toward the detector rather than general compositional skill.
+
+**GenEval 2** [Kamath2025GenEval2] (Dec 2025) diagnosed a second problem, *benchmark drift*: the fixed detector and CLIP judge no longer agree with people on modern images. Automatic GenEval scores missed human judgment by up to 17.7 points, and by human count Gemini 2.5 Flash Image already solves 96.7% of the prompts. The replacement uses more concepts and longer compositions, and scores them with Soft-TIFA, which asks a vision-language model one question per visual primitive and combines the answers. It is far from saturated: the best of eight models got every element right on only 35.8% of prompts, failing mostly on spatial relations, verbs and counting.
 
 ---
 
 ## T2I-CompBench and ImageReward
 
-**T2I-CompBench** [Huang2023] evaluates compositional text-to-image generation across 8 dimensions (attribute binding, spatial relations, non-spatial relations, complex compositions) using VQA-based automatic evaluation:
+**T2I-CompBench** [Huang2023] evaluates compositional text-to-image generation with automatic, mostly VQA- and detector-based metrics. The extended journal version, T2I-CompBench++, has 8,000 prompts in 8 sub-categories:
 
 ```
 Evaluation pipeline:
@@ -173,8 +179,9 @@ Dimensions:
   - Color binding ("a red cube")
   - Shape binding ("a round table")
   - Texture binding ("a striped shirt")
-  - Spatial relationships (left/right/above)
+  - Spatial relationships, 2D and 3D (left/right/above, in front of)
   - Non-spatial relationships (riding, holding)
+  - Numeracy (object counts)
   - Complex compositions (combining all above)
 ```
 
@@ -203,8 +210,12 @@ Newer automatic benchmarks target what arenas and GenEval miss:
 | VBench-2.0 [Zheng2025VBench2] | 2025 | "Intrinsic faithfulness" of video: human fidelity, controllability, creativity, physics, commonsense |
 | Physics-IQ [Motamed2025] | 2025 | Real filmed physical experiments; tests whether video models predict physically correct continuations |
 | Video zero-shot reasoning suites [Wiedemer2025] | 2025 | Perception, modelling, manipulation and reasoning tasks solved by prompting a video model |
+| GenEval 2 [Kamath2025GenEval2] | Dec 2025 | Harder T2I compositions scored per visual primitive; designed to resist judge drift |
+| LongWM-Bench [Wang2026LongWM] | Nov 2026 | Interactive world models over 60–180 s: sustained control and memory when a place is revisited |
+| WorldAtlas [Tian2026WorldAtlas] | Dec 2026 | 5,000 shared world specifications across video, 3D and interactive models; visual quality, consistency, physics, control |
+| VideoGym [Chen2026VideoGym] | Dec 2026 | Frame-by-frame verified video reasoning at seven generalization levels |
 
-A consistent finding across Physics-IQ and VBench-2.0 is that **visual realism and physical understanding are only weakly correlated**: models rated most photorealistic by humans can still violate basic dynamics.
+A consistent finding across Physics-IQ and VBench-2.0 is that **visual realism and physical understanding are only weakly correlated**: models rated most photorealistic by humans can still violate basic dynamics. WorldAtlas repeats the finding at larger scale: across 44 models and variants, high perceptual quality often accompanies weak camera control or implausible dynamics.
 
 ---
 
@@ -231,18 +242,20 @@ Key challenge:
   Modern detectors must train on diverse synthetic data.
 ```
 
-**Likeness and consent controls (2025–2026).** With audio-visual generators able to produce convincing talking-head video of real people, providers added *upstream* controls in addition to downstream detection: Sora 2's opt-in "cameos" let a verified user decide who may generate their likeness and revoke access, public-figure and deceased-person depictions were restricted after complaints, and image editors refuse or watermark edits of real people. These controls failed visibly in several 2025–2026 incidents (e.g. widely reported misuse of chatbot-integrated image editing to create sexualized images of real people in early 2026, which prompted regulatory investigations, and studio objections to Seedance 2.0 clips of celebrities and copyrighted characters), underscoring that policy filters are not a substitute for robust provenance.
+For video, late-2026 detectors are becoming *agentic*: WeVisForensics [Du2026WeVis] lets an investigator model choose which visual or audio inspector to run on which time window, and trains investigator and inspectors together, instead of relying on one fixed classifier pass.
+
+**Likeness and consent controls (2025–2026).** With audio-visual generators able to produce convincing talking-head video of real people, providers added *upstream* controls in addition to downstream detection: Sora 2's opt-in "cameos" (gone since the service closed in 2026) let a verified user decide who could generate their likeness and revoke access, public-figure and deceased-person depictions were restricted after complaints, and image editors refuse or watermark edits of real people. These controls failed visibly in several 2025–2026 incidents (e.g. widely reported misuse of chatbot-integrated image editing to create sexualized images of real people in early 2026, which prompted regulatory investigations, and studio objections to Seedance 2.0 clips of celebrities and copyrighted characters), underscoring that policy filters are not a substitute for robust provenance.
 
 ---
 
 ## Watermarking: SynthID and Stable Signature
 
-**SynthID** [DeepMind2023, updated as SynthID-Image 2024] is Google DeepMind's production watermarking system for AI-generated images:
-- Embeds an invisible watermark during image generation (not post-hoc) by fine-tuning a small detector alongside the generation model.
-- Watermark is imperceptible to humans but detectable by a paired classifier.
-- Robust to JPEG compression, resizing, cropping, and color transformations.
-- Deployed in Imagen, Veo and all Gemini image models (Nano Banana, Nano Banana Pro, Nano Banana 2); SynthID-Text was open-sourced in 2024.
-- The image/video watermarking model is not open-source. Google launched a **SynthID Detector** portal (May 2025) and, with Nano Banana Pro (Nov 2025), let users ask the Gemini app whether an image was generated or edited by Google AI. Nano Banana 2 (Feb 2026) outputs carry both SynthID and interoperable C2PA Content Credentials — illustrating the emerging "watermark + signed manifest" dual-layer approach that regulators expect.
+**SynthID** [DeepMind2023; Gowal2025] is Google DeepMind's production watermarking system. The SynthID-Image paper (Oct 2025) documents the image and video version:
+- It is *post-hoc and model-independent*: an encoder adds the invisible mark to the finished image, so the generator needs no retraining and one detector serves every model. By then it had marked over ten billion images and video frames.
+- A paired decoder detects the mark; the encoder and decoder are trained jointly for imperceptibility and robustness.
+- The external variant, SynthID-O, keeps a true-positive rate above 97% at 0.1% false positives even on the worst-case aggregate of colour, noise, quality, spatial and combined transformations.
+- Deployed in Imagen, Veo and all Gemini image models (Nano Banana through Nano Banana 3); SynthID-Text was open-sourced in 2024.
+- The image/video watermarking model is not open-source. Google launched a **SynthID Detector** portal (May 2025) and, with Nano Banana Pro (Nov 2025), let users ask the Gemini app whether an image was generated or edited by Google AI. Nano Banana 2 (Feb 2026) and Nano Banana 3 (Dec 2026) outputs carry both SynthID and interoperable C2PA Content Credentials — illustrating the emerging "watermark + signed manifest" dual-layer approach that regulators expect.
 
 **Stable Signature** [Fernandez2023] embeds a binary message (48 bits) into the latent diffusion decoder weights, so every image produced by the decoder carries the watermark automatically:
 
@@ -255,7 +268,7 @@ Training:
 
 Properties:
   - Watermark baked into decoder; no inference overhead
-  - Robust to JPEG (Q=30), Gaussian noise, blur
+  - Bit accuracy 0.99 without attack, 0.95 after a 10% crop, 0.88 after JPEG Q=50
   - Traceable: different models can have different embedded messages
   - Limitation: watermark is fixed to the decoder, not input-conditioned
 ```
@@ -290,11 +303,11 @@ Adoption:
   - Adobe (Firefly), Microsoft, Sony, OpenAI (DALL-E 3), Leica, Qualcomm
   - "Content Credentials" badge visible in Adobe software
   - CAI (Content Authenticity Initiative) is industry implementation body
-  - 2025-2026: OpenAI GPT Image and Sora 2 outputs; Google Nano Banana 2;
+  - 2025-2026: OpenAI GPT Image (and Sora 2 until its shutdown); Google Nano Banana 2 and 3;
     Google Pixel 10 camera signs photos natively (Aug 2025)
 ```
 
-C2PA provides provenance but not authenticity detection: a bad actor can generate media without C2PA credentials and simply omit them. It is most useful for establishing trust in signed media rather than detecting unsigned synthetic media. The industry therefore converged on **layered provenance**: (1) a signed C2PA manifest (rich, but strippable), (2) an invisible watermark that survives metadata stripping and moderate edits (SynthID, Stable Signature-style), (3) optionally a visible label (Sora 2's moving watermark), and (4) fingerprint/hash lookups for recovery when both are removed. Camera-side signing (Pixel 10, Leica, Sony) attacks the problem from the other end by making *authentic* capture verifiable.
+C2PA provides provenance but not authenticity detection: a bad actor can generate media without C2PA credentials and simply omit them. It is most useful for establishing trust in signed media rather than detecting unsigned synthetic media. The industry therefore converged on **layered provenance**: (1) a signed C2PA manifest (rich, but strippable), (2) an invisible watermark that survives metadata stripping and moderate edits (SynthID, Stable Signature-style), (3) optionally a visible label (as Sora 2 did with a moving watermark), and (4) fingerprint/hash lookups for recovery when both are removed. Camera-side signing (Pixel 10, Leica, Sony) attacks the problem from the other end by making *authentic* capture verifiable.
 
 ---
 
@@ -302,15 +315,17 @@ C2PA provides provenance but not authenticity detection: a bad actor can generat
 
 | Jurisdiction | Instrument | In force | Requirements relevant to generative vision |
 |--------------|-----------|----------|-------------------------------------------|
-| EU | AI Act, Article 50 | 2 Aug 2026 | 50(2): providers of systems generating synthetic image/video/audio/text must mark outputs in a machine-readable format detectable as artificially generated, using effective, interoperable, robust and reliable techniques "as far as technically feasible"; 50(4): deployers must disclose deepfakes (reduced obligations for evidently artistic/satirical works) |
-| EU | Code of Practice on marking and labelling AI-generated content | Drafting from late 2025; intended to support Art. 50 compliance | Voluntary code covering watermarking, metadata, fingerprinting/logging and common labels/icons for deepfakes |
+| EU | AI Act, Article 50(2): marking | 2 Aug 2026 for systems placed on the market from that date; **2 Dec 2026** for systems already on the market | Providers of systems generating synthetic image/video/audio/text must mark outputs in a machine-readable format detectable as artificially generated, using effective, interoperable, robust and reliable techniques "as far as technically feasible" |
+| EU | AI Act, Article 50(1), (3), (4): disclosure | 2 Aug 2026, no grace period | Tell people they are talking to an AI; tell people exposed to emotion recognition or biometric categorisation; deployers must disclose deepfakes (reduced obligations for evidently artistic/satirical works) |
+| EU | AI Act, Article 5 (added by the Digital Omnibus) | 2 Dec 2026 | Prohibits AI systems that generate non-consensual intimate imagery or child sexual abuse material ("nudification" apps) |
+| EU | Code of Practice on Transparency of AI-generated Content | Final text 10 Jun 2026; ~190 signatories by end of July | Voluntary, but recognised by the Commission and the AI Board as an adequate way to show compliance with Art. 50(2), (4) and (5); signatories mark image, audio and video with at least two layers (digitally signed metadata plus an imperceptible watermark) and must offer a minimum level of interoperable detection by 2 Feb 2027 (Measure 3.4); comes with a set of EU icons |
 | China | Measures for Labelling AI-Generated Synthetic Content + mandatory national standard GB 45438-2025 | 1 Sep 2025 | Explicit (visible/audible) labels plus implicit labels in file metadata; platforms must detect and label |
-| USA (federal) | TAKE IT DOWN Act | Signed 19 May 2025; platform process due May 2026 | Criminalizes publishing non-consensual intimate imagery including AI-generated "digital forgeries"; 48-hour takedown on valid request |
-| USA (California) | AI Transparency Act (SB 942, as amended) | Operative 2026 (reported) | Large GenAI providers must offer free detection tools and embed latent disclosures |
+| USA (federal) | TAKE IT DOWN Act | Signed 19 May 2025; platform takedown duty in force since 19 May 2026 | Criminalizes publishing non-consensual intimate imagery including AI-generated "digital forgeries"; 48-hour takedown on valid request |
+| USA (California) | AI Transparency Act (SB 942, amended by AB 853 and SB 1000) | Operative 2 Aug 2026; SB 1000 changes since 30 Sep 2026 | GenAI providers must offer a free disclosure-verification tool and embed latent disclosures in image, video and audio; SB 1000 removed the one-million-user threshold. Large platforms and model-hosting sites follow on 1 Jan 2027, capture-device makers on 1 Jan 2028 |
 
-Implementation questions remain: what counts as "robust" marking for open-weight models where users can remove the watermark module; whether metadata-only C2PA satisfies Art. 50(2) given trivial stripping; and how to label partially AI-edited media. The Commission's November 2025 "Digital Omnibus" proposal also floated transitional relief for Art. 50(2) for systems already on the market; practitioners should check the final adopted text and the Commission's guidelines.
+Implementation questions remain: what counts as "robust" marking for open-weight models where users can remove the watermark module; how non-signatories can justify metadata-only C2PA under Art. 50(2), now that the Code treats no single technique as sufficient for media shared online; and how to label partially AI-edited media. The "Digital Omnibus" that created the split timetable was proposed on 19 November 2025, agreed on 7 May 2026 and entered into force on 27 July 2026. Compliance notes written from the November 2025 proposal may give other dates for marking; only the adopted text counts. Breaches of Art. 50 can cost up to €15 million or 3% of worldwide annual turnover.
 
-**Copyright and training-data litigation.** Rights-holder suits shape data practice as much as regulation: Getty Images v. Stability AI (UK High Court judgment, Nov 2025) largely rejected Getty's secondary-infringement theory that the model weights themselves are an "infringing copy" while making limited trademark findings on reproduced watermarks; Disney and Universal sued Midjourney (June 2025) over generated depictions of their characters; and studios moved toward licensing, e.g. Disney's December 2025 agreement with OpenAI to license characters for Sora alongside an equity investment. These cases make memorization research (next section) directly legally relevant.
+**Copyright and training-data litigation.** Rights-holder suits shape data practice as much as regulation: Getty Images v. Stability AI (UK High Court judgment, Nov 2025) largely rejected Getty's secondary-infringement theory that the model weights themselves are an "infringing copy" while making limited trademark findings on reproduced watermarks. On 10 December 2026 the Court of Appeal dismissed Getty's appeal ([2026] EWCA Civ 1599), holding that the secondary-infringement provisions cover only tangible articles, so downloaded weights fall outside them, and agreeing that a model which stores no copies is not an infringing copy. In the US, Disney and Universal (June 2025) and Warner Bros. Discovery (September 2025) sued Midjourney over generated depictions of their characters. Licensing has proved fragile: Disney's December 2025 agreement to license characters for Sora ended when OpenAI closed the service in 2026. These cases make memorization research (next section) directly legally relevant.
 
 ---
 
@@ -326,18 +341,19 @@ Memorization types:
 
 Measurement protocol [Carlini2023]:
   - Use captions from training set as prompts
-  - Generate 500 images per caption with top-500 most-duplicated prompts
-  - L2 nearest-neighbor search in pixel space against training set
-  - Threshold L2/resolution < 0.1 -> "memorized"
+  - Take the 350,000 most-duplicated training examples; generate 500 images each
+    (175M images from Stable Diffusion)
+  - Flag prompts whose generations form a clique of near-identical images
+  - Compare with the training image: normalized L2 < 0.15 -> "extracted"
 
 Findings:
-  - ~350 images memorized out of first 500K training images analyzed
-  - Verbatim memorization rate ~0.03% of queried prompts
+  - 94 images extracted automatically, 109 after manual inspection
+  - Verbatim extraction rate ~0.03% of queried prompts
   - Heavily duplicated training images memorized more frequently
   - DDPM objective provides no formal privacy guarantee
 
 Mitigations:
-  - Deduplication of training data (reduces memorization ~5x)
+  - Deduplication of training data (helps, but is not a complete fix)
   - Differential privacy training (large epsilon; quality penalty)
   - Membership inference tests during training; remove duplicates
   - Noise augmentation at inference (not fully effective)
@@ -354,16 +370,19 @@ Mitigations:
 | CLIPScore | Hessel et al. | 2021 | EMNLP | Reference-free image-caption alignment via CLIP |
 | Towards Video Understanding (FVD) | Unterthiner et al. | 2019 | arXiv | Fréchet Video Distance; I3D features for video evaluation |
 | GenEval | Ghosh et al. | 2023 | NeurIPS | Compositional T2I evaluation; object/attribute/spatial |
-| T2I-CompBench | Huang et al. | 2023 | NeurIPS | Multi-dimensional compositional T2I benchmark; 8,000 prompts |
+| T2I-CompBench | Huang et al. | 2023 | NeurIPS | Multi-dimensional compositional T2I benchmark; 8,000 prompts in the T2I-CompBench++ journal version |
 | ImageReward | Xu et al. | 2023 | NeurIPS | Human preference reward model for T2I; RLHF signal |
 | Extracting Training Data from Diffusion Models | Carlini et al. | 2023 | USENIX Security | Quantified memorization in DDPM/LDM; verbatim reproduction |
-| SynthID | Lim et al. (Google DeepMind) | 2024 | arXiv | Production-scale invisible watermarking; robustness analysis |
+| SynthID-Image: Image watermarking at internet scale | Gowal et al. (Google DeepMind) | 2025 | arXiv (2510.09263) | Post-hoc, model-independent watermarking at production scale; threat models and robustness analysis |
 | Stable Signature | Fernandez et al. | 2023 | ICCV | Per-decoder binary watermark baked into LDM decoder |
 | VBench | Huang et al. | 2024 | CVPR | 16-dimension video generation benchmark; comprehensive evaluation |
 | WAVES: Benchmarking the Robustness of Image Watermarks | An et al. | 2024 | ICML | Standardized stress-testing of image watermarks under distortion, regeneration and adversarial removal attacks |
 | Do generative video models understand physical principles? (Physics-IQ) | Motamed et al. | 2025 | arXiv | Real-world physics benchmark; shows realism ≠ physical understanding |
 | VBench-2.0 | Zheng et al. | 2025 | arXiv | Intrinsic-faithfulness video benchmark (physics, commonsense, controllability, human fidelity) |
 | Flow-GRPO | Liu et al. | 2025 | NeurIPS | RL post-training that saturates GenEval (0.63 → 0.95), exposing benchmark limits |
+| GenEval 2: Addressing Benchmark Drift in Text-to-Image Evaluation | Kamath et al. | 2025 | arXiv (2512.16853) | Shows GenEval's judge has drifted from human opinion; harder prompts + Soft-TIFA |
+| WorldAtlas | Tian et al. | 2026 | arXiv (2612.29238) | One benchmark for video, 3D and interactive world generation; 44 models and variants |
+| WeVisForensics | Du et al. | 2026 | arXiv (2611.21373) | Agent that coordinates self-improving visual and audio inspectors for AI-video detection |
 
 ---
 
@@ -376,11 +395,12 @@ Mitigations:
 | SDXL 1.0 | GenEval | Overall accuracy | 0.55 | Dual-encoder; 1024px |
 | SD 2.1 | MS-COCO 30K | FID | 11.7 | Standard reference |
 | SDXL | MS-COCO 30K | FID | ~11 | Refiner included |
-| HunyuanVideo | VBench (video) | Total score | 85.09 | Best open-source at release |
-| SynthID | COCO 512px | AUROC (watermark detect) | 98.7% | After JPEG Q=80 compression |
-| Stable Signature | COCO 512px | Bit accuracy (48-bit) | 96.2% | After JPEG Q=30 |
-| UnivFD | New generators | AUROC | ~63% | Cross-generator deepfake detection |
+| HunyuanVideo-13B | VBench (video) | Total score | 82.7 | Long-prompt protocol of the SkyReels-V2 paper; Wan2.1-14B: 83.7 |
+| SynthID-O | Worst-case image transformations | TPR at 0.1% FPR | >97% | Only method above 97% in the paper's comparison [Gowal2025] |
+| Stable Signature | COCO prompts | Bit accuracy (48-bit) | 0.99 / 0.88 | No attack / after JPEG Q=50 |
+| UnivFD | Unseen diffusion and autoregressive generators | mAP gain over prior SOTA | +15.07 | Nearest neighbour in CLIP feature space; accuracy +25.9 points |
 | SD3.5-M + Flow-GRPO | GenEval | Overall accuracy | 0.95 | RL-tuned; GenEval near saturation |
+| Best of 8 models | GenEval 2 | Prompt-level accuracy (human) | 35.8% | Dec 2025; far from saturation |
 | gpt-image-2 | Image Arena (LMArena) | Rank | #1 at launch (Apr 2026) | Vendor-reported; pairwise human preference |
 
 ---
@@ -395,7 +415,7 @@ Mitigations:
 | **SynthID/watermarking** | Invisible; robust to common transforms; traceable | Requires model cooperation; can be removed by strong adversarial attacks; model-specific |
 | **C2PA** | Open standard; cryptographically secure; hardware camera support | Opt-in; doesn't detect unsigned synthetic media; metadata can be stripped |
 | **Human-preference arenas** | Track real user preferences; hard to overfit with fixed prompts; cover editing and video | Volunteer prompt distribution; style confounders; opaque vendor pre-release testing; not reproducible offline |
-| **Regulatory labelling (EU Art. 50, China Measures)** | Creates a uniform baseline and market incentive for provenance | Technical feasibility for open-weight models unclear; fragmentation across jurisdictions; enforcement just starting |
+| **Regulatory labelling (EU Art. 50, China Measures)** | Creates a uniform baseline and market incentive for provenance | Technical feasibility for open-weight models unclear; fragmentation across jurisdictions; enforcement powers active only since Aug 2026 |
 
 ---
 
@@ -404,9 +424,9 @@ Mitigations:
 - **Unified quality-alignment-safety benchmark**: No single benchmark simultaneously measures perceptual quality (FID), text alignment (CLIPScore), compositional accuracy (GenEval), safety content (NSFW rate), and memorization. Researchers optimize metrics in isolation.
 - **Generalization of deepfake detectors**: Detectors trained on one generation model family fail badly on another; the generalization gap is an arms-race problem without a fundamental solution.
 - **Robust watermarking under adversarial removal**: Adversarial image transformations (JPEG, cropping, noise, generative adversarial removal with IP2P) can degrade watermark detection rates below threshold; embedding-level robustness guarantees are not achievable against unbounded attackers.
-- **Legal and regulatory status**: EU AI Act Art. 50 (from Aug 2026) and China's labelling Measures (from Sep 2025) now *mandate* machine-readable marking, but neither prescribes a single technique; harmonized standards, interoperability between proprietary watermarks (SynthID vs. others) and treatment of open-weight models remain unresolved, and US requirements are a patchwork of state laws plus the TAKE IT DOWN Act.
-- **Benchmark saturation and reward hacking**: GenEval-style detector-based metrics can be driven near 1.0 by RL post-training; arenas are harder to game but irreproducible. Evaluation of reasoning-heavy outputs (infographics, diagrams, multilingual text, factual correctness) lacks accepted automatic metrics.
-- **Watermarks for open-weight generators**: Decoder-level watermarks (Stable Signature) can be fine-tuned away and post-hoc watermarks simply skipped; no scheme provides robust marking when the user controls the weights.
+- **Legal and regulatory status**: EU AI Act Art. 50 (fully applicable since 2 Dec 2026) and China's labelling Measures (from Sep 2025) now *mandate* machine-readable marking, but neither prescribes a single technique. The next test is interoperability between proprietary watermarks (SynthID vs. others), which Code of Practice signatories must address by 2 Feb 2027. Treatment of open-weight models remains unresolved, and US requirements are a patchwork of state laws plus the TAKE IT DOWN Act.
+- **Benchmark saturation and reward hacking**: GenEval-style detector-based metrics can be driven near 1.0 by RL post-training, and their judges drift away from human opinion as images improve (GenEval 2); arenas are harder to game but irreproducible. Evaluation of reasoning-heavy outputs (infographics, diagrams, multilingual text, factual correctness) lacks accepted automatic metrics.
+- **Watermarks for open-weight generators**: Decoder-level watermarks (Stable Signature) can be fine-tuned away and post-hoc watermarks simply skipped; no scheme provides robust marking when the user controls the weights. Lightricks' LTX-2 marking pack (Oct 2026; PixelSeal for frames, AudioSeal for sound) shows the current practice: free, documented, and switched off unless the user passes a flag.
 - **Membership inference beyond memorization**: Determining whether a specific image (not an exact duplicate) was in a model's training set — important for copyright enforcement — is unsolved beyond the verbatim memorization case.
 - **Human evaluation scalability**: ImageReward and similar reward models are trained on limited human preference data; they fail to capture cultural diversity, contextual appropriateness, and evolving aesthetic standards at global scale.
 - **Video authenticity**: FVD and VBench measure distributional quality; no established benchmark measures video-level deepfake authenticity, temporal consistency of synthetic persons, or audio-visual lip-sync fidelity.
@@ -424,6 +444,13 @@ Mitigations:
 - [Zheng et al. (2025), "VBench-2.0: Advancing Video Generation Benchmark Suite for Intrinsic Faithfulness"](https://arxiv.org/abs/2503.21755)
 - [Motamed et al. (2025), "Do generative video models understand physical principles?"](https://arxiv.org/abs/2501.09038)
 - [EU AI Act, Article 50: Transparency obligations for providers and deployers of certain AI systems](https://artificialintelligenceact.eu/article/50/)
+- [European Commission, AI Act overview and Digital Omnibus timeline](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) and [Regulation (EU) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601744)
+- [European Commission, Code of Practice on Transparency of AI-generated Content](https://digital-strategy.ec.europa.eu/en/policies/code-practice-ai-generated-content) ([full text, PDF](https://ec.europa.eu/newsroom/dae/redirection/document/129555))
+- [Morrison Foerster (2026), "California Revamps AI Transparency Requirements" (SB 1000)](https://www.mofo.com/resources/insights/261001-california-revamps-ai-transparency-requirements)
+- [IPKat (2026), on Getty Images v Stability AI, [2026] EWCA Civ 1599](https://ipkitten.blogspot.com/2026/12/stability-ai-v-getty-images-sparkly.html)
+- [Kamath et al. (2025), "GenEval 2: Addressing Benchmark Drift in Text-to-Image Evaluation"](https://arxiv.org/abs/2512.16853)
+- [Gowal et al. (2025), "SynthID-Image: Image watermarking at internet scale"](https://arxiv.org/abs/2510.09263)
+- [Wang et al. (2026), "LongWM-Bench"](https://arxiv.org/abs/2611.36088) and [Chen et al. (2026), "Can Video Generation Models Really Learn to Reason?"](https://arxiv.org/abs/2612.19990)
 - [C2PA technical specifications](https://c2pa.org/specifications/)
 - [TAKE IT DOWN Act (S.146, 119th Congress)](https://www.congress.gov/bill/119th-congress/senate-bill/146)
 - [OpenAI (2026), "System Card: ChatGPT Images 2.0 and Thinking mode"](https://deploymentsafety.openai.com/chatgpt-images-2-0/chatgpt-images-2-0.pdf)

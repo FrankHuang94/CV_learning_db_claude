@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/08_medical_and_scientific_cv/02_scientific_imaging.md](../../cv-knowledge-base/08_medical_and_scientific_cv/02_scientific_imaging.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：**
 > - [医学影像模态](./00_medical_imaging.md)
@@ -10,7 +10,12 @@
 > - [3D 视觉与场景理解](../04_3d_vision_and_scene/00_3d_representations.md)
 > - [数据集与基准](../11_datasets_and_benchmarks/00_core_datasets.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增**生态与生物多样性监测**章节。NeurIPS 2026 最佳论文之一 *Targeted Review for AI-Assisted Biodiversity Surveys* 说明了如何选择应由专家核查的相机陷阱和音频检测结果。
+> - **nnInteractive v2**（2026 年 12 月）用一个可提示的 3D 分割器处理其他物种和显微数据。
+> - **Clay v1.5** 终于有了技术报告（arXiv 2611.35966）。AION-1 的发表处已确认为 NeurIPS 2025。
+
+> **2026年10月更新：**
 > - **显微成像**：Cellpose3（Nature Methods 2025，图像复原）、**Cellpose-SAM**（2025，SAM 骨干网络，"超人"泛化）、基于 DINOv3 的新 Cellpose 模型（2026 年 6 月），以及 **μSAM**（Segment Anything for Microscopy，Nature Methods 2025）。
 > - **连接组学**：MICrONS 立方毫米数据集于 2025 年 4 月正式发表于 Nature；FlyWire 成年果蝇全脑连接组于 2024 年发表于 Nature。
 > - **冷冻电镜**：用于自动原子模型构建的 ModelAngelo（Nature 2024）、CryoDRGN-ET（2024）与 **CryoDRGN-AI**（Nature Methods 2025），以及 AlphaFold 3（Nature 2024）。
@@ -52,7 +57,7 @@ Cellpose 在一个经过精心整理、涵盖 70 多种细胞类型的 608 张�
 
 ### Segment Anything for Microscopy（μSAM）[Archit2025]
 
-**μSAM**（Nature Methods，2025 年 3 月）将 SAM 微调为面向**光学和电子显微镜**的通用模型。根据哥廷根大学的新闻稿，它在超过 17,000 张显微图像、超过 200 万个标注结构上重新训练。它以 napari 工具的形式提供，支持交互式 2D 和 3D 分割（例如 EM 中的线粒体）、自动实例分割以及交互式跟踪。它与 nnInteractive（其训练数据包含 3D 显微数据；参见[医学影像](./00_medical_imaging.md)）一道，使可提示分割成为生物图像分析中的标准工具。
+**μSAM**（Nature Methods，2025 年 3 月）将 SAM 微调为面向**光学和电子显微镜**的通用模型。根据哥廷根大学的新闻稿，它在超过 17,000 张显微图像、超过 200 万个标注结构上重新训练。它以 napari 工具的形式提供，支持交互式 2D 和 3D 分割（例如 EM 中的线粒体）、自动实例分割以及交互式跟踪。它与 nnInteractive（其训练数据包含 3D 显微数据；参见[医学影像](./00_medical_imaging.md)）一道，使可提示分割成为生物图像分析中的标准工具。nnInteractive 第 2 版（2026 年 12 月）在 31 个留出数据集上评估，其中包括非人类物种和显微数据，并已被用于测量尚无专用模型的结构。
 
 ### StarDist [Schmidt2018, Weigert2022]
 
@@ -146,7 +151,7 @@ flowchart LR
 - **Galileo** [Tseng2025]（NASA Harvest 及合作者，arXiv 2025）在多种遥感输入（多光谱、SAR、高程、气象及其他时空通道）上联合学习**全局和局部特征**，采用分别设置全局与局部目标的掩码建模方案。预训练权重以多种规模发布，最小为"nano"模型。
 - **AlphaEarth Foundations** [Brown2025]（Google DeepMind，2025 年 7 月）是一个**嵌入场模型**。它融合光学、雷达、LiDAR、气候和带地理标签的文本等数据源，为每个 10 m × 10 m 陆地像元生成一个 64 维嵌入。年度全球图层以 **Satellite Embedding** 数据集的形式发布在 Google Earth Engine 中（每年超过 1.4 万亿个嵌入足迹）。DeepMind 报告，在其评估套件上误差比次优方法低约 24%，存储需求约少 16 倍（媒体报道的数字）。
 - **DINOv3**（Meta，2025 年 8 月）包含一个在 SAT-493M 上训练的**卫星预训练 ViT-7B**（以及一个蒸馏的 ViT-L）。其首个下游产品**冠层高度图 v2**（Canopy Height Maps v2, CHMv2，2026 年 3 月）相比 2024 年的版本改进了全球冠层高度制图；参见[自监督学习](../03_architectures/03_self_supervised_learning.md)。
-- **Clay** 是一个开放（代码和模型权重均为 Apache-2.0）的基于 MAE 的对地观测基础模型，附带用于全覆盖（wall-to-wall）嵌入生成的工具。
+- **Clay** 是一个开放（代码和模型权重均为 Apache-2.0）的基于 MAE 的对地观测基础模型，附带用于全覆盖（wall-to-wall）嵌入生成的工具。Clay v1.5（3.11 亿参数 ViT-L/8，2024 年 11 月发布）于 2026 年 11 月补上了技术报告。它在来自七个公开数据集的 7,210 万个图像切块上预训练，并以波段波长和地面分辨率为条件。报告对局限性直言不讳：在 43 个基准上，其得分中位数为最佳模型的 94%；在作物和土地覆盖任务上，多时相 Sentinel 模型优于它。
 
 ```mermaid
 flowchart LR
@@ -170,6 +175,25 @@ flowchart LR
 | 目标检测（船舶、飞机） | VHR 光学 | 小目标；方向敏感 |
 | 冠层高度 / 生物量估计 | VHR 光学 + GEDI LiDAR | 单目高度回归；全球一致性 |
 | 基于嵌入、利用稀疏标签的制图 | 预计算嵌入场（AlphaEarth、Copernicus-Embed） | 标签极少；跨年份和跨区域迁移 |
+
+---
+
+## 生态与生物多样性监测
+
+相机陷阱和录音设备采集的数据远超生态学家人工审阅的能力。SpeciesNet（图像）和 Perch（音频）等分类器能快速打标签，但其错误并非随机：在陌生地点、成像条件变化和稀有物种上错误更多，而且分数往往校准不佳。如果直接使用这些标签，即使分类准确率看起来不错，生态学结论也可能有偏差。
+
+科学目标通常不是每张图像的标签，而是**占域率（occupancy）**：考虑到物种可能存在却未被探测到，它出现在某一站点的概率。
+
+```
+# 结合分类器分数的占域模型（依据 ACORN 论文）
+z_i  ~ Bernoulli(ψ_i),        logit ψ_i  = β_0 + X_i^T β      ← 物种是否存在于站点 i？
+f_ij ~ Bernoulli(z_i · p_ij), logit p_ij = α_0 + W_ij^T α     ← 在重复观测 j 中是否被探测到？
+s_ij | f_ij = k ~ N(μ_k, σ_k^2),  k ∈ {0,1}                   ← 以分类器分数作为含噪证据
+下一个审阅对象：其专家标签预期能最大程度降低
+                (ψ, β, α) 不确定性的那次观测（定向信息增益）
+```
+
+**Targeted Review for AI-Assisted Biodiversity Surveys** [Haucke2026]（Haucke, Harrell, Kay, Clapp, Beery；arXiv 2609.25657）获得 **NeurIPS 2026 最佳论文奖**。其方法 **ACORN**（Active Continuous-Score Occupancy Modeling）包含两部分：把分类器分数当作分级证据使用，而不是按阈值截断；并且只把最可能改变生态估计的检测结果交给专家。作者在 iWildCam 2022 相机陷阱数据集和森林鸟类录音上做了测试。在相机陷阱数据上，每个物种审阅次数的中位数只需 50 次，占域估计与全量标注分析的一致性即可达到 95%；优先审阅得分最高的检测结果需要 125 次，不使用分数的随机审阅则需要 825 次。
 
 ---
 
@@ -210,7 +234,8 @@ flowchart LR
 | TerraMind: Large-Scale Generative Multimodality for Earth Observation | Jakubik et al. | 2025 | ICCV | 首个任意到任意生成式对地观测基础模型；模态中思考（TiM） |
 | Towards a Unified Copernicus Foundation Model for Earth Vision (Copernicus-FM) | Wang et al. | 2025 | ICCV (oral) | 任意传感器超网络基础模型；1,870 万图像的 Copernicus-Pretrain；Copernicus-Bench |
 | AlphaEarth Foundations: An Embedding Field Model for Accurate and Efficient Global Mapping from Sparse Label Data | Brown et al. | 2025 | arXiv | 64 维全球 10 m 嵌入场；Earth Engine Satellite Embedding 数据集 |
-| AION-1: Omnimodal Foundation Model for Astronomical Sciences | Polymathic AI | 2025 | arXiv | 对 39 种天文数据类型进行分词；4M 式多模态掩码建模 |
+| AION-1: Omnimodal Foundation Model for Astronomical Sciences | Parker, Lanusse, Shen, Liu, Hehir, Sarra et al. (Polymathic AI) | 2025 | NeurIPS | 对 39 种天文数据类型进行分词；4M 式多模态掩码建模 |
+| Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling (ACORN) | Haucke, Harrell, Kay, Clapp, Beery | 2026 | NeurIPS（最佳论文） | 把最能降低占域估计不确定性的检测结果交给专家审阅 |
 
 ---
 
@@ -226,6 +251,8 @@ flowchart LR
 | Zoobot | GalaxyZoo 形态 | 与志愿者一致率 | 约 94%（未以单一指标公开报告） | 达到人类志愿者精度 |
 | Cellpose-SAM | 细胞分割泛化基准 | 相对人类间一致性的误差 | 低于标注者间误差；接近共识上界 | 作者预印本；尚无独立复现 |
 | AlphaEarth Foundations | DeepMind 制图评估套件（稀疏标签） | 误差降低 | 比次优方法低约 24% | 媒体报道；存储约少 16 倍 |
+| ACORN | iWildCam 2022 相机陷阱，25 个物种 | 占域一致性达到 95% 所需的每物种审阅次数中位数 | 50 | 最高分优先为 125；不使用分数的随机审阅为 825 |
+| Clay v1.5 | 43 个对地观测基准 | 相对最佳模型得分的中位比例 | 94% | 作者技术报告 |
 
 ---
 
@@ -251,7 +278,7 @@ flowchart LR
 - **遥感中的多时相与多传感器融合**：任意传感器模型（Copernicus-FM、TerraMind、Galileo）和嵌入场（AlphaEarth）已使融合变得可行，但在缺失模态（云层遮挡、传感器故障）情况下保持物理一致的表征以及标准化的跨模型基准仍然缺乏。
 - **亚网格与物理约束预测**：基于卫星的作物产量或生物量估计需要整合植被指数、气候时间序列和土壤数据；面向对地观测的混合物理信息神经网络尚处于起步阶段。
 - **材料与天文学中的标注瓶颈**：对于材料中的缺陷检测和天文学中的稀有事件检测，标注样本本质上稀缺；无需任务特定标签的单样本和自监督检测在生产质量层面上仍基本未解决，不过全模态天文模型（AION-1）提供了一条有前景的基于嵌入的路线。
-- **考虑不确定性的科学推断**：CV 模型的预测会被输入到下游科学分析中；将模型不确定性传播到科学推断流程中（例如突触计数的不确定性 → 连接图属性的不确定性）需要新的统计框架。
+- **考虑不确定性的科学推断**：CV 模型的预测会被输入到下游科学分析中；将模型不确定性传播到科学推断流程中（例如突触计数的不确定性 → 连接图属性的不确定性）需要新的统计框架。ACORN（NeurIPS 2026 最佳论文）给出了物种占域方面的一个完整范例：把专家审阅花在能改变结论的地方，而不是能提高分类准确率的地方。
 
 ---
 
@@ -271,7 +298,9 @@ flowchart LR
 - [Galileo（arXiv 2025）](https://arxiv.org/abs/2502.09356)
 - [AlphaEarth Foundations（arXiv 2025）](https://arxiv.org/abs/2507.22291)
 - [DINOv3，含 SAT-493M 模型与 CHMv2（GitHub）](https://github.com/facebookresearch/dinov3)
-- [AION-1（arXiv 2025）](https://arxiv.org/abs/2510.17960)
+- [AION-1（NeurIPS 2025，arXiv）](https://arxiv.org/abs/2510.17960)
+- [ACORN：AI 辅助生物多样性调查的定向审阅（NeurIPS 2026 最佳论文，arXiv）](https://arxiv.org/abs/2609.25657)
+- [Clay v1.5 技术报告（arXiv 2026）](https://arxiv.org/abs/2611.35966)
 - [MICrONS Explorer](https://www.microns-explorer.org/cortical-mm3)
 - [SatMAE（NeurIPS 2022）](https://arxiv.org/abs/2207.08051)
 - [CryoSegNet / 基于 SAM 的冷冻电镜颗粒挑选（PMC 2024）](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11165428/)

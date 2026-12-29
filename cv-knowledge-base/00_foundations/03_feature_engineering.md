@@ -1,10 +1,12 @@
 # Feature Engineering: Classical Descriptors, Detectors, and Their Legacy
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate
 > **Related Sections:** [CNN Architectures](../03_architectures/00_cnn_architectures.md) · [Classical Geometry](./04_classical_geometry.md) · [Image Processing](./02_image_processing.md) · [CV Overview](./00_overview.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:** No new matcher has replaced LoMa or RoMa v2 in this file. Practical note: use **COLMAP 4.2.1** (29 Sept 2026) rather than 4.2.0, because it fixes a GPU memory leak in LoMa matching.
+
+> **October 2026 update:**
 > - The learned-feature lineage is extended past SuperGlue: LightGlue (ICCV 2023), dense RoMa (CVPR 2024) and RoMa v2 (Nov 2025), and LoMa (ECCV 2026 oral), a scaled-up sparse matcher.
 > - DINOv3 (Aug 2025) added as the current self-supervised dense-feature backbone, with Gram anchoring for stable patch features.
 > - Learned features are now built into the standard SfM tool: COLMAP 4.0 (Mar 2026) ships ALIKED + LightGlue, and COLMAP 4.2 (Sep 2026) adds LoMa.
@@ -233,7 +235,7 @@ The detector–descriptor–matcher decomposition introduced by the classical pi
 % X_S: L2-normalised patch features of the student; X_G: those of the Gram-anchor teacher
 ```
 
-**In standard tooling.** COLMAP 4.0 (March 2026) added ALIKED feature extraction and LightGlue matching (for both SIFT and ALIKED) through ONNX Runtime, and COLMAP 4.2 (September 2026) added LoMa extraction and matching. Learned features have therefore moved from research add-ons (e.g., hloc) to options in the reference SfM tool, while SIFT remains the standard choice for reproducibility and CPU-only use.
+**In standard tooling.** COLMAP 4.0 (March 2026) added ALIKED feature extraction and LightGlue matching (for both SIFT and ALIKED) through ONNX Runtime, and COLMAP 4.2 (September 2026) added LoMa extraction and matching (use 4.2.1, which fixes a GPU memory leak in LoMa matching). Learned features have therefore moved from research add-ons (e.g., hloc) to options in the reference SfM tool, while SIFT remains the standard choice for reproducibility and CPU-only use.
 
 ```mermaid
 graph LR

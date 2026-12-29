@@ -1,6 +1,6 @@
 # Classical Multi-View Geometry
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Foundational
 > **Related Sections:**
 > - [Image Formation](./01_image_formation.md)
@@ -8,7 +8,9 @@
 > - [3D Reconstruction](../02_core_tasks/09_3d_reconstruction.md)
 > - [Feature Engineering](./03_feature_engineering.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:** Theory unchanged. **COLMAP 4.2.1** (29 Sept 2026) fixes two problems that touch this file: a global-mapper bundle-adjustment regression introduced in 4.2.0, and LO-RANSAC local optimization running with too few samples. **VGGT-Ω** (CVPR 2026 Oral) added to the feed-forward section.
+
+> **October 2026 update:**
 > - New section on **global SfM and feed-forward geometry**: GLOMAP (ECCV 2024) is now built into COLMAP 4.0 (Mar 2026) as a first-class global mapper; COLMAP 4.1 (Jun 2026) adds a GPU bundle-adjustment backend (Caspar); COLMAP 4.2 (Sep 2026) adds LoMa learned matching.
 > - Feed-forward networks (VGGT, CVPR 2025 Best Paper; MapAnything; Depth Anything 3) now predict cameras and depth directly, and classical BA becomes a refinement step.
 > - Robust estimation: SupeRANSAC (2025) unified RANSAC pipeline added; references, pros/cons and open problems updated accordingly.
@@ -95,9 +97,9 @@ R* = argmin_{Rᵢ} Σ_{(i,j)} d(R_ij, Rⱼ Rᵢᵀ)²     # rotation averaging
 then: global positioning (points + cameras) → bundle adjustment
 ```
 
-GLOMAP [Pan2024] (ECCV 2024) made global SfM competitive in accuracy with incremental SfM by replacing separate translation averaging with a *global positioning* step that jointly estimates camera positions and 3D points. Its authors report it is typically 1–2 orders of magnitude faster than incremental mapping. In **COLMAP 4.0 (March 2026)** GLOMAP was integrated as a first-class `global_mapper`, and intrinsics are estimated through view-graph calibration. **COLMAP 4.1 (June 2026)** added Caspar as a GPU bundle-adjustment backend alongside Ceres, and **COLMAP 4.2 (September 2026)** made the global mapper reconstruct disconnected view-graph components as separate models and added LoMa learned matching.
+GLOMAP [Pan2024] (ECCV 2024) made global SfM competitive in accuracy with incremental SfM by replacing separate translation averaging with a *global positioning* step that jointly estimates camera positions and 3D points. Its authors report it is typically 1–2 orders of magnitude faster than incremental mapping. In **COLMAP 4.0 (March 2026)** GLOMAP was integrated as a first-class `global_mapper`, and intrinsics are estimated through view-graph calibration. **COLMAP 4.1 (June 2026)** added Caspar as a GPU bundle-adjustment backend alongside Ceres, and **COLMAP 4.2 (September 2026)** made the global mapper reconstruct disconnected view-graph components as separate models and added LoMa learned matching. Prefer the 4.2.1 patch release (29 September 2026): it fixes a bundle-adjustment regression that 4.2.0 introduced in the global mapper, and a case in which LO-RANSAC's local optimization ran below the estimator's minimum sample size.
 
-**Feed-forward geometry.** A parallel line of work skips explicit correspondence-and-optimisation altogether. DUSt3R/MASt3R (2024) regressed pairwise point maps. VGGT [Wang2025] (CVPR 2025 Best Paper) predicts intrinsics, extrinsics, depth, point maps and tracks for up to hundreds of views in one forward pass. MapAnything [Keetha2025] (arXiv 2509.13414; 3DV 2026) outputs metric-scale geometry and cameras and can take optional calibration, pose or depth inputs. Depth Anything 3 (Nov 2025) recovers depth and camera rays with a plain transformer. These models do not replace the theory in this file. They amortise it: their outputs are routinely exported to COLMAP format and refined with bundle adjustment, and multi-view geometry still defines which quantities are identifiable (e.g., scale from monocular input only through learned priors).
+**Feed-forward geometry.** A parallel line of work skips explicit correspondence-and-optimisation altogether. DUSt3R/MASt3R (2024) regressed pairwise point maps. VGGT [Wang2025] (CVPR 2025 Best Paper) predicts intrinsics, extrinsics, depth, point maps and tracks for up to hundreds of views in one forward pass. MapAnything [Keetha2025] (arXiv 2509.13414; 3DV 2026) outputs metric-scale geometry and cameras and can take optional calibration, pose or depth inputs. Depth Anything 3 (Nov 2025) recovers depth and camera rays with a plain transformer. VGGT-Ω (arXiv 2605.15195; CVPR 2026 Oral) reports that the quality of such models scales predictably with model and data size. These models do not replace the theory in this file. They amortise it: their outputs are routinely exported to COLMAP format and refined with bundle adjustment, and multi-view geometry still defines which quantities are identifiable (e.g., scale from monocular input only through learned priors).
 
 ```mermaid
 graph TD

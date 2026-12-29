@@ -2,11 +2,17 @@
 
 > **英文原文：** [cv-knowledge-base/04_3d_vision_and_scene/03_sfm_and_slam.md](../../cv-knowledge-base/04_3d_vision_and_scene/03_sfm_and_slam.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [3D 重建（核心任务）](../02_core_tasks/09_3d_reconstruction.md) · [高斯泼溅](./02_gaussian_splatting.md) · [3D 表示](./00_3d_representations.md) · [4D 与动态场景](../12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 详细介绍了 **VGGT-Ω**：寄存器注意力、训练显存约为 VGGT 的 30%、监督数据多 15 倍。作者发现可能存在基准数据污染风险后，于 2026 年 9 月发布了训练代码和**重新训练的检查点**；做对比时应使用该检查点。
+> - **Delta3R**（腾讯与中国科学院自动化研究所，arXiv 2612.31363，2026年12月）：采用固定大小循环状态的流式重建。
+> - 基于带位姿图像的深度估计：在给定相机位姿时，World Labs 的 **Atlas-3D** 超过了专用重建模型。
+> - COLMAP 4.2.1（2026年9月29日）修复了 4.2.0 中全局建图器的一处回归。补全了 D4RT 的作者和 arXiv 编号。
+
+> **2026年10月更新：**
 > - 新增一节，介绍**前馈多视图重建**：VGGT（CVPR 2025 最佳论文）及其后继者，即 π³（ICLR 2026）、MapAnything（3DV 2026）、Depth Anything 3（ICLR 2026）、WorldMirror（ICML 2026）和 VGGT-Ω（CVPR 2026 Oral）；并涵盖流式/记忆模型（CUT3R、MUSt3R、StreamVGGT）。
 > - **动态场景**：CVPR 2026 最佳论文 D4RT（Google DeepMind/UCL/牛津）从动态视频中联合推断深度、对应关系和相机。
 > - 新增一节，介绍**基于基础模型（Foundation Model）的 SLAM**：MASt3R-SLAM（CVPR 2025，实时、稠密、无需标定）和 VGGT-SLAM（NeurIPS 2025，SL(4) 子图对齐）。
@@ -66,7 +72,7 @@ COLMAP 的增量方法逐个注册相机，三角化新点并频繁运行局部 
 
 ### 全局 SfM：GLOMAP 与 COLMAP 4 [Pan2024, ECCV 2024]
 
-Linfei Pan、Dániel Baráth、Marc Pollefeys 和 Johannes L. Schönberger 在 *“Global Structure-from-Motion Revisited”*（ECCV 2024）中重新审视了**全局 SfM**。GLOMAP 从视图图中同时估计所有相机的旋转和位置。其关键改变是一个**全局定位**（global positioning）步骤：联合优化相机中心和 3D 点，取代了早期全局管线中脆弱的平移平均阶段，随后再进行全局 BA。据报告，GLOMAP 比增量式 COLMAP 快 1–2 个数量级，精度持平或更好。2026 年，独立仓库在完全并入 **COLMAP 4.0** 后被归档。COLMAP 4.0 提供增量式、层次式和**全局**三种建图器，并加入了 ALIKED 特征以及面向 SIFT/ALIKED 的 LightGlue 匹配。后续版本又增加了 GPU 加速的光束法平差后端（“Caspar”，4.1）、用于 360° 图像的球面相机模型，以及通过 ONNX 运行的 LoMa 学习特征（4.2）。
+Linfei Pan、Dániel Baráth、Marc Pollefeys 和 Johannes L. Schönberger 在 *“Global Structure-from-Motion Revisited”*（ECCV 2024）中重新审视了**全局 SfM**。GLOMAP 从视图图中同时估计所有相机的旋转和位置。其关键改变是一个**全局定位**（global positioning）步骤：联合优化相机中心和 3D 点，取代了早期全局管线中脆弱的平移平均阶段，随后再进行全局 BA。据报告，GLOMAP 比增量式 COLMAP 快 1–2 个数量级，精度持平或更好。2026 年，独立仓库在完全并入 **COLMAP 4.0** 后被归档。COLMAP 4.0 提供增量式、层次式和**全局**三种建图器，并加入了 ALIKED 特征以及面向 SIFT/ALIKED 的 LightGlue 匹配。后续版本又增加了 GPU 加速的光束法平差后端（“Caspar”，4.1）、用于 360° 图像的球面相机模型，通过 ONNX 运行的 LoMa 学习特征，以及稠密立体匹配的 AMD（ROCm/HIP）支持（4.2）。使用全局建图器的用户应升级到 4.2.1（2026 年 9 月 29 日），该版本恢复了在 4.2.0 中发生回归的光束法平差行为。
 
 ### COLMAP MVS
 
@@ -236,19 +242,30 @@ Jianyuan Wang、Minghao Chen、Nikita Karaev、Andrea Vedaldi、Christian Ruppre
 
 - **π³** [Wang2025b, ICLR 2026]（上海人工智能实验室、浙江大学、上海创智学院）认为 VGGT 对固定参考帧的依赖是一种损害鲁棒性的归纳偏置。它采用**完全置换等变**的架构，不指定参考视图，预测仿射不变的相机位姿和尺度不变的局部点图。作者报告其在位姿、视频深度和点图基准上取得最先进结果。Pi3X（2025年12月）增加了条件输入和近似度量尺度。
 - **MapAnything** [Keetha2026, 3DV 2026]（Meta Reality Labs + CMU）是一个“通用”的度量重建模型。它接受图像以及内参、位姿和深度的*任意*子集，输出分解后的深度、局部射线图、位姿和一个全局**度量尺度因子**。一个模型覆盖 12 种以上任务（未标定 SfM、已标定 MVS、深度补全、定位）。代码采用 Apache-2.0，权重同时提供 CC-BY-NC 和 Apache 许可版本。
-- **Depth Anything 3** [Lin2026, ICLR 2026]（字节跳动 Seed）表明，一个*普通*的 DINO 式 ViT 配合单一的**深度-射线**目标，就足以完成任意视图的几何估计；它仅使用公开学术数据，通过教师-学生蒸馏训练。作者报告，在其新的视觉几何基准上，相对 VGGT 的位姿精度平均提升 35.7%，几何精度平均提升 23.6%。DA3 还支持前馈 3DGS，以及在 <12 GB 显存下运行的长视频 DA3-Streaming。
-- **WorldMirror** [WorldMirror2025, ICML 2026]（腾讯混元）加入了*任意先验提示*：可选的位姿、内参和深度被编码为 token。它在一次前向传播中输出点图、深度、相机、曲面法向和 3D 高斯。
-- **VGGT-Ω** [Wang2026, CVPR 2026 Oral]（牛津 VGG + Meta）是 VGGT 的直接后继，于 2026 年 5 月发布，提供 1B 参数的检查点，包括一个文本对齐变体。官方仓库报告的峰值显存从 1 帧约 6 GB 到 500 帧约 43 GB（A100，624×416）。
+- **Depth Anything 3** [Lin2026, ICLR 2026]（字节跳动 Seed）表明，一个*普通*的 DINO 式 ViT 配合单一的**深度-射线**目标，就足以完成任意视图的几何估计；它仅使用公开学术数据，通过教师-学生蒸馏训练。作者报告，在其新的视觉几何基准上相对 VGGT 有大幅平均提升：arXiv 摘要中位姿精度为 44.3%、几何精度为 25.1%，项目主页上则为 35.7% 和 23.6%。DA3 还支持前馈 3DGS，以及在 <12 GB 显存下运行的长视频 DA3-Streaming。
+- **WorldMirror** [WorldMirror2025, ICML 2026]（腾讯混元）加入了*任意先验提示*：可选的位姿、内参和深度被编码为 token。它在一次前向传播中输出点图、深度、相机、曲面法向和 3D 高斯。**WorldMirror 2.0**（开放权重，2026 年 4 月）是腾讯 HY-World 2.0 [HYWorld2026] 的重建模块。
+- **VGGT-Ω** [Wang2026, CVPR 2026 Oral]（牛津 VGG + Meta）是 VGGT 的直接后继，于 2026 年 5 月发布，提供 1B 参数的检查点，包括一个文本对齐变体。详见下一小节。
+
+### VGGT-Ω 详解 [Wang2026, CVPR 2026 Oral]
+
+VGGT-Ω（arXiv 2605.15195）认为，只要训练成本足够低，前馈重建的质量就会随模型和数据规模可预测地提升。有两项改动降低了成本。**寄存器注意力**让各帧通过少量寄存器（register）token 交换信息，部分取代完整的全局注意力。**单一稠密头**取代了 VGGT 的多个 DPT 头；输出为相机参数和深度，点图由反投影得到。由此训练显存约为 VGGT 的 30%，从而可以使用 15 倍的监督数据，并在无标注视频上做自监督学习。作者报告，在 Sintel 上相机估计精度比此前最佳结果提升 77%。推理显存从 1 帧约 6 GB 到 500 帧约 43 GB（A100，624×416）。
+
+**应引用哪个检查点。** 2026 年，作者注意到训练数据可能混入了评测场景，但无法确定这对原检查点有多大影响。他们在重新核查过的数据上再次训练，并于 9 月发布了代码和新权重。两者得分大体相同，今后的对比应使用重训的 416 像素检查点。对于真实场景视频，作者仍推荐原检查点。
 
 ### 流式与基于记忆的变体
 
 - **CUT3R** [Wang2025c, CVPR 2025]（Q. Wang, Zhang, Holynski, Efros, Kanazawa）是一个带**持久状态**的循环模型：状态逐帧更新，并读出为共享坐标系下的度量点图。它可处理视频或无序照片、静态或动态场景，并能查询未观测到的虚拟视角。
 - **MUSt3R** [Cabon2025, CVPR 2025]（NAVER LABS）是 DUSt3R 的对称多视图扩展，借助多层记忆机制在线预测位姿和结构。
 - **StreamVGGT** [StreamVGGT2025, ICLR 2026] 是采用因果注意力并缓存记忆 token 的 VGGT，用于增量式、逐帧的 4D 重建。
+- **Delta3R** [Liu2026]（中国科学院自动化研究所、腾讯等；arXiv 2612.31363，2026年12月）针对这类方法的弱点：缓存的 token 随视频变长而增加，而循环状态则会漂移。它的逐帧 Delta 注意力（Frame-wise Delta Attention）每帧只更新一次*固定大小*的状态，写入强度随内容变化；滑动注意力窗口则保留局部对应关系。在扩展的 SpatialBench Dense 基准（119 个场景）上，作者报告位姿 AUC@30、深度精度和点云 F-score 分别比各指标上的最强对手高 2.6、9.7 和 4.6 个百分点。截至 2026 年 12 月下旬，权重尚未发布。
 
 ### 动态场景：D4RT（CVPR 2026 最佳论文）
 
-**“Efficiently Reconstructing Dynamic Scenes One D4RT at a Time”**（Google DeepMind、伦敦大学学院、牛津大学，作者包括 Andrew Zisserman）获得 **CVPR 2026 最佳论文奖**，从约 1.6 万篇投稿中脱颖而出。单个 Transformer 从一段动态场景视频中联合推断深度、时空对应关系和相机参数。这统一了 MegaSaM（CVPR 2025 最佳论文荣誉提名）等动态 SfM 系统借助优化管线处理的多个任务。截至获奖时，二手来源报告其代码和权重尚未公开发布。
+**“Efficiently Reconstructing Dynamic Scenes One D4RT at a Time”**（Google DeepMind、伦敦大学学院、牛津大学，作者包括 Andrew Zisserman）获得 **CVPR 2026 最佳论文奖**，从 16,092 篇投稿（录用 4,089 篇）中脱颖而出。单个 Transformer 从一段动态场景视频中联合推断深度、时空对应关系和相机参数。其解码器以查询点的方式工作：给定一个像素和源时刻，返回该点在任意目标时刻、任意相机坐标系下的 3D 位置，因此无需时不必做稠密解码。这统一了 MegaSaM（CVPR 2025 最佳论文荣誉提名）等动态 SfM 系统借助优化管线处理的多个任务。截至 2026 年 12 月，项目主页只提供论文链接，没有代码或权重。
+
+### 生成模型用作重建器：Atlas-3D
+
+World Labs 的 **Atlas** [AtlasTeam2026]（arXiv 2612.12474，2026年12月）从相反方向切入：它是一个生成式视角合成模型，之后在深度数据上微调为 **Atlas-3D**。在给定真值位姿时，作者报告其在七个基准上的平均深度误差最低（AbsRel 0.0255，次优为 0.0291）。它本身不估计位姿；使用 VGGT-Ω 提供的位姿时，领先幅度缩小到噪声范围内。见 [01_nerf_and_variants.md](./01_nerf_and_variants.md)。
 
 ---
 
@@ -303,7 +320,10 @@ min_{H}  Σ_{(i,j)} || Log( H_{ij}^{-1} · H_i^{-1} H_j ) ||^2_Ω
 | π³: Permutation-Equivariant Visual Geometry Learning | Wang, Zhou et al. | 2026 | ICLR | 无参考视图、置换等变的多视图几何 |
 | Depth Anything 3: Recovering the Visual Space from Any Views | Lin et al. (ByteDance Seed) | 2026 | ICLR | 普通 ViT + 深度-射线目标；任意视图的深度、位姿和 3DGS |
 | MapAnything: Universal Feed-Forward Metric 3D Reconstruction | Keetha et al. (Meta, CMU) | 2026 | 3DV | 可选多模态输入；分解式度量输出；12 种以上任务 |
-| Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Google DeepMind, UCL, Oxford | 2026 | CVPR（最佳论文） | 单个 Transformer 从动态视频推断深度、对应关系和相机 |
+| Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing, Koppula, Rocco, Momeni, Xie et al. (Google DeepMind, UCL, Oxford) | 2026 | CVPR（最佳论文） | 单个 Transformer 从动态视频推断深度、对应关系和相机 |
+| VGGT-Ω | Wang, Chen, Zhang, Karaev, Schönberger, Labatut et al. | 2026 | CVPR（Oral） | 寄存器注意力与单一稠密头；训练显存约为 VGGT 的 30%，监督数据多 15 倍 |
+| WorldMirror: Universal 3D World Reconstruction with Any-Prior Prompting | Liu, Min, Wang, Wu, Wang, Yuan et al. (Tencent) | 2026 | ICML | 可选的位姿、内参和深度先验；一次前向传播输出点、深度、法向、相机和泼溅高斯 |
+| Delta3R: Delta Memory for Streaming 3D Reconstruction | Liu, Wang, Guo, Wang, Cao, Wu et al. | 2026 | arXiv 2612.31363 | 每帧更新一次的固定大小循环状态，外加滑动窗口注意力 |
 
 ---
 
@@ -321,7 +341,9 @@ min_{H}  Σ_{(i,j)} || Log( H_{ij}^{-1} · H_i^{-1} H_j ) ||^2_Ω
 | SplaTAM | TUM RGB-D | ATE RMSE (m) | 0.009 | 稠密高斯地图 + 轨迹 |
 | GLOMAP | 多个 SfM 基准 | 相对 COLMAP 的运行时间 | 快 10–100 倍 | 精度持平或更好（作者声称） |
 | VGGT (1B) | Co3D | 相机位姿 AUC@30 | ≈90 | 前馈，无 BA；据官方仓库 |
-| Depth Anything 3 | 作者的视觉几何基准 | 位姿 / 几何精度 | 相对 VGGT 平均 +35.7% / +23.6% | 作者声称 |
+| VGGT-Ω（重训，416 像素） | Sintel（动态） | 相机位姿 AUC@3° / AUC@30° | 35.5 / 73.4 | 同表：VGGT 15.0 / 50.0，π³ 14.8 / 53.5，DA3 16.2 / 52.7；官方仓库 |
+| VGGT-Ω（重训，416 像素） | ETH3D（静态） | 相机位姿 AUC@3° / AUC@30° | 51.5 / 88.9 | 同表：VGGT 18.8 / 62.1，π³ 35.3 / 79.6，DA3 46.1 / 87.0；官方仓库 |
+| Depth Anything 3 | 作者的视觉几何基准 | 位姿 / 几何精度 | 相对 VGGT 平均 +44.3% / +25.1% | arXiv 摘要；项目主页给出 +35.7% / +23.6% |
 | MASt3R-SLAM | TUM RGB-D, EuRoC, ETH3D-SLAM, 7-Scenes | 吞吐量 | ~15 FPS | 实时稠密；已知标定时达 SOTA（作者声称） |
 
 ---
@@ -340,11 +362,12 @@ min_{H}  Σ_{(i,j)} || Log( H_{ij}^{-1} · H_i^{-1} H_j ) ||^2_Ω
 
 ## 开放问题与研究空白
 
-- **神经 SfM 的可扩展性：** DUSt3R/MASt3R 能高效处理图像对，但对数千张图像进行全局对齐仍是计算瓶颈，需要类似基于图的 SfM 的层次化或分布式方法。VGGT 类模型去掉了两两对齐，但全局注意力的开销随 token 总数二次增长。流式方法（StreamVGGT、CUT3R、DA3-Streaming）和子图方法（VGGT-SLAM）以牺牲全局一致性换取内存，城市尺度的前馈重建仍未解决。
+- **神经 SfM 的可扩展性：** DUSt3R/MASt3R 能高效处理图像对，但对数千张图像进行全局对齐仍是计算瓶颈，需要类似基于图的 SfM 的层次化或分布式方法。VGGT 类模型去掉了两两对齐，但全局注意力的开销随 token 总数二次增长。VGGT-Ω 的寄存器注意力降低了这一开销，但并未消除。流式方法（StreamVGGT、CUT3R、DA3-Streaming、Delta3R）和子图方法（VGGT-SLAM）以牺牲全局一致性换取内存，城市尺度的前馈重建仍未解决。
 - **前馈与优化之争：** 前馈重建模型如今是很强的初始化工具，但 BA 细化仍能提升精度。学习模型能否在不做测试时优化的情况下，在大规模高分辨率图像集合上达到 COLMAP/GLOMAP 的精度，仍是开放问题；如何有原则地融合二者（在 BA 中引入学习先验）同样如此。
-- **动态与 4D 重建：** D4RT（CVPR 2026 最佳论文）表明，单个前馈模型可以从动态视频中恢复深度、对应关系和相机。长时程、多物体的动态以及可复现的开源基线仍是空白。
+- **动态与 4D 重建：** D4RT（CVPR 2026 最佳论文）表明，单个前馈模型可以从动态视频中恢复深度、对应关系和相机。VGGT-Ω 提供了 D4RT 所没有的开源基线，包括训练代码和权重。长时程、多物体的动态仍是空白。
+- **基准污染：** 正如 VGGT-Ω 的重新训练所示，大规模混合的 3D 训练集可能与评测场景重叠。重叠检查应成为常规做法。
 - **长期 SLAM：** 经典的 ORB-SLAM3 支持多会话建图，但难以应对感知混淆（视觉相似但几何不同的地点）。深度地点识别（NetVLAD、基于 SuperPoint 的方法）部分解决了这一问题。
-- **动态环境：** 所有 SfM/SLAM 方法都假设世界是静态的。处理运动物体（行人、车辆）需要显式的动态分割（Mask-SLAM、DynaSLAM）或概率滤波，显著增加复杂度。
+- **动态环境：** 经典 SfM/SLAM 方法假设世界是静态的，多数学习型 SLAM 系统仍是如此。处理运动物体（行人、车辆）需要显式的动态分割（Mask-SLAM、DynaSLAM）或概率滤波，显著增加复杂度。
 - **实时 3DGS SLAM：** SplaTAM 和 MonoGS 在线优化高斯，但比 ORB-SLAM3 慢。以 ORB-SLAM3 的速度实现具备稠密地图质量的实时高斯 SLAM 是一个重要的开放问题。MASt3R-SLAM 在稠密点图 SLAM 上达到约 15 FPS，但没有照片级地图，也没有 IMU 融合。
 - **单目的度量尺度：** 单目 SfM 和 SLAM 只能恢复相差一个尺度的场景结构。没有 IMU 或已知物体尺寸时，无法得到度量尺度。来自单目深度估计模型（DPT、Depth Anything）的深度先验提供了部分解决方案。
 - **恶劣条件：** 雨、雾、夜间和运动模糊会严重降低所有现有方法的性能。面向自动驾驶的全天候鲁棒 SLAM 需要跨模态融合（LiDAR、雷达）和学习得到的鲁棒性。
@@ -361,11 +384,13 @@ min_{H}  Σ_{(i,j)} || Log( H_{ij}^{-1} · H_i^{-1} H_j ) ||^2_Ω
 - [DUSt3R GitHub（NAVER）](https://github.com/naver/dust3r) — 带演示的代码
 - [MASt3R GitHub（NAVER）](https://github.com/naver/mast3r) — 包含 MASt3R-SfM 管线
 - [VGGT GitHub（Meta / 牛津 VGG）](https://github.com/facebookresearch/vggt) — CVPR 2025 最佳论文；训练代码和商用检查点
-- [VGGT-Ω GitHub](https://github.com/facebookresearch/vggt-omega) — CVPR 2026 Oral 后继模型
+- [VGGT-Ω GitHub](https://github.com/facebookresearch/vggt-omega) — CVPR 2026 Oral 后继模型；训练代码与[复现说明](https://github.com/facebookresearch/vggt-omega/blob/main/reproduction.md)
 - [π³ GitHub](https://github.com/yyfz/Pi3) — 置换等变几何（ICLR 2026）；Pi3X
 - [MapAnything GitHub（Meta）](https://github.com/facebookresearch/map-anything) — 通用度量重建；为众多基线提供统一封装
 - [Depth Anything 3 GitHub（字节跳动 Seed）](https://github.com/ByteDance-Seed/Depth-Anything-3) — 任意视图的深度/位姿/3DGS
 - [WorldMirror GitHub（腾讯混元）](https://github.com/Tencent-Hunyuan/HunyuanWorld-Mirror) — 任意先验提示的重建（ICML 2026）
+- [Delta3R 项目主页](https://dekuliutesla.github.io/delta3r.github.io/) — 采用 Delta 记忆的流式重建
+- [D4RT 项目主页](https://d4rt-paper.github.io/) — CVPR 2026 最佳论文；论文见 [arXiv 2512.08924](https://arxiv.org/abs/2512.08924)
 - [MASt3R-SLAM GitHub](https://github.com/rmurai0610/MASt3R-SLAM) — CVPR 2025 实时稠密 SLAM
 - [VGGT-SLAM GitHub（MIT SPARK）](https://github.com/MIT-SPARK/VGGT-SLAM) — SL(4) 子图 SLAM
 - [COLMAP 发布页](https://github.com/colmap/colmap/releases) — 集成 GLOMAP 全局建图器的 4.x 版本

@@ -2,11 +2,18 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/09_3d_reconstruction.md](../../cv-knowledge-base/02_core_tasks/09_3d_reconstruction.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [运动恢复结构与 SLAM](../04_3d_vision_and_scene/03_sfm_and_slam.md) · [神经辐射场](../04_3d_vision_and_scene/01_nerf_and_variants.md) · [高斯泼溅](../04_3d_vision_and_scene/02_gaussian_splatting.md) · [深度估计](./05_depth_estimation.md) · [三维生成](../04_3d_vision_and_scene/04_3d_generation.md) · [四维与动态场景](../12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md) · [研究前沿](../12_research_frontier_2024_2026/00_overview_latest.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **重建与生成合流：** World Labs 的 **Atlas**（技术报告发布于 2026年12月8日）把二者都视为视图合成，并在加入深度后训练后于多视图深度上超过专用模型。**Martel**（12月21日）可将一张图像变为持久的三维场景。World Labs 现已并入 AMD。
+> - 固定内存的**流式重建**：**Delta3R**（腾讯，2026年12月）从 100 帧到 10,000 帧始终占用 11.9 GiB；LingBot-Map 2.0 能自行校正漂移。
+> - 高效四维：**MoGe-4D**（Microsoft，2026年11月）沿用了 D4RT 的查询思路。D4RT 的精度数值现直接引自论文。
+> - 已确认：Heat Kernel Textures 获 ECCV 2026 最佳论文；WorldMirror 发表于 ICML 2026，Depth Anything 3 为 ICLR 2026 Oral。
+> - 澄清：CVPR 2026 荣誉提名仅属于 "SAM 3D: 3Dfy Anything in Images"（SAM 3D Objects）。SAM 3D Body 是另一篇 CVPR 2026 论文。
+
+> **2026年10月更新：**
 > - **前馈式多视图 Transformer** 已取代成对点图，成为最先进方法。新增 Fast3R 和 CUT3R（CVPR 2025）；**VGGT**（CVPR 2025 最佳论文）；其后继者 **π³**（ICLR 2026，无参考视图）、**MapAnything**（3DV 2026，度量尺度，可接受可选先验）、**Depth Anything 3**（2025年11月）和腾讯的 **WorldMirror**；以及 2026 年的扩展性工作 **VGGT-Ω**（CVPR 2026 Oral）和 **VGG-T³**（CVPR 2026，线性时间，1000 张图像 54 秒）。
 > - **动态/四维重建：** MonST3R（ICLR 2025）、MegaSaM（CVPR 2025）以及 **D4RT**（Google DeepMind，**CVPR 2026 最佳论文**）。D4RT 是一个基于查询的模型，可输出深度、三维轨迹和相机，比以往方法快 18–300 倍。
 > - **单图像 / 生成式三维：** **SAM 3D**（Meta，2025年11月；CVPR 2026 荣誉提名）和 **TRELLIS.2**（"Native and Compact Structured Latents for 3D Generation"，**CVPR 2026 最佳学生论文**）。
@@ -24,7 +31,7 @@
 
 近期最重要的进展是**前馈式几何模型**的出现。DUSt3R [Wang2024] 将所有成对几何问题——深度、位姿、内参——重新表述为**点图回归**：给定一对图像，一个 ViT 编码器-解码器直接回归出两个对齐的三维点云（每张图像一个），二者表示在同一坐标系中，且不需要任何相机标定输入。MASt3R [Leroy2024] 为 DUSt3R 增加了稠密局部特征输出，可以同时完成度量重建和图像匹配。这些模型代表了一次范式转变，类似于 DETR 之于检测：用端到端学习取代手工设计的几何流程。
 
-从 2025 年起，成对形式让位于**多视图前馈 Transformer**，它们可以联合处理数十到数百张图像。VGGT [Wang2025]（CVPR 2025 最佳论文）在一秒内回归所有视图的相机、深度、点图和轨迹。π³、MapAnything 和 Depth Anything 3 消除了参考视图偏置，加入了度量尺度和可选几何先验，并简化了预测目标。2026 年，前沿转向**扩展性与长序列**（VGGT-Ω、VGG-T³）以及**动态四维场景**：CVPR 2026 最佳论文 D4RT [Zhang2026] 通过单一查询接口从视频中重建深度、三维运动和相机。与此同时，**生成式单图像三维**（SAM 3D、TRELLIS.2）如今已能从一张照片生成完整、带纹理的物体资产和场景布局。
+从 2025 年起，成对形式让位于**多视图前馈 Transformer**，它们可以联合处理数十到数百张图像。VGGT [Wang2025]（CVPR 2025 最佳论文）在一秒内回归所有视图的相机、深度、点图和轨迹。π³、MapAnything 和 Depth Anything 3 消除了参考视图偏置，加入了度量尺度和可选几何先验，并简化了预测目标。2026 年，前沿转向**扩展性与长序列**（VGGT-Ω、VGG-T³）以及**动态四维场景**：CVPR 2026 最佳论文 D4RT [Zhang2026] 通过单一查询接口从视频中重建深度、三维运动和相机。与此同时，**生成式单图像三维**（SAM 3D、TRELLIS.2）如今已能从一张照片生成完整、带纹理的物体资产和场景布局。到 2026 年底，这两条路线开始合流：Atlas [AtlasTeam2026] 用单一的视图合成模型覆盖了从稠密重建到自由生成的全部范围。
 
 ---
 
@@ -84,7 +91,7 @@ F(\tau) = \frac{2 \cdot \text{Prec}(\tau) \cdot \text{Rec}(\tau)}{\text{Prec}(\t
 
 **TRELLIS 与 TRELLIS.2** [Xiang2025]（微软研究院与清华大学、中国科学技术大学合作）。TRELLIS（CVPR 2025）提出了**结构化三维潜变量**：携带特征的稀疏体素，可解码为高斯、辐射场或网格。**TRELLIS.2**（"Native and Compact Structured Latents for 3D Generation"，arXiv 2512.14692，**CVPR 2026 最佳学生论文**）用 **O-Voxel** 取代等值面场（SDF、FlexiCubes）。O-Voxel 是一种无场（field-free）的稀疏"全能体素"（omni-voxel）结构，同时编码几何与 PBR 材质属性，并能处理开放、非流形和封闭表面。一个稀疏压缩 VAE 实现 16 倍下采样，使一个完整纹理化的 1024³ 资产只需约 **9.6K 个潜变量 token**。一个在公开三维数据上训练的 **4B 参数流匹配**生成器输出 512³–1536³ 分辨率、带 PBR 纹理的网格。
 
-**SAM 3D** [SAM3DTeam2025]（Meta，"SAM 3D: 3Dfy Anything in Images"，arXiv 2511.16624，2025年11月；列入 CVPR 2026 最佳论文荣誉提名）面向**真实场景中被遮挡、杂乱**的单张图像，而不是干净的物体渲染图。**SAM 3D Objects** 从带掩码的物体预测逐物体的几何、纹理和位姿/布局，从而能够由一张照片重建完整场景。**SAM 3D Body** 恢复人体形状和姿态。训练将合成预训练与真实世界对齐相结合，并借助一个人类和模型在环（in-the-loop）的数据引擎；据二手报道，该引擎在近 100 万张图像上标注了约 314 万个网格。Meta 报告称，在真实世界物体和场景上，其人类偏好胜率相对以往方法至少为 5:1。
+**SAM 3D** [SAM3DTeam2025]（Meta，"SAM 3D: 3Dfy Anything in Images"，arXiv 2511.16624，2025年11月；列入 CVPR 2026 最佳论文荣誉提名）面向**真实场景中被遮挡、杂乱**的单张图像，而不是干净的物体渲染图。**SAM 3D Objects** 从带掩码的物体预测逐物体的几何、纹理和位姿/布局，从而能够由一张照片重建完整场景。训练将合成预训练与真实世界对齐相结合，并借助一个人类和模型在环（in-the-loop）的数据引擎；该引擎在近 100 万张图像上标注了约 314 万个无纹理网格和 10 万个带纹理网格。Meta 报告称，在真实世界物体和场景上，其人类偏好胜率相对以往方法至少为 5:1。配套模型 **SAM 3D Body** 用于恢复人体形状和姿态，是另一篇独立论文（arXiv 2602.15989，CVPR 2026）；参见[姿态估计](./04_pose_estimation.md)。
 
 ---
 
@@ -108,7 +115,7 @@ F(\tau) = \frac{2 \cdot \text{Prec}(\tau) \cdot \text{Rec}(\tau)}{\text{Prec}(\t
 
 **HF-NeuS** [Wang2022]：通过将粗糙几何（SDF）与精细纹理位移解耦来增加高频细节，改善了细长结构的重建。
 
-**基于 3DGS 的表面重建**（2024）：SuGaR [Guédon2024] 和 2DGS [Huang2024] 为三维高斯泼溅（3D Gaussian Splatting）加入表面约束（将高斯绑定到网格面上，或将高斯压扁为二维圆盘），从而能从多视图图像快速重建表面，质量可与 NeRF 相当。贴合表面的高斯表示在 2026 年仍是活跃课题。据报道，ECCV 2026 最佳论文 "Heat Kernel Textures — the Geodesic Gaussians That Do Not Splat"（Foti、Korkmaz、Zafeiriou、Birdal；伦敦帝国理工学院）提出了一种通过热核（测地）高斯在表面上定义的纹理表示，而不是使用泼溅的三维基元。
+**基于 3DGS 的表面重建**（2024）：SuGaR [Guédon2024] 和 2DGS [Huang2024] 为三维高斯泼溅（3D Gaussian Splatting）加入表面约束（将高斯绑定到网格面上，或将高斯压扁为二维圆盘），从而能从多视图图像快速重建表面，质量可与 NeRF 相当。贴合表面的高斯表示在 2026 年仍是活跃课题。ECCV 2026 最佳论文 "Heat Kernel Textures — the Geodesic Gaussians That Do Not Splat"（Foti、Korkmaz、Zafeiriou、Birdal；伦敦帝国理工学院；arXiv 2609.07557）提出了一种通过热核（测地）高斯在表面上定义的纹理表示，而不是使用泼溅的三维基元。
 
 ---
 
@@ -159,8 +166,8 @@ flowchart LR
 
 - **π³** [Wang2026a]（上海人工智能实验室 / 浙江大学；arXiv 2507.13347；**ICLR 2026**）认为锚定到指定参考视图是一种有害的归纳偏置。一个完全**置换等变**的 Transformer 在没有参考帧的情况下，为每个视图预测仿射不变的相机位姿和尺度不变的*局部*点图。这使其对输入顺序稳健，并在相机位姿、单目与视频深度以及点图精度上达到最先进水平。**Pi3X**（2025年12月）加入了卷积头（减少网格状伪影）、可选的位姿/内参/深度条件、连续置信度以及近似度量尺度。
 - **MapAnything** [Keetha2026]（Meta Reality Labs 与 CMU；arXiv 2509.13414；**3DV 2026**）是一个"通用"度量模型。它接受图像以及内参/射线、位姿和深度中的任意可选子集，回归出一种**分解式**表示：逐视图的深度、射线图、位姿以及一个全局**度量尺度因子**。一个模型覆盖超过 12 项任务：未标定 SfM、已标定 MVS、单目度量深度、定位、深度补全等。它同时发布了 CC BY-NC 和 Apache 2.0 两种许可的检查点。
-- **Depth Anything 3** [Lin2025]（ByteDance Seed，2025年11月）使用带输入自适应跨视图注意力的朴素 DINO ViT 和单一的**深度-射线**目标，报告相对 VGGT 平均提升约 35–44% 的位姿精度和 24–25% 的几何精度。参见[深度估计](./05_depth_estimation.md)。
-- **WorldMirror**（HunyuanWorld-Mirror，腾讯，arXiv 2510.10726，2025年10月）加入了**任意先验提示（any-prior prompting）**：将可用的位姿、内参和深度编码为 token 并注入模型。一次前向传播即可输出点云、多视图深度、相机、表面法向和**三维高斯**。
+- **Depth Anything 3** [Lin2025]（ByteDance Seed，ICLR 2026 Oral）使用带输入自适应跨视图注意力的朴素 DINO ViT 和单一的**深度-射线**目标，报告相对 VGGT 平均提升约 35–44% 的位姿精度和 24–25% 的几何精度。参见[深度估计](./05_depth_estimation.md)。
+- **WorldMirror**（HunyuanWorld-Mirror，腾讯，ICML 2026，arXiv 2510.10726）加入了**任意先验提示（any-prior prompting）**：将可用的位姿、内参和深度编码为 token 并注入模型。一次前向传播即可输出点云、多视图深度、相机、表面法向和**三维高斯**。
 
 ```latex
 % MapAnything 对视图 i 的分解式输出（示意）：
@@ -177,11 +184,27 @@ X_i(u) = s \cdot \big( R_i\, ( D_i(u)\, \mathbf{r}_i(u) ) + \mathbf{t}_i \big)
 
 流式变体（CUT3R 的循环状态、带 KV 缓存的因果 VGGT 式 Transformer、DA3-Streaming 的滑动窗口，以及分块再对齐的流程）以牺牲少量精度为代价，在长视频或大范围输入上保持显存有界。CVPR 2026 上的一系列工作（例如面向因果 VGGT 模型的 KV 缓存压缩、基于测试时训练的长序列重建）正针对此类缓存的显存增长问题。
 
+到 2026 年末，流式模型正在缩小与离线模型的差距：
+
+- **Delta3R** [Liu2026]（腾讯、中科院自动化所等；arXiv 2612.31363，2026年12月）从 VGGT-Ω 出发，把历史保存在**固定大小的循环状态**中。新一帧的所有 token 联合更新该状态，每个 token 有各自的写入强度；带锚定帧的滑动窗口则提供局部对应与尺度。在扩展的 SpatialBench（119 个场景，每个约 560 帧）上，它报告深度精度（δ<1.25）为 0.911，而最强的在线对手 LingBot-Map 为 0.814，F 分数也为最佳。从 100 帧到 10,000 帧，显存始终为 11.9 GiB。全局漂移尚未解决：除非用回环检测拼接窗口，否则其轨迹误差略差于 LingBot-Map。
+- **LingBot-Map 2.0**（Robbyant，arXiv 2611.36099，2026年11月）让上层随时可以从因果注意力切换为双向注意力，重新处理所有选定的关键帧并刷新缓存，因此漂移校正在网络内部完成，而不依赖单独的优化器。
+- **Uspace**（arXiv 2612.41456，2026年12月）将流式重建内置于多模态大模型。一个 4B 模型既回答空间问题，又以每帧约 33 ms 预测深度和位姿，在 Co3Dv2 上的位姿精度与 CUT3R 相当。
+
 ### 动态场景与四维重建
 
 - **MonST3R** [Zhang2025a]（ICLR 2025）通过**为每个时间步**估计一个点图，将 DUSt3R 扩展到动态视频。它在稀缺的带位姿动态数据上微调，输出随时间变化的点云、逐帧相机、视频深度和运动掩码。
 - **MegaSaM** [Li2025]（Google DeepMind、加州大学伯克利分校、密歇根大学；CVPR 2025 Oral）是一个基于优化的流程。一个可微的光束法平差系统（DROID-SLAM 一脉）以单目深度先验初始化，从随手拍摄的动态视频中稳健且快速地估计相机、焦距和一致的视频深度。
-- **D4RT** [Zhang2026]（Zhang、Le Moing 等；Google DeepMind、UCL、牛津大学；arXiv 2512.08924；**CVPR 2026 最佳论文**）是完全前馈的。视频编码器构建全局场景表示，一个轻量解码器回答相互独立的**时空查询**（源像素、源时刻、目标时刻、相机时刻），输出一个三维位置。同一接口即可给出静态和动态场景的深度图、点云、稠密三维轨迹（包括穿过遮挡的轨迹）以及完整相机参数。开销随查询数线性增长。DeepMind 报告其推理比以往方法快 18–300 倍（在单个 TPU 芯片上处理一分钟视频约 5 秒），并在动态基准上达到最先进精度。查询形式参见[光流与跟踪](./06_optical_flow_tracking.md)。
+- **D4RT** [Zhang2026]（Zhang、Le Moing 等；Google DeepMind、UCL、牛津大学；arXiv 2512.08924；**CVPR 2026 最佳论文**）是完全前馈的。视频编码器构建全局场景表示，一个轻量解码器回答相互独立的**时空查询**（源像素、源时刻、目标时刻、相机时刻），输出一个三维位置。同一接口即可给出静态和动态场景的深度图、点云、稠密三维轨迹（包括穿过遮挡的轨迹）以及完整相机参数。开销随查询数线性增长。论文报告其三维跟踪吞吐量比以往方法高 18–300 倍，DeepMind 给出的数字是在单个 TPU 芯片上处理一分钟视频约需 5 秒。与 π³ 相比，D4RT 将 Sintel 上的点云误差从 1.139 降至 0.768、ScanNet 上从 0.030 降至 0.028，并将 RealEstate10K 上的位姿 AUC 从 78.7 提高到 83.5。权重未公开。查询形式参见[光流与跟踪](./06_optical_flow_tracking.md)。
+- **MoGe-4D** [Wang2026c]（Microsoft；arXiv 2611.32198，2026年11月）让此类查询变得**稠密**。每个查询把源帧的全部像素映射到目标时刻，同时给出共享坐标系和以相机为中心的坐标系下的结果，从而以闭式解得到相对相机位姿。场景特征只计算一次，再由轻量解码器以灵活的分辨率输出稠密图。作者报告其稠密三维跟踪达到最先进水平，重建与专用三维模型相当。
+
+### 统一重建与生成：Atlas 与 Martel（World Labs，2026）
+
+**Atlas** [AtlasTeam2026]（2026年9月1日发布；arXiv 2612.12474，2026年12月8日）是一个 14B 参数、**作用于带位姿图像的自回归扩散模型**。它在文本、图像和视频上预训练，每次在给定此前所有视图（无论是照片还是自身输出）的条件下生成一个视图。输入视图很多时，场景受到严格约束，任务就是重建；只有一张或没有输入时，任务就是生成。有两项结果尤为突出。
+
+- *视图合成：* 在 Mip-NeRF 360 和 DL3DV 上，输入从两个视图到稠密采集不等，它在除一种情形外的所有设置中 LPIPS 最低。例外是使用全部视图的 Mip-NeRF 360，此时 Zip-NeRF 仍然更好。
+- *显式三维：* 在深度数据上后训练后，**Atlas-3D** 可预测深度和高斯泼溅。相机已知时，其在七个基准上的平均深度误差为 0.0255 AbsRel，而 π³X 为 0.0291，Depth Anything 3 为 0.0398。在 5B 版本的消融实验中，去掉二维预训练会使误差增加一倍以上（0.136 对 0.063）。
+
+Atlas 需要相机位姿作为输入，且开销远高于 VGGT 式回归（蒸馏后每个视图仍需 8 步扩散）。**Martel**（2026年12月21日）对 Atlas 进行微调以直接生成三维：先生成粗略的体素布局，再生成 10 米见方的区块，以高斯泼溅或 PBR 网格的形式按真实世界尺度输出。AMD 于 2026年11月完成对 World Labs 的收购，团队计划在 2027 年初发布 Atlas 的代码和权重。
 
 ---
 
@@ -206,13 +229,16 @@ X_i(u) = s \cdot \big( R_i\, ( D_i(u)\, \mathbf{r}_i(u) ) + \mathbf{t}_i \big)
 | VGGT | Wang, Chen, Karaev, Vedaldi, Rupprecht, Novotny | 2025 | CVPR 2025 (Best Paper) | 交替注意力 Transformer；<1 秒输出相机、深度、点和轨迹 |
 | π³ | Wang, Zhou, Zhu et al. (Shanghai AI Lab) | 2025 | ICLR 2026 | 置换等变、无参考视图的几何；Pi3X 更新 |
 | MapAnything | Keetha, Müller, Schönberger et al. (Meta, CMU) | 2025 | 3DV 2026 | 支持可选先验的通用度量重建；12+ 项任务 |
-| WorldMirror (HunyuanWorld-Mirror) | Liu et al. (Tencent) | 2025 | arXiv 2510.10726 | 任意先验提示；点、深度、相机、法向、3DGS |
-| Depth Anything 3 | Lin, Chen, Liew et al. (ByteDance Seed) | 2025 | arXiv 2511.10647 | 朴素 ViT + 深度-射线目标；在位姿和几何上超越 VGGT |
-| SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | arXiv 2511.16624; CVPR 2026 HM | 真实场景单图像物体/场景及人体重建 |
+| WorldMirror (HunyuanWorld-Mirror) | Liu et al. (Tencent) | 2025 | ICML 2026 | 任意先验提示；点、深度、相机、法向、3DGS |
+| Depth Anything 3 | Lin, Chen, Liew et al. (ByteDance Seed) | 2025 | ICLR 2026 (Oral) | 朴素 ViT + 深度-射线目标；在位姿和几何上超越 VGGT |
+| SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | CVPR 2026 (Best Paper Honorable Mention) | 真实场景单图像物体与场景重建（SAM 3D Objects） |
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing et al. (Google DeepMind) | 2025 | CVPR 2026 (Best Paper) | 基于查询的四维重建 + 跟踪；快 18–300 倍 |
 | Native and Compact Structured Latents for 3D Generation (TRELLIS.2) | Xiang et al. (Tsinghua, MSR, USTC) | 2025 | CVPR 2026 (Best Student Paper) | O-Voxel；16 倍压缩 VAE；4B 流模型；PBR 网格 |
 | VGG-T³ | Elflein et al. (NVIDIA, Vector, U. Toronto) | 2026 | CVPR 2026 | 以测试时训练替代全局注意力；随视图数线性；1000 张图像 54 秒 |
 | VGGT-Ω | Wang, Chen, Zhang et al. (Oxford, Meta) | 2026 | CVPR 2026 (Oral) | 前馈三维的可预测扩展；30% 训练显存；15 倍数据 |
+| MoGe-4D: Efficient, Flexible, and Unified Dense 4D Reconstruction and Tracking | Wang, Xin, Xu et al. (Microsoft) | 2026 | arXiv 2611.32198 | 基于成对的世界/相机点图的稠密四维查询 |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv 2612.12474 | 横跨重建与生成的 14B 视图合成模型 |
+| Delta3R: Delta Memory for Streaming 3D Reconstruction | Liu, Wang, Guo et al. (Tencent, CASIA) | 2026 | arXiv 2612.31363 | 逐帧增量注意力；直至 1 万帧内存恒定 |
 
 ---
 
@@ -257,6 +283,16 @@ X_i(u) = s \cdot \big( R_i\, ( D_i(u)\, \mathbf{r}_i(u) ) + \mathbf{t}_i \big)
 
 *DA3 的 README 指出，DA3-Large 在该评测套件上的结果与 VGGT 相当。跨论文的位姿数字（VGGT、π³、MapAnything）使用不同的帧采样方式，无法直接比较。*
 
+### 2026 年末结果（数值取自所引论文）
+
+| 方法 | 基准 | 指标 | 分数 | 同表中其他方法的最佳值 |
+|--------|-----------|--------|-------|----------------------------------------|
+| Atlas-3D（给定相机位姿） | 7 个数据集的多视图深度 | AbsRel ↓ | 0.0255 | π³X 0.0291 |
+| Atlas-3D（VGGT-Ω 位姿） | 7 个数据集的多视图深度 | AbsRel ↓ | 0.0338 | π³ 0.0357；VGGT-Ω 0.0382 |
+| Delta3R（直接模式） | 扩展的 SpatialBench Dense | δ<1.25 ↑ / F 分数 ↑ | 0.911 / 0.551 | LingBot-Map 0.814 / 0.505 |
+| D4RT | Sintel 点云 | L1 ↓ | 0.768 | π³ 1.139 |
+| D4RT | RealEstate10K 相机位姿 | AUC ↑ | 83.5 | π³ 78.7 |
+
 ### 前馈与四维模型的效率
 
 | 方法 | 设置 | 报告速度 | 备注 |
@@ -264,6 +300,8 @@ X_i(u) = s \cdot \big( R_i\, ( D_i(u)\, \mathbf{r}_i(u) ) + \mathbf{t}_i \big)
 | VGGT | 数十个视图 | 每个场景 < 1 秒 | 官方仓库；显存随视图数呈二次增长 |
 | VGG-T³ | 1000 张图像 | 54 秒 | 比 softmax 注意力基线快 11.6 倍；随视图数线性增长 |
 | D4RT | 1 分钟视频 | 单个 TPU 芯片约 5 秒 | 比以往四维方法快 18–300 倍（DeepMind） |
+| D4RT | 仅相机位姿 | A100 上 200+ FPS | 比 VGGT 快 9 倍，比 MegaSaM 快 100 倍（论文） |
+| Delta3R | 100 → 10,000 帧 | 显存恒定 11.9 GiB | 1 万帧时 LingBot-Map 为 27.4 GiB，Abot-Recon 为 52.5 GiB |
 | VGGT-Ω | 训练 | 约为 VGGT 训练显存的 30% | 在 Sintel 上相机精度比此前最佳提升 77% |
 
 ---
@@ -279,21 +317,22 @@ X_i(u) = s \cdot \big( R_i\, ( D_i(u)\, \mathbf{r}_i(u) ) + \mathbf{t}_i \big)
 | 单图像（LRM/Pixel2Mesh） | 无需多视图；速度快；大规模训练 | 单视图深度存在歧义；会幻觉出被遮挡的几何 |
 | 多视图前馈 Transformer（VGGT、π³、MapAnything、DA3） | 数秒内为 1 到数百张无位姿图像输出相机 + 稠密几何；是 BA/3DGS 的良好初始化 | 注意力显存呈二次增长；极长序列上会漂移；最佳权重常为非商用 |
 | 四维前馈（D4RT、MonST3R、CUT3R） | 能处理运动物体；从随手拍摄的视频联合得到深度、轨迹和相机 | 动态真值稀缺；对快速非刚性运动的精度仍有限 |
-| 生成式单图像三维（SAM 3D、TRELLIS.2） | 从一张图像得到完整的纹理资产 / PBR 网格；被遮挡部分合理 | 幻觉出的几何不是测量结果；尺度和布局存在歧义；模型较重 |
+| 视图合成世界模型（Atlas） | 一个模型覆盖从稠密重建到自由生成；能合理补全未见区域 | 需要相机位姿；每个视图都有扩散开销；生成内容不是测量得到的几何 |
+| 生成式单图像三维（SAM 3D、TRELLIS.2、Martel） | 从一张图像得到完整的纹理资产 / PBR 网格；被遮挡部分合理 | 幻觉出的几何不是测量结果；尺度和布局存在歧义；模型较重 |
 
 ---
 
 ## 开放问题与研究空白
 
-- **大规模室外重建：** DUSt3R 和 MASt3R 是为物体级和房间级场景设计的。Fast3R、VGG-T³（1000 张图像 54 秒）和流式模型已推进到数千帧。在不退回到光束法平差的情况下，对城市规模或驾驶日志进行全局一致、无漂移的前馈重建仍是开放问题。
+- **大规模室外重建：** DUSt3R 和 MASt3R 是为物体级和房间级场景设计的。Fast3R、VGG-T³（1000 张图像 54 秒）和流式模型（Delta3R：1 万帧内存恒定）已远超这一范围。在不退回到光束法平差的情况下，对城市规模或驾驶日志进行全局一致、无漂移的前馈重建仍是开放问题。
 - **前馈与优化之争：** 前馈模型（VGGT、π³、DA3）如今常被用来初始化甚至取代 COLMAP，但最精确的流程仍会用光束法平差进行细化。单纯扩大规模（VGGT-Ω）能否弥合剩余的精度差距，是一个开放的经验性问题。
 - **动态与非刚性四维重建：** D4RT、MonST3R 和 MegaSaM 能处理运动物体，但真实世界的四维真值稀缺，评估严重依赖合成数据（如 Sintel），高度非刚性或快速运动仍然困难。
-- **重建与生成：** 生成式模型（SAM 3D、TRELLIS.2）能令人信服地幻觉出未见几何。在将此类输出用于测量或机器人之前，需要能区分"观测到的表面"与"想象出的表面"的校准不确定性。
+- **重建与生成：** 生成式模型（SAM 3D、TRELLIS.2、Atlas）能令人信服地幻觉出未见几何。在将此类输出用于测量或机器人之前，需要能区分"观测到的表面"与"想象出的表面"的校准不确定性。
 - **精确的表面法向与细长结构：** 神经 SDF 难以重建细长物体（草、头发、电线），因为零水平集会退化；在表面附近结合 NeRF 密度、在边界处使用 SDF 的混合表示正在被探索，但尚未标准化。
 - **实时神经重建：** 3D 高斯泼溅实现了实时渲染，但重建仍需数分钟到数小时的优化；在场景尺度上真正实时的神经重建（例如用于机器人或 AR）尚未解决。
 - **材质与外观解耦：** 大多数重建方法将几何与表面外观混为一谈；在光照未知的情况下从多视图图像中分离本征反照率、表面法向和光照（逆渲染）仍是开放问题。
 - **对真实场景纹理的泛化：** 在合成/精选数据上训练的学习式 MVS 和前馈模型，可能在材质不寻常的真实场景中失效；领域随机化和自监督自适应策略尚不完善。
-- **不确定性量化：** 表面重建模型很少提供逐点的不确定性估计；对于机器人操作和 AR 场景理解而言，经过校准的三维置信度图至关重要，因为错误的几何可能带来危险。
+- **不确定性量化：** 表面重建模型很少提供逐点的不确定性估计；对于机器人操作和 AR 场景理解而言，经过校准的三维置信度图至关重要，因为错误的几何可能带来危险。在 VGGT 的冻结特征上训练的线性探针能以 93.5% 的 ROC-AUC 检出错误的相机位姿，远高于模型自身的置信度输出（79.7%），可见这一信息存在但未被报告（arXiv 2610.35806）。
 - **与场景语义的融合：** 大多数几何重建流程与类别无关；大规模地联合重建几何与语义标签（全景三维重建），尤其是在开放词汇（open-vocabulary）设置下，是一个新兴研究方向。
 
 ---
@@ -317,3 +356,7 @@ X_i(u) = s \cdot \big( R_i\, ( D_i(u)\, \mathbf{r}_i(u) ) + \mathbf{t}_i \big)
 - [Fast3R: Towards 3D Reconstruction of 1000+ Images in One Forward Pass（arXiv:2501.13928）](https://arxiv.org/abs/2501.13928) — CVPR 2025
 - [SAM 3D Objects（facebookresearch）](https://github.com/facebookresearch/sam-3d-objects) — 论文 arXiv:2511.16624
 - [TRELLIS.2（microsoft）](https://github.com/microsoft/TRELLIS.2) — CVPR 2026 最佳学生论文；arXiv:2512.14692
+- [Atlas（arXiv:2612.12474）](https://arxiv.org/abs/2612.12474) · [项目主页](https://worldlabs.ai/blog/atlas-paper) — 从重建到生成的视图合成
+- [Delta3R（arXiv:2612.31363）](https://arxiv.org/abs/2612.31363) · [LingBot-Map 2.0（arXiv:2611.36099）](https://arxiv.org/abs/2611.36099) — 流式重建
+- [MoGe-4D（arXiv:2611.32198）](https://arxiv.org/abs/2611.32198) — 稠密四维重建与跟踪
+- [Heat Kernel Textures（arXiv:2609.07557）](https://arxiv.org/abs/2609.07557) — ECCV 2026 最佳论文

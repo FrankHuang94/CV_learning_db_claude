@@ -1,6 +1,6 @@
 # Hardware Acceleration
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:**
 > - [Edge Deployment](./03_edge_deployment.md)
@@ -8,7 +8,12 @@
 > - [Efficient Architectures](./01_efficient_architectures.md)
 > - [Hardware Robot Platforms](../06_robotics_and_embodied_ai/12_hardware_robot_platforms.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - Figures that October's update had stated from memory are now **checked against vendor pages**: Jetson Thor, DGX Spark, TPU Ironwood, Apple M5 and the MXFP4/NVFP4 formats. One correction: DGX Spark is rated for *inference* up to 200B parameters, but fine-tuning only up to 70B.
+> - **New hardware**: NVIDIA Vera Rubin (generally available on AWS since Dec 2026), Google TPU 8t/8i (Apr 2026), and smaller Jetson Thor modules (T3000/T2000, due Q1 2027).
+> - **Measured edge results on Thor**: GR00T N1.7 at about 28 Hz with mixed NVFP4, and 52 tokens/s for Qwen3.6-27B in MLPerf Edge Agentic.
+
+> **October 2026 update:**
 > - **FP4 becomes a first-class inference precision**: NVFP4 on Blackwell / Blackwell Ultra data-center GPUs, RTX 50-series and the Jetson AGX Thor (SM110) edge module.
 > - Added the 2025–2026 hardware wave: Jetson AGX Thor general availability (Aug 2025, JetPack 7 / CUDA 13), DGX Spark desktop Grace-Blackwell (Oct 2025), Google TPU v7 Ironwood (inference-first), Apple M5 GPU neural accelerators.
 > - Software stack additions: TensorRT Edge-LLM (VLM/VLA runtime for Jetson, DRIVE and DGX Spark), NVIDIA Model Optimizer, and unified Arm SBSA CUDA across Thor and Orin.
@@ -25,19 +30,20 @@ The central performance principle is the **roofline model**: a kernel is either 
 
 ## Accelerator Landscape
 
-- **GPUs** — the workhorse. NVIDIA GPUs dominate via CUDA and **Tensor Cores** (mixed-precision matrix units supporting FP16/BF16/FP8/INT8). Data-center: A100/H100/B200 (Hopper/Blackwell); workstation: RTX 4090/5090. High throughput + flexibility.
+- **GPUs** — the workhorse. NVIDIA GPUs dominate via CUDA and **Tensor Cores** (mixed-precision matrix units supporting FP16/BF16/FP8/INT8). Data-center: A100/H100/B200 (Ampere/Hopper/Blackwell) and Vera Rubin; workstation: RTX 4090/5090. High throughput + flexibility.
 - **TPUs** (Google) — systolic-array ASICs optimized for large matrix multiplies; excellent for large-scale training (ViT-22B) via JAX/XLA; pod-scale interconnect.
 - **NPUs / AI accelerators** — Apple Neural Engine, Qualcomm Hexagon, mobile NPUs; integrated into SoCs for on-device inference.
-- **Edge accelerators** — NVIDIA Jetson (Orin: up to 275 INT8 TOPS; Thor: Blackwell, 128 GB), Google Coral (Edge TPU), Hailo-8/15, Intel Movidius. Power-constrained inference for robotics/cameras (see [Edge Deployment](./03_edge_deployment.md)).
+- **Edge accelerators** — NVIDIA Jetson (Orin: up to 275 INT8 TOPS; Thor: Blackwell, up to 128 GB), Google Coral (Edge TPU), Hailo-8/15, Intel Movidius. Power-constrained inference for robotics/cameras (see [Edge Deployment](./03_edge_deployment.md)).
 - **FPGAs** — reconfigurable; low-latency, deterministic inference for specialized pipelines; harder to program.
 
 ### 2025–2026 Hardware Wave
 
-- **Blackwell / Blackwell Ultra (B200 → B300 / GB300 NVL72, 2025).** Fifth-generation Tensor Cores add native **FP4** (NVFP4 and MXFP4) alongside FP8, so 4-bit weights *and* activations run on tensor cores (see [Model Compression](./00_model_compression.md)). NVIDIA has announced the Rubin generation as its 2026 successor platform.
-- **DGX Spark (GB10 Grace-Blackwell, shipped Oct 2025).** A desktop system with 128 GB of unified CPU-GPU memory and up to ~1 PFLOP of sparse FP4, sized for local inference and fine-tuning of VLMs up to roughly 200B parameters; two units can be linked (TensorRT Edge-LLM added experimental tensor-parallel inference across dual DGX Spark in 2026).
-- **Jetson AGX Thor (general availability Aug 2025).** Blackwell-architecture GPU (compute capability **SM110**) with up to ~2,070 sparse FP4 TFLOPS, 128 GB memory and a 40–130 W envelope; NVIDIA quotes ~7.5× the AI compute of Jetson AGX Orin. It runs JetPack 7 (CUDA 13); from CUDA 13.2 / JetPack 7.2 the same Arm SBSA CUDA toolkit covers Thor, Orin and server Grace systems. It targets on-robot VLMs and VLAs such as GR00T and π0.5 (see [Edge Deployment](./03_edge_deployment.md)).
-- **Google TPU v7 "Ironwood" (announced Apr 2025, generally available late 2025).** Google's first TPU positioned primarily for inference, with 192 GB HBM per chip and pods of up to 9,216 chips.
-- **Client SoCs.** Apple's M5 (Oct 2025) adds a neural accelerator to every GPU core, which Apple says gives over 4× the peak GPU compute for AI of M4; phone NPUs (Qualcomm Hexagon, Apple Neural Engine, MediaTek APU) now routinely run 1–4B-parameter multimodal models.
+- **Blackwell / Blackwell Ultra (B200 → B300 / GB300 NVL72, 2025).** Fifth-generation Tensor Cores add native **FP4** (NVFP4 and MXFP4) alongside FP8, so 4-bit weights *and* activations run on tensor cores (see [Model Compression](./00_model_compression.md)). Its successor, **Vera Rubin**, was launched in January 2026 and became generally available on AWS in December 2026. NVIDIA rates one Rubin GPU at 50 PFLOPS of NVFP4 inference.
+- **DGX Spark (GB10 Grace-Blackwell, shipped Oct 2025).** A desktop system with 128 GB of unified CPU-GPU memory and up to ~1 PFLOP of sparse FP4, 273 GB/s of memory bandwidth, rated for local inference with models of up to 200B parameters and fine-tuning up to 70B. Up to four units can be clustered (TensorRT Edge-LLM added experimental tensor-parallel inference across two in 2026). **RTX Spark** laptops and small desktops, with up to 128 GB of unified memory, followed in October 2026.
+- **Jetson AGX Thor (general availability Aug 2025).** Blackwell-architecture GPU (compute capability **SM110**) with up to ~2,070 sparse FP4 TFLOPS, 128 GB of memory at 273 GB/s and a 40–130 W envelope; NVIDIA quotes 7.5× the AI compute and 3.5× the energy efficiency of Jetson AGX Orin. The family now spans four modules: T5000 (above), T4000 (1,200 TFLOPS, 64 GB, 40–70 W), T3000 (865 TFLOPS, 32 GB) and T2000 (400 TFLOPS, 16 GB). The last two were announced in July 2026 and are due in Q1 2027. It runs JetPack 7 (CUDA 13); from CUDA 13.2 / JetPack 7.2 the same Arm SBSA CUDA toolkit covers Thor, Orin and server Grace systems. It targets on-robot VLMs and VLAs such as GR00T and π0.5 (see [Edge Deployment](./03_edge_deployment.md)).
+- **Google TPU v7 "Ironwood" (announced Apr 2025, generally available late 2025).** Google's first TPU positioned primarily for inference, with 192 GB HBM and 4.6 PFLOPS (FP8) per chip, and pods of up to 9,216 chips.
+- **Google TPU 8t and 8i (announced Apr 2026).** The eighth generation splits into a training chip (8t, pods of 9,600) and an inference chip (8i, 288 GB of HBM plus 384 MB of on-chip SRAM to keep the active working set close to compute). Two further variants, 8tx and 8i Max, were added in November 2026.
+- **Client SoCs.** Apple's M5 (Oct 2025) adds a neural accelerator to every GPU core, which Apple says gives over 4× the peak GPU compute for AI of M4, with 153 GB/s of unified memory bandwidth; phone NPUs (Qualcomm Hexagon, Apple Neural Engine, MediaTek APU) now routinely run 1–4B-parameter multimodal models.
 
 ## The Roofline & Precision
 
@@ -56,6 +62,16 @@ Effective bits per weight (storage incl. scales):
 Bandwidth-bound decode speedup vs BF16 (ideal) ~ 16 / bits  ->  ~3.5x for NVFP4
 ```
 
+A worked example shows why bandwidth, not TFLOPS, sets decoding speed at the edge (our estimate from the published figures):
+
+```
+27B dense model in NVFP4:   27e9 weights × 4.5 bits / 8 ≈ 15 GB read per forward pass
+Jetson AGX Thor:            273 GB/s ÷ 15 GB ≈ 18 passes/s, i.e. ~18 tokens/s at one token per pass
+Measured (MLPerf v6.1):     52 tokens/s for Qwen3.6-27B, because speculative decoding accepts
+                            several tokens per pass
+35B-A3B sparse MoE:         only ~3.8B weights per pass ≈ 2 GB, so the same memory allows ~125 passes/s
+```
+
 ## The Software Stack
 
 Mapping a model to hardware efficiently requires a compilation/runtime stack:
@@ -65,7 +81,7 @@ Mapping a model to hardware efficiently requires a compilation/runtime stack:
 - **XLA** (TensorFlow/JAX) and **torch.compile / TorchInductor** — graph compilers that fuse operators and generate optimized kernels.
 - **TVM**, **OpenVINO** (Intel), vendor SDKs — hardware-specific compilation.
 - **NVIDIA Model Optimizer** (renamed from TensorRT Model Optimizer, Dec 2025) — produces FP8/NVFP4/INT4 checkpoints (PTQ, QAT, QAD), pruning and distillation, exported to TensorRT, TensorRT-LLM, vLLM or SGLang.
-- **TensorRT Edge-LLM** — NVIDIA's C++ runtime for text, vision, audio and action models on Jetson, DRIVE and DGX Spark, with Thor-specific NVFP4 kernels, FP8 KV cache, speculative decoding, and support for VLMs (Qwen3-VL/3.5, Gemma 4) and experimental VLA policies (π0.5).
+- **TensorRT Edge-LLM** — NVIDIA's C++ runtime for text, vision, audio and action models on Jetson, DRIVE and DGX Spark, with Thor-specific NVFP4 kernels, FP8 KV cache, speculative decoding, and support for VLMs (Qwen3-VL/3.5, Gemma 4, Cosmos3-Edge) and experimental VLA policies (π0.5). Releases 0.11–0.12 (Sep–Dec 2026) added Qwen4-35B-A3B, Nemotron 3.5 Bolt and LFM3, in-flight batching, and native Windows builds for RTX Spark.
 - **vLLM / SGLang** — the de-facto open serving engines for VLMs in the data center, with multimodal prefix caching and FP8/FP4 kernels.
 
 **Operator fusion** (combining elementwise/normalization ops into one kernel to avoid round-trips to HBM) and **kernel auto-tuning** are the highest-leverage optimizations, attacking the memory-bound bottleneck directly.
@@ -95,6 +111,9 @@ graph LR
 | DGX Spark | NVIDIA | 2025 | Product | Desktop Grace-Blackwell, 128 GB unified memory |
 | TPU v7 Ironwood | Google | 2025 | Product | Inference-first TPU generation |
 | TensorRT Edge-LLM | NVIDIA | 2025–2026 | Runtime | On-device LLM/VLM/VLA inference for Jetson/DRIVE/Spark |
+| Vera Rubin | NVIDIA | 2026 | Product | Blackwell's successor; 50 PFLOPS NVFP4 inference per GPU |
+| TPU 8t / 8i | Google | 2026 | Product | Separate training and inference chips |
+| MLPerf Inference v6.1 (Edge Agentic) | MLCommons | 2026 | Benchmark | Multi-turn tool-use workload for edge devices |
 
 ---
 
@@ -117,7 +136,7 @@ graph LR
 - **Precision robustness.** INT4/FP8 inference can degrade accuracy unpredictably for some vision models.
 - **Energy efficiency.** Power, not FLOPS, increasingly bounds deployment (robotics runtime; data-center cost).
 - **Heterogeneous scheduling.** Efficiently partitioning models across CPU/GPU/NPU on SoCs is unsolved.
-- **FP4 for vision.** NVFP4 accuracy is well characterised for LLM decoders but much less for vision encoders, dense prediction heads and diffusion/world models; per-layer precision assignment (e.g. AutoQuantize-style search) is still heuristic.
+- **FP4 for vision.** NVFP4 accuracy is well characterised for LLM decoders, and since Oct 2026 for one large VLM (see [Model Compression](./00_model_compression.md)), but much less for vision encoders, dense prediction heads and diffusion/world models; per-layer precision assignment (e.g. AutoQuantize-style search) is still heuristic.
 - **Format fragmentation.** MXFP4, NVFP4, vendor INT4 schemes and FP8 variants are not interchangeable across GPUs, NPUs and TPUs, complicating portable deployment.
 
 ---
@@ -133,3 +152,6 @@ graph LR
 - [OCP Microscaling Formats v1.0](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf) — MXFP8/MXFP6/MXFP4 specification
 - [TensorRT Edge-LLM](https://github.com/NVIDIA/TensorRT-Edge-LLM) — edge runtime for LLMs, VLMs and VLAs
 - [NVIDIA Model Optimizer](https://github.com/NVIDIA/Model-Optimizer) — quantization/pruning/distillation toolkit
+- [Jetson Thor specifications](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-thor/) — T5000/T4000 modules and developer kit
+- [MLPerf Edge Agentic on Jetson AGX Thor (NVIDIA blog, 2026)](https://developer.nvidia.com/blog/tensorrt-edge-llm-completes-the-mlperf-edge-agentic-benchmark-6-4x-faster-on-jetson-agx-thor/) — NVFP4 plus speculative decoding at the edge
+- [Google's eighth-generation TPUs](https://blog.google/innovation-and-ai/infrastructure-and-cloud/google-cloud/eighth-generation-tpu-agentic-era/) — TPU 8t and 8i

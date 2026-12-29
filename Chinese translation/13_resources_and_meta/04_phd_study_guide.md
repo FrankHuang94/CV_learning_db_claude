@@ -2,11 +2,18 @@
 
 > **英文原文：** [cv-knowledge-base/13_resources_and_meta/04_phd_study_guide.md](../../cv-knowledge-base/13_resources_and_meta/04_phd_study_guide.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：** [重要会议与期刊](./01_key_venues.md) · [关键论文](./00_key_papers.md) · [软件工具](./03_software_tools.md) · [研究前沿 2024–2026](../12_research_frontier_2024_2026/00_overview_latest.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **2027 年规划：** CVPR 2027 和 RSS 2027 第一阶段的投稿均已截止。接下来的截止日期是 ICML 2027（1月22日）和 ICCV 2027（3月11日）。关于投稿上限、互惠审稿人、AI 使用声明和费用的新规则，改变了首次投稿作者的投稿空间。
+> - **更正了 rebuttal 和代码发布方面的建议。** CVPR 2027 告知作者，除非审稿人要求，否则*不要*在一页的 rebuttal 中加入新的实验结果，并禁止外部链接；匿名代码应放在补充材料中。ICLR、ICML 和 NeurIPS 的规则各不相同。
+> - **“跟上前沿”**一节现已涵盖世界动作模型（GR00T 2、FLUX 3 Action、Praxis-1）、π1、SuperMimic 与 RoboTTT，以及 Genie 4。Sora 2 已标注为停止服务。
+> - **隶属关系：** 李飞飞任 AMD 首席科学家；何恺明在 MIT 获终身教职，并在 Google DeepMind 兼职；Ross Girshick 离开 Ai2，联合创办了 Vercept（2026 年初被收购）。
+> - **修正的错误：** 《Vision Transformers Need Registers》发表于 ICLR 2024（而非 NeurIPS）；arXiv 的每日截止时间；MLSS 日期；以及若干无法确认的社交媒体账号。
+
+> **2026年10月更新：**
 > - **会议信息已更新：** CVPR 2026 统计数据（投稿 16,092 篇，录用率 25.4%）、ECCV 2026 结果（马尔默），以及接下来的投稿周期：CVPR 2027 西雅图（截止日期约为 2026年11月中旬）、ICLR 2027 旧金山、ICCV 2027 香港、NeurIPS 2026 悉尼（另有亚特兰大和巴黎分会场）、CoRL 2026 奥斯汀。
 > - **“跟上前沿”**一节现已涵盖 2025–2026 年的变化：SAM 3 与 DINOv3、前馈式三维/四维重建（VGGT → D4RT）、开放的三维生成（TRELLIS.2、SAM 3D）、Genie 3，以及经强化学习优化的 VLA（π\*₀.₆、采用人类视频预训练的 GR00T N1.7）。
 > - **人员与隶属关系已更正：** 何恺明自 2024 年起在 MIT 任职；Yann LeCun 离开 Meta 创立了 AMI Labs。
@@ -20,7 +27,7 @@
 
 本指南是这一转变过程的实用参考。它涵盖阅读与批判论文的方法、识别好研究方向这门更难的技艺，以及在一个 SOTA 可能在一个月内就改变的领域中发表论文的实务。它还介绍计算机视觉的社区基础设施：哪些会议重要以及为什么、该关注谁、去哪里学习，以及在领域越来越把开源视为一种科学交流形式的背景下，如何建立自己的影响力。
 
-本指南专为计算机视觉而写，但借鉴了更广泛的研究方法论文献：Keshav 的三遍阅读法、Hamming 关于选题的演讲《You and Your Research》、Andrej Karpathy 的博士生存笔记，以及 Chris Olah 关于研究品味的文章。这些资料贯穿全文引用，而非孤立地总结，因为本指南的目标是展示它们如何适用于 2024–2026 年（更新至 2026年10月）CV 研究的特定节奏：领域的进展快于一年一度的会议周期，最重要的论文有时在任何评审之前数周就出现在 arXiv 上，而一个研究组影响力最清晰的信号往往是一个 GitHub 仓库，而不是引用数。
+本指南专为计算机视觉而写，但借鉴了更广泛的研究方法论文献：Keshav 的三遍阅读法、Hamming 关于选题的演讲《You and Your Research》、Andrej Karpathy 的博士生存笔记，以及 Chris Olah 关于研究品味的文章。这些资料贯穿全文引用，而非孤立地总结，因为本指南的目标是展示它们如何适用于 2024–2026 年（更新至 2026年12月）CV 研究的特定节奏：领域的进展快于一年一度的会议周期，最重要的论文有时在任何评审之前数周就出现在 arXiv 上，而一个研究组影响力最清晰的信号往往是一个 GitHub 仓库，而不是引用数。
 
 ---
 
@@ -72,13 +79,13 @@ Chris Olah 的文章《Research Taste Exercises》（[colah.github.io/notes/tast
 
 ## 3. 研究品味：有趣与增量
 
-ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的经验法则（参见 2025 年 ICLR rebuttal 分析 [arxiv.org/abs/2511.15462](https://arxiv.org/abs/2511.15462)）：审稿人和领域主席一贯青睐这样的论文：(a) 指出了一个此前未被认识到的问题，(b) 解释了方法为何有效，而不只是给出实证展示，(c) 提出了下一步该做什么。增量式论文通常在 (a) 上得分高，在 (b) 和 (c) 上得分低。
+一个有用的经验法则是：审稿人和领域主席（area chair）青睐这样的论文：(a) 指出了一个此前未被认识到的问题，(b) 解释了方法为何有效，而不只是给出实证展示，(c) 提出了下一步该做什么。增量式论文通常只给出更好的数字，在这三点上都乏善可陈。第一印象最重要：一项针对 ICLR 2024–2025 评审的大规模分析（[arxiv.org/abs/2511.15462](https://arxiv.org/abs/2511.15462)）发现，初始分数和其他审稿人的评分是 rebuttal 期间分数变化的最强预测因素。
 
-具体到 CV，“增量”几乎总是以下之一：(1) 换一个骨干网络（在两阶段检测器中把 ResNet 换成 ViT 并将其作为贡献），(2) 一个本质上只是现有数据集更难版本的数据集，除了难度之外没有新的标注，或 (3) 把一个消融实验作为完整论文发表。相比之下，*解释*某种现象的论文才具有持久价值，例如解释为什么稠密预测会受益于 ViT 中的 register token（Darcet et al., 2023, NeurIPS），或者解释为什么用世界模型生成的合成数据训练，其迁移效果不如预期（这在 2025–2026 年仍是开放问题）。
+具体到 CV，“增量”几乎总是以下之一：(1) 换一个骨干网络（在两阶段检测器中把 ResNet 换成 ViT 并将其作为贡献），(2) 一个本质上只是现有数据集更难版本的数据集，除了难度之外没有新的标注，或 (3) 把一个消融实验作为完整论文发表。相比之下，*解释*某种现象的论文才具有持久价值，例如解释为什么稠密预测会受益于 ViT 中的 register token（Darcet et al., arXiv 2023；ICLR 2024），或者解释为什么用世界模型生成的合成数据训练，其迁移效果不如预期（这在 2025–2026 年仍是开放问题）。
 
-自 2024 年以来，会议程序委员会在这方面变得更加明确。CVPR 2025 引入了“可复现性”元评审标准，ICLR 2026 增加了结构化的 rebuttal 格式，迫使作者区分新的实验结果和对已有结果的澄清。理解这些规范本身就是做好工作的一部分，而不是与之分离的事情。
+自 2024 年以来，会议程序委员会在这方面变得更加明确。NeurIPS 2026 引入了**贡献类型**（例如“受应用驱动”或“概念与可行性”），每种类型有各自的评审标准；ICML 2027 采用了类似的列表，其中包括负面结果。NeurIPS 2026 还要求领域主席在作者回复之前提交*初步元评审*，让作者知道哪些问题将决定论文的命运。应尽早选定贡献类型，并针对其标准写作。理解这些规范本身就是做好工作的一部分，而不是与之分离的事情。
 
-2025–2026 年的获奖论文是校准品味的有用参照。CVPR 2025 最佳论文（VGGT）和 CVPR 2026 最佳论文（D4RT）都*去掉*了流程中的环节（迭代式 SfM，以及分立的深度/跟踪/位姿模型），而不是增加组件。ECCV 2026 最佳论文（Heat Kernel Textures）用更简洁的几何基元取代了沿用数十年的惯例（UV 展开）。NeurIPS 2025 关于扩散模型记忆现象的最佳论文*解释*了一个现象，而不是提升某个基准分数。评审委员会青睐的正是简化与解释（参见[关键论文](./00_key_papers.md)中的关注清单）。
+2025–2026 年的获奖论文是校准品味的有用参照。CVPR 2025 最佳论文（VGGT）和 CVPR 2026 最佳论文（D4RT）都*去掉*了流程中的环节（迭代式 SfM，以及分立的深度/跟踪/位姿模型），而不是增加组件。ECCV 2026 最佳论文（Heat Kernel Textures）用更简洁的几何基元取代了沿用数十年的惯例（UV 展开）。NeurIPS 2025 关于扩散模型记忆现象的最佳论文*解释*了一个现象，而不是提升某个基准分数。CoRL 2026 最佳论文（SuperMimic）用单 GPU 三小时的训练取代了集群规模的强化学习；HKTex 的作者也指出，他们只用了一块消费级 GPU。评审委员会青睐的正是简化、解释与效率（参见[关键论文](./00_key_papers.md)中的关注清单）。
 
 ---
 
@@ -88,17 +95,19 @@ ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的�
 
 对于 CV 博士生，主要的发表渠道有清晰的层级：
 
-**顶级 CV 会议（CVPR / ICCV / ECCV）：** CVPR 是发表量最大、影响力最高的会议；按 h5 指数，Google Scholar 将其排在所有学术领域的第二位。CVPR 2026（丹佛）收到 16,092 篇投稿，录用 4,089 篇（约 25.4%）。下一个截止日期是 CVPR 2027（西雅图，2027年6月），论文投稿截止约在 2026年11月中旬。ICCV（奇数年；ICCV 2027 在香港，2027年10月2–8日）和 ECCV（偶数年；ECCV 2026 于2026年9月在瑞典马尔默举办，据报道投稿约 1.05 万篇）声望相当，录用率相近或略低。CVPR 的口头报告（oral）占投稿的不到 4%，海报约为 20%。这些会议从投稿到录用通知需要 3–4 个月，其间有一个作者 rebuttal 阶段（通常为一周）。在 rebuttal 期间，你可以澄清审稿人的误解并补充新的实验结果，但扭转拒稿的门槛很高。把 rebuttal 的时间用在以一个直接的实验回应最实质性的那条异议上，而不是为每条次要意见辩护。
+**顶级 CV 会议（CVPR / ICCV / ECCV）：** CVPR 是发表量最大、影响力最高的会议；按 h5 指数，Google Scholar 将其排在所有学术领域的第二位。CVPR 2026（丹佛）收到 16,092 篇投稿，录用 4,089 篇（约 25.4%）。CVPR 2027（西雅图，2027年6月20–24日）已于 2026年11月16日截止；1 月 25 日至 2 月 1 日公布审稿意见并进行 rebuttal，2027年2月25日公布结果。下一个视觉会议截止日期是 ICCV 2027（香港，2027年10月2–8日）：3 月 4 日前完成登记，3 月 11 日前提交论文。ICCV（奇数年）和 ECCV（偶数年；ECCV 2026 在马尔默举办，10,473 篇投稿中录用 2,834 篇，27.1%）声望相当，录用率相近。口头报告（oral）很少：ECCV 2026 有 163 篇，约占投稿的 1.6%。这些会议从投稿到录用通知需要 3–4 个月，其间有一个作者 rebuttal 阶段（通常为一周）。**务必阅读 rebuttal 规则。** CVPR 2027 只允许一页匿名内容，不得含链接；它告知作者不要加入新的贡献或实验结果（尤其是审稿人没有要求时），也告知审稿人不要要求大量新实验。应利用这一页纠正事实性误读，并用论文或补充材料中已有的证据回应最实质性的那条异议，而不是为每条次要意见辩护。
 
-**偏学习的工作（NeurIPS / ICLR / ICML）：** 如果你的 CV 贡献偏重架构或理论，如新的训练目标、新的注意力机制、规模化分析、理论收敛保证，那么 NeurIPS、ICLR 和 ICML 都是合适的投稿目标。其评审文化更偏理论，程序委员会对负面结果也更包容。尤其是 ICLR，在 OpenReview 上采用完全公开的评审，这意味着决定公布后评审意见是公开的。NeurIPS 2025 将其 rebuttal 流程改为作者问卷形式，减少了来回讨论；每个周期前都请查看最新的作者 FAQ。2025–2026 年有两项变化值得在规划时注意。NeurIPS 现在是**多会场**举办（2025：圣迭戈 + 墨西哥城；2026：悉尼主会场 + 亚特兰大和巴黎分会场），因此要确认你的签证情况允许去哪个会场。2025年11月 OpenReview 的一个漏洞曾短暂暴露 ICLR 2026 的审稿人身份，这提醒我们双盲评审依赖于脆弱的基础设施。ICLR 2027 将在旧金山举办（2027年4月26–30日）。
+**偏学习的工作（NeurIPS / ICLR / ICML）：** 如果你的 CV 贡献偏重架构或理论，如新的训练目标、新的注意力机制、规模化分析、理论收敛保证，那么 NeurIPS、ICLR 和 ICML 都是合适的投稿目标。其评审文化更偏理论，程序委员会对负面结果也更包容。尤其是 ICLR，在 OpenReview 上采用完全公开的评审，这意味着决定公布后评审意见是公开的。rebuttal 的形式几乎每年都在变，因此每个周期前都请查看最新的作者 FAQ。有三项变化值得在规划时注意。NeurIPS 现在是**多会场**举办（2025：圣迭戈 + 墨西哥城；2026：悉尼、亚特兰大和巴黎），因此要确认你的签证情况允许去哪个会场。2025年11月 OpenReview 的一个漏洞暴露了 1 万多篇 ICLR 2026 投稿背后的身份信息，这提醒我们双盲评审依赖于脆弱的基础设施。投稿量也在持续上升：NeurIPS 2026 主赛道处理了 30,709 篇投稿（录用 25.7%）。ICLR 2027（旧金山，2027年4月26–30日）已于 2026年12月中旬公布结果。下一个截止日期是 **ICML 2027**（里约热内卢，2027年7月31日–8月6日）：1 月 14 日前提交摘要，1 月 22 日前提交论文。
 
-**机器人优先的工作（CoRL / RSS）：** 对于具身智能（Embodied AI）、VLA 模型或机器人操作方面的工作，机器人学习会议 CoRL（CoRL 2026 在美国得克萨斯州奥斯汀，2026年11月9–12日）和 Robotics: Science and Systems（RSS 2026 已于2026年7月在悉尼举办；据报道 RSS 2027 在雅典，第一阶段截止日期约在 2026年12月初）是合适的首要目标。这些社区评价贡献的方式与纯 CV 不同：他们非常看重真实机器人实验、仿真到现实迁移和部署的实用性。一篇在 RSS 被录用、机器人实验结果令人信服的论文，在机器人社区中的影响力往往大于同一篇论文发表在 CVPR 上。
+**2027 周期的新限制。** CVPR 2027 将每位作者的投稿上限定为 25 篇，ICLR 和 ICML 2027 为 20 篇。对新入学的博士生更重要的是，三个会议都只允许每位作者参与最多*一篇*没有合格互惠审稿人（即曾在认可会议的主赛道发表论文的人）作为合著者的论文。CVPR 2027 会直接拒掉缺少 LLM 使用声明的论文，ICML 2027 则每篇投稿收取 20 美元，对低收入国家提供减免。完整清单见[重要会议与期刊](./01_key_venues.md)。
+
+**机器人优先的工作（CoRL / RSS）：** 对于具身智能（Embodied AI）、VLA 模型或机器人操作方面的工作，机器人学习会议 CoRL（CoRL 2026 于 2026年11月在奥斯汀举办，2,094 篇投稿中录用 687 篇；2027 年的截止日期尚未公布，2026 年的在 5 月下旬）和 Robotics: Science and Systems（RSS 2027 在雅典，2027年7月6–11日；其扩展摘要阶段已于 2026年12月4日截止）是合适的首要目标。这些社区评价贡献的方式与纯 CV 不同：他们非常看重真实机器人实验、仿真到现实迁移和部署的实用性。一篇在 RSS 被录用、机器人实验结果令人信服的论文，在机器人社区中的影响力往往大于同一篇论文发表在 CVPR 上。
 
 **期刊（TPAMI / IJCV）：** IEEE Transactions on Pattern Analysis and Machine Intelligence（TPAMI，影响因子约 20.8）和 International Journal of Computer Vision（IJCV，影响因子约 11.6）是 CV 领域的权威期刊。实践中，期刊投稿用于：(1) 有大量新内容的会议论文扩展版（通常新增约 30% 的内容），(2) 综述论文，(3) 需要超出会议篇幅的工作。每轮评审周期为 3–6 个月。不要把博士期间的时间规划建立在以 TPAMI 录用为主要产出之上；用会议保持节奏，用期刊进行沉淀。
 
 ### Rebuttal
 
-撰写 rebuttal 时，假设审稿人只会花十分钟看它。开头先说你做了什么，而不是对方误解了什么。“我们按审稿人要求做了消融实验；表 R1 的结果显示，去掉组件 X 后性能下降 3.2 个百分点，证实了其重要性”是可操作的；“我们认为审稿人误读了我们的方法”则不是。对于处于边缘的论文，领域主席会阅读 rebuttal 来决定是否把弱接收（weak accept）升级为接收；给他们一个明确的理由。
+撰写 rebuttal 时，假设审稿人只会花十分钟看它。开头先说你做了什么，而不是对方误解了什么。在会议允许提交新结果（或审稿人明确要求）时，“我们按审稿人要求做了消融实验；表 R1 的结果显示，去掉组件 X 后性能下降 3.2 个百分点，证实了其重要性”是可操作的；“我们认为审稿人误读了我们的方法”则不是。对于处于边缘的论文，领域主席会阅读 rebuttal 来决定是否把弱接收（weak accept）升级为接收；给他们一个明确的理由。
 
 ---
 
@@ -106,7 +115,7 @@ ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的�
 
 对于有实证论断的 CV 研究，发布代码、模型和数据集已不再是可选项。大约从 2021 年起，社区形成了一种共识：任何声称取得新 SOTA 结果的论文都应附有公开代码仓库，任何新数据集论文都应提供下载链接。没有代码的论文（Papers Without Code，即 [Papers With Code](https://paperswithcode.com) 的反面；Meta 已于2025年7月关停原网站，其数据转储以 `pwc-archive` 归档在 Hugging Face，而 Hugging Face 的 Trending Papers 如今承担了其大部分发现功能）在评审中越来越受到惩罚。
 
-实践建议：在投稿前就开源代码，而不是等到录用之后。CVPR 2025 及之后的 ICCV/ECCV 周期都鼓励作者在补充材料中附上（匿名的）代码链接。发布一个干净、文档完善的代码仓库，长期带来的引用流量总是多于单靠论文本身。
+实践建议：在投稿前就把代码准备好，而不是等到录用之后。评审期间，应把匿名化的代码压缩包放入补充材料，而不是给出链接：CVPR 2027 鼓励（但不强制）在补充材料中上传代码，并会拒掉用外部链接扩充内容的论文。论文公开后再发布代码仓库。发布一个干净、文档完善的代码仓库，长期带来的引用流量总是多于单靠论文本身。
 
 **应发布的内容：**
 - 模型权重（发布在 [Hugging Face Hub](https://huggingface.co/) 上，这是 2024–2026 年 CV 模型权重的标准分发渠道）。
@@ -126,7 +135,7 @@ ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的�
 
 ### 论文发现
 
-- **[arXiv](https://arxiv.org/)（cs.CV、cs.RO、cs.LG、cs.AI）：** CV 预印本的主要分发渠道。订阅 cs.CV 的每日邮件摘要。通常的投稿截止时间是周日 23:59（美国东部时间），新投稿在周二早上出现。
+- **[arXiv](https://arxiv.org/)（cs.CV、cs.RO、cs.LG、cs.AI）：** CV 预印本的主要分发渠道。订阅 cs.CV 的每日邮件摘要。截止时间为工作日美国东部时间 14:00，新论文于周日至周四美国东部时间 20:00 公布。
 - **[arXiv-sanity-lite](https://arxiv-sanity-lite.com/)：** Andrej Karpathy 基于 SVM+TF-IDF 的推荐工具，重写为轻量级的个人推荐器。给你喜欢的论文打标签，它会推送相似的新论文。可在本地运行，也可使用托管实例。
 - **[Semantic Scholar](https://www.semanticscholar.org/)：** AI 辅助的文献检索工具，提供引用图谱、作者消歧，以及可编程访问 2 亿多篇论文的 API。在查找一篇预印本的所有版本和引用上下文方面优于 Google Scholar。
 - **[Connected Papers](https://www.connectedpapers.com/)：** 以 Semantic Scholar 为后端，为种子论文构建相关论文的力导向可视化图谱。非常适合快速梳理一个不熟悉的子领域。免费版每月可生成两张图谱，付费版不受限制。
@@ -158,7 +167,7 @@ ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的�
 
 ### Rebuttal（写作层面）
 
-策略见第 4 节。在具体操作上：遵守字数/字符限制，用表格呈现新的实验结果（紧凑、易于浏览），并回应所有审稿人，而不只是最挑剔的那位。不要争论品味（“我们认为我们的贡献比审稿人认为的更重要”），要争论事实（“审稿人认为 X；rebuttal 中的实验 R2 直接检验了这一点”）。
+策略见第 4 节。在具体操作上：遵守字数/字符限制，用表格呈现新的实验结果（紧凑、易于浏览），并回应所有审稿人，而不只是最挑剔的那位（且仅在会议允许时才加入新的实验结果）。不要争论品味（“我们认为我们的贡献比审稿人认为的更重要”），要争论事实（“审稿人认为 X；rebuttal 中的实验 R2 直接检验了这一点”）。
 
 ---
 
@@ -166,19 +175,19 @@ ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的�
 
 ### 值得关注的研究者
 
-以下研究者活跃于 X（原 Twitter），经常发布关于 CV 研究方向的观点和论文评论。这是一份有代表性但并不完整的名单：
+以下研究者值得关注，可借以了解 CV 研究方向。仅在我们确有把握时才给出 X（原 Twitter）账号；其余研究者请关注其个人主页和论文。这是一份有代表性但并不完整的名单：
 
 - **Andrej Karpathy**（@karpathy）— 架构思考、规模定律、训练经验
-- **何恺明 Kaiming He**（@kaiming0328）— 奠基性的架构工作（ResNet、Mask R-CNN、MAE）；自 2024 年起任职于 MIT（此前在 Meta FAIR）。他参与撰写的 Faster R-CNN 获得了 NeurIPS 2025 时间检验奖
-- **李飞飞 Fei-Fei Li**（@drfeifei）— 空间智能、World Labs、具身智能
-- **Ross Girshick**（@rbg）— 目标检测、大规模视觉系统（曾任职于 Meta FAIR）
+- **何恺明 Kaiming He** — 奠基性的架构工作（ResNet、Mask R-CNN、MAE）；自 2024 年起任职于 MIT（此前在 Meta FAIR），现为终身副教授，并兼任 Google DeepMind 杰出科学家。他参与撰写的 Faster R-CNN 和 ResNet 分别在 NeurIPS 2025 和 CVPR 2026 获得十年奖项
+- **李飞飞 Fei-Fei Li**（@drfeifei）— 空间智能、具身智能；自 AMD 于 2026年11月收购 World Labs 起任 AMD 执行副总裁兼首席科学家，同时是斯坦福大学教授
+- **Ross Girshick** — 目标检测、大规模视觉系统（2023 年前在 Meta FAIR，之后在 Ai2；联合创办了 Vercept，该公司于 2026 年初被收购）
 - **Ilya Sutskever**（@ilyasut）— 表示学习、语言与视觉的交叉；Safe Superintelligence（SSI）联合创始人
-- **Aditya Ramesh**（@adityaramesh99）— 生成式视觉
-- **Alexei Efros**（@aefros）— 图像合成、视觉对应、研究品味
-- **Deva Ramanan**（@devaramanan）— 视频理解、姿态、高效推理
-- **Justin Johnson**（@justinljohnson）— ViT、多模态、计算效率；密歇根大学，World Labs 联合创始人
+- **Aditya Ramesh**（@model_mechanic）— 生成式视觉（DALL·E、Sora）；现领导 OpenAI 的 Worldsim 团队及其新的机器人工作
+- **Alexei Efros** — 图像合成、视觉对应、研究品味
+- **Deva Ramanan** — 视频理解、姿态、高效推理
+- **Justin Johnson** — 多模态、三维与世界模型；World Labs 联合创始人，现在 AMD 内部共同领导该团队
 
-机器人-CV 方向：**Sergey Levine**（@svlevine）、**Chelsea Finn**（@chelseabfinn）、**Pieter Abbeel**（@pabbeel）和 **Russ Tedrake**（@russelltedrake）经常发布关于 VLA 和具身智能方向的内容。世界模型方向：**Yann LeCun**（@ylecun）于 2025 年底离开 Meta，围绕 JEPA 式世界模型创立了 AMI Labs；他的帖子是对“非生成式世界模型”立场最清晰的阐述。
+机器人-CV 方向：**Sergey Levine**（@svlevine）、**Chelsea Finn**（@chelseabfinn）、**Pieter Abbeel**（@pabbeel）经常发布关于 VLA 和具身智能方向的内容；**Russ Tedrake**（MIT）是基于模型的控制方向的代表性声音，目前正在创办一家物理 AI 初创公司。世界模型方向：**Yann LeCun**（@ylecun）于 2025 年底离开 Meta，围绕 JEPA 式世界模型创立了 AMI Labs；他的帖子是对“非生成式世界模型”立场最清晰的阐述。
 
 ### Discord、Slack 与读书会
 
@@ -188,7 +197,7 @@ ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的�
 
 ### 暑期学校
 
-- **[MLSS（机器学习暑期学校）](https://mlss2026.is.tuebingen.mpg.de/)：** 旗舰系列，由马克斯·普朗克智能系统研究所与轮值主办方共同举办。MLSS 2026 在 MPI 图宾根（6月）和哥伦比亚大学（纽约，同为 2026年6月）举办。选拔非常严格；1 月申请。课程结合讲座、教程和实践，涵盖包括视觉和具身智能在内的当前机器学习前沿。
+- **[MLSS（机器学习暑期学校）](https://mlss2026.is.tuebingen.mpg.de/)：** 旗舰系列，由马克斯·普朗克智能系统研究所与轮值主办方共同举办。2026 年先后在墨尔本（2 月）、纽约（6 月）和图宾根（8 月 31 日–9 月 11 日；录像已上线）举办。[mlss.cc](http://mlss.cc/) 上列出的下一期在日本冲绳（2027年3月1–12日）。选拔非常严格；申请通常提前数月截止。课程结合讲座、教程和实践，涵盖包括视觉和具身智能在内的当前机器学习前沿。
 - **[Awesome MLSS](https://github.com/awesome-mlss/awesome-mlss)：** 社区维护的全球所有即将举办的 MLSS 类暑期学校列表。
 - **CVPR 和 ICCV 教程：** CVPR 和 ICCV 的半天和全天教程由活跃的研究者讲授当前前沿主题（2025–2026 年：世界模型、VLA、3D Gaussian Splatting 扩展、前馈式三维/四维重建、视频生成）。这是从正在构建新子领域的实践者那里快速入门的最快途径。教程幻灯片和录像通常在两周内发布到会议网站上。
 - **[DeepMind Research Retreat / Google Brain Residency 项目](https://research.google/programs-and-events/)：** 竞争激烈，但值得在博士第 2–4 年申请，以接触大规模算力和协作式研究文化。
@@ -199,15 +208,15 @@ ICLR 和 NeurIPS 领域主席（area chair）的评论提供了一个有用的�
 
 ### 节奏问题
 
-CV 在技术领域中的特殊之处在于，许多子领域的 SOTA 更替速度快于 12 个月的会议评审周期。从 2024 年初到 2026年10月，领域经历了：
+CV 在技术领域中的特殊之处在于，许多子领域的 SOTA 更替速度快于 12 个月的会议评审周期。从 2024 年初到 2026年12月，领域经历了：
 
 - VLM 围绕 SigLIP+LLM 架构的整合，Qwen3-VL 等开放骨干如今被复用于机器人模型内部；
-- 基于扩散和流的机器人策略（π₀/π₀.₅，以及直到 N1.7 的 GR00T N1 系列）成为主导的 VLA 范式，随后又出现了基于部署经验的强化学习微调（π\*₀.₆）；
+- 基于扩散和流的机器人策略（π₀/π₀.₅，以及直到 N1.7 的 GR00T N1 系列）成为主导的 VLA 范式，随后又出现了基于部署经验的强化学习微调（π\*₀.₆），以及 2026 年底同时预测视频和动作的**世界动作模型**（GR00T 2、FLUX 3 Action、Praxis-1）；
 - 3D Gaussian Splatting 成为场景表示的主流；
 - 前馈式三维/四维重建（CVPR 2025 的 VGGT、CVPR 2026 的 D4RT）取代基于优化的流程；
 - 概念级分割（SAM 3）和新一代自监督骨干网络（DINOv3）；
 - 开放、高质量的三维生成（TRELLIS.2、SAM 3D）；
-- 视频生成和交互式世界模型（Sora 2、Veo 3、Cosmos、Wan、Genie 3）作为世界模型的雏形。
+- 视频生成和交互式世界模型（Veo 3、Cosmos、Wan、Genie 3 → Genie 4）作为世界模型的雏形。2025 年的参照点 Sora 2 已于 2026 年关停，这提醒我们不要把博士论文建立在闭源 API 之上。
 
 这些在 18 个月之前都无法预测。应对这种节奏需要结构化的阅读实践，而不仅仅是努力工作的意愿。
 
@@ -224,9 +233,9 @@ Semantic Scholar 支持针对引用某篇论文的新论文或某位作者的新
 
 ### 2024–2026 年 VLA 与世界模型前沿
 
-如果你的研究涉及具身智能、机器人或自主系统，截至 2026年10月需要关注的前沿是三个问题的交汇：(1) 世界模型（World Model）能否生成物理上合理、且能迁移到真实机器人策略的合成训练数据？（NVIDIA Cosmos、Genie 3 及基于 Genie 3 的 Waymo World Model、V-JEPA 2/2.1、AMI Labs 的 JEPA 议程）；(2) 视觉-语言-动作模型（Vision-Language-Action, VLA）能否在不针对每个机器人微调的情况下实现跨具身（cross-embodiment）泛化？（Octo、OpenVLA、GR00T N1.x（其中 N1.7 使用 2 万小时人类第一人称视频预训练，采用人类与机器人共享的相对末端执行器动作空间）、π₀/π₀.₅、Gemini Robotics 1.5）；(3) 空间智能模型（参见[空间智能](../12_research_frontier_2024_2026/06_spatial_intelligence.md)）能否提供 VLA 和自动驾驶系统目前在开放世界环境中所缺乏的三维场景理解？
+如果你的研究涉及具身智能、机器人或自主系统，截至 2026年12月需要关注的前沿是三个问题的交汇：(1) 世界模型（World Model）能否生成物理上合理、且能迁移到真实机器人策略的合成训练数据？（NVIDIA Cosmos 3、Genie 3/4 及基于 Genie 3 的 Waymo World Model、V-JEPA 2/2.1、AMI Labs 的 JEPA 议程）；(2) 视觉-语言-动作模型（Vision-Language-Action, VLA）能否在不针对每个机器人微调的情况下实现跨具身（cross-embodiment）泛化？（Octo、OpenVLA、GR00T N1.x（其中 N1.7 使用 2 万小时人类第一人称视频预训练，采用人类与机器人共享的相对末端执行器动作空间）、π₀/π₀.₅/π1、Gemini Robotics 2.5，以及 GR00T 2，NVIDIA 报告后者在 50 个留出任务上零样本成功率为 40%）；(3) 空间智能模型（参见[空间智能](../12_research_frontier_2024_2026/06_spatial_intelligence.md)）能否提供 VLA 和自动驾驶系统目前在开放世界环境中所缺乏的三维场景理解？
 
-这三个问题正在汇合：三者的答案很可能都涉及一个世界模型，它既为通用具身策略提供训练数据（合成的多样化轨迹），又提供规划基础（潜空间推演）。关键的开放问题包括：数据覆盖（如何覆盖真实世界情形的长尾；人类视频是 2026 年的主要押注方向）、评测（如何在不大规模部署真实机器人的情况下评测泛化能力）、架构（在规模化后，自回归离散动作 VLA 与连续扩散/流策略 VLA 哪一种会占主导），以及后训练（在模仿学习预训练之上，基于真实世界经验的强化学习能带来多大提升）。在实践层面，[LeRobot](https://huggingface.co/docs/lerobot/index) 现已通过统一接口提供大多数开放 VLA（π₀/π₀.₅、GR00T N1.7、SmolVLA、X-VLA、MolmoAct2），一年级学生无需逐一重新实现，就能在低成本机械臂上比较不同策略。如需更深入地了解这一前沿，请参见[研究前沿概览](../12_research_frontier_2024_2026/00_overview_latest.md)和 [VLA/具身智能 2025–2026](../12_research_frontier_2024_2026/04_vla_embodied_2025_2026.md)。
+这三个问题正在汇合：三者的答案很可能都涉及一个世界模型，它既为通用具身策略提供训练数据（合成的多样化轨迹），又提供规划基础（潜空间推演）。关键的开放问题包括：数据覆盖（如何覆盖真实世界情形的长尾；人类视频是 2026 年的主要押注方向）、评测（如何在不大规模部署真实机器人的情况下评测泛化能力）、架构（在规模化后，VLA 与基于视频骨干的世界动作模型哪一种会占主导）、记忆（RoboTTT 的测试时训练把策略上下文扩展到 8K 时间步），以及后训练（在模仿学习预训练之上，基于真实世界经验的强化学习能带来多大提升）。在实践层面，[LeRobot](https://huggingface.co/docs/lerobot/index) 现已通过统一接口提供大多数开放 VLA（π₀/π₀.₅、GR00T N1.7、SmolVLA、X-VLA、MolmoAct2）和开放的世界动作模型（FLUX 3 Action、Cosmos 3、Praxis-1），一年级学生无需逐一重新实现，就能在低成本机械臂上比较不同策略。如需更深入地了解这一前沿，请参见[研究前沿概览](../12_research_frontier_2024_2026/00_overview_latest.md)和 [VLA/具身智能 2025–2026](../12_research_frontier_2024_2026/04_vla_embodied_2025_2026.md)。
 
 ---
 
@@ -240,10 +249,10 @@ Semantic Scholar 支持针对引用某篇论文的新论文或某位作者的新
 
 4. **Chris Olah，《Research Taste Exercises》** — 关于如何训练“判断一个研究方向是否值得追求”能力的随笔。[colah.github.io/notes/taste/](https://colah.github.io/notes/taste/)
 
-5. **ICLR 2026 作者指南** — 现行的 rebuttal 规范、格式要求和评审标准。每个投稿周期前都应查看。[iclr.cc/Conferences/2026/AuthorGuide](https://iclr.cc/Conferences/2026/AuthorGuide)
+5. **CVPR 2027 作者指南与 ICML 2027 征稿通知** — 现行的 rebuttal 规范、投稿上限、LLM 政策和费用。每个投稿周期前都应查看相应页面。[cvpr.thecvf.com/Conferences/2027/AuthorGuidelines](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines) · [icml.cc/Conferences/2027/CallForPapers](https://icml.cc/Conferences/2027/CallForPapers)
 
-6. **NeurIPS 2025 可复现性计划** — 代码与数据发布的社区标准，包括已成为 CV 投稿事实标准的检查清单。[neurips.cc/Conferences/2025](https://neurips.cc/Conferences/2025/CallForReproducibility)
+6. **NeurIPS 论文检查清单** — 关于论断、代码和数据发布的社区标准；已成为事实标准，也适用于 CV 投稿。[neurips.cc/public/guides/PaperChecklist](https://neurips.cc/public/guides/PaperChecklist)
 
-7. **CVPR 2026 闭幕新闻稿** — 投稿统计、录用率以及 2026 年获奖论文（D4RT、TRELLIS.2、SAM 3D、NitroGen）；有助于校准当前的门槛。[cvpr.thecvf.com/Conferences/2026/News/Closing](https://cvpr.thecvf.com/Conferences/2026/News/Closing)
+7. **CVPR 2026 闭幕新闻稿与 Compute Report** — 投稿统计、2026 年获奖论文（D4RT、TRELLIS.2、SAM 3D、NitroGen），以及录用作者自报的投入：中位数为 4 块 GPU 和 2,000 小时开发时间。有助于校准当前的门槛。[cvpr.thecvf.com/Conferences/2026/News/Closing](https://cvpr.thecvf.com/Conferences/2026/News/Closing) · [computereport.github.io/cvpr2026](https://computereport.github.io/cvpr2026/)
 
 8. **CVF 即将举办的会议列表与社区截止日期追踪工具** — 官方的 CVPR/ICCV 日期，以及用于全年规划的社区维护截止日期日历。[thecvf.com](https://www.thecvf.com/?cat=2) · [ccf-deadlines](https://github.com/ccfddl/ccf-deadlines) · [Hugging Face AI Deadlines](https://huggingface.co/spaces/huggingface/ai-deadlines)

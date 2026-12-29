@@ -1,10 +1,15 @@
 # Multimodal Vision-Language Learning: Overview and Foundations
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate
 > **Related Sections:** [VLP Models](./01_vlp_models.md) | [Large Vision-Language Models](./02_large_vision_language_models.md) | [Open-Vocabulary Detection](./03_open_vocabulary_detection.md) | [Document and OCR](./04_document_and_ocr.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - Timeline extended with the late-2026 generation: Qwen4, Molmo 3, GPT-6.x, Gemini 4 and Claude Opus 5.5/5.6.
+> - Added the first independent MMMU-Pro figure to the benchmark table (89.5%, Artificial Analysis, Dec 2026). That benchmark is nearing its ceiling.
+> - Grounding is moving inside the VLM: Molmo 3 and WeVisOne-VL produce masks and boxes with lightweight heads.
+
+> **October 2026 update:**
 > - Added the 2025–2026 generation of vision encoders that now feed most VLMs: SigLIP 2 (multilingual, NaFlex, dense-feature losses), Meta's Perception Encoder (PE-Core/Lang/Spatial) and DINOv3 (7B SSL teacher with `dino.txt` text alignment).
 > - Extended the era timeline with **natively multimodal, RL-tuned "thinking" VLMs** (Qwen3-VL, InternVL3.5, Qwen3.5, Gemini 3, GPT-5.x, Claude Opus 4.5/4.7) and **concept-prompted perception** (SAM 3).
 > - New section on **vision as a compression channel** (DeepSeek-OCR "optical context compression") and on adaptive visual-token budgets.
@@ -20,7 +25,7 @@ The core challenge that distinguishes vision-language learning from unimodal lea
 
 The evolution of VLP models from 2019 to 2026 can be characterized by three successive architectures: (1) **dual-encoder** models (CLIP, ALIGN) that encode image and text independently — fast for retrieval but cannot model fine-grained cross-modal interactions; (2) **fusion-encoder** models (ViLBERT, UNITER, OSCAR, ALBEF) that apply cross-attention to combined image-text representations — powerful for understanding tasks but slow for large-scale retrieval; and (3) **generative VLMs** (BLIP, CoCa, Flamingo, LLaVA, GPT-4V) that add an autoregressive language decoder to the cross-modal encoder, enabling open-ended generation and multi-turn dialogue. The third paradigm — now dominant — is discussed in depth in [Large Vision-Language Models](./02_large_vision_language_models.md).
 
-By late 2026 the boundaries between these paradigms have blurred further. Contrastive dual encoders did not disappear; they became the *vision towers* of generative VLMs, and were re-trained with extra objectives that borrow from the other paradigms: SigLIP 2 [Tschannen2025] adds a captioning-style decoder loss and self-distillation/masked-prediction losses to the sigmoid contrastive loss, and Meta's Perception Encoder [Bolya2025] shows that the best features of a contrastively trained encoder sit in *intermediate* layers and can be "aligned out" for language (PE-Lang) or dense spatial tasks (PE-Spatial). In parallel, frontier systems moved to **native multimodality** (early fusion of text, image and video tokens from pretraining, e.g. Qwen3.5) and to **reinforcement-learning-tuned "thinking" modes** that reason over images, sometimes calling tools such as zoom-in or search mid-reasoning (see [Large Vision-Language Models](./02_large_vision_language_models.md)).
+By late 2026 the boundaries between these paradigms have blurred further. Contrastive dual encoders did not disappear; they became the *vision towers* of generative VLMs, and were re-trained with extra objectives that borrow from the other paradigms: SigLIP 2 [Tschannen2025] adds a captioning-style decoder loss and self-distillation/masked-prediction losses to the sigmoid contrastive loss, and Meta's Perception Encoder [Bolya2025] shows that the best features of a contrastively trained encoder sit in *intermediate* layers and can be "aligned out" for language (PE-Lang) or dense spatial tasks (PE-Spatial). In parallel, frontier systems moved to **native multimodality** (early fusion of text, image and video tokens from pretraining, e.g. Qwen3.5 and Qwen4) and to **reinforcement-learning-tuned "thinking" modes** that reason over images, sometimes calling tools such as zoom-in or search mid-reasoning (see [Large Vision-Language Models](./02_large_vision_language_models.md)).
 
 ---
 
@@ -192,10 +197,11 @@ Era 4 (2024–2026): VLAs for embodied AI
 Era 5 (2025–2026): Native multimodal reasoning models + concept-level perception
   Early-fusion pretraining on text/image/video; RL "thinking" modes; 256K–1M context;
   GUI/computer-use agents; thinking-with-images tool calls
-  Representative: Qwen3-VL, InternVL3.5, Qwen3.5, Gemma 4, GPT-5/5.5,
-    Gemini 3/3.1, Claude Opus 4.5/4.7
+  Representative: Qwen3-VL, InternVL3.5, Qwen3.5/Qwen4, Gemma 4, Molmo 3,
+    GPT-5 to GPT-6.3, Gemini 3 to Gemini 4, Claude Opus 4.5 to 5.6
   Perception side: SAM 3 (segment every instance of a text-specified concept),
     DINOv3 / PE / SigLIP 2 as vision towers
+    WeVisOne-VL / Molmo 3 (masks and boxes decoded inside the VLM itself)
   VLM backbones reused directly inside VLAs (e.g. Eagle VLM in GR00T N1.5/N1.6)
 ```
 
@@ -241,9 +247,10 @@ Era 5 (2025–2026): Native multimodal reasoning models + concept-level percepti
 | Qwen3-VL-235B-A22B (Thinking) | Multimodal reasoning | MMMU | Acc | 80.6 (tech report) |
 | GPT-5 (high reasoning) | Multimodal reasoning | MMMU | Acc | 84.2 (vendor-reported) |
 | Gemini 3 Pro | Multimodal reasoning | MMMU-Pro | Acc | 81% (vendor-reported) |
+| GPT-6.2 Astra | Multimodal reasoning | MMMU-Pro | Acc | 89.5% (Artificial Analysis, top score on 29 Dec 2026) |
 | SAM 3 | Concept segmentation | SA-Co/Gold | cgF1 | 54.1 (human: 72.8) |
 
-*2025–2026 rows are vendor/developer-reported and use different prompting, reasoning budgets and evaluation harnesses; they are not strictly comparable with each other or with the older rows.*
+*Unless noted, 2025–2026 rows are vendor/developer-reported and use different prompting, reasoning budgets and evaluation harnesses; they are not strictly comparable with each other or with the older rows.*
 
 ---
 
@@ -266,8 +273,8 @@ Era 5 (2025–2026): Native multimodal reasoning models + concept-level percepti
 - **Compositional reasoning**: Current VLP models fail systematically at negation ("a photo without a dog"), ordinal counting, and complex spatial relationships, even when benchmark-tuned. The cause is likely distributional: web image-text pairs rarely express compositional negation or precise counting.
 - **Data efficiency for VLM alignment**: State-of-the-art VLMs require millions of instruction-tuning examples (LLaVA-665K). The minimum data required for high-quality visual instruction following is not well characterized.
 - **Cross-lingual and cross-cultural VLP**: Most large VLP models are English-centric; multilingual extension requires either parallel image-text corpora or language-agnostic visual representations, neither of which is yet fully satisfactory.
-- **Efficient grounding**: Linking VLP model outputs to specific image regions (grounded generation, pointing to objects mentioned in text) requires either heavyweight detection heads or specialized architectures; no lightweight grounding mechanism is yet standard.
-- **Temporal modeling**: The next frontier is extending VLP from static image-text to video-text and long-document understanding, requiring efficient temporal attention and longer context windows. 2025–2026 models (Qwen3-VL, Gemini 3) report hour-scale video with 256K–1M-token contexts, but true temporal reasoning (causality, counting events) remains much weaker than frame-level recognition.
+- **Efficient grounding**: Linking VLP model outputs to specific image regions (grounded generation, pointing to objects mentioned in text) requires either heavyweight detection heads or specialized architectures; no lightweight grounding mechanism is yet standard. Late-2026 models narrow this: WeVisOne-VL adds masks with a 9.6M-parameter decoder, and Molmo 3 grounds points, masks and 3D boxes from its own features (see [Open-Vocabulary Detection](./03_open_vocabulary_detection.md)).
+- **Temporal modeling**: The next frontier is extending VLP from static image-text to video-text and long-document understanding, requiring efficient temporal attention and longer context windows. 2025–2026 models (Qwen3-VL, Gemini 3, Qwen4) report hour-scale video with 256K–1M-token contexts, and Google reports 91.7% on LVBench for Gemini 4 Argon, but true temporal reasoning (causality, counting events) remains much weaker than frame-level recognition.
 - **Faithfulness of "thinking" VLMs**: RL-tuned reasoning modes raise MMMU-style scores, but whether the textual chain of thought is actually grounded in the pixels (rather than in language priors) is largely unmeasured.
 - **Concept-level grounding gap**: SAM 3 reaches roughly 75–80% of human cgF1 on SA-Co, and its authors note weaker generalisation to out-of-domain concept terms; fine-grained, compositional noun phrases remain hard.
 - **Optical compression limits**: DeepSeek-OCR shows ~10× lossless-ish text compression via images, but how far this extends beyond OCR to reasoning and retrieval over compressed context is untested.

@@ -1,6 +1,6 @@
 # Multimodal Architectures
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate
 > **Related Sections:**
 > - [Large Vision-Language Models](../05_multimodal_vision_language/02_large_vision_language_models.md)
@@ -8,7 +8,12 @@
 > - [VLP Models](../05_multimodal_vision_language/01_vlp_models.md)
 > - [VLA Models](../06_robotics_and_embodied_ai/01_vla_models.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Native multimodal backbones**: added Qwen4-35B-A3B (Gated DeltaNet + sparse attention, Dec 2026) and Nemotron 3.5 Super VL (Mamba-2 hybrid, Oct 2026).
+> - **Encoders**: Clipstral (Mistral, Nov 2026; native-resolution image, video and text embedding) and CausalViT (Dec 2026). SAM 3's backbone is now confirmed to be a Perception Encoder.
+> - **Grounding inside the VLM**: Molmo 3 and WeVisOne-VL decode masks from the VLM's own features, without an external segmentation model.
+
+> **October 2026 update:**
 > - **Second-generation contrastive encoders**: SigLIP 2 (Feb 2025; multilingual, NaFlex, decoder + SSL losses), Perception Encoder (Apr 2025; best features in intermediate layers) and MetaCLIP 2 (NeurIPS 2025 Spotlight; worldwide data).
 > - New section **Unified Understanding + Generation**: Chameleon → Transfusion, Show-o/Show-o2, Janus-Pro (decoupled encoders), BAGEL (MoT, May 2025), Emu3/Emu3.5 (pure next-token prediction).
 > - New section **Native Multimodal Backbones (2025–2026)**: native-resolution ViT + MLP connector + DeepStack (Qwen3-VL), early-fusion hybrid-linear-attention LLMs (Qwen3.5, Feb 2026), and hybrid Mamba-Transformer omni models (Nemotron 3 Nano Omni).
@@ -20,7 +25,7 @@
 
 Multimodal architectures learn joint representations across modalities—most prominently vision and language—by aligning their embedding spaces through one of three mechanisms: **contrastive alignment** (pull matched image-text pairs together, push mismatched apart), **cross-attention fusion** (let one modality attend to another inside a Transformer), or **early fusion** (concatenate modality tokens into one sequence). The choice of mechanism determines what the model is good at: contrastive dual-encoders (CLIP) excel at retrieval and zero-shot classification but cannot generate text; cross-attention models (Flamingo) and early-fusion models (GPT-4o) support open-ended generation and reasoning. These architectures are the foundation of the large VLMs in [Large Vision-Language Models](../05_multimodal_vision_language/02_large_vision_language_models.md) and, with an action head, the VLAs in [VLA Models](../06_robotics_and_embodied_ai/01_vla_models.md).
 
-The pivotal work is **CLIP** [Radford2021], which showed that contrastive training on 400M noisy web image-text pairs yields a vision encoder whose representations are *semantically aligned with language*, enabling zero-shot transfer by simply embedding class names as text prompts. CLIP reframed recognition from "predict a fixed label set" to "match against arbitrary text," and its image encoder became the default perceptual front-end for downstream VLMs. This file develops the contrastive objective, contrasts the three fusion paradigms, and surveys the connector designs (Q-Former, Perceiver Resampler) that bridge frozen encoders to LLMs. It then covers the 2025–2026 landscape. Second-generation contrastive encoders (SigLIP 2, Perception Encoder, MetaCLIP 2) add multilinguality, native resolution and dense features. **Unified** models (Janus-Pro, BAGEL, Show-o2, Emu3.5) both understand and generate images. **Natively multimodal** backbones (Qwen3.5, Nemotron 3 Nano Omni) fuse modalities from pre-training onward and increasingly use hybrid linear-attention or Mamba-Transformer layers.
+The pivotal work is **CLIP** [Radford2021], which showed that contrastive training on 400M noisy web image-text pairs yields a vision encoder whose representations are *semantically aligned with language*, enabling zero-shot transfer by simply embedding class names as text prompts. CLIP reframed recognition from "predict a fixed label set" to "match against arbitrary text," and its image encoder became the default perceptual front-end for downstream VLMs. This file develops the contrastive objective, contrasts the three fusion paradigms, and surveys the connector designs (Q-Former, Perceiver Resampler) that bridge frozen encoders to LLMs. It then covers the 2025–2026 landscape. Second-generation contrastive encoders (SigLIP 2, Perception Encoder, MetaCLIP 2) add multilinguality, native resolution and dense features. **Unified** models (Janus-Pro, BAGEL, Show-o2, Emu3.5) both understand and generate images. **Natively multimodal** backbones (Qwen3.5/Qwen4, Nemotron 3 Nano Omni) fuse modalities from pre-training onward and increasingly use hybrid linear-attention or Mamba-Transformer layers.
 
 ---
 
@@ -52,15 +57,16 @@ graph LR
 
 CLIP ViT-L/14 reaches ~75–76% zero-shot ImageNet top-1—remarkable for a model that saw no ImageNet labels.
 
-### Second-Generation Contrastive Encoders (2025)
+### Second-Generation Contrastive Encoders (2025–2026)
 
-The contrastive dual encoder remains the default VLM front-end, but 2025 encoders add auxiliary objectives, multilinguality and native resolution:
+The contrastive dual encoder remains the default VLM front-end, but encoders since 2025 add auxiliary objectives, multilinguality and native resolution:
 
 - **SigLIP 2** [Tschannen2025] (Google, Feb 2025) keeps the sigmoid loss and adds a **captioning/referring-expression decoder loss** (LocCa-style), **self-distillation and masked-prediction** losses (SSL inside a VL model) and **online data curation**. It uses a multilingual Gemma tokenizer (256k vocabulary) and de-biased data. It comes in B (86M), L (303M), So400m and g (1B) sizes, plus **NaFlex** variants that keep the native aspect ratio at variable sequence lengths. The g-opt/16 model reaches 85.0% zero-shot ImageNet at 384², and dense/localization quality improves over SigLIP.
-- **Perception Encoder (PE)** [Bolya2025] (Meta, Apr 2025) shows that a carefully scaled *contrastive-only* image/video encoder (PE-Core, up to G/14, 85.4% zero-shot ImageNet) already contains strong OCR, VQA, detection and depth features, but in **intermediate layers**, not at the output. Two **alignment-tuning** variants surface them: **PE-Lang** (aligned to an LLM for VLM use, paired with PerceptionLM) and **PE-Spatial** (aligned for dense prediction). Audio-visual PE-AV followed in Dec 2025.
+- **Perception Encoder (PE)** [Bolya2025] (Meta, Apr 2025) shows that a carefully scaled *contrastive-only* image/video encoder (PE-Core, up to G/14, 85.4% zero-shot ImageNet) already contains strong OCR, VQA, detection and depth features, but in **intermediate layers**, not at the output. Two **alignment-tuning** variants surface them: **PE-Lang** (aligned to an LLM for VLM use, paired with PerceptionLM) and **PE-Spatial** (aligned for dense prediction). Audio-visual PE-AV followed in Dec 2025. PE has become a common building block: SAM 3's shared vision encoder follows the PE recipe (450M parameters, pre-trained on 5.4B image-text pairs), and Meta's Muse Glimmer 1.5 VLM (Dec 2026) uses a 1.8B PE ViT-G/14.
 - **MetaCLIP 2** [Chuang2025] (Meta, NeurIPS 2025 Spotlight) is the first recipe for training CLIP on **worldwide (non-English) web data** from scratch. It addresses the "curse of multilinguality", where multilingual CLIP underperforms English-only CLIP on English tasks, so that English and non-English data help each other. Its ViT-bigG-14 reaches 62.0 on the culturally diverse CVQA-LOCAL zero-shot benchmark.
+- **Clipstral** [Tomasini2026] (Mistral, Nov 2026, Apache 2.0) embeds images, video and multilingual text in one space. It pairs a 409M ViT with a small 50M spatio-temporal encoder for video and a 783M text encoder, 1.24B parameters in total. It takes native-resolution input and text of any length, where most earlier open encoders cap text at 32–77 tokens. Mistral reports the best image and video retrieval among open encoders of up to 4B parameters.
 
-A generative alternative, **AIMv2** [Fini2025] (Apple, CVPR 2025), replaces the contrastive loss with a *multimodal autoregressive* decoder that reconstructs image patches and then caption tokens, reaching 89.5% ImageNet top-1 with a frozen 3B trunk (see [Self-Supervised Learning](./03_self_supervised_learning.md)).
+A generative alternative, **AIMv2** [Fini2025] (Apple, CVPR 2025), replaces the contrastive loss with a *multimodal autoregressive* decoder that reconstructs image patches and then caption tokens, reaching 89.5% ImageNet top-1 with a frozen 3B trunk (see [Self-Supervised Learning](./03_self_supervised_learning.md)). **CausalViT** (Kling AI Research, Dec 2026) changes the *architecture* rather than the loss: it encodes video causally with linear-attention layers, so its memory does not grow with video length (see [State Space Models](./05_state_space_models.md)).
 
 ---
 
@@ -112,7 +118,9 @@ On the understanding side, the open-VLM "adapter" template has converged on **na
 
 - **Multi-level visual features.** Qwen3-VL (Sep–Oct 2025) adds **DeepStack**, which feeds features from several ViT layers into the LLM. This is consistent with Perception Encoder's finding that intermediate layers hold the best general features. It also uses **Interleaved-MRoPE** for joint time/height/width positions and textual timestamps for video grounding (see [Vision Transformers](./01_vision_transformers.md)).
 - **Early fusion at frontier scale.** Llama 4 (Meta, Apr 2025) and **Qwen3.5** (Alibaba, Feb 2026) are trained as *natively* multimodal models rather than bolting vision onto a finished LLM. Qwen3.5 describes "early fusion training on trillions of multimodal tokens" and reports beating the separate Qwen3-VL line. Qwen3.5 is built on **Gated DeltaNet** linear-attention layers combined with sparse MoE, in a hybrid layout that follows Qwen3-Next (Sep 2025). The multimodal backbone itself is therefore a hybrid linear/full-attention model (see [State Space Models](./05_state_space_models.md)).
-- **Hybrid Mamba-Transformer omni models.** NVIDIA's **Nemotron 3 Nano Omni** (30B total / 3B active, hybrid Mamba-Transformer MoE) handles text, image, video and audio, using C-RADIOv4-H as the vision encoder, Parakeet for audio and Efficient Video Sampling for long video. This brings linear-time sequence layers to long multimodal contexts.
+- **Linear + sparse attention: Qwen4** (Alibaba, Dec 2026). **Qwen4-35B-A3B** (Apache 2.0) keeps three Gated DeltaNet layers per block but makes the fourth a *sparse* attention layer that reads at most 2,048 selected tokens from a 1M-token context. Two further changes concern how information moves between layers: four parallel residual streams mixed by learned gates, and a 20B-parameter n-gram embedding table read at layer 2. Its vision path stays conventional: a ViT with 16×16 patches, a 2×2 merge into one token, and video sampled at 2 fps with frames encoded in pairs. The efficiency gains for long video therefore come from the decoder, not the encoder.
+- **Hybrid Mamba-Transformer omni models.** NVIDIA's **Nemotron 3 Nano Omni** (30B total / 3B active, hybrid Mamba-Transformer MoE) handles text, image, video and audio, using C-RADIOv4-H as the vision encoder, Parakeet for audio and Efficient Video Sampling for long video. This brings linear-time sequence layers to long multimodal contexts. **Nemotron 3.5 Super VL** (Oct 2026; 120B total / 12B active, C-RADIO encoder, 1M context) scales the same design to a larger open model.
+- **Pixel-level heads on VLM features.** Late-2026 open VLMs ground without an external segmenter. **Molmo 3** (Ai2, Dec 2026; SigLIP 2 encoder) uses special tokens and attention-based heads for points, masks, depth, normals and 3D boxes. **WeVisOne-VL** (Tencent, Oct 2026) adds a 9.6M-parameter pixel decoder to Qwen3-VL that reuses four levels of its ViT features (see [Open-Vocabulary Detection](../05_multimodal_vision_language/03_open_vocabulary_detection.md)).
 
 ---
 
@@ -138,6 +146,8 @@ On the understanding side, the open-VLM "adapter" template has converged on **na
 | Meta CLIP 2: A Worldwide Scaling Recipe | Chuang et al. (Meta) | 2025 | NeurIPS (Spotlight) | CLIP from scratch on worldwide multilingual data |
 | Emu3.5: Native Multimodal Models are World Learners | BAAI Emu team | 2025 | arXiv | 10T+ interleaved tokens; DiDA parallel decoding |
 | Qwen3-VL Technical Report | Qwen Team | 2025 | arXiv | DeepStack multi-level features; Interleaved-MRoPE |
+| Clipstral | Tomasini, Baldassarre, et al. (Mistral AI) | 2026 | arXiv | Compact native-resolution image/video/text embedder |
+| WeVisOne-VL | Liang, Pan, Li, et al. (Tencent) | 2026 | arXiv | Boxes, masks and mattes from one VLM with a light pixel decoder |
 
 ---
 
@@ -169,7 +179,7 @@ On the understanding side, the open-VLM "adapter" template has converged on **na
 | Early fusion (GPT-4o/Gemini) | Richest interleaved reasoning | Massive compute; closed; hard to study |
 | Native-res. ViT + MLP + multi-level features (Qwen3-VL) | Simple, strong on OCR/documents/video; open weights | Visual token count grows with resolution; LLM context cost |
 | Unified understanding + generation (BAGEL, Janus-Pro, Show-o2) | One model for VQA, T2I and editing; emergent world-modeling skills | Semantic vs. pixel representation conflict; generation still trails specialist diffusion models at the top end |
-| Natively multimodal hybrid backbones (Qwen3.5, Nemotron 3 Omni) | Linear-time layers make long video/audio contexts affordable | Newer, less-studied architectures; kernel/tooling maturity |
+| Natively multimodal hybrid backbones (Qwen3.5/Qwen4, Nemotron 3/3.5) | Linear-time layers make long video/audio contexts affordable | Newer, less-studied architectures; kernel/tooling maturity |
 
 ---
 
@@ -182,7 +192,7 @@ On the understanding side, the open-VLM "adapter" template has converged on **na
 - **Negative sampling & data quality.** Contrastive performance is highly sensitive to batch composition and curation (see [Scaling Laws in Vision](../12_research_frontier_2024_2026/01_scaling_laws_vision.md)).
 - **Unified generation+understanding.** Unified models (BAGEL, Janus-Pro, Show-o2, Emu3.5) are now competitive, but there is no consensus on a shared visual representation: one tokenizer vs. decoupled encoders vs. MoT experts. Whether joint training actually produces *synergy* between understanding and generation, rather than mere co-existence, is unresolved.
 - **Multilingual and cultural coverage.** MetaCLIP 2 and SigLIP 2 show that worldwide data need not hurt English performance, but evaluation of culturally diverse concepts (e.g., CVQA) remains thin.
-- **Linear-time multimodal backbones.** Hybrid linear-attention or Mamba-Transformer LLMs (Qwen3.5, Nemotron 3 Omni) cut long-context cost. How well recurrent-state layers retain fine-grained visual detail over very long interleaved sequences is not well measured (see [State Space Models](./05_state_space_models.md)).
+- **Linear-time multimodal backbones.** Hybrid linear-attention or Mamba-Transformer LLMs (Qwen3.5/Qwen4, Nemotron 3/3.5) cut long-context cost. How well recurrent-state layers retain fine-grained visual detail over very long interleaved sequences is not well measured (see [State Space Models](./05_state_space_models.md)).
 
 ---
 
@@ -201,3 +211,6 @@ On the understanding side, the open-VLM "adapter" template has converged on **na
 - [Show-o / Show-o2 (arXiv:2408.12528, 2506.15564)](https://github.com/showlab/Show-o) — one Transformer for understanding and generation
 - [Emu3.5 (arXiv:2510.26583)](https://github.com/baaivision/Emu3.5) — native multimodal models as world learners
 - [Qwen3-VL (arXiv:2511.21631)](https://github.com/QwenLM/Qwen3-VL) and [Qwen3.5](https://github.com/QwenLM/Qwen3.5) — native-resolution VLM and early-fusion hybrid backbone
+- [Qwen4 release notes (Hugging Face)](https://huggingface.co/blog/qwen4) — architecture walk-through of the linear + sparse attention VLM
+- [Clipstral (arXiv:2611.40240)](https://arxiv.org/abs/2611.40240) — image, video and multilingual text embedding
+- [Molmo 3 (Ai2)](https://allenai.org/blog/molmo3) — open VLM with native 2D/3D grounding heads

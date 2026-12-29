@@ -1,13 +1,18 @@
 # State Space Models for Vision
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:**
 > - [Vision Transformers](./01_vision_transformers.md)
 > - [Hybrid Architectures](./02_hybrid_architectures.md)
 > - [Efficient Architectures](../09_efficiency_and_deployment/01_efficient_architectures.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Qwen4-35B-A3B** (Dec 2026, Apache 2.0) combines Gated DeltaNet with **Qwen Sparse Attention** in a 3:1 stack, plus four gated residual streams and n-gram embeddings. Kimi K3.1 Pro and Nemotron 3.5 Super VL (both Oct 2026) are hybrids of the same kind.
+> - New subsection on **delta-rule refinements and state stability**: Kimi Delta Attention, Gated DeltaNet-2 (NeurIPS 2026) and KDA+ (arXiv, Nov 2026).
+> - **CausalViT** (Kling AI Research, Dec 2026) places linear recurrence *inside* a video encoder, not only in the LLM.
+
+> **October 2026 update:**
 > - New subsection on **Mamba-2 / SSD** (ICML 2024; state-space duality with attention), **Gated DeltaNet** (ICLR 2025) and **Mamba-3** (arXiv, Mar 2026, "inference-first" SSM).
 > - New section **Vision SSMs, 2025: Hybrids, Critiques and Registers**: MambaVision (CVPR 2025), MambaOut (CVPR 2025), Mamba® registers (CVPR 2025), Vision-LSTM.
 > - New section **Hybrid Mamba/Attention at Foundation Scale**: Jamba, Nemotron-H → Nemotron 3 (hybrid Mamba-Transformer MoE incl. the Nano Omni multimodal model), Qwen3-Next/Qwen3.5 (Gated DeltaNet hybrids, natively multimodal).
@@ -21,7 +26,7 @@ State space models (SSMs) are the principal challenger to self-attention for lon
 
 For vision, the appeal is acute: self-attention's O(N²) cost in token count is the dominant bottleneck at high resolution, exactly where dense-prediction and robotics perception need to operate. Vision SSMs (Vim, VMamba) adapt Mamba's inherently 1D, causal scan to the 2D, non-causal structure of images via bidirectional and multi-directional scanning, achieving accuracy comparable to Swin at substantially lower memory and faster high-resolution throughput. This file develops the SSM mathematics, the selective-scan innovation, the vision adaptations, and the regime where linear-time models beat attention.
 
-By 2025–2026 the picture had become more nuanced. On ImageNet-scale classification, a Gated CNN without any SSM (MambaOut) matches visual Mamba, and the strongest vision SSM backbones are **hybrids** with attention (MambaVision). At foundation scale, however, **hybrid Mamba/linear-attention + attention stacks** have become a mainstream LLM and multimodal design: NVIDIA's Nemotron-H and Nemotron 3 families, including the Nemotron 3 Nano Omni vision-audio model, and Alibaba's natively multimodal Qwen3.5 built on Gated DeltaNet. In these models the linear-time layers process long interleaved sequences of image, video and text tokens.
+By 2025–2026 the picture had become more nuanced. On ImageNet-scale classification, a Gated CNN without any SSM (MambaOut) matches visual Mamba, and the strongest vision SSM backbones are **hybrids** with attention (MambaVision). At foundation scale, however, **hybrid Mamba/linear-attention + attention stacks** have become a mainstream LLM and multimodal design: NVIDIA's Nemotron-H and Nemotron 3 families, including the Nemotron 3 Nano Omni vision-audio model, and Alibaba's natively multimodal Qwen3.5 and Qwen4, built on Gated DeltaNet. In these models the linear-time layers process long interleaved sequences of image, video and text tokens. Qwen4 and Kimi K3.1 also swap the remaining full-attention layers for *sparse* attention, which caps how many past tokens each query attends to.
 
 ---
 
@@ -73,7 +78,24 @@ y = (L ∘ C Bᵀ) x,    L_ij = Π_{k=j+1..i} a_k  for i ≥ j, else 0
   (L is a 1-semiseparable causal decay mask; C Bᵀ plays the role of Q Kᵀ)
 ```
 
-The duality lets the model use matrix-multiply-heavy chunked algorithms (tensor cores) for training while keeping the recurrent form for inference, and supports much larger state dimensions (typically 64–128 vs. 16 in Mamba-1). **Gated DeltaNet** [Yang2025] (ICLR 2025, NVIDIA) combines Mamba-2-style gating (fast forgetting) with the **delta rule** (targeted overwrite of key-value associations in the state), improving in-context recall over Mamba-2. It has since been adopted in Qwen3-Next (Sep 2025), Qwen3.5 (Feb 2026) and Olmo Hybrid (Mar 2026). **Mamba-3** [Lahoti2026] (arXiv, March 2026; Lahoti, Li, Chen, Wang, Bick, Kolter, Dao, Gu) revisits SSM design from an *inference-first* perspective, aiming at better quality per unit of decoding compute and memory. Its implementation is in the official `state-spaces/mamba` repository.
+The duality lets the model use matrix-multiply-heavy chunked algorithms (tensor cores) for training while keeping the recurrent form for inference, and supports much larger state dimensions (typically 64–128 vs. 16 in Mamba-1). **Gated DeltaNet** [Yang2025] (ICLR 2025, NVIDIA) combines Mamba-2-style gating (fast forgetting) with the **delta rule** (targeted overwrite of key-value associations in the state), improving in-context recall over Mamba-2. It has since been adopted in Qwen3-Next (Sep 2025), Qwen3.5 (Feb 2026), Olmo Hybrid (Mar 2026) and Qwen4 (Dec 2026). **Mamba-3** [Lahoti2026] (arXiv, March 2026; Lahoti, Li, Chen, Wang, Bick, Kolter, Dao, Gu) revisits SSM design from an *inference-first* perspective, aiming at better quality per unit of decoding compute and memory. Its implementation is in the official `state-spaces/mamba` repository.
+
+### Delta-Rule Refinements and State Stability (2025–2026)
+
+Let `k` be the unit-norm key, `v` the value and `S` the matrix-valued recurrent state. The newer variants differ in how they gate decay, erasing and writing:
+
+```
+Gated DeltaNet:    S_t = (I − β k kᵀ)   · d · S_{t−1}       + β k vᵀ             scalar decay d, one scalar gate β
+KDA:               S_t = (I − β k kᵀ)   · Diag(d) · S_{t−1} + β k vᵀ             per-channel decay
+Gated DeltaNet-2:  S_t = (I − k (b⊙k)ᵀ) · Diag(d) · S_{t−1} + k (w⊙v)ᵀ           separate per-channel erase b, write w
+KDA+:              S_t = (I − u uᵀ)     · Diag(d) · S_{t−1} + (u + r)(w⊙v)ᵀ      u = √b ⊙ k,  r = √(1−d²) ⊙ (k − u)
+```
+
+- **Kimi Delta Attention (KDA)** [KimiTeam2025] (Kimi Linear, Oct 2025) gives each key channel its own decay rate.
+- **Gated DeltaNet-2** [Hatamizadeh2026] (NeurIPS 2026) separates how much to erase from how much to write.
+- **KDA+** [Zhang2026] (arXiv, Nov 2026) shows what that freedom costs. GDN-2 reads along `b⊙k` but edits along `k`, so its erase operator is non-normal, and small gains can compound over many tokens even when nothing new is written. The authors report numerical failures when training at 64K context, and state entries above 10³⁶ in runs whose loss still looked normal. A symmetric erase keeps propagation non-expansive and bounds state growth at O(√T). On 1.6B models KDA+ beats GDN-2 by 6.8 points on RULER at 128K (recurrent setting).
+
+The practical lesson is to monitor the recurrent state during long-context training, not only the loss. These are text-model results. Long visual streams have not been tested in the same way.
 
 ---
 
@@ -98,6 +120,8 @@ The 2025 literature (much of it at CVPR 2025) tempered the early enthusiasm for 
 
 The net 2025 consensus is that pure SSMs bring **no accuracy advantage at 224² classification**. Their value lies in the high-resolution, long-video and long-context multimodal regimes where O(N) cost matters, and it is usually realized in **hybrids** with a minority of attention layers.
 
+**Late 2026: recurrence returns to the encoder, for video.** **CausalViT** [Diao2026] (Kling AI Research, Dec 2026) is a 24-block encoder with three linear-attention blocks for every frame-attention block. Patches attend bidirectionally within a frame, KDA carries long-range context across frames in a fixed-size state, and the attention blocks also see a small window of eight recent frames. History memory therefore stays constant however long the video is. It is pre-trained on 20B image-text pairs, then on 5B image-text pairs and 1M hours of video. In the authors' frozen-encoder tests it beats SigLIP 2 and MoonViT-V2, and causal encoding adds about 1.1 points on average over encoding each frame independently. A companion token selector drops 60–75% of visual tokens with little loss.
+
 ---
 
 ## Hybrid Mamba/Attention at Foundation Scale
@@ -113,6 +137,9 @@ The decisive 2024–2026 development happened in large language and multimodal b
 | Qwen3.5 (Alibaba, Feb 2026) | Gated DeltaNet hybrid + sparse MoE | **Natively multimodal** (early fusion on trillions of multimodal tokens); 0.8B to 397B-A17B |
 | Nemotron 3 Nano / Super / Ultra (NVIDIA, 2025–2026) | Hybrid Mamba-Transformer (Latent) MoE | Nano 31.6B/3.6B active; Super 120.6B/12.7B active; Ultra 550B/55B active announced at GTC 2026, 1M context |
 | Nemotron 3 Nano Omni (NVIDIA, 2026) | Hybrid Mamba-Transformer MoE, 30B/3B active | Text, image (C-RADIOv4-H encoder), video and audio input |
+| Kimi Linear (Moonshot AI, Oct 2025) → Kimi K3.1 Pro (Oct 2026) | KDA + full attention → 69 KDA + 24 gated sparse-attention layers, MoE | 48B/3B active → 2.8T/104B active; K3.1 Pro takes text and images, 1M context |
+| Nemotron 3.5 Super VL (NVIDIA, Oct 2026) | Interleaved Mamba-2 + attention, MoE | 120B/12B active; C-RADIO encoder; text, image and video; 1M context |
+| Qwen4-35B-A3B (Alibaba, Dec 2026) | Gated DeltaNet + Qwen Sparse Attention (3:1), MoE | 35B/3B active plus 20B of n-gram embeddings; text, image and video; 1M context; Apache 2.0 |
 
 ```mermaid
 graph TB
@@ -129,7 +156,21 @@ graph TB
     style M1 fill:#2d6a4f,color:#fff
 ```
 
-For vision, the implication is that **the SSM has moved from the image encoder into the multimodal sequence model**. Image encoders remain ViTs or hybrids (C-RADIO, SigLIP), while the long interleaved token stream of images, video frames and audio is processed by hybrid Mamba/linear-attention backbones with O(1)-per-token state for most layers.
+**Qwen4 as the end-of-2026 reference design.** Its 40-layer decoder repeats one four-layer block ten times [QwenTeam2026]:
+
+```
+10 × [ 3 × (Gated DeltaNet → MoE)  +  1 × (Qwen Sparse Attention → MoE) ]
+
+Sparse attention:  an indexer averages the keys of every 4 consecutive tokens; each query keeps
+                   at most 512 such blocks, i.e. ≤ 2,048 tokens anywhere in a 1M-token context
+Gated residual:    4 residual streams; learned gates mix them into one sub-layer input and set
+                   how much of the shared output each stream receives
+N-gram embedding:  a 20B-parameter table at layer 2, of which each token reads 16 rows
+```
+
+The two mixers divide the work. The recurrence carries compressed context cheaply, and sparse attention supplies the exact look-back (retrieval, copying) that a fixed-size state cannot. Recurrence is not the only route, though: MiniMax M4 (Dec 2026) instead uses block-sparse attention (MSA2) in all 68 of its attention layers.
+
+For vision, the implication is that **the SSM has moved from the image encoder into the multimodal sequence model**. Image encoders remain mostly ViTs or hybrids (C-RADIO, SigLIP), while the long interleaved token stream of images, video frames and audio is processed by hybrid Mamba/linear-attention backbones with O(1)-per-token state for most layers. CausalViT (above) is an early sign that video encoders may adopt the same layers.
 
 ---
 
@@ -145,12 +186,16 @@ For vision, the implication is that **the SSM has moved from the image encoder i
 | Jamba | Lieber, Lenz, et al. (AI21) | 2024 | arXiv | Production hybrid Transformer-Mamba MoE |
 | Transformers are SSMs (Mamba-2) | Dao, Gu | 2024 | ICML | Structured State Space Duality; tensor-core-friendly SSM |
 | Vision-LSTM (ViL) | Alkin, Beck, Pöppel, Hochreiter, Brandstetter | 2024 | arXiv | xLSTM as a generic vision backbone |
-| Gated Delta Networks | Yang, Kautz, Hatamizadeh | 2025 | ICLR | Gating + delta rule; adopted by Qwen3-Next/Qwen3.5 |
+| Gated Delta Networks | Yang, Kautz, Hatamizadeh | 2025 | ICLR | Gating + delta rule; adopted by Qwen3-Next, Qwen3.5 and Qwen4 |
 | MambaVision | Hatamizadeh, Kautz | 2025 | CVPR | Hybrid conv + Mamba + attention vision backbone |
 | MambaOut | Yu, Wang | 2025 | CVPR | Gated CNN without SSM beats visual Mamba on ImageNet |
 | Mamba®: Vision Mamba ALSO Needs Registers | Wang, Wang, Ren, et al. | 2025 | CVPR | Registers remove artifacts in vision SSMs |
 | Nemotron-H | NVIDIA | 2025 | arXiv | Hybrid Mamba-Transformer LLM family |
+| Kimi Linear (KDA) | Kimi Team | 2025 | arXiv | Per-channel decay for the delta rule; hybrid with full attention |
 | Mamba-3 | Lahoti, Li, Chen, et al. | 2026 | arXiv | Inference-first state space model |
+| Gated DeltaNet-2 | Hatamizadeh, Choi, Kautz | 2026 | NeurIPS | Separate per-channel erase and write gates |
+| KDA+ | Zhang, Hao, Liu, et al. | 2026 | arXiv | Explains and fixes recurrent-state blow-up in Gated DeltaNet-2 |
+| CausalViT | Diao, Yang, Chen, et al. | 2026 | arXiv | KDA + frame-attention video encoder with constant history memory |
 
 ---
 
@@ -182,7 +227,7 @@ For vision, the implication is that **the SSM has moved from the image encoder i
 | Inference memory | O(1) per token (recurrent state) | Selective scan needs custom CUDA kernels |
 | Long-range modeling | HiPPO-grounded memory; strong on long sequences | Less mature tooling/ecosystem than Transformers |
 | Vision accuracy | Beats Swin at comparable FLOPs (VMamba) | Multi-directional scan adds design complexity |
-| Hybrid SSM + attention | Keeps retrieval/copying ability with most of the linear-time savings; now standard in Nemotron 3 and Qwen3.5 | Layer-ratio and placement are empirical; two kernel stacks to maintain |
+| Hybrid SSM + attention | Keeps retrieval/copying ability with most of the linear-time savings; now standard in Nemotron 3/3.5, Qwen3.5/Qwen4 and Kimi K3.1 | Layer-ratio and placement are empirical; two kernel stacks to maintain; recurrent states can blow up in long-context training |
 | Necessity for classification | — | MambaOut shows a Gated CNN without SSM matches or beats visual Mamba at 224² |
 
 ---
@@ -192,12 +237,13 @@ For vision, the implication is that **the SSM has moved from the image encoder i
 - **Canonical 2D scan.** No consensus on the best way to impose 1D ordering on 2D images; Cross-Scan is effective but ad hoc.
 - **Pretraining at scale.** Whether vision SSMs match Transformers under large-scale self-supervised pretraining (MAE/DINO-style, see [Self-Supervised Learning](./03_self_supervised_learning.md)) is under-explored.
 - **Hardware support.** SSM kernels are less optimized across accelerators than attention; portability and on-device support lag.
-- **Hybrid SSM-attention.** In LLM/multimodal backbones, hybrids with a minority of full-attention layers have become the default (Jamba, Nemotron-H/3, Qwen3-Next/3.5). For *vision encoders* the optimal ratio and placement are still empirical: MambaVision puts attention at the end of late stages (cf. [Hybrid Architectures](./02_hybrid_architectures.md)).
+- **Hybrid SSM-attention.** In LLM/multimodal backbones, hybrids with a minority of full- or sparse-attention layers have become the default (Jamba, Nemotron-H/3/3.5, Qwen3-Next/3.5/4, Kimi K3.1). For *vision encoders* the optimal ratio and placement are still empirical: MambaVision puts attention at the end of late stages (cf. [Hybrid Architectures](./02_hybrid_architectures.md)).
 - **Where SSMs actually help in vision.** MambaOut argues SSMs are unnecessary for short-sequence classification. Rigorous evidence for their advantage in high-resolution dense prediction, long video and long multimodal contexts, controlled for recipe and compute, is still limited.
 - **Artifacts and registers.** Mamba® shows that vision SSMs develop high-norm artifact tokens like ViTs do. Why recurrent models also allocate global information to background tokens is unexplained.
 - **Dense prediction.** SSM backbones for detection/segmentation are promising but less validated than Swin.
 - **Theoretical understanding** of what selectivity learns, and its expressivity relative to attention, remains incomplete.
-- **Multimodal SSMs.** Hybrid Mamba-Transformer and Gated DeltaNet backbones now ship as multimodal models (Nemotron Nano 2 VL, Nemotron 3 Nano Omni, Qwen3.5). How much fine visual detail a fixed-size recurrent state retains over long interleaved image/video sequences, and how to benchmark it, remains open.
+- **Multimodal SSMs.** Hybrid Mamba-Transformer and Gated DeltaNet backbones now ship as multimodal models (Nemotron Nano 2 VL, Nemotron 3 Nano Omni, Nemotron 3.5 Super VL, Qwen3.5, Qwen4). How much fine visual detail a fixed-size recurrent state retains over long interleaved image/video sequences, and how to benchmark it, remains open.
+- **State stability.** KDA+ shows that richer gating can make the recurrent state grow without any warning in the loss. Whether hour-long video, whose tokens are highly redundant, makes this better or worse is unknown.
 
 ---
 
@@ -209,7 +255,10 @@ For vision, the implication is that **the SSM has moved from the image encoder i
 - [VMamba (arXiv:2401.10166)](https://arxiv.org/abs/2401.10166) — 2D selective scan visual state space model
 - [HiPPO (arXiv:2008.07669)](https://arxiv.org/abs/2008.07669) — the memory theory underlying S4/Mamba
 - [Mamba-2 (arXiv:2405.21060) and Mamba-3 (arXiv:2603.15569)](https://github.com/state-spaces/mamba) — SSD duality and inference-first SSMs
-- [Gated DeltaNet (arXiv:2412.06464)](https://github.com/NVlabs/GatedDeltaNet) — gating + delta rule, used in Qwen3-Next/Qwen3.5
+- [Gated DeltaNet (arXiv:2412.06464)](https://github.com/NVlabs/GatedDeltaNet) — gating + delta rule, used in Qwen3-Next, Qwen3.5 and Qwen4
+- [Kimi Linear / KDA (arXiv:2510.26692)](https://arxiv.org/abs/2510.26692), [Gated DeltaNet-2 (arXiv:2605.22791)](https://arxiv.org/abs/2605.22791) and [KDA+ (arXiv:2611.34051)](https://arxiv.org/abs/2611.34051) — delta-rule refinements and state stability
+- [CausalViT (arXiv:2612.11463)](https://arxiv.org/abs/2612.11463) — causal video encoder built on KDA
+- [Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B) — full layer layout of the 3:1 hybrid
 - [MambaVision (arXiv:2407.08083)](https://github.com/NVlabs/MambaVision) — hybrid Mamba-Transformer vision backbone
 - [MambaOut (arXiv:2405.07992)](https://github.com/yuweihao/MambaOut) — do we really need Mamba for vision?
 - [Mamba® (arXiv:2405.14858)](https://github.com/wangf3014/Mamba-Reg) — vision Mamba also needs registers

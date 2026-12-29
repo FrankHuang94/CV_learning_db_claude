@@ -1,10 +1,14 @@
 # 3D Occupancy Prediction: From Bounding Boxes to Volumetric Scene Understanding
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Perception Stack](./01_perception_stack.md) · [End-to-End Driving](./03_end_to_end_driving.md) · [AV Stack Overview](./00_overview.md) · [Simulation & Data](./04_simulation_and_data.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Corrected the benchmark table.** It mixed three incompatible label sets under "Occ3D-nuScenes". Rows now name their benchmark: on Occ3D-nuScenes TPVFormer scores 27.8 (not 7.8) and BEVFormer 26.9; SurroundOcc's 20.3 is on its own labels; OccGen's fused score is 22.0 on nuScenes-Occupancy.
+> - Added two late-2026 directions: **panoptic occupancy** (PanoBench) and **4D occupancy with language reasoning** (UniCORN).
+
+> **October 2026 update:**
 > - New section **"2024–2026 Advances"**: fully sparse occupancy and the RayIoU metric (SparseOcc), Gaussian-based occupancy (GaussianFormer / GaussianFormer-2), and rendering-based and foundation-model self-supervision (RenderOcc, SelfOcc, GaussTR).
 > - New section on **4D occupancy world models** (OccWorld, OccSora, DOME, UniScene), plus occupancy-guided video world models (GenieDrive).
 > - Tesla section updated: occupancy is now an internal representation of the end-to-end FSD v12–v14 network, and the Dojo program was wound down in 2025.
@@ -58,7 +62,7 @@ Five concrete failure modes of bounding-box perception motivate occupancy:
 
 ## Tesla Occupancy Network
 
-Tesla's Occupancy Network was publicly described at AI Day 2022 and constitutes the most significant production deployment of camera-based 3D occupancy prediction as of October 2026. Key architectural details (from public presentations; detailed architecture not formally published):
+Tesla's Occupancy Network was publicly described at AI Day 2022 and constitutes the most significant production deployment of camera-based 3D occupancy prediction as of December 2026. Key architectural details (from public presentations; detailed architecture not formally published):
 
 - **Input**: Eight surround-view cameras at up to 1280 × 960 resolution, producing 360° coverage.
 - **Backbone**: Multi-scale feature extraction per camera (HydraNet-style shared trunk with task-specific heads).
@@ -86,11 +90,11 @@ TPVFormer (CVPR 2023, arXiv:2302.07817) introduced **Tri-Perspective View (TPV)*
 
 $$\text{TPV} = \{F_{XY} \in \mathbb{R}^{H_1 \times W_1 \times C},\; F_{YZ} \in \mathbb{R}^{H_2 \times W_2 \times C},\; F_{XZ} \in \mathbb{R}^{H_3 \times W_3 \times C}\}$$
 
-A point's feature is obtained by projecting onto all three planes and summing. This reduces memory from $O(XYZ)$ to $O(XY + YZ + XZ)$, a significant saving at practical resolutions. TPVFormer achieves **7.8 mIoU on Occ3D-nuScenes** as a camera-only baseline—lower in absolute terms than later methods but notable given its computational efficiency. TPVFormer was designed as "an academic alternative to Tesla's occupancy network."
+A point's feature is obtained by projecting onto all three planes and summing. This reduces memory from $O(XYZ)$ to $O(XY + YZ + XZ)$, a significant saving at practical resolutions. TPVFormer scores **27.83 mIoU on Occ3D-nuScenes** as a camera-only baseline (as re-trained in the Occ3D paper), close to the dense CTF-Occ model at 28.53. TPVFormer was designed as "an academic alternative to Tesla's occupancy network."
 
 ### SurroundOcc [Wei2023]
 
-SurroundOcc (ICCV 2023) constructs a high-resolution 3D occupancy volume from multi-camera inputs via a coarse-to-fine spatial cross-attention mechanism. It uses a 3D deformable attention to hierarchically fill in voxel features from image queries. SurroundOcc achieves **20.3 mIoU on Occ3D-nuScenes** using camera-only inputs, significantly outperforming TPVFormer and BEVFormer baselines.
+SurroundOcc (ICCV 2023) constructs a high-resolution 3D occupancy volume from multi-camera inputs via a coarse-to-fine spatial cross-attention mechanism. It uses a 3D deformable attention to hierarchically fill in voxel features from image queries. The authors also build their own dense labels for nuScenes from multi-frame LiDAR and Poisson reconstruction. On that benchmark SurroundOcc reaches **20.3 mIoU** with camera-only inputs, against 17.1 for TPVFormer and 16.75 for BEVFormer. These numbers are not comparable with Occ3D-nuScenes.
 
 ### OccNet [Tong2023]
 
@@ -124,11 +128,15 @@ SparseOcc (ECCV 2024) observes that >90% of voxels are free, so dense 3D process
 
 ### Self-Supervised and Foundation-Model Supervision
 
-Dense 3D labels are the main bottleneck, so a line of work supervises occupancy with **2D rendering losses**. RenderOcc (ICRA 2024) volume-renders predicted occupancy to depth and semantic maps supervised by 2D labels, and SelfOcc (CVPR 2024) uses only video photometric consistency. **GaussTR** (CVPR 2025) aligns Gaussian scene features with frozen 2D foundation models (e.g., CLIP-aligned dense features) to get zero-shot, **open-vocabulary occupancy** without any 3D labels. As of October 2026, newer backbones such as DINOv3 and SAM 3 are natural drop-in teachers for this line of work, though absolute accuracy remains well below LiDAR-supervised training.
+Dense 3D labels are the main bottleneck, so a line of work supervises occupancy with **2D rendering losses**. RenderOcc (ICRA 2024) volume-renders predicted occupancy to depth and semantic maps supervised by 2D labels, and SelfOcc (CVPR 2024) uses only video photometric consistency. **GaussTR** (CVPR 2025) aligns Gaussian scene features with frozen 2D foundation models (e.g., CLIP-aligned dense features) to get zero-shot, **open-vocabulary occupancy** without any 3D labels. As of December 2026, newer backbones such as DINOv3 and SAM 3 are natural drop-in teachers for this line of work, though absolute accuracy remains well below LiDAR-supervised training.
 
 ### 4D Occupancy World Models
 
 Occupancy is also becoming the *state space of driving world models*. **OccWorld** [Zheng2024OccWorld] (ECCV 2024) tokenises 3D occupancy with a VQ-VAE and autoregressively forecasts future occupancy tokens jointly with ego motion. OccSora and **DOME** use diffusion transformers for longer-horizon 4D occupancy generation, and **UniScene** (CVPR 2025) generates occupancy first and then conditions video and LiDAR generation on it. In the reverse direction, **GenieDrive** (arXiv 2512.12751) uses predicted 4D occupancy to guide a physics-aware video world model. Occupancy acts as a geometric scaffold that keeps generated camera video consistent and controllable. This connects directly to the world-model simulators in [Simulation & Data](./04_simulation_and_data.md) and [World Models](../06_robotics_and_embodied_ai/02_world_models.md).
+
+### Panoptic and Reasoning-Oriented Occupancy (Late 2026)
+
+Two gaps are now being filled. **Instance identity**: semantic occupancy does not say which voxels belong to the same car. **PanoBench** [Feng2026] (arXiv 2610.23537) unifies CARLA, nuScenes and KITTI-360 into one camera-centric *panoptic* occupancy benchmark with persistent instance IDs and a shared valid-mask protocol. **Language**: **UniCORN** [Yang2026] (arXiv 2612.05416) puts 4D occupancy forecasting and causal question answering in one VLM, and releases DriveReason-4D, a VQA benchmark about how a scene will evolve. Both respond to the same problem: dense geometry alone is hard to connect to agent-level planning and to VLA reasoning.
 
 ```mermaid
 flowchart LR
@@ -149,8 +157,8 @@ flowchart LR
 |-------|---------|------|-------|-----------------|
 | Tesla Occupancy Network | (AI Day presentation, no formal paper) | 2022 | AI Day | Production camera-only 3D occupancy; LiDAR-supervised training |
 | Occ3D | Tian et al. | 2023 | NeurIPS | Occ3D-nuScenes/Waymo benchmark; 0.4 m resolution 18-class labeling |
-| TPVFormer | Huang et al. | 2023 | CVPR | Tri-perspective view; memory-efficient alternative to dense voxels; 7.8 mIoU |
-| SurroundOcc | Wei et al. | 2023 | ICCV | Coarse-to-fine 3D deformable attention; 20.3 mIoU camera-only |
+| TPVFormer | Huang et al. | 2023 | CVPR | Tri-perspective view; memory-efficient alternative to dense voxels; 27.8 mIoU on Occ3D-nuScenes |
+| SurroundOcc | Wei et al. | 2023 | ICCV | Coarse-to-fine 3D deformable attention; 20.3 mIoU camera-only on its own dense labels |
 | OccNet | Tong et al. | 2023 | ICCV | Occupancy as unified scene representation for E2E planning |
 | MonoScene | Cao & de Charette | 2022 | CVPR | First camera-only semantic scene completion; 6.06 mIoU baseline |
 | UniAD | Hu et al. | 2023 | CVPR (Best Paper) | Occupancy flow integrated into E2E planning; reduces collision rate 28% |
@@ -161,23 +169,28 @@ flowchart LR
 | GaussTR | Jiang et al. | 2025 | CVPR | Foundation-model-aligned Gaussian transformer; zero-shot open-vocabulary occupancy |
 | OccWorld | Zheng et al. | 2024 | ECCV | VQ-tokenized 3D occupancy world model; joint scene and ego forecasting |
 | UniScene | Li et al. | 2025 | CVPR | Occupancy-centric generation of semantic occupancy, video and LiDAR |
+| PanoBench | Feng et al. | 2026 | arXiv 2610.23537 | Panoptic occupancy benchmark over CARLA, nuScenes and KITTI-360 with instance identities |
+| UniCORN | Yang et al. | 2026 | arXiv 2612.05416 | Joint 4D occupancy forecasting and reasoning in one VLM; DriveReason-4D VQA benchmark |
 
 ---
 
-## Benchmark Performance: Occ3D-nuScenes
+## Benchmark Performance (nuScenes-Based Occupancy)
 
-| Model | Modality | mIoU | Notes |
-|-------|----------|------|-------|
-| MonoScene | Camera-only | 6.06 | CVPR 2022; early monocular baseline |
-| TPVFormer | Camera-only | 7.8 | CVPR 2023; efficient tri-plane representation |
-| BEVFormer | Camera-only | 16.75 | Adapted from detection architecture |
-| SurroundOcc | Camera-only | 20.3 | ICCV 2023; best published camera-only (2023) |
-| CTF-Occ | Camera-only | 28.53 | Coarse-to-fine; top camera-only at time of survey |
-| OccGen (LiDAR-cam) | LiDAR + Camera | ~37–42 | Fusion methods substantially outperform camera-only |
+| Benchmark | Model | Modality | mIoU | Notes |
+|-----------|-------|----------|------|-------|
+| Occ3D-nuScenes | MonoScene | Camera-only | 6.06 | CVPR 2022; early monocular baseline |
+| Occ3D-nuScenes | BEVFormer | Camera-only | 26.88 | Adapted from detection architecture |
+| Occ3D-nuScenes | TPVFormer | Camera-only | 27.83 | CVPR 2023; efficient tri-plane representation |
+| Occ3D-nuScenes | CTF-Occ | Camera-only | 28.53 | Coarse-to-fine; Occ3D paper baseline |
+| Occ3D-nuScenes | SparseOcc (16f, 48 ep) | Camera-only | 30.9 | ECCV 2024; RayIoU 36.1 at 12.5 FPS |
+| SurroundOcc labels | BEVFormer | Camera-only | 16.75 | As reported in the SurroundOcc paper |
+| SurroundOcc labels | TPVFormer | Camera-only | 17.10 | Trained with dense occupancy labels |
+| SurroundOcc labels | SurroundOcc | Camera-only | 20.30 | ICCV 2023 |
+| nuScenes-Occupancy | OccGen | Camera / LiDAR / both | 14.5 / 16.8 / 22.0 | arXiv 2404.15014; fusion clearly helps |
 
 *Note: Benchmarks evolve rapidly; verify current SOTA at the [Occ3D-nuScenes leaderboard](https://github.com/Tsinghua-MARS-Lab/Occ3D).*
 
-*Evaluation caveat (2024–2026):* numbers in the table come from different protocols (with or without the camera-visibility mask, single vs. multi-frame, different backbones and image resolutions) and are not strictly comparable. Since SparseOcc, many papers also report **RayIoU** on Occ3D-nuScenes, which penalises the surface-thickening behaviour that inflates voxel mIoU. Compare methods only within the same metric and protocol.
+*Evaluation caveat (2024–2026):* compare only rows with the same benchmark name. Each benchmark builds its labels differently, and protocols also differ in the camera-visibility mask, number of frames, backbone and image resolution. For example, SparseOcc's authors report FB-Occ at 27.9 mIoU without the visibility mask in training and 39.1 with it. Since SparseOcc, many papers also report **RayIoU** on Occ3D-nuScenes, which penalises the surface-thickening behaviour that inflates voxel mIoU. Compare methods only within the same metric and protocol.
 
 ---
 
@@ -197,7 +210,7 @@ flowchart LR
 ## Open Problems & Research Gaps
 
 - **Annotation scalability**: Dense 3D occupancy labels require multi-sweep LiDAR accumulation and dynamic-object filtering; semi-automatic pipelines for annotation at billion-frame scale are not yet mature.
-- **Camera-only depth accuracy**: The gap between camera-only occupancy (mIoU ~20–28) and LiDAR-aided occupancy (~37–42+) is large; closing it requires either better depth estimation or multi-modal training.
+- **Camera-only depth accuracy**: On nuScenes-Occupancy the same OccGen architecture scores 14.5 mIoU with cameras and 22.0 with cameras plus LiDAR. The gap is large; closing it requires either better depth estimation or multi-modal training.
 - **Semantic completeness**: Occupancy networks predict volumetric geometry but often lack fine-grained semantic classes for rare objects; the tail distribution of obstacle types is underrepresented in training.
 - **Temporal consistency**: Per-frame occupancy predictions often flicker; enforcing temporal consistency via recurrent architectures or test-time smoothing without accumulating dynamic-object ghosting is unsolved.
 - **Scalable evaluation**: mIoU averages over all voxels, giving excessive weight to free-space (the dominant class); safety-relevant metrics that weight rare obstacle categories appropriately are needed.
@@ -219,4 +232,6 @@ flowchart LR
 - [SparseOcc GitHub](https://github.com/MCG-NJU/SparseOcc) — fully sparse occupancy and RayIoU evaluation
 - [GaussianFormer GitHub](https://github.com/huang-yh/GaussianFormer) — Gaussian-based occupancy (v1 and v2)
 - [OccWorld GitHub](https://github.com/wzzheng/OccWorld) — 3D occupancy world model
+- [arXiv:2610.23537 PanoBench](https://arxiv.org/abs/2610.23537) — panoptic occupancy benchmark
+- [arXiv:2612.05416 UniCORN](https://arxiv.org/abs/2612.05416) — 4D occupancy forecasting with reasoning
 - [arXiv:2512.12751 GenieDrive](https://arxiv.org/abs/2512.12751) — 4D-occupancy-guided driving video world model

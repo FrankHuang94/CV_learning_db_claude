@@ -1,10 +1,16 @@
 # Image Generation: GANs, VAEs, Diffusion Models, and Controllable Synthesis
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Diffusion Models](../10_generative_vision/01_diffusion_models.md) | [GANs and VAEs](../10_generative_vision/00_gans_and_vaes.md) | [Video Generation](../10_generative_vision/02_video_generation.md) | [Video Understanding](./08_video_understanding.md) | [Research Frontier 2024–2026](../12_research_frontier_2024_2026/02_any_model_paradigm.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - Proprietary models refreshed: **Nano Banana 3** (Google, 8 Dec), **Images 2.6** (OpenAI, 4 Nov) and **Seedream 5.5** (ByteDance, Nov). They compete on editability: layers, transparent (RGBA) output, SVG export and edits that leave the rest of the image untouched.
+> - New open weights: **Qwen-Image-2.1** (7B, Sep), **FLUX 3 Image Klein** (5.6B, Oct) and **MiniMax-H3-Image** (Nov). The first two are far smaller than the 20–80B models of 2025.
+> - Pixel-space diffusion: JiT (now CVPR 2026) FID scores added (1.82 at 256 px, 1.78 at 512 px), plus Nitro-P, an open pixel-space text-to-image model.
+> - **Sora is discontinued** (app 26 Apr 2026, API 24 Sep 2026), and EU machine-readable marking rules now apply to generators.
+
+> **October 2026 update:**
 > - New section on the 2025–2026 frontier systems. Open weights: **FLUX.1 Kontext** and **FLUX.2** (32B [dev], Nov 2025; [klein] 4B/9B, Jan 2026), **Qwen-Image** (20B MMDiT, Aug 2025, then Edit, Layered and 2512 versions; Qwen-Image-2.0 announced Feb 2026), **HunyuanImage 3.0** (80B-total MoE, native multimodal autoregressive) and **Z-Image** (6B single-stream DiT, 8-step Turbo). Proprietary: GPT-4o native image generation, Google's Nano Banana family and Seedream 4.0.
 > - Unified generation and editing (instruction/multi-reference editing in one model) has replaced the separate "generator + adapter" pipeline as the default product pattern.
 > - New research section: next-scale autoregression (VAR), representation alignment and representation autoencoders (REPA, RAE), pixel-space "x-prediction" diffusion (JiT) and one-step MeanFlow.
@@ -20,7 +26,7 @@ The second paradigm shift came with **Denoising Diffusion Probabilistic Models (
 
 The third paradigm is **flow-matching foundation models** (FLUX.1 [Black Forest Labs 2024]) and integrated text-image architectures. FLUX uses rectified flow matching — a simpler, straighter ODE trajectory from noise to data — with a hybrid multimodal transformer (MM-DiT) processing text and image tokens jointly at 12B parameters. These models set a new quality bar for photorealism and prompt adherence. Controllable generation through adapters (ControlNet [Zhang2023], IP-Adapter [Ye2023]) has transformed generation from an open-ended creative tool to a precise design instrument.
 
-A fourth phase, **unified multimodal generation and editing** (2025–2026), now defines the frontier. OpenAI's GPT-4o native image generation (Mar 2025) and Google's Gemini-based "Nano Banana" models (Aug 2025 onward) showed that an LLM-centred multimodal model can generate and edit images conversationally, with strong world knowledge, text rendering and multi-image consistency. Open-weight systems followed. FLUX.1 Kontext and FLUX.2 add in-context and multi-reference editing to rectified-flow transformers. Qwen-Image (20B MMDiT) leads on text rendering, especially Chinese. HunyuanImage 3.0 is an 80B-parameter MoE that generates natively inside an autoregressive multimodal LLM. Research also revisited the foundations: representation-aligned latent spaces (REPA, RAE), pixel-space diffusion (JiT), next-scale autoregression (VAR) and one-step flow models (MeanFlow).
+A fourth phase, **unified multimodal generation and editing** (2025–2026), now defines the frontier. OpenAI's GPT-4o native image generation (Mar 2025) and Google's Gemini-based "Nano Banana" models (Aug 2025 onward) showed that an LLM-centred multimodal model can generate and edit images conversationally, with strong world knowledge, text rendering and multi-image consistency. Open-weight systems followed. FLUX.1 Kontext and FLUX.2 add in-context and multi-reference editing to rectified-flow transformers. Qwen-Image (20B MMDiT) stood out on text rendering, especially Chinese. HunyuanImage 3.0 is an 80B-parameter MoE that generates natively inside an autoregressive multimodal LLM. Research also revisited the foundations: representation-aligned latent spaces (REPA, RAE), pixel-space diffusion (JiT), next-scale autoregression (VAR) and one-step flow models (MeanFlow). By late 2026 the products had converged on production editing: outputs are layered, transparent or vector files, and dozens of edits can be chained without drift.
 
 ---
 
@@ -145,9 +151,13 @@ The architecture is a **hybrid multimodal transformer (MM-DiT)** that processes 
 
 **FLUX.1 Kontext** [BlackForestLabs2025] (May 2025) performs **in-context generation and editing** in latent space. Context-image tokens are concatenated with target tokens in the same flow-matching transformer sequence, so one model handles text-to-image, local and global instruction edits, and character/style consistency across multiple editing turns. **FLUX.2** (Nov 25, 2025) scales the recipe. FLUX.2 [dev] is a **32B-parameter flow-matching transformer** with a new FLUX.2 autoencoder and a Mistral Small 3.2 (24B) vision-language model used for text encoding and prompt upsampling. It supports text-to-image plus single- and **multi-reference editing** in one checkpoint. The distilled **FLUX.2 [klein]** family (4B and 9B, Jan 15, 2026) targets real-time generation. The 4B models are Apache 2.0; the 9B and [dev] models use non-commercial licenses.
 
+**FLUX 3** (2026) replaces the image-only line with one model trained jointly on image, video and audio. **FLUX 3 Image** (1 Oct 2026) accepts up to ten references and explicit **bounding boxes** in the prompt to place, move or resize elements, and outputs up to 4K. **FLUX 3 Image Klein** (15 Oct 2026) is the open-weight 5.6B version (FLUX Kommunity License; runs on an RTX 3090), in a 16-step distilled and a base variant. **FLUX 3.1 Image** (3 Dec 2026, API) adds painted masks and web grounding.
+
 ### Qwen-Image Family (Alibaba Qwen)
 
 **Qwen-Image** [QwenTeam2025] (Aug 2025, tech report arXiv 2508.02324) is a **20B MMDiT** conditioned on a Qwen2.5-VL multimodal encoder. Its main strength is complex text rendering, especially multi-line Chinese and mixed-script layouts, achieved with a progressive curriculum from non-text to paragraph-level text. Monthly iterations added **Qwen-Image-Edit** (Aug 2025; Edit-2509 with multi-image input; Edit-2511 with better identity consistency), **Qwen-Image-Layered** (Dec 2025, decomposition into editable RGBA layers) and **Qwen-Image-2512** (Dec 2025, more realistic humans and textures). All are Apache 2.0. **Qwen-Image-2.0** was announced in Feb 2026 with native 2K output, long (~1K-token) typography instructions and unified generation and editing.
+
+Later 2026 releases split into large API models (**Qwen-Image-3.0**, Jul 2026) and a compact open line. **Qwen-Image-2.1** (Sep 2026) cuts the visual generator to **7B parameters** (32 single-stream DiT layers) and merges the separate Edit and Layered models into one. It takes up to 10 reference images, accepts circles, painted marks or masks for local edits, and generates and edits transparent RGBA images natively. Text uses a token-level causal mask and images a chunk-level mask, so prompts and reference images are computed once and cached. Its weights carry a Qwen research license, not the Apache 2.0 of 2025. Qwen-Image-Layered appeared at CVPR 2026.
 
 ### HunyuanImage 3.0: Native Multimodal Autoregression (Tencent)
 
@@ -159,9 +169,10 @@ HunyuanImage 3.0 [Tencent2025] (Sep 28, 2025, arXiv 2509.23951) departs from DiT
 
 ### Proprietary Frontier
 
-- **GPT-4o image generation** (OpenAI, Mar 2025; API as `gpt-image-1`, Apr 2025): native generation inside a multimodal LLM, with very strong instruction following, text rendering and conversational editing.
-- **Nano Banana** (Google; Gemini 2.5 Flash Image, Aug 2025) and **Nano Banana Pro** (built on Gemini 3 Pro, Nov 2025): multi-image composition, identity-consistent editing, search-grounded generation and up to 4K output. Outputs carry SynthID watermarks. Google's Gemini API cookbook later lists Nano Banana 2 and 2.1 as successors, with "thinking" and search grounding.
-- **Seedream 4.0** (ByteDance Seed, Sep 2025): unified generation and editing with fast high-resolution (up to 4K) output.
+- **OpenAI:** GPT-4o image generation (Mar 2025; API as `gpt-image-1`) introduced native generation inside a multimodal LLM. GPT Image 2 (Apr 2026) and 2.5 (Sep) followed. **Images 2.6** (4 Nov 2026) is about 50% faster than its predecessor. The API offers a fast *Flare* model (as little as 6 s at low quality) and a higher-quality *Sunburst* model, plus region markup, SVG export, looping GIFs and a "complexity" setting that controls how much the model plans.
+- **Google:** Nano Banana (Gemini 2.5 Flash Image, Aug 2025), Nano Banana Pro (Gemini 3 Pro, Nov 2025), then 2 and 2.1 during 2026. **Nano Banana 3** (8 Dec 2026) isolates any object from a tap or a sentence, splits a flat image into background, object and text layers while filling in what was hidden, edits by exact hex colour, and outputs transparent images or SVG with live text. Native output is 1K/2K, with upscaling to 8K. Every image carries SynthID and C2PA credentials.
+- **ByteDance:** Seedream 4.0 (Sep 2025) unified generation and editing at up to 4K. **Seedream 5.5** (Nov 2026) is trained to keep unedited regions identical at pixel level, which ByteDance demonstrates over 100 successive edits. It generates RGBA images directly and reports a 0.4% severe text-corruption rate in its own tests.
+- **Others:** Meta's Muse Image 2 (15 Dec 2026) and Microsoft's MAI-Image-2.7 (Nov 2026) also rank among the top ten models on Artificial Analysis.
 
 | System | Developer | Released | Architecture | Open weights |
 |---|---|---|---|---|
@@ -171,8 +182,12 @@ HunyuanImage 3.0 [Tencent2025] (Sep 28, 2025, arXiv 2509.23951) departs from DiT
 | FLUX.2 [dev] | Black Forest Labs | Nov 2025 | 32B flow transformer + Mistral Small 3.2 VLM | Non-commercial |
 | Z-Image(-Turbo) | Alibaba Tongyi | Nov 2025 | 6B single-stream DiT; 8-step distilled | Yes |
 | FLUX.2 [klein] | Black Forest Labs | Jan 2026 | 4B / 9B distilled | 4B Apache 2.0 |
-| GPT-4o image gen / gpt-image-1 | OpenAI | Mar–Apr 2025 | Native multimodal LLM generation | No |
-| Nano Banana / Pro | Google DeepMind | Aug / Nov 2025 | Gemini 2.5 Flash / Gemini 3 Pro image generation | No |
+| Qwen-Image-2.1 | Alibaba Qwen | Sep 2026 | 7B single-stream DiT; unified editing and RGBA | Research license |
+| FLUX 3 Image Klein | Black Forest Labs | Oct 2026 | 5.6B; bounding-box layout control; up to 10 references | Yes (FLUX Kommunity License) |
+| MiniMax-H3-Image | MiniMax | Nov 2026 | Image model built on H3 (video); 4K in under 10 s (vendor) | Yes (community license) |
+| GPT-4o image gen → Images 2.6 | OpenAI | Mar 2025 → Nov 2026 | Native multimodal LLM generation | No |
+| Nano Banana → Nano Banana 3 | Google DeepMind | Aug 2025 → Dec 2026 | Gemini-based image generation; layers, SVG | No |
+| Seedream 5.5 | ByteDance Seed | Nov 2026 | Pixel-preserving multi-turn editing; native RGBA | No |
 
 ---
 
@@ -184,7 +199,7 @@ VAR [Tian2024] (NeurIPS 2024 Best Paper) replaces raster-order next-token predic
 
 ### Representation Alignment and Representation Autoencoders
 
-**REPA** [Yu2025] (ICLR 2025) adds a regularizer that aligns intermediate DiT hidden states with features from a frozen self-supervised encoder (e.g. DINOv2). This speeds up DiT/SiT training substantially. **RAE** [Zheng2025] (NYU, arXiv 2510.11690) goes further and replaces the VAE altogether. A **frozen pretrained representation encoder** (DINOv2, SigLIP2) is paired with a trained ViT decoder, and diffusion runs in this semantic latent space using a wide, shallow "DDT head" (DiT^DH). With a DINOv2-B encoder, the authors report reconstruction rFID of 0.57 and generation gFID of 2.16 after only 80 epochs (DiT^DH-XL). Their argument is that semantically structured latents are easier to model than reconstruction-only VAE latents.
+**REPA** [Yu2025] (ICLR 2025) adds a regularizer that aligns intermediate DiT hidden states with features from a frozen self-supervised encoder (e.g. DINOv2). This speeds up DiT/SiT training substantially. **RAE** [Zheng2025] (NYU, ICLR 2026, arXiv 2510.11690) goes further and replaces the VAE altogether. A **frozen pretrained representation encoder** (DINOv2, SigLIP2) is paired with a trained ViT decoder, and diffusion runs in this semantic latent space using a wide, shallow "DDT head" (DiT^DH). With a DINOv2-B encoder, the authors report reconstruction rFID of 0.57 and generation gFID of 2.16 after only 80 epochs (DiT^DH-XL); with longer training and guidance it reaches 1.13 on ImageNet 256×256. Their argument is that semantically structured latents are easier to model than reconstruction-only VAE latents.
 
 ```latex
 % REPA: align projected DiT hidden state h_t (noisy input) with frozen encoder features y* of the clean image
@@ -193,11 +208,13 @@ VAR [Tian2024] (NeurIPS 2024 Best Paper) replaces raster-order next-token predic
 
 ### Pixel-Space Diffusion: "Let Denoising Models Denoise" (JiT)
 
-JiT [Li2025] (Tianhong Li and Kaiming He, arXiv 2511.13720) revisits **pixel-space** diffusion with plain large-patch ViTs ("Just image Transformers", e.g. 16×16 or 32×32 patches at 256–512 px) and no tokenizer, pre-training or auxiliary losses. Its key argument is that the network should **predict the clean image (x-prediction)** rather than noise or velocity. Natural images lie on a low-dimensional manifold, while noise does not, so high-dimensional patch tokens are only tractable with x-prediction. This challenges the assumption that latent autoencoders are necessary for high-resolution diffusion.
+JiT [Li2025] (Tianhong Li and Kaiming He, CVPR 2026, arXiv 2511.13720) revisits **pixel-space** diffusion with plain large-patch ViTs ("Just image Transformers", e.g. 16×16 or 32×32 patches at 256–512 px) and no tokenizer, pre-training or auxiliary losses. Its key argument is that the network should **predict the clean image (x-prediction)** rather than noise or velocity. Natural images lie on a low-dimensional manifold, while noise does not, so high-dimensional patch tokens are only tractable with x-prediction. This challenges the assumption that latent autoencoders are necessary for high-resolution diffusion. JiT-G (2B parameters) reports an FID of **1.82 at 256×256 and 1.78 at 512×512**, at the same token count and nearly the same compute for both resolutions. That is close to SiT with a VAE (2.06 / 2.62) but behind latent models that use pretrained DINOv2 features (RAE: 1.13).
+
+The idea is moving into text-to-image. **Nitro-P** (AMD, Nov 2026; open weights and training code) pairs a transformer that plans at patch level with a light U-Net that restores pixels. AMD reports GenEval 0.88 at 512×512 and a distilled one-step version.
 
 ### One-Step Generation: MeanFlow
 
-MeanFlow [Geng2025] (Geng, Deng, Bai, Kolter, He; arXiv 2505.13447) trains a network to predict the **average velocity** over an interval instead of the instantaneous velocity of flow matching. This allows one-step (1-NFE) sampling without distillation:
+MeanFlow [Geng2025] (Geng, Deng, Bai, Kolter, He; NeurIPS 2025 Oral, arXiv 2505.13447) trains a network to predict the **average velocity** over an interval instead of the instantaneous velocity of flow matching. This allows one-step (1-NFE) sampling without distillation:
 
 ```latex
 % Average velocity over [r, t] and the MeanFlow identity used as training target
@@ -281,11 +298,11 @@ Higher CLIPScore → better text-image alignment. Limitations: CLIP has known bi
 | Visual Autoregressive Modeling: Scalable Image Generation via Next-Scale Prediction (VAR) | Tian, Jiang, Yuan, Peng, Wang | 2024 | NeurIPS (Best Paper) | Coarse-to-fine next-scale prediction; GPT-style AR surpasses DiT on ImageNet |
 | Representation Alignment for Generation: Training Diffusion Transformers Is Easier Than You Think (REPA) | Yu et al. | 2025 | ICLR | Align DiT hidden states with frozen SSL features; much faster convergence |
 | FLUX.1 Kontext: Flow Matching for In-Context Image Generation and Editing in Latent Space | Black Forest Labs | 2025 | arXiv | Sequence-concatenated context tokens; unified generation and multi-turn editing |
-| Mean Flows for One-step Generative Modeling (MeanFlow) | Geng, Deng, Bai, Kolter, He | 2025 | arXiv 2505.13447 | Average-velocity training; 1-NFE FID 3.43 on ImageNet 256 from scratch |
+| Mean Flows for One-step Generative Modeling (MeanFlow) | Geng, Deng, Bai, Kolter, He | 2025 | NeurIPS (Oral) | Average-velocity training; 1-NFE FID 3.43 on ImageNet 256 from scratch |
 | Qwen-Image Technical Report | Qwen Team (Alibaba) | 2025 | arXiv 2508.02324 | 20B MMDiT; state-of-the-art complex and Chinese text rendering; editing variants |
 | HunyuanImage 3.0 Technical Report | Tencent Hunyuan | 2025 | arXiv 2509.23951 | 80B-total MoE native multimodal autoregressive generation |
-| Diffusion Transformers with Representation Autoencoders (RAE) | Zheng, Ma, Tong, Xie | 2025 | arXiv 2510.11690 | Frozen DINOv2/SigLIP2 encoder + ViT decoder as diffusion latent space |
-| Back to Basics: Let Denoising Generative Models Denoise (JiT) | Li, He | 2025 | arXiv 2511.13720 | Pixel-space large-patch ViT diffusion with x-prediction; no tokenizer |
+| Diffusion Transformers with Representation Autoencoders (RAE) | Zheng, Ma, Tong, Xie | 2025 | ICLR 2026 | Frozen DINOv2/SigLIP2 encoder + ViT decoder as diffusion latent space |
+| Back to Basics: Let Denoising Generative Models Denoise (JiT) | Li, He | 2025 | CVPR 2026 | Pixel-space large-patch ViT diffusion with x-prediction; no tokenizer |
 | Z-Image (technical report) | Tongyi-MAI (Alibaba) | 2025 | arXiv 2511.22699 | 6B single-stream DiT; 8-step Turbo via Decoupled-DMD + RL |
 
 ---
@@ -302,10 +319,12 @@ Higher CLIPScore → better text-image alignment. Limitations: CLIP has known bi
 | SDXL | PartiPrompts | FID ↓ | ~14.0 | Not publicly reported at exact protocol; indicative |
 | FLUX.1-dev | GenEval Overall | Accuracy ↑ | 0.66 | Prompt-following benchmark; 12B params |
 | ControlNet (SD1.5) | COCO val2017 | FID ↓ | ~16.0 | Canny-conditioned; indicative, protocol-sensitive |
-
 | MeanFlow (XL) | ImageNet 256 class-cond. | FID ↓ (1-NFE) | 3.43 | One step, trained from scratch [Geng2025] |
-| RAE: DiT^DH-XL + DINOv2-B | ImageNet class-cond. | gFID ↓ | 2.16 | Only 80 epochs; rFID 0.57 (official repo) [Zheng2025] |
-| Z-Image-Turbo | Artificial Analysis T2I Arena | Rank | #8 overall, #1 open-weight | Dec 2025; Elo-based human preference |
+| RAE: DiT^DH-XL + DINOv2-B | ImageNet class-cond. | gFID ↓ | 2.16 | Only 80 epochs; rFID 0.57 (official repo); 1.13 with full training and guidance [Zheng2025] |
+| JiT-G/16 (pixel space) | ImageNet 256 class-cond. | FID ↓ | 1.82 | 2B params; no tokenizer or pre-training; 1.78 at 512 px (JiT-G/32) [Li2025] |
+| Z-Image-Turbo | Artificial Analysis T2I Arena | Rank | #8 overall, #1 open-weight | Dec 2025; Elo-based human preference; #80 on the Dec 2026 board |
+| GPT Image 2.6 Sunburst | Artificial Analysis T2I v2.1 | Elo ↑ | 1265 (#1) | 29 Dec 2026; Nano Banana 3: 1214 (#5); Seedream 5.5: 1134 (#18) |
+| Ming-Image-0.2-Design | Artificial Analysis T2I v2.1 | Elo ↑ | 1094 (#27) | Best open-weight model on 29 Dec 2026; then H3-Image (1064) and Qwen-Image-2.1 (1046) |
 
 *Note: many FLUX and SDXL scores are not reported under standardized FID protocols; human preference evaluations (ELO ratings, user studies) are increasingly preferred. By 2026, frontier text-to-image systems are compared mainly on public preference arenas (e.g. Artificial Analysis, LMArena) and on compositional or text-rendering suites (GenEval, DPG-Bench, OneIG-Bench, LongText-Bench), where vendor-reported numbers often use non-identical protocols.*
 
@@ -321,7 +340,7 @@ Higher CLIPScore → better text-image alignment. Limitations: CLIP has known bi
 | Flow matching (FLUX) | Straighter ODE paths → fewer inference steps; better scaling; multimodal joint attention | Extremely large models (12B+); high VRAM requirement; proprietary details not fully published |
 | Unified generation + editing (FLUX.2, Qwen-Image-Edit, Nano Banana) | One model for T2I, instruction edits and multi-reference composition; strong identity consistency | 20–32B+ parameters; edit locality and identity drift over many turns; licensing varies |
 | Native multimodal AR generation (HunyuanImage 3.0, GPT-4o) | World knowledge and reasoning inside generation; conversational editing | Very expensive serving (≥3×80 GB GPUs for 80B MoE); slower than distilled DiTs |
-| Few-step / compact models (Z-Image-Turbo, MeanFlow, FLUX.2 [klein]) | Sub-second generation on consumer GPUs; cheap deployment | Diversity loss from distillation; quality ceiling below largest models on hard prompts |
+| Few-step / compact models (Z-Image-Turbo, MeanFlow, FLUX.2 [klein], Qwen-Image-2.1, FLUX 3 Klein) | Sub-second generation on consumer GPUs; cheap deployment | Diversity loss from distillation; quality ceiling below largest models on hard prompts |
 
 ---
 
@@ -333,10 +352,11 @@ Higher CLIPScore → better text-image alignment. Limitations: CLIP has known bi
 - **Fine-grained controllability beyond adapters:** ControlNet provides structural control but joint optimization of content, style, identity, and spatial layout simultaneously without artifacts remains unsolved.
 - **Evaluation beyond FID:** FID correlates poorly with human preference for text-to-image; better metrics capturing attribute binding, counting accuracy, and compositional understanding are needed.
 - **Memorization and copyright:** Large diffusion models memorize training samples; quantifying and mitigating unintended reproduction is an unresolved technical and legal challenge.
-- **Video generation consistency:** Extending image generation to temporally consistent video while keeping per-frame quality and long-range coherence remains the frontier challenge. Since 2025, Sora 2 (OpenAI), Veo 3/3.1 (Google, with native audio) and open-weight Wan 2.2 (27B-total MoE with high-noise and low-noise experts, Apache 2.0) have greatly improved physics and audio-visual sync, but minute-long consistency and controllability remain open (see [Video Generation](../10_generative_vision/02_video_generation.md)).
+- **Video generation consistency:** Extending image generation to temporally consistent video while keeping per-frame quality and long-range coherence remains the frontier challenge. Veo 3/3.1 and Gemini Omni (Google), Seedance 2.5 (ByteDance; 30 s in one pass) and open-weight models such as Wan 2.2 and MiniMax H3 have greatly improved physics and audio-visual sync, but minute-long consistency and controllability remain open. OpenAI's Sora 2, a landmark of late 2025, was shut down in 2026 (see [Video Generation](../10_generative_vision/02_video_generation.md)).
 - **Which latent space?** RAE, REPA and JiT challenge the standard VAE latent. It is unsettled whether generation should happen in semantic encoder spaces, reconstruction latents or raw pixels, and how this choice interacts with text rendering and fine-detail fidelity.
-- **Long-form typography and layout:** Short text rendering is now largely solved (Qwen-Image, Nano Banana Pro, GPT-4o). Dense multi-paragraph layouts, infographics and exact multilingual typesetting from ~1K-token instructions remain error-prone.
-- **Provenance and misuse:** Photorealistic, identity-preserving editing at consumer scale raises deepfake and attribution concerns. Watermarking (e.g. SynthID) and C2PA metadata are deployed by some vendors but are not robust to all transformations and are absent from most open-weight models.
+- **Drift over many edits:** Vendors now advertise 100-round editing (Seedream 5.5) and layer-exact changes (Nano Banana 3), but the evidence so far is mostly their own demonstrations and tests, not a shared benchmark of cumulative damage to unedited regions.
+- **Long-form typography and layout:** Short text rendering is now largely solved (Qwen-Image, Nano Banana, GPT Image). Dense multi-paragraph layouts, infographics and exact multilingual typesetting from ~1K-token instructions remain error-prone.
+- **Provenance and misuse:** Photorealistic, identity-preserving editing at consumer scale raises deepfake and attribution concerns. Watermarking (e.g. SynthID) and C2PA metadata are deployed by some vendors but are not robust to all transformations and are absent from most open-weight models. Law is catching up: Article 50(2) of the EU AI Act requires machine-readable marking of synthetic images. It has applied to new systems since 2 Aug 2026 and, after a grace period, to systems already on the market since 2 Dec 2026.
 
 ---
 
@@ -354,5 +374,8 @@ Higher CLIPScore → better text-image alignment. Limitations: CLIP has known bi
 - [Z-Image GitHub (Tongyi-MAI)](https://github.com/Tongyi-MAI/Z-Image) — 6B single-stream DiT and Turbo
 - [RAE GitHub](https://github.com/bytetriper/RAE) — Representation autoencoders [Zheng2025]
 - [JiT GitHub](https://github.com/LTH14/JiT) — Pixel-space x-prediction diffusion [Li2025]
+- [Nano Banana 3](https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/) · [Images 2.6](https://openai.com/index/introducing-images-2-6/) · [Seedream 5.5](https://seed.bytedance.com/en/blog/more-realistic-images-more-stable-editing-across-100-rounds-introducing-seedream-5-5) — Late-2026 vendor announcements
+- [Qwen-Image-2.1](https://huggingface.co/Qwen/Qwen-Image-2.1) · [MiniMax-H3-Image](https://huggingface.co/MiniMaxAI/MiniMax-H3-Image) · [FLUX release notes](https://docs.bfl.ml/release-notes) — Late-2026 open weights
+- [Artificial Analysis text-to-image leaderboard](https://artificialanalysis.ai/image/leaderboard/text-to-image) — Elo from pairwise human votes
 - [MeanFlow GitHub](https://github.com/Gsunshine/meanflow) — One-step generative modeling [Geng2025]
 - [VAR paper (arXiv:2404.02905)](https://arxiv.org/abs/2404.02905) — NeurIPS 2024 Best Paper [Tian2024]

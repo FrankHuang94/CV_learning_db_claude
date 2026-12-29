@@ -1,6 +1,6 @@
 # The Deep Learning Revolution (2012–2015)
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Foundational
 > **Related Sections:**
 > - [Timeline Overview](./00_timeline_overview.md)
@@ -8,7 +8,9 @@
 > - [CNN Architectures](../03_architectures/00_cnn_architectures.md)
 > - [Detection & Segmentation Era](./03_detection_segmentation_era.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:** No new history to add. The two claims made from secondary sources in October were checked against primary pages and stand: the 2025–2026 Longuet-Higgins Prizes (IEEE PAMI TC list) and the release of the original AlexNet code (Computer History Museum, March 2025, with Google). A note on where Fei-Fei Li's ImageNet story has led in 2026 was added.
+
+> **October 2026 update:**
 > - New section **"A Decade Later: Recognition and Preservation (2025–2026)"**: the CVPR Longuet-Higgins Prize went to GoogLeNet (2025) and ResNet (2026); the ICCV 2025 Helmholtz Prize went to He et al.'s PReLU paper (*Delving Deep into Rectifiers*).
 > - Noted the March 2025 public release of the original AlexNet source code by the Computer History Museum and Google.
 > - Added *Delving Deep into Rectifiers* (PReLU / He initialization) to Key Papers and new Further Reading links.
@@ -56,7 +58,7 @@ graph LR
 
 ## A Decade Later: Recognition and Preservation (2025–2026)
 
-The papers narrated above received their formal "test-of-time" verdicts in 2025–2026, a decade after publication. The IEEE PAMI TC's **Longuet-Higgins Prize** (awarded at CVPR to CVPR papers from ten years earlier) went to GoogLeNet, *Going Deeper with Convolutions*, together with FCN in 2025, and to ResNet, *Deep Residual Learning for Image Recognition*, together with YOLO in 2026. The biennial **Helmholtz Prize** at ICCV 2025 honoured *Delving Deep into Rectifiers* (He, Zhang, Ren, Sun) alongside Fast R-CNN. The era's founding artefact was also preserved: in March 2025 the Computer History Museum, working with Google, publicly released the original 2012 AlexNet source code written by Krizhevsky, making the code that triggered the revolution available as a historical record.
+The papers narrated above received their formal "test-of-time" verdicts in 2025–2026, a decade after publication. The IEEE PAMI TC's **Longuet-Higgins Prize** (awarded at CVPR to CVPR papers from ten years earlier) went to GoogLeNet, *Going Deeper with Convolutions*, together with FCN in 2025, and to ResNet, *Deep Residual Learning for Image Recognition*, together with YOLO in 2026. The biennial **Helmholtz Prize** at ICCV 2025 honoured *Delving Deep into Rectifiers* (He, Zhang, Ren, Sun) alongside Fast R-CNN. The era's founding artefact was also preserved: in March 2025 the Computer History Museum, working with Google, publicly released the original 2012 AlexNet source code written by Krizhevsky, together with the trained parameters, making the code that triggered the revolution available as a historical record. The people have moved on as well: Fei-Fei Li, who led ImageNet, went on to co-found World Labs and became AMD's Chief Scientist when AMD bought the company in November 2026.
 
 The recognition is a reminder of how much of the 2012–2015 toolkit survives in 2026 systems: residual connections sit inside every ViT and diffusion transformer, He initialization remains a framework default for ReLU-family layers, and ResNet backbones remain common in deployed and edge models.
 

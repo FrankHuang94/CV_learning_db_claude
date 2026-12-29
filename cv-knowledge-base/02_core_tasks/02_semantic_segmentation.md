@@ -1,10 +1,15 @@
 # Semantic Segmentation
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate → Advanced
 > **Related Sections:** [Instance & Panoptic Segmentation](./03_instance_panoptic_segmentation.md) · [Any-Model Paradigm (SAM/SAM2)](../12_research_frontier_2024_2026/02_any_model_paradigm.md) · [Vision Transformers](../03_architectures/01_vision_transformers.md) · [CNN Architectures](../03_architectures/00_cnn_architectures.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - DINOv3's segmentation result is now checked against the paper: a frozen 7B backbone with a ViT-Adapter + Mask2Former decoder reaches 62.6 mIoU on ADE20K (63.0 with test-time augmentation), equal to the best fine-tuned system. DINOv3 is published in TMLR and SAM 3 at ICLR 2026.
+> - Added **VLMs with native mask decoders** (WeVisOne-VL, Oct 2026; Molmo 3, Dec 2026) for referring segmentation. SAM 3 still leads on exhaustive concept segmentation.
+> - Corrected Mask2Former's Cityscapes score (83.3 mIoU with Swin-L).
+
+> **October 2026 update:**
 > - Added **SAM 3** (Meta, Nov 2025): text/exemplar *concept* prompts turn promptable segmentation into open-vocabulary semantic labelling; SAM 3.1 (Mar 2026) speeds up multi-object video tracking ~7×.
 > - Added **frozen-foundation-feature segmentation**: DINOv3 (55.9 mIoU ADE20K with a *linear* head on the frozen 7B backbone) and **EoMT** (CVPR 2025 Highlight; encoder-only plain-ViT segmenter, 59.5 mIoU ADE20K with DINOv3-L at 137 FPS), plus its video/frozen-encoder successors VidEoMT (CVPR 2026) and PMT.
 > - Added real-time YOLO26-sem (Cityscapes 78.3–83.6 mIoU) and new benchmark/Key Papers rows; fixed the SAM arXiv link; refreshed open problems and Further Reading.
@@ -73,13 +78,13 @@ The introduction of **large-scale promptable segmentation** (SAM [Kirillov2023],
 
 **SegFormer** [Xie2021] (NeurIPS 2021): hierarchical Mix Transformer (MiT) encoder produces multi-scale features without positional encoding (avoiding interpolation artefacts at different test resolutions); a lightweight all-MLP decoder aggregates features from all encoder stages without self-attention. SegFormer-B5 achieves **84.0 mIoU on Cityscapes val** and **51.8 mIoU on ADE20K** with 84.7 M parameters. Authors: Enze Xie, Wenhai Wang, Zhiding Yu, Anima Anandkumar, Jose M. Alvarez, Ping Luo.
 
-**Mask2Former** [Cheng2022] (CVPR 2022): a universal architecture for semantic, instance, and panoptic segmentation. Uses **masked cross-attention**—decoder queries attend only within their predicted foreground mask region, avoiding noise from background pixels. Transformer decoder with L=9 layers; pixel decoder with multi-scale deformable attention. Mask2Former with Swin-L backbone achieves **57.7 mIoU on ADE20K** and **80.3 mIoU on Cityscapes val** for semantic segmentation. Authors: Bowen Cheng, Ishan Misra, Alexander G. Schwing, Alexander Kirillov, Rohit Girdhar.
+**Mask2Former** [Cheng2022] (CVPR 2022): a universal architecture for semantic, instance, and panoptic segmentation. Uses **masked cross-attention**—decoder queries attend only within their predicted foreground mask region, avoiding noise from background pixels. Transformer decoder with L=9 layers; pixel decoder with multi-scale deformable attention. Mask2Former with Swin-L backbone achieves **57.7 mIoU on ADE20K** (multi-scale, FaPN variant) and **83.3 mIoU on Cityscapes val** for semantic segmentation. Authors: Bowen Cheng, Ishan Misra, Alexander G. Schwing, Alexander Kirillov, Rohit Girdhar.
 
 **OneFormer** [Jain2023] (CVPR 2023): trains a single model jointly on semantic, instance, and panoptic objectives, conditioned on a task token ("semantic", "instance", "panoptic") prepended to text queries. Achieves SOTA on all three tasks simultaneously, outperforming task-specific specialised models.
 
 **EoMT — Encoder-only Mask Transformer** [Kerssies2025] (CVPR 2025 Highlight; "Your ViT is Secretly an Image Segmentation Model"): removes adapters, pixel decoder and Transformer decoder entirely. Learnable query tokens are concatenated to the patch tokens in the last ViT blocks, so the plain ViT itself jointly encodes patches and queries; masks are predicted from query–patch dot products, and a **mask-annealing** schedule lets masked attention be used during training but dropped at inference. With large pre-trained ViTs (DINOv2/DINOv3) this matches Mask2Former-level accuracy while being up to ~4× faster with ViT-L. With a DINOv3 ViT-L backbone, EoMT reports **59.5 mIoU on ADE20K at 512×512 (137 FPS on an H100)**. Follow-ups extend the idea to video (**VidEoMT**, CVPR 2026, up to ~10× faster than competing video segmenters) and to *frozen* foundation encoders (**PMT**, Plain Mask Transformer, arXiv 2603.25398, 2026), which adds a small decoder mimicking EoMT's last layers so the backbone can be shared with other tasks.
 
-**Frozen foundation features.** DINOv3 [Simeoni2025] reports **55.9 mIoU on ADE20K with only a linear head** on the frozen ViT-7B (54.9 for the distilled ViT-L), and its authors report ~63 mIoU when the frozen 7B backbone is paired with a Mask2Former-style decoder—state-of-the-art-level accuracy without fine-tuning the backbone. This shifts the design question from "which segmentation architecture" to "which frozen encoder and how light a head".
+**Frozen foundation features.** DINOv3 [Simeoni2025] reports **55.9 mIoU on ADE20K with only a linear head** on the frozen ViT-7B (54.9 for the distilled ViT-L), and **62.6 mIoU (63.0 with test-time augmentation)** when the frozen 7B backbone is paired with a ViT-Adapter + Mask2Former decoder (927 M trained parameters). That equals ONE-PEACE, the best fully fine-tuned system, without touching the backbone. This shifts the design question from "which segmentation architecture" to "which frozen encoder and how light a head".
 
 **Real-time semantic segmentation.** Ultralytics' **YOLO26-sem** variants (1.6–40.1 M params), trained at 1024×2048 on Cityscapes, report **78.3–83.6 mIoU (val)** at 4.4–48.9 ms on an RTX 3090 (PyTorch), bringing near-SegFormer-B5 Cityscapes accuracy into a YOLO-style deployment stack.
 
@@ -115,7 +120,11 @@ flowchart TD
 
 **SAM 3** [Carion2025] (Meta Superintelligence Labs, arXiv 2511.16719, Nov 2025) defines **Promptable Concept Segmentation (PCS)**: the prompt is a short noun phrase ("yellow school bus"), one or more image exemplars, or both, and the model must segment *every* instance of that concept in an image or video (and output nothing for absent concepts). Architecture: a DETR-style detector conditioned on text, geometry and exemplars and a SAM 2-style memory-based tracker share one vision encoder (848 M params in total); a **presence token** predicts whether the concept appears at all, decoupling recognition from localisation. A human-plus-model data engine annotated **over 4 M unique concepts**, and the new **SA-Co** benchmark contains 270 K unique concepts (>50× earlier open-vocabulary benchmarks). SAM 3 reaches 75–80 % of human performance on SA-Co (e.g. 54.1 cgF1 vs. 72.8 for humans on SA-Co/Gold instance segmentation) and 48.5 mask AP on LVIS. Classic geometric prompting (points, boxes, masks) and interactive refinement from SAM/SAM 2 are retained. **SAM 3.1** (27 Mar 2026) adds *Object Multiplex*, processing tracked objects jointly in shared-memory buckets (~7× faster at 128 objects on one H100) and improving VOS results on 6 of 7 benchmarks.
 
-For semantic segmentation, SAM 3 means that a closed-set label map can be obtained by issuing one text prompt per class and resolving overlaps—turning the "label-efficient adaptation of SAM" problem below into one of prompt calibration and stuff-class coverage.
+For semantic segmentation, SAM 3 means that a closed-set label map can be obtained by issuing one text prompt per class and resolving overlaps—turning the "label-efficient adaptation of SAM" problem below into one of prompt calibration and stuff-class coverage. As of December 2026, SAM 3.1 is still the newest SAM release.
+
+### Segmentation Inside Vision-Language Models (late 2026)
+
+SAM 3 takes short noun phrases, not free-form sentences. Two open VLMs now fill that gap with small mask decoders of their own instead of calling an external SAM. **WeVisOne-VL** [Liang2026] (Tencent, Oct 2026; 2B/4B) uses a 9.6 M-parameter pixel decoder on the VLM's own ViT features and reports 81.4 / 76.5 / 77.7 cIoU on RefCOCO / RefCOCO+ / RefCOCOg val. It also rejects 86 % of the absent-target queries in Ref-ZOM, against at most 42 % for the earlier models it is compared with. **Molmo 3** (Ai2, Dec 2026; 4B/8B, Apache 2.0) adds a mask token and a boundary-refinement step to its pointing head. On Ai2's natural-language benchmark PixMoPoints-Eval2 the 8B model scores 68.7 mIoU against 53.5 for SAM 3, but on the short-phrase SA-Co/Gold set SAM 3 stays ahead (92.2 vs. 84.0 mIoU in Ai2's evaluation).
 
 ---
 
@@ -134,9 +143,10 @@ For semantic segmentation, SAM 3 means that a closed-set label map can be obtain
 | Segment Anything (SAM) | Kirillov, Mintun et al. | 2023 | ICCV | Promptable foundation model; SA-1B 1B masks |
 | SAM 2 | Ravi, Gabeur et al. | 2024 | arXiv | Video segmentation; streaming memory |
 | Your ViT is Secretly an Image Segmentation Model (EoMT) | Kerssies, Cavagnero et al. | 2025 | CVPR (Highlight) | Encoder-only plain-ViT segmentation; mask annealing; up to 4× faster |
-| DINOv3 | Siméoni, Vo et al. | 2025 | arXiv | Frozen 7B SSL backbone; 55.9 mIoU ADE20K with linear head |
-| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | arXiv | Promptable concept segmentation; presence token; SA-Co benchmark |
+| DINOv3 | Siméoni, Vo et al. | 2025 | TMLR | Frozen 7B SSL backbone; 55.9 mIoU ADE20K with linear head |
+| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | ICLR 2026 | Promptable concept segmentation; presence token; SA-Co benchmark |
 | VidEoMT: Your ViT is Secretly Also a Video Segmentation Model | Norouzi, Zulfikar, Cavagnero et al. | 2026 | CVPR | Encoder-only video segmentation; up to ~10× faster |
+| WeVisOne-VL: Unified Visual Perception from Objects to Pixels | Liang, Pan, Li et al. (Tencent) | 2026 | arXiv 2610.31329 | VLM with a 9.6 M-param pixel decoder; referring segmentation, matting, absent-target rejection |
 
 ---
 
@@ -151,8 +161,8 @@ For semantic segmentation, SAM 3 means that a closed-set label map can be obtain
 | DeepLabv3+ | Xception-65 | 82.1 | ASPP + decoder |
 | SegFormer-B5 | MiT-B5 | 84.0 | Cityscapes val; no extra data |
 | Swin-L UperNet | Swin-L | 83.1 | Standard 512² training |
-| Mask2Former | Swin-L | 83.3 | Universal; 160k iters |
-| Mask2Former | Swin-L (512²) | 80.3 | Standard Cityscapes training |
+| Mask2Former | Swin-L | 83.3 | Universal; 90k iters; 84.3 multi-scale |
+| Mask2Former | ResNet-101 | 80.1 | Universal; 90k iters |
 | YOLO26n-sem | YOLO26 | 78.3 | 1.6 M params; 4.4 ms RTX 3090 (Ultralytics-reported) |
 | YOLO26x-sem | YOLO26 | 83.6 | 40.1 M params; 48.9 ms RTX 3090 (Ultralytics-reported) |
 
@@ -166,13 +176,13 @@ For semantic segmentation, SAM 3 means that a closed-set label map can be obtain
 | SETR-PUP | ViT-L | 50.3 | 308 M | ViT encoder |
 | SegFormer-B4 | MiT-B4 | 50.3 | 64 M | 5× smaller than SETR |
 | SegFormer-B5 | MiT-B5 | 51.8 | 85 M | — |
-| Mask2Former | Swin-L | 57.7 | 216 M | Universal model |
+| Mask2Former | Swin-L (FaPN) | 57.7 | 216 M | Universal model; multi-scale test (56.4 single-scale) |
 | OneFormer | Swin-L | 57.0 | 219 M | Multi-task conditioned |
 | SegNeXt-L | MSCAN-L | 51.0 | 49 M | Efficient; outperforms Mask2Former-Swin-T |
 | DINOv3 (linear head) | ViT-L/16 (frozen) | 54.9 | 300 M | Distilled from 7B; backbone not fine-tuned |
 | DINOv3 (linear head) | ViT-7B/16 (frozen) | 55.9 | 6.7 B | Linear probe only |
 | EoMT-L | DINOv3 ViT-L | 59.5 | ~300 M | Encoder-only; 137 FPS on H100 (512²) |
-| DINOv3 + M2F-style decoder | ViT-7B/16 (frozen) | ~63 | >6.7 B | As reported by the DINOv3 authors |
+| DINOv3 + ViT-Adapter + M2F | ViT-7B/16 (frozen) | 62.6 | 6.7 B + 0.9 B | 63.0 with TTA; 896 px; backbone not fine-tuned |
 
 ---
 
@@ -215,3 +225,4 @@ For semantic segmentation, SAM 3 means that a closed-set label map can be obtain
 - [SAM 3: Segment Anything with Concepts (Carion et al., 2025)](https://arxiv.org/abs/2511.16719) · [code, SAM 3.1 release notes](https://github.com/facebookresearch/sam3)
 - [Your ViT is Secretly an Image Segmentation Model — EoMT (Kerssies et al., CVPR 2025)](https://arxiv.org/abs/2503.19108) · [VidEoMT (CVPR 2026)](https://arxiv.org/abs/2602.17807) · [PMT (2026)](https://arxiv.org/abs/2603.25398)
 - [DINOv3 (Siméoni et al., 2025)](https://arxiv.org/abs/2508.10104)
+- [WeVisOne-VL (Liang et al., 2026)](https://arxiv.org/abs/2610.31329) · [Molmo 3 announcement (Ai2, 2026)](https://allenai.org/blog/molmo3)

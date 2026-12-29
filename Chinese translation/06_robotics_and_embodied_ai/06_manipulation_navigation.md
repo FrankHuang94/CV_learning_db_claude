@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/06_robotics_and_embodied_ai/06_manipulation_navigation.md](../../cv-knowledge-base/06_robotics_and_embodied_ai/06_manipulation_navigation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级 | 研究前沿
 > **相关章节：**
 > - [机器人感知](./08_perception_for_robotics.md)
@@ -10,7 +10,13 @@
 > - [机器人数据与遥操作](./09_robot_data_and_teleoperation.md)
 > - [硬件与机器人平台](./12_hardware_robot_platforms.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增**接触密集与触觉灵巧操作**一节（来自 CoRL 2026）：Play2Perfect、CoStream、T-Rex、Heterogeneous Tactile Transformer，以及 GR00T 2 的真机强化学习。
+> - 新增**智能体式导航**一节：SuperNav 与 SuperNav-1.5 用工具框架驱动通用多模态模型，而不是训练专门的导航模型。
+> - 长时域工作：RoboTTT（CoRL 2026 最佳学生论文）以及在 30 个未见过的家庭中运行的 Helix 2.5。修订了开放问题 3、4、5、7。
+> - 更正：ALOHA Unleashed 的成功率与数据量、DD-PPO 的 SPL（应为 0.969 而非 0.996）、AnyGrasp 与 Contact-GraspNet 的描述，以及 NoMaD 在 ICRA 2024 的获奖情况。
+
+> **2026年10月更新：**
 > - 新增**2025–26 年导航基础模型**一节：NaVILA 与 Uni-NaVid（RSS 2025）、NavDP、StreamVLN 与 OmniVLA（ICRA 2026）、NavFoM（约 800 万样本，覆盖四足、无人机、轮式机器人和汽车），以及 InternNav 工具箱中的双系统模型 **InternVLA-N1**。
 > - 更新 VLN-CE 排行榜。InternVLA-N1（DualVLN）在 R2R-CE 上报告 64.3 SR / 58.5 SPL，StreamVLN 报告 56.4 / 50.2。记录了 **VLN-PE** 中物理控制器带来的差距（SR 下降约 12 个点）。
 > - 抓取：**GraspGen**（NVIDIA，ICRA 2026；5700 万抓取数据集，扩散生成器 + 在生成器上训练的判别器）和 **DexGraspVLA**（AAAI 2026；在杂乱场景中零样本灵巧抓取成功率 90%+）。
@@ -47,11 +53,11 @@ GraspNet-1Billion 提供了由 RealSense 和 Kinect 相机在 190 个杂乱场�
 
 ### Contact-GraspNet [Sundermeyer2021]
 
-Contact-GraspNet（ICRA 2021）将抓取检测表述为预测物体表面上的接触点，而不是为预先采样的接近方向打分。PointNet++ 主干网络联合估计逐点的抓取接近方向、宽度参数和质量分数。在 ACRONYM 基准 [Eppner2021] 上，Contact-GraspNet 在已见类别的仿真中达到 90%+ 的抓取成功率，在未见形状上则降至约 65%。这一落差推动了后续关于类别级泛化的研究。
+Contact-GraspNet（ICRA 2021）将抓取检测表述为预测物体表面上的接触点，而不是为预先采样的接近方向打分。PointNet++ 主干网络联合估计逐点的抓取接近方向、宽度参数和质量分数。它在 1700 万个仿真抓取上训练，不使用物体类别；真机从结构化杂乱场景中抓取未见物体时成功率超过 90%，失败率比此前最佳方法减半。
 
 ### AnyGrasp [Fang2023]
 
-AnyGrasp 通过 RotationNet 架构扩展了 Contact-GraspNet，能处理任意接近角度，并使用以 GraspNet-1Billion 为基础、辅以合成渲染增强的大规模训练集。在料箱拣选评估中，AnyGrasp 清空包含 300 多个新物体的料箱时成功率达 93.3%，并在单臂工业装置上维持每小时 900 次以上的平均拣选次数（MPPH），是 GraspNet-1Billion 未见测试划分上最强的已发表结果之一。
+AnyGrasp 利用带解析标签的真实感知数据，预测稠密的 7-DoF 抓取（6-DoF 位姿加开合宽度）。它引入对物体质心的感知以提高稳定性，并在多帧之间关联抓取，从而可以跟踪运动物体。在料箱拣选评估中，AnyGrasp 清空包含 300 多个新物体的料箱时成功率达 93.3%，并在单臂工业装置上维持每小时 900 次以上的平均拣选次数（MPPH），是 GraspNet-1Billion 未见测试划分上最强的已发表结果之一。
 
 ### GraspGen [Murali2025]：基于扩散的抓取生成
 
@@ -79,15 +85,25 @@ ALOHA（A Low-cost Open-source Hardware System for Bimanual Teleoperation，低�
 
 **Mobile ALOHA** [Fu2024] 为平台增加了全身移动底盘，可完成需要同时移动与操作的任务：在灶台上烹饪虾、装载洗碗机、按电梯按钮。将 Mobile ALOHA 策略与静态 ALOHA 数据联合训练，可通过迁移带来显著的数据效率提升。
 
-**ALOHA Unleashed**（2024）扩大了 ACT Transformer 主干，并为每个任务使用 500–1000 条示教训练，在系鞋带上达到 78% 成功率，挂衬衫 85%，修理魔术贴绑带 91%。
+**ALOHA Unleashed**（2024）在 Transformer 编码器-解码器上用扩散损失取代 ACT 的 CVAE，并采集了多得多的数据（5 项真实任务共 26,000 多条示教）。系鞋带在简单初始状态下成功率为 70%，杂乱初始状态下为 40%；挂衬衫分别为 75% 和 70%。
 
 ### 用于灵巧抓取的分层 VLA
 
 **DexGraspVLA** [Zhong2025]（arXiv:2502.20900；AAAI 2026 口头报告）是面向多指手的*分层*框架。预训练 VLM 作为高层规划器，负责定位目标物体并分解指令。低层扩散策略控制器在域不变的基础模型特征上运行，执行灵巧抓取。作者报告了**在杂乱场景中、跨越数千种未见物体 × 光照 × 背景组合、于真实世界零样本实现 90%+ 的灵巧抓取成功率**，并具有对人为干扰的鲁棒性和失败恢复能力。它是[范式与路线图](./07_pros_cons_roadmaps.md)中所讨论的慢/快双系统模式的一个具体实例。
 
+### 接触密集与触觉灵巧操作（2026）
+
+精细接触是 CoRL 2026 的主要主题之一，有三条路线：
+
+- **起点更好的强化学习。** Play2Perfect [Lum2026] 先让多指手在仿真中与多样的物体和目标"玩耍"来预训练，再在装配任务上微调。它可零样本迁移：在间隙为 0.5 mm 的插装上成功率为 60%，在多零件装配和拧螺丝上超过 50%。强化学习也可以直接在真机上进行：NVIDIA 报告，这使 GR00T 2 在三项插装任务上的成功率从 40–76% 提升到 88–96%。
+- **把触觉作为快速修正回路。** T-Rex [Niu2026] 为 VLA 增加高频触觉流，并用 100 小时的触觉数据集训练。在 12 项力敏感任务上，其平均成功率比最强基线高约 30 个百分点。Heterogeneous Tactile Transformer（CoRL 2026，arXiv 2606.29948）学习跨四种触觉传感器的统一表示，使策略不再绑定于单一设备。
+- **无需重新训练的组合。** CoStream [Chen2026] 将三种简单行为叠加为一条 SE(3) 指令：来自基础模型的约束、来自想象视频的轨迹，以及触觉/力修正。它能完成诸如将 GPU 插入插槽的任务。
+
 ### 作为操作主干的通用 VLA（2025–2026）
 
 到 2025–2026 年，最引人注目的灵巧与双臂工作中，很大一部分来自**通用 VLA** 而非逐任务模仿学习。例如：Physical Intelligence 的 π0.5 能在训练中从未见过的家庭里清洁厨房和卧室，后续又有经强化学习精炼的 π*0.6；Google DeepMind 的 Gemini Robotics 家族运行在 ALOHA 2 和人形平台上；以及 NVIDIA 的 GR00T N1.x。这些模型的最难技能（折叠、打包、装配）通常仍依赖 ALOHA 式的双臂数据。架构与结果参见 [VLA 模型](./01_vla_models.md)和[跨具身](./04_cross_embodiment.md)。
+
+**2026 年末。** Google DeepMind 在 200 多项任务上评估了 **Gemini Robotics 2.5**（2026 年 11 月），并报告在梅赛德斯-奔驰与 Apptronik 的 Apollo 2 合作的零件配套试点中成功率为 96%。**GR00T 2**（2026 年 11 月）用世界动作模型取代了 VLA；NVIDIA 报告，在七项长时程灵巧手任务上平均成功率为 68.6%，而最佳 VLA 基线为 0.7%。
 
 ### 可变形物体操作
 
@@ -111,7 +127,7 @@ ALOHA（A Low-cost Open-source Hardware System for Bimanual Teleoperation，低�
 
 Habitat 平台 [Savva2019] 用三类任务标准化了评估：
 
-- **PointGoal**：导航到 GPS+罗盘坐标。DD-PPO [Wijmans2020] 在 64 块 GPU 上用 25 亿环境步训练，达到近乎完美的水平（99.6% SPL）。
+- **PointGoal**：导航到 GPS+罗盘坐标。DD-PPO [Wijmans2020] 在 64 块 GPU 上用 25 亿环境步训练，达到近乎完美的水平（验证集 SPL 为 0.969，与最短路径基准相差 3–5% 以内）。
 - **ObjectGoal**：导航到目标物体类别（例如"找一把椅子"）。需要语义推理；最佳模型结合语义地图与物体先验。
 - **ImageGoal**：导航到由参考图像指定的位置。考察视角变化下的视觉重定位能力。
 
@@ -121,11 +137,11 @@ R2R（Room-to-Room）基准 [Anderson2018] 要求智能体在 Matterport3D 扫�
 
 - ScaleVLN 在 R2R validation-unseen 上达到 81% 成功率（SR）/ 70% SPL。
 - NavGPT-2（基于 LLM 的智能体）达到 74% SR / 61% SPL。
-- RynnBrain-Nav-8B 在 VLN-CE（连续环境）上达到 58.6% SR / 49.6% SPL。
 
 **2025–2026：连续环境与物理真实性。** 关注点已从离散图上的 R2R 转向 **VLN-CE**（连续的 Habitat 动作），以及使用物理仿真的机器人控制器重放 VLN 回合的 **VLN-PE**。R2R-CE val-unseen 划分上的代表性结果：
 
 - **InternVLA-N1（DualVLN）**：64.3% SR / 58.5% SPL（RxR-CE 上为 61.4 / 51.8）
+- **RynnBrain-Nav-8B**（阿里巴巴达摩院，2026）：58.6% SR / 49.6% SPL
 - **StreamVLN**：更新后的检查点为 56.4% SR / 50.2% SPL（RxR-CE 上为 54.4 / 45.4）
 
 在 VLN-PE [Wang2025]（ICCV 2025，"Rethinking the Embodied Gap in Vision-and-Language Navigation"）上，同一个 DualVLN 模型**从 63.6% SR（理想化的"瞬移"控制器）降至使用物理运动控制器时的 51.6% SR**。这量化了经典 VLN 差距中有多少来自*执行*而非语言落地。
@@ -134,7 +150,7 @@ R2R（Room-to-Room）基准 [Anderson2018] 要求智能体在 Matterport3D 扫�
 
 **ViNT** [Shah2023]（CoRL 2023）是一个在跨多种具身形态（轮式机器人、足式机器人、无人机）的多样化机器人导航数据集上训练的 Transformer。给定当前观测和目标图像，ViNT 预测子目标图像和低层动作分布。在来自 8 个不同平台的数据集上联合训练后，ViNT 展现出很强的分布外泛化能力，并能零样本迁移到行人密集的环境。
 
-**NoMaD** [Sridhar2024]（ICRA 2024 最佳学生论文入围）在 ViNT 的基础上加入扩散策略头，统一了探索（目标被掩码）与目标导向两种行为。扩散头产生的多模态动作分布适用于部分可观测环境中考虑不确定性的规划。
+**NoMaD** [Sridhar2024]（ICRA 2024 最佳会议论文奖）在 ViNT 的基础上加入扩散策略头，统一了探索（目标被掩码）与目标导向两种行为。扩散头产生的多模态动作分布适用于部分可观测环境中考虑不确定性的规划。
 
 ```mermaid
 graph TD
@@ -176,6 +192,16 @@ graph LR
 
 这些模型的共同点：（i）**以仿真为主的训练**（Habitat、Isaac Sim、InternScenes），对真实世界数据的使用很节制；（ii）**输出轨迹或路点**，交由独立的运动控制器执行，而不是直接输出电机指令；（iii）**长上下文记忆管理**（token 合并、KV 缓存窗口、BATS）是核心架构问题。最初的 ViNT/NoMaD 家族仍是这些工具包中的标准*基线*；InternNav 在 NavDP 之外还附带了 GNM、ViNT 和 NoMaD。
 
+### 智能体式导航（2026 年末）
+
+第三种思路完全不训练导航模型。**SuperNav** [Zhang2026] 为预训练的多模态大语言模型配备由导航技能、工具和任务记忆组成的框架。模型在相机图像中指出目的地，再由几何规划器或学习式局部策略驶向该处。**SuperNav-1.5** [Guo2026] 增加了持久记忆：一张按区域划分的占用地图，附有智能体自己写下的笔记，之后用于重定位和路线规划。报告的结果：
+
+- 150 项单目标任务：SuperNav 的 SR 为 78.0%，Uni-NaVid 为 34.0%，StreamVLN 为 13.3%
+- 150 项有序多目标任务：SuperNav 的 SR 为 34.0%，SuperNav-1.5 为 52.0%；较早的 VLN 模型均低于 5%
+- HM3D-OVON（1 m 阈值）：SR 分别为 73.3% 和 80.0%，未做针对该基准的训练
+
+这些都是作者自己的对比，而且 VLN 模型是在其训练任务类型之外接受测试的。代价是速度：每次决策都要调用大型推理模型，智能体类方法的时间预算为每项任务 3,600 秒。
+
 ---
 
 ## 长时域移动操作
@@ -188,11 +214,13 @@ graph LR
 
 CALVIN 基准 [Mees2022] 在单个回合中评估最多 5 个语言条件操作任务构成的序列，要求智能体在新指令和新物体布置上泛化。LIBERO 基准 [Liu2023] 包含 130 个操作任务，组织为四个套件（LIBERO-Spatial、LIBERO-Object、LIBERO-Goal、LIBERO-100），专门测试终身学习与持续学习。
 
-自 2025 年以来，有三项进展改变了这一局面：
+自 2025 年以来，有五项进展改变了这一局面：
 
 - **通用 VLA 作为端到端移动操作器运行。** 例如，π0.5 通过在移动操作机器人、固定机械臂和网络数据上联合训练，在未见过的家庭中执行长达数分钟的家务任务，并在每一步用语言预测一个高层子任务。
 - **仿真套件扩展到家庭规模。** BEHAVIOR-1K（1,000 项活动）和 RoboCasa365（365 个厨房任务，2,200+ 小时示教）提供了长时域的组合任务。
 - **双系统导航栈**（InternVLA-N1）和分层抓取 VLA（DexGraspVLA）使规划器与控制器之间的边界变得显式且可训练。
+- **更长的记忆。** RoboTTT [Jiang2026]（CoRL 2026 最佳学生论文）把历史存储在运行时通过梯度下降更新的快速权重中。上下文扩展到 8,000 个时间步而不增加延迟，该策略完成了一项五分钟、十阶段的装配任务，而所有基线都未能完成。
+- **在未见过的家庭中进行全身作业。** Figure 的 Helix 2.5（2026 年 9 月）在 30 个从未采集过数据的家庭中收拾房间、叠毛巾和铺床，完整任务成功率为 56%（公司报告）。关于全身运动学习，参见[仿真与数据](./05_simulation_and_data.md)中的 SuperMimic。
 
 ---
 
@@ -205,6 +233,10 @@ CALVIN 基准 [Mees2022] 在单个回合中评估最多 5 个语言条件操作�
 | AnyGrasp | Fang et al. | 2023 | T-RO | 规模化的旋转抓取检测；料箱拣选成功率 93.3%，>900 MPPH |
 | GraspGen: A Diffusion-based Framework for 6-DOF Grasping with On-Generator Training | Murali et al. | 2025 | ICRA 2026 | 扩散抓取生成器 + 在生成器上训练的判别器；5700 万抓取的多夹爪数据集 |
 | DexGraspVLA | Zhong et al. | 2025 | AAAI 2026 | 分层 VLM 规划器 + 扩散控制器；杂乱场景中零样本灵巧抓取 90%+ |
+| Play2Perfect: What Matters in Dexterous Play Pretraining for Precise Assembly? | Lum et al. | 2026 | CoRL 2026（Oral） | "玩耍"预训练 + 强化学习，用多指手完成 0.5 mm 间隙插装 |
+| T-Rex: Tactile-Reactive Dexterous Manipulation | Niu et al. | 2026 | CoRL 2026 | VLA 内部的高频触觉专家；100 小时触觉数据集 |
+| CoStream: Composing Simple Behaviors for Generalizable Complex Manipulation | Chen et al. | 2026 | CoRL 2026 | 在 SE(3) 上组合语义、预测与触觉行为 |
+| RoboTTT: Context Scaling for Robot Policies | Jiang et al. | 2026 | CoRL 2026（最佳学生论文） | 测试时训练以恒定延迟实现 8K 时间步上下文 |
 | ALOHA + ACT | Zhao et al. | 2023 | RSS | 低成本双臂平台；动作分块 Transformer；50 条示教即可学习 |
 | Mobile ALOHA | Fu et al. | 2024 | arXiv | 通过联合训练实现全身双臂移动操作 |
 | ViNT | Shah et al. | 2023 | CoRL | 在 8 个机器人平台上训练的跨具身视觉导航 Transformer |
@@ -215,9 +247,10 @@ CALVIN 基准 [Mees2022] 在单个回合中评估最多 5 个语言条件操作�
 | StreamVLN | Wei et al. | 2025 | ICRA 2026 | 采用慢-快上下文（KV 缓存窗口 + 剪枝记忆）的流式 VLN |
 | Embodied Navigation Foundation Model (NavFoM) | Zhang et al. | 2025 | arXiv:2509.12129 | 约 800 万样本的跨具身、跨任务导航模型；TVI token，BATS |
 | OmniVLA | Hirose et al. | 2025 | ICRA 2026 | 全模态（语言 / 图像 / GPS）目标条件导航 VLA |
-| DD-PPO | Wijmans et al. | 2020 | ICLR | 去中心化分布式 PPO；在 Habitat PointGoal 上达到 99.6% SPL |
+| DD-PPO | Wijmans et al. | 2020 | ICLR | 去中心化分布式 PPO；在 Habitat PointGoal 上达到 0.969 SPL |
 | CALVIN | Mees et al. | 2022 | RAL | 长时域语言条件多步操作基准 |
 | Ground Slow, Move Fast: A Dual-System Foundation Model for Generalizable VLN (InternVLA-N1 / DualVLN) | Wei et al. | 2025 | ICLR 2026 | 慢速 VLM 落地 + 快速扩散局部策略用于 VLN；在 VLN-CE 和 VLN-PE 上达到 SOTA |
+| SuperNav: An Agentic Navigation System for Any Task in Any Scene | Zhang et al. | 2026 | arXiv:2610.12126 | 预训练 MLLM + 导航框架；无需导航微调 |
 | ManiSkill3 | Tao et al. | 2024 | arXiv / RSS 2025 | GPU 并行化操作基准；仿真中 >4300 样本/秒 |
 
 ---
@@ -229,16 +262,18 @@ CALVIN 基准 [Mees2022] 在单个回合中评估最多 5 个语言条件操作�
 | AnyGrasp | GraspNet-1Billion（未见） | AP | SOTA（2023 年发表） | 报告料箱拣选成功率 93.3% |
 | GraspGen | FetchBench（仿真） | 抓取成功率 | 比先前 SOTA 提升 17% | 作者报告；TensorRT 优化前约 20 Hz |
 | DexGraspVLA | 真实世界杂乱场景灵巧抓取 | 成功率 | 90%+ | 数千种未见物体/光照/背景组合，零样本 |
-| DD-PPO | Habitat PointGoal | SPL | 0.996 | 25 亿环境步，64 块 GPU |
+| Play2Perfect | 真实插装，间隙 0.5 mm | 成功率 | 60% | 零样本仿真到现实；多指手 |
+| DD-PPO | Habitat PointGoal（Gibson val） | SPL | 0.969 | RGB-D；测试集为 0.948；25 亿环境步，64 块 GPU |
 | ScaleVLN | R2R val-unseen | SR / SPL | 81% / 70% | 最佳监督式主干（2023） |
-| NavGPT-2 | R2R val-unseen | SR / SPL | 74% / 61% | 基于 LLM 的智能体；无微调 |
+| NavGPT-2 | R2R val-unseen | SR / SPL | 74% / 61% | 冻结的 LLM + 训练得到的导航策略 |
 | InternVLA-N1（DualVLN） | VLN-CE R2R val-unseen | SR / SPL | 64.3% / 58.5% | 双系统；RxR-CE 61.4 / 51.8 |
 | InternVLA-N1（DualVLN） | VLN-PE R2R unseen（物理控制器） | SR / SPL | 51.6% / 42.5% | 理想化"瞬移"控制器下为 63.6 / 56.5 |
 | StreamVLN | VLN-CE R2R val-unseen | SR / SPL | 56.4% / 50.2% | 更新后的检查点（2025 年 9 月）；RxR-CE 54.4 / 45.4 |
 | NavDP | ClutteredEnv（视觉导航） | SR / SPL | 89.8% / 87.7% | 仅仿真训练；InternNav 基准 |
-| ACT | ALOHA 任务（平均） | 成功率 | ~80-95% | 逐任务；50 条人类示教 |
-| ALOHA Unleashed | 系鞋带 | 成功率 | 78% | 每任务 500-1000 条示教 |
-| ALOHA Unleashed | 挂衬衫 | 成功率 | 85% | 每任务 500-1000 条示教 |
+| SuperNav-1.5 | HM3D-OVON val-unseen | SR | 80.0% | 1 m 阈值；无导航微调；SuperNav 在 120 回合子集上为 73.3% |
+| ACT | ALOHA，6 项真实任务中的 4 项 | 成功率 | 84–96% | 每项任务 50 条人类示教；其余两项为 64% 和 20% |
+| ALOHA Unleashed | 系鞋带（简单 / 杂乱初始状态） | 成功率 | 70% / 40% | 5,133 条示教 |
+| ALOHA Unleashed | 挂衬衫（简单 / 杂乱初始状态） | 成功率 | 75% / 70% | 8,658 条示教 |
 | RynnBrain-Nav-8B | VLN-CE R2R | SR / SPL | 58.6% / 49.6% | 开放词汇（open-vocabulary）具身模型 |
 | Diffusion Policy [Chi2023] | CALVIN D→D | 5 任务链成功率 | 未公开报告 | 参考基线 |
 
@@ -253,6 +288,7 @@ CALVIN 基准 [Mees2022] 在单个回合中评估最多 5 个语言条件操作�
 | 双臂模仿学习（ALOHA/ACT） | 硬件成本低；样本效率高（50 条示教）；能处理接触密集任务 | 无法跨物体/场景泛化；对示教质量敏感；没有任务分解 |
 | 基础导航模型（ViNT/NoMaD） | 跨具身迁移；适配数据极少；能处理动态障碍物 | 精度低于度量 SLAM；无地图持久化；在缺乏结构的环境中表现差 |
 | 视频大语言模型导航 VLA（NaVILA、StreamVLN、NavFoM） | 支持语言及多模态目标；跨任务、跨具身；大规模仿真预训练 | 推理需数十亿参数（常依赖机外 GPU）；上下文/记忆受限；在物理控制器下性能下降（VLN-PE） |
+| 智能体式导航（SuperNav） | 无需导航训练数据；可处理开放式请求；具有持久地图记忆（1.5） | 决策慢；依赖大型且往往是专有的模型；独立评估很少 |
 | 经典 SLAM 导航 | 度量精度可靠；地图可解释；确定性的重规划 | 在动态场景中脆弱；布局变化时需重建地图；没有语义理解 |
 | 长时域移动操作 | 使家庭规模的任务成为可能 | 需要感知-动作-规划的紧密集成；误差在各阶段之间累积 |
 
@@ -264,15 +300,15 @@ CALVIN 基准 [Mees2022] 在单个回合中评估最多 5 个语言条件操作�
 
 2. **反应式双臂协同**：当前的双臂模仿学习方法（ALOHA、ACT）将两只手臂视为动作维度翻倍的单一策略。它们缺乏两臂之间的显式通信，当一只手臂的计划受到扰动时无法反应式协同——而这正是叠布或组装宜家家具等任务的关键需求。
 
-3. **操作中的零样本指令跟随**：VLN 系统可以泛化到新的语言指令，但操作领域的对应任务（例如"把衬衫挂在左边的钩子上"）仍需要逐任务示教。将 VLN 式的语言落地与接触密集型技能执行连接起来，是一个开放的研究问题。
+3. **操作中的零样本指令跟随**：VLN 系统可以泛化到新的语言指令，但操作领域的对应任务（例如"把衬衫挂在左边的钩子上"）过去大多需要逐任务示教。这一点正在开始改变：GR00T 2 报告，在目标机器人数据中不存在的 50 项任务上零样本成功率为 40%；基于通用多模态模型的智能体则在桌面基准上领先（参见[范式与路线图](./07_pros_cons_roadmaps.md)）。接触密集型技能仍是两者的薄弱环节。
 
-4. **优雅失败与恢复**：长时域移动操作会让失败连锁传导——序列中途一次抓取失误就可能使后续步骤全部失效。端到端策略缺乏恢复行为；分层方法 [SayCan, Inner Monologue] 有所改善，但依赖预先定义的技能库。
+4. **优雅失败与恢复**：长时域移动操作会让失败连锁传导——序列中途一次抓取失误就可能使后续步骤全部失效。端到端策略缺乏恢复行为；分层方法 [SayCan, Inner Monologue] 有所改善，但依赖预先定义的技能库。2026 年，NVIDIA 让一个推理智能体监控 GR00T 2 并触发恢复技能，使玩具装配的成功次数从每 100 次 71–84 次提高到 97–98 次。
 
-5. **无地图的持久导航**：ViNT 和 NoMaD 不维护持久的度量地图，因此回到先前访问过的位置需要重新遍历。2025–26 年的视频大语言模型导航器通过 token 剪枝、KV 缓存窗口（StreamVLN）或预算化时间采样（NavFoM）管理记忆，但这些都是*有界上下文*的启发式方法，而非持久的空间记忆。将拓扑记忆或 3D 场景图记忆与导航基础模型结合的研究仍然不足。
+5. **无地图的持久导航**：ViNT 和 NoMaD 不维护持久的度量地图，因此回到先前访问过的位置需要重新遍历。2025–26 年的视频大语言模型导航器通过 token 剪枝、KV 缓存窗口（StreamVLN）或预算化时间采样（NavFoM）管理记忆，但这些都是*有界上下文*的启发式方法，而非持久的空间记忆。SuperNav-1.5 的"地图加笔记"记忆是一个早期反例：它可跨会话复用，并把多目标成功率从 34% 提高到 52%。这类记忆在持续数天或数周变化的场景中表现如何，尚未得到检验。
 
 6. **可变形物体状态表示**：对于布料、线缆或面团，目前还没有一种公认的紧凑状态表示能够同时做到可学习、有物理依据并可从 RGB-D 观测。现有方法要么过拟合于特定纹理，要么需要仿真中的特权信息。
 
-7. **接触动力学的仿真到现实迁移**：尽管有 GPU 加速仿真器（ManiSkill3、IsaacSim），仿真与现实之间的接触动力学差距仍是需要精确力控、软表面交互或快速重抓取的策略所面临的主要障碍。
+7. **接触动力学的仿真到现实迁移**：尽管有 GPU 加速仿真器（ManiSkill3、IsaacSim），仿真与现实之间的接触动力学差距仍是需要精确力控、软表面交互或快速重抓取的策略所面临的主要障碍。即便是 Play2Perfect 在 0.5 mm 间隙插装上 60% 的成功率，离工业级可靠性也还很远。
 
 8. **有物理依据的导航评估**：VLN-CE 假设运动是理想化的。在物理仿真控制器下（VLN-PE），即使最强的模型成功率也会下降约 12 个点。需要将语言落地、足式或轮式动力学以及动态障碍物或行人结合起来的基准，使进展能反映可部署的能力。
 
@@ -295,6 +331,11 @@ CALVIN 基准 [Mees2022] 在单个回合中评估最多 5 个语言条件操作�
 - [X-NavDP：导航扩散策略的强化学习后训练（arXiv:2607.28560）](https://arxiv.org/abs/2607.28560)
 - [NavFoM：具身导航基础模型（arXiv:2509.12129）](https://arxiv.org/abs/2509.12129)
 - [OmniVLA（arXiv:2509.19480）](https://github.com/NHirose/OmniVLA)
+- [SuperNav（arXiv:2610.12126）](https://zju3dv.github.io/SuperNav/) 与 [SuperNav-1.5（arXiv:2611.29912）](https://zju3dv.github.io/SuperNav-1.5/)
+- [Play2Perfect（arXiv:2606.26428）](https://play2perfect.github.io)
+- [CoStream（arXiv:2606.26423）](https://costream-simple.github.io)
+- [T-Rex（arXiv:2606.17055）](https://tactile-rex.github.io/)
+- [RoboTTT（arXiv:2607.15275）](https://research.nvidia.com/labs/gear/robottt/)
 - [ALOHA 与 ACT 项目主页（Tony Zhao，斯坦福）](https://tonyzhaozh.github.io/aloha/)
 - [Mobile ALOHA 论文（arXiv:2401.02117）](https://arxiv.org/abs/2401.02117)
 - [CALVIN 基准](http://calvin.cs.uni-freiburg.de/)

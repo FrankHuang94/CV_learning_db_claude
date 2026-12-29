@@ -4,7 +4,7 @@
 
 > **面向博士阶段计算机视觉研究的动态参考资料，重点覆盖 2024–2026 年前沿：视觉-语言-动作（VLA）模型、世界模型、具身智能与机器人。**
 >
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 >
 > **中文版说明：** 本文件夹是英文知识库 [`cv-knowledge-base/`](../cv-knowledge-base/INDEX.md) 的完整简体中文参考译本，目录结构与文件名与英文版一一对应；每个文件开头均附有指向英文原文的链接。
 
@@ -125,8 +125,8 @@ Chinese translation/                  # 与 cv-knowledge-base/ 结构完全一�
 ## 🚀 从这里开始 — 博士新生推荐阅读路径
 
 1. **把握领域全貌：** [具身智能概述与路线图](06_robotics_and_embodied_ai/00_overview_roadmap.md) — 感知→推理→行动的流水线，以及领域正在收敛的方向。
-2. **定义前沿的控制范式：** [VLA 模型](06_robotics_and_embodied_ai/01_vla_models.md) — RT-1 → RT-2 → OpenVLA → π₀ → GR00T N1 → π₀.₅ / π\*₀.₆ → Gemini Robotics 1.5 → π₀.₇ → Gemini Robotics 2 / GR00T N1.7（2026）。
-3. **主要的替代路线：** [世界模型](06_robotics_and_embodied_ai/02_world_models.md) — DreamerV3 / Dreamer 4、V-JEPA 2、Genie 3、Cosmos 3，以及世界-动作模型（World Action Model）。
+2. **定义前沿的控制范式：** [VLA 模型](06_robotics_and_embodied_ai/01_vla_models.md) — RT-1 → RT-2 → OpenVLA → π₀ → GR00T N1 → π₀.₅ / π\*₀.₆ → Gemini Robotics 1.5 → π₀.₇ → Gemini Robotics 2 / GR00T N1.7 → Gemini Robotics 2.5、GR00T 2（世界-动作模型）与 π₁（2026 年底）。
+3. **主要的替代路线：** [世界模型](06_robotics_and_embodied_ai/02_world_models.md) — DreamerV3 / Dreamer 4、V-JEPA 2、Genie 3/4、Cosmos 3，以及世界-动作模型（World Action Model）。
 4. **核心学术争论：** [通才 vs. 专才](06_robotics_and_embodied_ai/11_generalist_vs_specialist.md)。
 5. **未来走向：** [未来趋势](12_research_frontier_2024_2026/07_future_trends.md)。
 6. **深入支撑内容：** [扩散策略](06_robotics_and_embodied_ai/03_diffusion_policy.md)、[跨具身学习](06_robotics_and_embodied_ai/04_cross_embodiment.md)、[操作与导航](06_robotics_and_embodied_ai/06_manipulation_navigation.md)、[机器人感知](06_robotics_and_embodied_ai/08_perception_for_robotics.md)。
@@ -135,19 +135,25 @@ Chinese translation/                  # 与 cv-knowledge-base/ 结构完全一�
 
 ## 🔥 最新进展（第 12 板块）
 
-[研究前沿 2024–2026](12_research_frontier_2024_2026/) 板块追踪最前沿进展（全部 8 个模块已完成，并于 2026年10月更新）：
-- [领域现状](12_research_frontier_2024_2026/00_overview_latest.md) — VLM、VLA 与世界模型的最新 SOTA；开源模型格局；产业背景；CVPR 2026 / ECCV 2026 亮点。
+[研究前沿 2024–2026](12_research_frontier_2024_2026/) 板块追踪最前沿进展（全部 8 个模块已完成，并于 2026年12月更新）：
+- [领域现状](12_research_frontier_2024_2026/00_overview_latest.md) — VLM、VLA 与世界模型的最新 SOTA；开源模型格局；产业背景；CVPR、ECCV、CoRL 与 NeurIPS 2026 亮点。
 - [视觉中的缩放定律](12_research_frontier_2024_2026/01_scaling_laws_vision.md) · [“Any-Model”范式](12_research_frontier_2024_2026/02_any_model_paradigm.md) · [多模态大语言模型 2025–2026](12_research_frontier_2024_2026/03_multimodal_llm_2025_2026.md)
 - [VLA 与具身智能 2025–2026](12_research_frontier_2024_2026/04_vla_embodied_2025_2026.md) · [4D 与动态场景](12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md) · [空间智能](12_research_frontier_2024_2026/06_spatial_intelligence.md)
 - [未来趋势](12_research_frontier_2024_2026/07_future_trends.md) — 具身基础模型、空间智能、4D 场景、视频作为数据引擎、触觉融合、边缘端 VLA、类脑（神经形态）视觉、具身安全。
 
 ---
 
-## 🆕 2026年10月更新
+## 🆕 2026年12月更新
 
-所有模块均已对照 2025 年中至 2026 年 10 月的研究与产业进展进行了复核。每个文件现均标注 `最后更新：2026年10月`，并在开头附有简短的 **🆕 2026年10月更新** 提示框，概括本次改动；新的模型、论文、基准数据和产业事实均已融入正文（关键论文表、基准表、开放问题、延伸阅读）。文件夹名称（如 `12_research_frontier_2024_2026/`）保持不变，以确保所有交叉链接继续有效。
+所有模块均已对照 2026 年 10 月中旬至 12 月 29 日的进展进行复核，10 月版中许多标注为“据报道”的事实也已重新对照一手来源核查。每个文件现均标注 `最后更新：2026年12月`，并在原有的 10 月提示框上方新增 **🆕 2026年12月更新** 提示框。自 10 月以来的主要变化：
 
-本中文文件夹即为整个知识库的完整简体中文参考译本，目录结构与英文版一致，且每个文件均链接回对应的英文原文。
+- **机器人领域从 VLA 转向世界-动作模型：** GR00T 2、FLUX 3 Action 与 Praxis-1 同时预测视频与动作，并主要以人类视频进行预训练；π₁ 与 Gemini Robotics 2.5 进一步延长了可完成任务的时长并提升了可靠性。→ [VLA 模型](06_robotics_and_embodied_ai/01_vla_models.md)、[世界模型](06_robotics_and_embodied_ai/02_world_models.md)
+- **世界模型：** Genie 4；World Labs 的 Atlas 与 Martel，以及 AMD 收购 World Labs。→ [空间智能](12_research_frontier_2024_2026/06_spatial_intelligence.md)
+- **多模态大语言模型：** Gemini 4、GPT-6.x、Claude 5.x、Qwen4 与 Molmo 3；MMMU-Pro 已接近饱和。→ [多模态大语言模型](12_research_frontier_2024_2026/03_multimodal_llm_2025_2026.md)
+- **生成与政策：** Sora 已停止服务；欧盟《人工智能法案》的标识义务现已同样适用于既有系统。→ [视频生成](10_generative_vision/02_video_generation.md)、[评估与安全](10_generative_vision/04_evaluation_and_safety.md)
+- **奖项：** ECCV 2026（Heat Kernel Textures）、CoRL 2026（SuperMimic、RoboTTT）与 NeurIPS 2026。→ [重要会议](13_resources_and_meta/01_key_venues.md)
+
+文件夹名称（如 `12_research_frontier_2024_2026/`）保持不变，以确保所有交叉链接继续有效。本中文文件夹即为整个知识库的完整简体中文参考译本，目录结构与英文版一致，且每个文件均链接回对应的英文原文。
 
 ---
 

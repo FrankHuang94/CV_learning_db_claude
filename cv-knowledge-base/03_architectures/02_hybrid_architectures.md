@@ -1,6 +1,6 @@
 # Hybrid CNN-Transformer Architectures
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate
 > **Related Sections:**
 > - [Vision Transformers](./01_vision_transformers.md)
@@ -8,7 +8,12 @@
 > - [State Space Models](./05_state_space_models.md)
 > - [Efficient Architectures](../09_efficiency_and_deployment/01_efficient_architectures.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **LFM3-VL-2B** (Liquid AI, Oct 2026) replaces a SigLIP 2 ViT with a 164M convolution-attention encoder, a new data point for hybrids in small VLMs.
+> - C-RADIO encoders now also front Nemotron 3.5 Super VL and Nemotron 3.5 Bolt 74B (Oct 2026).
+> - Corrected the MobileViT-S comparison with DeiT-S: it comes close at a quarter of the parameters, but does not beat it.
+
+> **October 2026 update:**
 > - New section **Hybrids in the Foundation-Model Era (2023–2026)**: hybrid encoders for VLMs (FastViT → FastViTHD in FastVLM, CVPR 2025), the hierarchical Hiera, and conv + Mamba + attention backbones (MambaVision, CVPR 2025).
 > - **Agglomerative hybrids**: AM-RADIO → C-RADIOv3 (Jun 2025) → C-RADIOv4 (Jan 2026), which distill SigLIP 2, DINOv3 and SAM 3 into one student. C-RADIOv4-H is the vision encoder of NVIDIA's Nemotron 3 Nano Omni.
 > - Key Papers, Benchmark (MambaVision up to 88.1% with IN-21K) and Open Problems updated.
@@ -57,7 +62,7 @@ graph LR
 **LeViT** [Graham2021] (ICCV 2021, Meta) targets **inference speed**: a 4-layer conv stem, attention-based downsampling, learned per-head **attention bias** replacing positional embeddings, and shrinking head counts. LeViT-128S matches DeiT-Tiny's 76.6% with ~4× fewer FLOPs.
 
 ### MobileViT — Mobile-Friendly Hybrid
-**MobileViT** [Mehta2022] (ICLR 2022, Apple) treats the Transformer as a convolution: it unfolds non-overlapping patches, applies global attention across corresponding inter-patch positions, then folds back, interleaved with MBConv blocks. MobileViT-S (5.6M) reaches 78.4%, beating MobileNetV3-Large (~75.2%) at similar size and DeiT-S (79.8%) with ~4× fewer parameters.
+**MobileViT** [Mehta2022] (ICLR 2022, Apple) treats the Transformer as a convolution: it unfolds non-overlapping patches, applies global attention across corresponding inter-patch positions, then folds back, interleaved with MBConv blocks. MobileViT-S (5.6M) reaches 78.4%, beating MobileNetV3-Large (~75.2%) at similar size and coming within 1.4 points of DeiT-S (79.8%) with ~4× fewer parameters.
 
 ### MaxViT — Multi-Axis Vision Transformer
 **MaxViT** [Tu2022] (ECCV 2022, Google + UT Austin) alternates **blocked local attention** (within P×P windows) and **dilated grid attention** (over a sparse global grid), both linear-complexity, preceded by MBConv. MaxViT-Base reaches 85.0% (224²) / 86.7% (512²); MaxViT-XLarge reaches 88.7% with IN-21K.
@@ -74,6 +79,8 @@ After 2022 the "conv early, attention late" template migrated from ImageNet clas
 ### Hybrid Encoders for VLMs: FastViT → FastViTHD
 **FastViT** [Vasu2023] (ICCV 2023, Apple) combines a structurally re-parameterized convolutional token mixer (RepMixer) in early stages with attention in late stages for mobile latency. **FastVLM** [Vasu2025] (CVPR 2025) scales this into **FastViTHD**, a hybrid encoder designed to emit *fewer tokens* at high resolution, so VLM time-to-first-token (TTFT) is no longer dominated by the vision encoder. The authors report that the 0.5B FastVLM outperforms LLaVA-OneVision-0.5B with 85× faster TTFT and a 3.4× smaller vision encoder. The underlying lesson is that convolutional downsampling stages are the cheapest way to cut visual token counts *before* the quadratic layers of both the encoder and the LLM.
 
+**LFM3-VL-2B** (Liquid AI, Oct 2026) applies the same idea to a 1.9B on-device VLM. Its 164M in-house encoder mixes convolution and attention, and jointly embeds pairs of video frames to halve the temporal length. Liquid AI reports 3× less compute than the SigLIP 2 encoder it replaced, and accuracy equal to Qwen3.5-2B's encoder with 2.2× fewer FLOPs. The language model is itself a hybrid of gated short convolutions, sliding-window attention and global attention.
+
 ### Hierarchical ViT with Learned Bias: Hiera
 **Hiera** [Ryali2023] (ICML 2023 Oral) is a counterpoint to hand-engineered hybrids. Rather than adding convolutions or specialized modules, it strips MViT-style hierarchy down to plain attention + pooling and relies on MAE pre-training to *teach* the spatial biases that convolutions would otherwise hard-code. It is the image encoder of SAM 2 (see [Vision Transformers](./01_vision_transformers.md)).
 
@@ -89,7 +96,7 @@ After 2022 the "conv early, attention late" template migrated from ImageNet clas
 | C-RADIOv3 | Jun 2025 | SigLIP2-g, DINOv2, SAM, CLIP | Commercial license; FeatSharp (ICML 2025) upsampling |
 | C-RADIOv4 | Jan 2026 | SigLIP2-g-384, **DINOv3-7B**, **SAM 3** | SO400M and H variants; strongest RADIO to date |
 
-Agglomerative models are "hybrid" in the *supervision* sense: one backbone combines the language-aligned semantics of SigLIP, the dense geometry of DINO and the boundary precision of SAM. They are increasingly used as VLM front-ends. NVIDIA's Nemotron 3 Nano Omni uses **C-RADIOv4-H** as its vision encoder in front of a hybrid Mamba-Transformer LLM, and Nemotron 3.5 Super uses a C-RADIO encoder (see [Multimodal Architectures](./04_multimodal_architectures.md)).
+Agglomerative models are "hybrid" in the *supervision* sense: one backbone combines the language-aligned semantics of SigLIP, the dense geometry of DINO and the boundary precision of SAM. They are increasingly used as VLM front-ends. NVIDIA's Nemotron 3 Nano Omni uses **C-RADIOv4-H** as its vision encoder in front of a hybrid Mamba-Transformer LLM, and Nemotron 3.5 Super VL (120B) and Nemotron 3.5 Bolt 74B also use C-RADIO encoders (see [Multimodal Architectures](./04_multimodal_architectures.md)).
 
 ### Convergence, Revisited
 The ConvNeXt lesson ("the recipe matters more than the operator") was reinforced in 2025 from the other direction. **DINOv3** distills a 7B ViT into ConvNeXt students, and **MambaOut** shows that a Gated-CNN block without any SSM beats visual Mamba models on ImageNet (see [CNN Architectures](./00_cnn_architectures.md)). In 2026 practice the choice of operator is mostly driven by deployment constraints such as token count, latency and memory. The representation quality comes from the teacher and the data.
@@ -166,3 +173,4 @@ The ConvNeXt lesson ("the recipe matters more than the operator") was reinforced
 - [FastVLM / FastViTHD (arXiv:2412.13303)](https://github.com/apple/ml-fastvlm) — efficient hybrid vision encoding for VLMs
 - [Hiera (arXiv:2306.00989)](https://github.com/facebookresearch/hiera) — hierarchical ViT without bells-and-whistles
 - [RADIO family (AM-RADIO, RADIOv2.5, C-RADIOv3/v4)](https://github.com/NVlabs/RADIO) — agglomerative vision foundation models
+- [LFM3 (Liquid AI)](https://www.liquid.ai/blog/lfm3) — on-device model family with a convolution-attention vision encoder

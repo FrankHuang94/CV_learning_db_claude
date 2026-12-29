@@ -2,11 +2,13 @@
 
 > **英文原文：** [cv-knowledge-base/00_foundations/03_feature_engineering.md](../../cv-knowledge-base/00_foundations/03_feature_engineering.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级
 > **相关章节：** [CNN 架构](../03_architectures/00_cnn_architectures.md) · [经典几何](./04_classical_geometry.md) · [图像处理](./02_image_processing.md) · [CV 概述](./00_overview.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：** 本文中的 LoMa 和 RoMa v2 尚未被新的匹配器取代。实用提示：请使用 **COLMAP 4.2.1**（2026年9月29日）而非 4.2.0，因为它修复了 LoMa 匹配中的 GPU 内存泄漏。
+
+> **2026年10月更新：**
 > - 学习特征的发展脉络延伸到 SuperGlue 之后：LightGlue（ICCV 2023）、稠密匹配器 RoMa（CVPR 2024）和 RoMa v2（2025年11月），以及规模化的稀疏匹配器 LoMa（ECCV 2026 口头报告）。
 > - 新增 DINOv3（2025年8月）作为当前的自监督稠密特征主干网络，它通过 Gram 锚定获得稳定的图像块特征。
 > - 学习特征现已内置于标准 SfM 工具中：COLMAP 4.0（2026年3月）提供 ALIKED + LightGlue，COLMAP 4.2（2026年9月）加入 LoMa。
@@ -235,7 +237,7 @@ BoVW 可扩展到数百万图像规模的数据库；Fisher Vector（Perronnin &
 % X_S：学生模型经 L2 归一化的图像块特征；X_G：Gram 锚点教师模型的对应特征
 ```
 
-**标准工具中的集成。** COLMAP 4.0（2026年3月）通过 ONNX Runtime 加入了 ALIKED 特征提取和 LightGlue 匹配（同时支持 SIFT 和 ALIKED），COLMAP 4.2（2026年9月）加入了 LoMa 的特征提取与匹配。因此，学习特征已从研究性附加组件（例如 hloc）变为参考 SfM 工具中的内置选项，而 SIFT 仍是追求可复现性和仅用 CPU 场景下的标准选择。
+**标准工具中的集成。** COLMAP 4.0（2026年3月）通过 ONNX Runtime 加入了 ALIKED 特征提取和 LightGlue 匹配（同时支持 SIFT 和 ALIKED），COLMAP 4.2（2026年9月）加入了 LoMa 的特征提取与匹配（请使用 4.2.1，它修复了 LoMa 匹配中的 GPU 内存泄漏）。因此，学习特征已从研究性附加组件（例如 hloc）变为参考 SfM 工具中的内置选项，而 SIFT 仍是追求可复现性和仅用 CPU 场景下的标准选择。
 
 ```mermaid
 graph LR

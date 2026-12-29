@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md](../../cv-knowledge-base/12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 研究前沿
 > **相关章节：**
 > - [3D 高斯泼溅](../04_3d_vision_and_scene/02_gaussian_splatting.md)
@@ -10,7 +10,13 @@
 > - [机器人感知](../06_robotics_and_embodied_ai/08_perception_for_robotics.md)
 > - [未来趋势](./07_future_trends.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增论文中 **D4RT 的基准数据**（相机位姿、视频深度、三维跟踪、吞吐量）。官方代码与权重仍未发布，由社区的 OpenD4RT 权重填补空缺。
+> - 新增 **流式 4D 重建** 小节（Delta3R、HIST3R、Stream4D、DynStream）以及 D4RT 的后续工作（CROSSBOW、FastD4RT）。
+> - 生成式世界：**Genie 4**，以及 World Labs 的 **Atlas** 与 **Martel**。
+> - 更正：SC-GS 使用约 512 个控制点（而非约 10 万个），其作者列表此前有误；Deformable 3D Gaussians、4D-GS 与 SC-GS 的 PSNR 条目现与论文一致。
+
+> **2026年10月更新：**
 > - 新增 **D4RT**（Google DeepMind / UCL / 牛津大学），即 **CVPR 2026 最佳论文**：一个前馈的、基于查询的模型，可从单段视频中联合恢复深度、三维对应关系和完整的相机参数。
 > - 新增 **前馈式 4D 重建** 一节（MonST3R、CUT3R、MegaSaM、Stereo4D、St4RTrack、SpatialTrackerV2），以及其所依托的多视角几何基础模型（VGGT、π³、MapAnything、Depth Anything 3，以及 CVPR 2026 最佳论文入围作品 **VGGT-Ω**）。
 > - 用 CAT4D 和 NVIDIA Lyra / Lyra 2.0 更新了 4D 生成部分，并将其与交互式世界模型（Genie 3、World Labs Marble、Cosmos 3）联系起来。
@@ -76,7 +82,7 @@ F_4D 通过分解平面编码联合的 (x,y,z,t) 特征：
 
 **Deformable 3D Gaussians for High-Fidelity Monocular Dynamic Scene Reconstruction**（Yang et al., CVPR 2024）以更简洁的形变场框架处理同一问题。它维护一个规范 3D-GS 场景；一个形变网络——通过正弦位置编码以时间为条件——预测每个高斯在位置、旋转四元数和尺度上的偏移向量。规范场景由第一帧的 SfM 重建初始化，从而在优化开始前提供稳定的几何。
 
-使其区别于 4D-GS 的关键设计选择包括：(1) 直接使用时间嵌入而非神经体素网格，使模型更轻、在短序列上训练更快；(2) 对形变损失采用退火调度，在训练早期鼓励刚性；(3) 显式的正则化项，惩罚不合理的大形变。在 D-NeRF 基准上，该方法报告了 39.31 dB 的 PSNR，这是截至 2025 年中该数据集上已发表的最高结果，大幅超越此前基于 NeRF 的方法。
+使其区别于 4D-GS 的关键设计选择包括：(1) 直接使用时间嵌入而非神经体素网格，使模型更轻、在短序列上训练更快；(2) 对形变损失采用退火调度，在训练早期鼓励刚性；(3) 显式的正则化项，惩罚不合理的大形变。在 800×800 分辨率的 D-NeRF 基准上，该方法报告的平均 PSNR 为 39.51 dB，明显高于此前基于 NeRF 的方法。
 
 **作者：** Ziyi Yang, Xinyu Gao, Wen Zhou, Shaohui Jiao, Yuqing Zhang, Xiaogang Jin。
 
@@ -84,14 +90,14 @@ F_4D 通过分解平面编码联合的 (x,y,z,t) 特征：
 
 ## SC-GS：稀疏控制的高斯泼溅 [Huang2024]
 
-**SC-GS: Sparse-Controlled Gaussian Splatting for Editable Dynamic Scenes**（Huang et al., CVPR 2024, arXiv:2312.14937）针对逐高斯形变场的一个关键局限：它们稠密、高维，难以被人或下游控制器编辑。SC-GS 将场景动态分解为一小组 **稀疏控制点**（约 10 万个）和一大组 **稠密高斯**。控制点学习紧凑的 6 自由度 SE(3) 变换基，并通过学习到的蒙皮权重进行局部插值，从而为所有高斯生成运动场。
+**SC-GS: Sparse-Controlled Gaussian Splatting for Editable Dynamic Scenes**（Huang et al., CVPR 2024, arXiv:2312.14937）针对逐高斯形变场的一个关键局限：它们稠密、高维，难以被人或下游控制器编辑。SC-GS 将场景动态分解为一小组 **稀疏控制点**（约 512 个）和一大组 **稠密高斯**（约 10 万个）。控制点学习紧凑的 6 自由度 SE(3) 变换基，并通过学习到的蒙皮权重进行局部插值，从而为所有高斯生成运动场。
 
 这一架构源于一个物理观察：真实世界的运动往往是 **局部刚性** 且 **空间连续** 的——这与人体混合形状（blend-shape）模型所利用的先验相同。学到的控制点表征直接暴露出一种可编辑的、具有语义意义的运动参数化：用户可以抓住一个控制点并拖动，以生成合理的新运动，从而支持内容编辑、动作重定向和动画合成等下游应用。
 
 ```mermaid
 graph TD
     A["单目视频输入"] --> B["初始化三维高斯"]
-    B --> C["稀疏控制点 约 10 万个"]
+    B --> C["稀疏控制点 约 512 个"]
     C --> D["形变 MLP - 每个控制点 6 自由度"]
     D --> E["蒙皮权重插值"]
     E --> F["稠密高斯形变场"]
@@ -103,7 +109,7 @@ graph TD
     J --> E
 ```
 
-**作者：** Yi-Hua Huang, Yang-Tian Sun, Ziyi Yang, Xiaolong Jia, Xiaolong Wang, and Xiaojuan Qi。
+**作者：** Yi-Hua Huang, Yang-Tian Sun, Ziyi Yang, Xiaoyang Lyu, Yan-Pei Cao, and Xiaojuan Qi。
 
 ---
 
@@ -123,7 +129,9 @@ graph TD
 
 **CAT4D**（Wu et al., CVPR 2025）利用多视角视频扩散模型将单目视频转换为多视角视频，再据此重建动态三维高斯场景。**NVIDIA Lyra**（ICLR 2026）通过将 **视频扩散模型自蒸馏** 到一个显式三维高斯解码器中，实现从单张图像或视频进行前馈式三维 *与* 4D 场景生成；**Lyra 2.0**（2026 年 4 月）面向可探索的、长时程且三维一致的生成世界。
 
-在整个环境的尺度上，生成式 4D 如今与 **交互式世界模型** 相互交叠：Google DeepMind 的 **Genie 3**（2025 年 8 月）以 720p / 24 fps 实时生成可导航的世界，并能在数分钟内保持一致；World Labs 的 **Marble**（2025 年 11 月推出）可从文本、图像、视频或粗略三维布局生成持久且可导出的三维世界（高斯泼溅、网格）；NVIDIA 的 **Cosmos 3**（2026 年 5 月）为物理 AI 统一了世界预测、迁移与动作生成（参见 [面向机器人的世界模型](../06_robotics_and_embodied_ai/02_world_models.md)）。
+在整个环境的尺度上，生成式 4D 如今与 **交互式世界模型** 相互交叠：Google DeepMind 的 **Genie 3**（2025 年 8 月）以 720p / 24 fps 实时生成可导航的世界，并能在数分钟内保持一致；其后继者 **Genie 4**（2026 年 10 月）加入了原生音频、实时语言控制和更高的真实感，但目前仅支持约一分钟的连续交互；World Labs 的 **Marble**（2025 年 11 月推出）可从文本、图像、视频或粗略三维布局生成持久且可导出的三维世界（高斯泼溅、网格）；NVIDIA 的 **Cosmos 3**（2026 年 5 月）为物理 AI 统一了世界预测、迁移与动作生成（参见 [面向机器人的世界模型](../06_robotics_and_embodied_ai/02_world_models.md)）。
+
+**重建与生成正在融合。** World Labs（2026 年末起隶属 AMD）发表了 **Atlas**（arXiv:2612.12474，2026 年 12 月），这是一个 14B 自回归扩散模型，将世界表示为带位姿和时间戳的图像，并在空间与时间上预测新视图。在动态场景上，即使大部分目标像素已被观测到，它也优于显式 4D 方法：Cam×Time 上 LPIPS 为 0.189（MoVieS 为 0.256），NVDynScene 上为 0.236（Shape of Motion 为 0.406）。作者仍报告长序列展开时存在漂移，且 Atlas 需要相机位姿作为输入。**Martel**（arXiv:2612.35454）对 Atlas 进行微调，使其直接在体素网格上生成几何，从而将一张图像变为持久的 *静态* 三维世界（高斯泼溅或 PBR 网格）。Atlas 的代码与权重计划于 2027 年初发布。
 
 正在形成的共识（2025–2026）是：**视频扩散模型是首选的 4D 先验**：它们所训练的真实世界动态远比任何三维专用模型更多样，并且天然编码了物理规律与时间一致性。
 
@@ -186,7 +194,7 @@ DUSt3R/MASt3R 系列从图像对回归逐像素的三维 *点图*。2025 年的�
   相机位姿      : 在不同 t_cam 下解码的点集之间拟合刚体变换
 ```
 
-由于查询彼此独立，它们可以并行批处理，并且只需解码所需数量的查询，这使训练和推理成本显著降低。DeepMind 称 D4RT 的效率比以往方法高出 **最多 300 倍**，论文报告其在深度、点云、相机位姿和三维点跟踪基准上均达到最先进精度。项目页面展示了 **全像素跟踪**（由每个像素的三维轨迹得到整体的世界坐标系 4D 重建）以及去重后的动态点云。截至本次更新，代码和权重尚未被确认公开，这限制了独立复现。
+由于查询彼此独立，它们可以并行批处理，并且只需解码所需数量的查询，这使训练和推理成本显著降低。"最多 **300 倍**"的效率提升指的是三维跟踪吞吐量：在一块 A100 上，D4RT 可在 60 fps 下维持 550 条全视频轨迹，而 SpatialTrackerV2 为 29 条（论文给出的总体范围为 18–300 倍）。相机位姿估计速度超过 200 fps，约为 VGGT 的 9 倍、MegaSaM 的 100 倍。精度同样领先：在 Sintel 上，位姿 ATE 为 **0.065**（MegaSaM 0.074、π³ 0.086、VGGT 0.168），尺度对齐的视频深度 AbsRel 为 **0.171**（SpatialTrackerV2 0.209、π³ 0.241）。它并非处处领先：π³ 在 Bonn 深度上仍占优，SpatialTrackerV2 则在内参未知的 ADT 跟踪子集上占优。项目页面展示了 **全像素跟踪**（由每个像素的三维轨迹得到整体的世界坐标系 4D 重建）以及去重后的动态点云。截至 2026 年 12 月，项目页面仍未提供代码或权重链接；第三方论文转而基于社区的 **OpenD4RT** 权重开展工作。
 
 **意义。** D4RT 将深度估计、运动恢复结构（SfM）和三维跟踪统一为一个具有单一查询接口的模型——相当于 VGGT 统一静态三维任务在 4D 上的对应物——并使普通视频的稠密 4D 重建快到足以成为机器人感知和世界模型训练的实用输入。
 
@@ -203,6 +211,18 @@ graph LR
     P --> T4["相机位姿"]
 ```
 
+**后续工作。** **CROSSBOW**（arXiv:2612.15486）将冻结的二维基础模型特征注入 D4RT 的冻结编码器，以恢复细小结构与清晰边界。**FastD4RT**（arXiv:2611.28193）无需训练：它只解码稀疏锚点并对其余部分插值，平均加速约 5 倍。
+
+### 流式与长视频 4D（2026 年末）
+
+开放问题已从短片段上的精度转向 **长视频流上的有界内存**。反复出现的思路有三种：
+
+- **更好的循环状态。** **Delta3R**（arXiv:2612.31363）以内容自适应的写入强度更新固定大小的状态，并辅以锚定的局部注意力。**HIST3R**（NeurIPS 2026，arXiv:2611.12011）表明，现有针对 CUT3R 的免训练修正只改变状态更新的幅度而不改变其方向，并对二者同时加以校正。
+- **将运动与静态结构分离。** **Stream4D**（ACM Multimedia 2026，arXiv:2610.31320）从因果 Transformer 的 KV 缓存中读取运动线索并屏蔽动态区域，无需重新训练即可减少位姿漂移。
+- **可渲染的输出。** **DynStream**（arXiv:2610.09720）通过融合局部窗口，从长的无位姿视频中在线重建 4D *高斯*，无需逐场景优化。
+
+另一条相关路线做的是预测而非重建：**Video-Point Model**（arXiv:2610.28594）联合预测未来的多视角视频与三维点轨迹，并可兼作机器人策略。
+
 ---
 
 ## 关键论文
@@ -213,8 +233,8 @@ graph LR
 | Nerfies: Deformable Neural Radiance Fields | Park, Sinha, Barron, Bouaziz, Goldman, Seitz, Martin-Brualla | 2021 | ICCV | 面向随手手持拍摄的 SE(3) 形变场 |
 | HyperNeRF | Park, Sinha, Hedman, Barron, Bouaziz, Goldman, Martin-Brualla, Seitz | 2021 | ACM TOG (SIGGRAPH Asia) | 以更高维 NeRF 切片表示拓扑变化场景 |
 | 4D Gaussian Splatting for Real-Time Dynamic Scene Rendering [Wu2024] | Wu, Yi, Fang, Xie, Zhang, Wei, Liu, Tian, Wang | 2024 | CVPR | 4D 神经体素 + 高斯形变；实时渲染 |
-| Deformable 3D Gaussians [Yang2024] | Yang, Gao, Zhou, Jiao, Zhang, Jin | 2024 | CVPR | 逐高斯形变 MLP；D-NeRF 上 PSNR 39.31 dB |
-| SC-GS: Sparse-Controlled Gaussian Splatting [Huang2024] | Huang, Sun, Yang, Jia, Wang, Qi | 2024 | CVPR | 稀疏控制点 + 蒙皮；支持交互式编辑 |
+| Deformable 3D Gaussians [Yang2024] | Yang, Gao, Zhou, Jiao, Zhang, Jin | 2024 | CVPR | 逐高斯形变 MLP；D-NeRF 上 PSNR 39.51 dB |
+| SC-GS: Sparse-Controlled Gaussian Splatting [Huang2024] | Huang, Sun, Yang, Lyu, Cao, Qi | 2024 | CVPR | 稀疏控制点 + 蒙皮；支持交互式编辑 |
 | 4Real: Towards Photorealistic 4D Scene Generation [Yang4Real24] | (4Real team) | 2024 | NeurIPS | 以视频扩散为先验的文本到 4D；无需多视角模型 |
 | Prior-Enhanced Gaussian Splatting for Dynamic Scene Reconstruction | (SIGGRAPH Asia team) | 2025 | SIGGRAPH Asia | 为单目动态 GS 引入深度与光流先验；在 DyCheck 上取得提升 |
 | MonST3R: A Simple Approach for Estimating Geometry in the Presence of Motion | Zhang, Herrmann, Hur, Jampani, Darrell, Cole, Sun, Yang | 2025 | ICLR | 动态点图 + 逐帧位姿，基本为前馈 |
@@ -226,6 +246,10 @@ graph LR
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time [Zhang2026] | Zhang, Le Moing, Koppula, Rocco, …, Zisserman, Zhang, Sajjadi | 2026 | CVPR (Best Paper) | 一次编码、随处查询的 4D 解码器：单一模型输出深度、轨迹与位姿 |
 | VGGT-Ω | Wang, Chen, Zhang, Karaev, Schönberger, Labatut, Bojanowski, Novotny, Vedaldi, Rupprecht | 2026 | CVPR (Best Paper Finalist) | 前馈重建的缩放定律；寄存器注意力；静态 + 动态 |
 | Lyra: Generative 3D Scene Reconstruction via Video Diffusion Self-Distillation | NVIDIA Spatial Intelligence Lab | 2026 | ICLR | 从单张图像或视频前馈生成三维/4D 高斯场景 |
+| HIST3R | Yang, Wang | 2026 | NeurIPS; arXiv:2611.12011 | 利用历史信息校正循环流式状态 |
+| Delta3R: Delta Memory for Streaming 3D Reconstruction | Liu, Wang, Guo, et al. | 2026 | arXiv:2612.31363 | 固定大小的循环状态与逐帧增量注意力 |
+| DynStream | Xian, Zhou, Xiong, Wang, Yang | 2026 | arXiv:2610.09720 | 从长的无位姿视频在线重建 4D 高斯 |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv:2612.12474 | 单一 14B 模型覆盖重建、生成与动态视图合成 |
 
 ---
 
@@ -233,15 +257,18 @@ graph LR
 
 | 模型 | 数据集 | 指标 | 得分 | 备注 |
 |-------|---------|--------|-------|-------|
-| Deformable 3D Gaussians [Yang2024] | D-NeRF（合成） | PSNR (dB) | 39.31 | 截至 2025 年 D-NeRF 上已发表的最高结果 |
+| Deformable 3D Gaussians [Yang2024] | D-NeRF（合成） | PSNR (dB) | 39.51 | 800×800，8 个场景的平均值 |
 | 4D-Rotor Gaussian Splatting | D-NeRF（合成） | PSNR (dB) | 34.26 | 2024 年，可实时运行 |
-| 4D-GS [Wu2024] | Plenoptic Video（多视角） | PSNR (dB) | 32.01 | 30+ fps 实时渲染 |
-| SC-GS [Huang2024] | D-NeRF + HyperNeRF | PSNR/SSIM | 未公开报告单一数值 | 与 4D-GS 相当；主要收益在于可编辑性 |
+| 4D-GS [Wu2024] | D-NeRF / Neu3D（多视角） | PSNR (dB) | 34.05 / 31.15 | 800×800 下 82 fps / 1352×1014 下 30 fps |
+| SC-GS [Huang2024] | D-NeRF（合成） | PSNR (dB) | 43.31 | 分辨率为 400×400，因此不能与 800×800 的各行直接比较 |
 | HyperNeRF | HyperNeRF 数据集 | PSNR (dB) | 约 23–26（随场景而异） | 比 GS 方法慢；可处理拓扑变化 |
 | D-NeRF | D-NeRF（合成） | PSNR (dB) | 约 29–31 | 原始基线；基于 NeRF |
 | Prior-Enhanced GS | DyCheck（单目真实） | PSNR (dB) | 未公开报告最终数值 | 相对此前单目 DGS 系统有提升 |
 | VGGT-Ω | Sintel（动态） | 相机估计精度 | 相对此前最佳 +77% | 前馈；作者自报 |
-| D4RT [Zhang2026] | 深度 / 位姿 / 三维跟踪套件 | 相对以往方法的效率 | 最多 300× | DeepMind 自报；声称在各项 4D 任务上达到 SOTA 精度 |
+| D4RT [Zhang2026] | Sintel（动态） | 位姿 ATE ↓ | 0.065 | MegaSaM 0.074；π³ 0.086；VGGT 0.168 |
+| D4RT [Zhang2026] | Sintel（动态） | 视频深度 AbsRel（尺度对齐）↓ | 0.171 | SpatialTrackerV2 0.209；π³ 0.241；VGGT 0.318 |
+| D4RT [Zhang2026] | TAPVid-3D DriveTrack，世界坐标系 | APD₃D ↑（未提供内参） | 0.373 | CoTracker3 + VGGT 0.205；SpatialTrackerV2 0.101 |
+| D4RT [Zhang2026] | 单块 A100 上的三维跟踪 | 60 fps 下的全视频轨迹数 ↑ | 550 | SpatialTrackerV2 29；DELTA 0 |
 | Depth Anything 3 | 多视角深度 + 位姿（5 个数据集） | 相对 VGGT | 更优（作者自报） | 另有用于长视频的 DA3-Streaming（< 12 GB） |
 
 *注：前馈式 4D 重建使用几何指标进行评测（相机 ATE/RPE、深度 AbsRel/δ<1.25、TAPVid-3D 式套件上的三维跟踪 APD/AJ），而非渲染 PSNR，因此上述各行不能与新视角合成的各行直接比较。*
@@ -257,13 +284,13 @@ graph LR
 | **原生 4D 表征（时空联合）** | 可处理拓扑变化；单一统一模型；无需显式规范假设 | 内存占用更大；训练更难收敛；时间正则化对避免过拟合至关重要 |
 | **4D 生成（文本/视频先验）** | 无需多视角采集；利用大型预训练视频模型；多样性高 | 缺乏度量精度；没有真值几何监督；容易出现时间不一致 |
 | **单目重建** | 实用（单相机）；适用于既有影像和消费级拍摄素材 | 严重的深度-运动歧义；需要深度/光流辅助网络才能获得高质量结果 |
-| **前馈式 4D 重建（D4RT、VGGT-Ω、CUT3R）** | 每段视频只需数秒；统一深度、位姿与跟踪；随数据规模扩展；可为高斯和世界模型提供良好初始化 | 仅输出几何（无照片级渲染）；训练算力大；关键模型（如 D4RT）缺少公开权重；长序列漂移依然存在 |
+| **前馈式 4D 重建（D4RT、VGGT-Ω、CUT3R）** | 每段视频只需数秒；统一深度、位姿与跟踪；随数据规模扩展；可为高斯和世界模型提供良好初始化 | 仅输出几何（无照片级渲染）；训练算力大；D4RT 没有官方权重；长序列漂移依然存在 |
 
 ---
 
 ## 开放问题与研究空白
 
-1. **可扩展的长序列重建。** 现有方法假设片段时长为数秒到数十秒。在数分钟乃至数小时的视频上进行场景级重建——其中物体会出现、消失、形变和交互——仍未解决。形变场中的时间漂移是关键瓶颈。流式前馈模型（CUT3R 的持久状态、DA3-Streaming）降低了内存需求，但仍会累积漂移，且缺乏针对动态内容的回环闭合。
+1. **可扩展的长序列重建。** 现有方法假设片段时长为数秒到数十秒。在数分钟乃至数小时的视频上进行场景级重建——其中物体会出现、消失、形变和交互——仍未解决。形变场中的时间漂移是关键瓶颈。流式前馈模型（CUT3R、DA3-Streaming、Delta3R、HIST3R）限定了内存并减少了漂移，但仍缺乏针对动态内容的回环闭合。
 
 2. **具备物理依据的动力学。** 学习得到的形变场完全由数据驱动，不遵守物理约束（牛顿定律、接触、惯性）。将可微物理仿真器（如 MPM、基于位置的动力学）与高斯基元相结合是一个活跃方向，但尚未达到生产级质量。
 
@@ -277,7 +304,7 @@ graph LR
 
 7. **真实世界动态场景的评测基准。** D-NeRF 基准是合成的；HyperNeRF 和 DyCheck 规模较小。对于动态场景，尚不存在可与静态场景的 ScanNet 相媲美、具有精确真值几何与运动的大规模、多样化真实世界基准。Stereo4D 和 WorldTrack 是向前迈出的一步，但前馈式 4D 模型的评测仍严重依赖 Sintel 式的合成数据。
 
-8. **衔接前馈几何与照片级 4D 渲染。** 前馈模型（D4RT、VGGT-Ω）输出点、深度和轨迹；动态高斯方法输出可渲染的场景，但需要逐场景优化。能从随手拍摄的视频中直接产生可渲染、物理上合理的 4D 高斯的单一前馈模型仍有待实现。
+8. **衔接前馈几何与照片级 4D 渲染。** 前馈模型（D4RT、VGGT-Ω）输出点、深度和轨迹；动态高斯方法输出可渲染的场景，但需要逐场景优化。DynStream 能在线生成可渲染的 4D 高斯，Atlas 则无需显式 4D 几何即可渲染新视图；如何使二者在物理上合理仍有待解决。
 
 9. **开放性与可复现性。** 2025–2026 年的若干标志性模型在发布时没有训练代码或权重（或仅限申请访问），VGGT-Ω 也不得不发布一个复现检查点，以回应对其原始基准检查点的质疑。随着领域转向大规模训练，可复现的基线至关重要。
 
@@ -298,3 +325,6 @@ graph LR
 - [Depth Anything 3 (arXiv:2511.10647)](https://github.com/ByteDance-Seed/Depth-Anything-3)、[π³ (arXiv:2507.13347)](https://github.com/yyfz/Pi3)、[MapAnything (arXiv:2509.13414)](https://github.com/facebookresearch/map-anything)
 - [Stereo4D (arXiv:2412.09621)](https://stereo4d.github.io/) 与 [St4RTrack (arXiv:2504.13152)](https://st4rtrack.github.io/)
 - [NVIDIA Lyra / Lyra 2.0](https://github.com/nv-tlabs/lyra) —— 通过视频扩散自蒸馏生成三维/4D 世界
+- [Delta3R (arXiv:2612.31363)](https://arxiv.org/abs/2612.31363)、[HIST3R (arXiv:2611.12011)](https://arxiv.org/abs/2611.12011)、[Stream4D (arXiv:2610.31320)](https://arxiv.org/abs/2610.31320)、[DynStream (arXiv:2610.09720)](https://arxiv.org/abs/2610.09720) —— 流式重建
+- [CROSSBOW (arXiv:2612.15486)](https://arxiv.org/abs/2612.15486) 与 [FastD4RT (arXiv:2611.28193)](https://arxiv.org/abs/2611.28193) —— D4RT 后续工作
+- [Atlas 论文页面](https://www.worldlabs.ai/blog/atlas-paper) 与 [Martel](https://www.worldlabs.ai/blog/martel)（World Labs）；[Genie 4](https://deepmind.google/models/genie/)（Google DeepMind）

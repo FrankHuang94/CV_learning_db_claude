@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/03_architectures/03_self_supervised_learning.md](../../cv-knowledge-base/03_architectures/03_self_supervised_learning.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：**
 > - [视觉 Transformer](./01_vision_transformers.md)
@@ -10,7 +10,12 @@
 > - [世界模型](../06_robotics_and_embodied_ai/02_world_models.md)
 > - [大型视觉-语言模型](../05_multimodal_vision_language/02_large_vision_language_models.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增小节 **2026 年末的 JEPA 研究**：360°-JEPA（仅需 1.5 GPU 小时即可适配全景图像）、将 JEPA 与柏拉图表征假说联系起来的定理，以及 LeJEPA 特征在实践中*并非*各向同性的证据。
+> - 补充了 DINOv3 的主要数值，现已与论文核对（ImageNet 线性探测 88.4%、ADE20K 线性 55.9 mIoU、冻结骨干 COCO 66.1 mAP）。
+> - 更正了 DINO ViT-S/8 的 k-NN 精度（78.3%）。DINOv3 和 V-JEPA 2.1 仍是各自系列的最新版本。
+
+> **2026年10月更新：**
 > - **DINOv3**（Meta，2025年8月）：在 LVD-1689M 上以 **Gram 锚定**（Gram anchoring）训练的 7B ViT，并蒸馏为 ViT/ConvNeXt 模型家族；另有卫星影像（SAT-493M）模型及 2026 年的后续工作（CHMv2、元数据引导的适配）。
 > - **扩展无语言的自监督学习**：Web-SSL / Web-DINO（在 20 亿张网络图像上从 0.3B 扩展到 7B）在 VQA 上追平 CLIP 式编码器；使用富文本数据时，OCR 和图表理解也能追平。
 > - 新增章节 **规模化及更远的自监督学习（2025–2026）**：Franca（完全开放数据）、LeJEPA（无启发式技巧的 SIGReg）、V-JEPA 2（2025年6月）和 V-JEPA 2.1（2026年3月），以及作为竞争性预训练路线的生成式 AIMv2。
@@ -106,7 +111,7 @@ L_{\text{BT}} = \sum_i (1 - C_{ii})^2 + \lambda \sum_i \sum_{j \neq i} C_{ij}^2
 
 ### DINO
 
-[Caron2021] DINO（Self-DIstillation with NO labels，无标签自蒸馏）应用知识蒸馏，教师与学生采用相同架构，但教师权重是学生的 EMA。对教师 logits 的中心化操作和对学生 logits 的锐化操作防止了坍塌。**涌现特性**：用 DINO 训练的 ViT 自注意力头在没有任何分割监督的情况下自发地分割出前景物体。用 ViT-S/8 在 k-NN 评估下达到 80.1% top-1。
+[Caron2021] DINO（Self-DIstillation with NO labels，无标签自蒸馏）应用知识蒸馏，教师与学生采用相同架构，但教师权重是学生的 EMA。对教师 logits 的中心化操作和对学生 logits 的锐化操作防止了坍塌。**涌现特性**：用 DINO 训练的 ViT 自注意力头在没有任何分割监督的情况下自发地分割出前景物体。小型 ViT 在 k-NN 评估下达到 78.3% 的 ImageNet top-1，ViT-Base 在线性评估下达到 80.1%。
 
 ### DINOv2
 
@@ -120,7 +125,7 @@ L_{\text{BT}} = \sum_i (1 - C_{ii})^2 + \lambda \sum_i \sum_{j \neq i} C_{ij}^2
 L_{\text{Gram}} = \left\| X_S X_S^{\top} - X_G X_G^{\top} \right\|_F^2
 ```
 
-其中 $X_S, X_G \in \mathbb{R}^{P \times d}$ 分别是学生和 Gram 教师经 L2 归一化的 patch 特征。只有*二阶*结构（哪些 patch 彼此相似）受到约束，因此全局特征仍可自由提升。随后进行一个简短的高分辨率适配阶段，然后将 7B 教师**蒸馏**为 ViT-S/S+/B/L/H+（21M–840M）和 ConvNeXt-T/S/B/L 学生模型。其主要论点是：**冻结**的 DINOv3 骨干网络加上轻量级预测头，在分割、深度、3D 对应关系和视频跟踪等密集任务上匹敌或超过专用和弱监督编码器（DINOv2、SigLIP 2、Perception Encoder）。另有单独在 **SAT-493M** 卫星影像上训练的 ViT-7B 和 ViT-L。官方代码库中的后续工作包括 Canopy Height Maps v2（冠层高度图 v2，2026年3月）和元数据引导的适配配方（"Who Needs Labels?"，2026年6月）。DINOv3 骨干网络还被用作聚合式模型（如 C-RADIOv4）的教师（参见[混合架构](./02_hybrid_architectures.md)）。
+其中 $X_S, X_G \in \mathbb{R}^{P \times d}$ 分别是学生和 Gram 教师经 L2 归一化的 patch 特征。只有*二阶*结构（哪些 patch 彼此相似）受到约束，因此全局特征仍可自由提升。随后进行一个简短的高分辨率适配阶段，然后将 7B 教师**蒸馏**为 ViT-S/S+/B/L/H+（21M–840M）和 ConvNeXt-T/S/B/L 学生模型。其主要论点是：**冻结**的 DINOv3 骨干网络加上轻量级预测头，在分割、深度、3D 对应关系和视频跟踪等密集任务上匹敌或超过专用和弱监督编码器（DINOv2、SigLIP 2、Perception Encoder）。在线性探测下，7B 模型在 ImageNet 上达到 88.4%，在 ADE20K 上达到 55.9 mIoU（DINOv2 为 49.5，SigLIP 2 为 42.7），在 NYUv2 深度上 RMSE 为 0.309。在同一冻结骨干上使用更重的预测头时，COCO 检测达到 66.1 mAP，ADE20K 达到 63.0 mIoU（均使用测试时增强）。另有单独在 **SAT-493M** 卫星影像上训练的 ViT-7B 和 ViT-L。官方代码库中的后续工作包括 Canopy Height Maps v2（冠层高度图 v2，2026年3月）和元数据引导的适配配方（"Who Needs Labels?"，2026年6月）。DINOv3 骨干网络还被用作聚合式模型（如 C-RADIOv4）的教师（参见[混合架构](./02_hybrid_architectures.md)）。
 
 ---
 
@@ -185,6 +190,13 @@ L_{\text{LeJEPA}} = L_{\text{pred}} + \lambda \cdot \frac{1}{M}\sum_{m=1}^{M} T\
 
 [Assran2025] **V-JEPA 2**（Meta，2025年6月）将基于互联网视频的潜在预测预训练扩展到 ViT-g（1B）。它在运动理解（冻结骨干探测下 Something-Something v2 上 77.3%，对比 InternVideo2-1B 的 69.7%）和动作预测（Epic-Kitchens-100 上 39.7%，对比此前最佳 27.6%）上报告了新的最佳结果。借助少量机器人交互数据，动作条件化的 **V-JEPA 2-AC** 能在 Franka 机械臂上进行零样本的抓取-放置规划（参见[世界模型](../06_robotics_and_embodied_ai/02_world_models.md)）。**V-JEPA 2.1**（2026年3月）针对 JEPA 特征在*密集*任务上的经典弱点，引入密集预测损失（Dense Predictive Loss）和深度自监督（Deep Self-Supervision），发布了 384² 分辨率下从 ViT-B 到 ViT-G（2B）的模型。
 
+### 2026 年末的 JEPA 研究：几何、理论与局限
+
+- **360°-JEPA** [Zhang2026]（arXiv，2026年12月）仅凭潜在预测就能将普通的预训练编码器适配到全景图像。在球面上旋转相机不会遮挡任何内容，因此每条视线在旋转后的视图中都有精确的对应，学生模型沿匹配的视线预测动量教师的特征。对 8.5 万张无标注全景图训练一遍约需 1.5 GPU 小时。它在所测 16 个骨干网络中的 15 个上提升了旋转视角下的分割，并使 DINOv3-L 的深度精度提高 10 个点以上。大部分增益来自在旋转帧之间预测*本已可见*的视线，而不是补全被掩盖的区域。
+- **柏拉图表征假说的定理** [Balestriero2026]（arXiv，2026年10月）。Balestriero 与 LeCun 证明，只要每个正样本对都是对同一场景的两次观测，在不同模态上分别训练的 JEPA 就会学到相同的表征（至多相差一个旋转）。按此观点，下一 token 预测是一种视图质量较差的 JEPA，这或可解释为何语言模型只有在大规模下才与视觉模型对齐。
+- **对 LeJEPA 的审视** [Das2026]（arXiv，2026年11月）。一项独立分析发现，SIGReg 实际上并未产生各向同性的特征，因为对齐项将特征的幅度与方向耦合在一起；作者还认为各向同性目标本身过于严格。
+- **大型自监督 ViT 中的"幻想性错觉"（pareidolia）** [Lin2026]（arXiv，2026年11月）。即使输入是白噪声，DINOv2 和 DINOv3 的特征也会形成连贯的空间图案。作者将此与这些模型的无监督物体发现能力弱于原始 DINO 联系起来，并给出一种免训练的校正方法。
+
 ### 生成式与聚合式替代方案
 
 目前有两条非 SSL 路线在争夺"通用视觉编码器"的角色。**AIMv2** [Fini2025]（Apple，CVPR 2025 Highlight）以*多模态自回归*目标预训练 ViT：一个因果解码器先重建图像 patch，再生成描述文本。AIMv2-3B 在冻结主干下达到 89.5% 的 ImageNet top-1。**聚合式蒸馏**（RADIO；参见[混合架构](./02_hybrid_architectures.md)）把 DINOv3 等 SSL 模型当作多个教师之一。与此同时，Perception Encoder 表明，仅靠对比式图文训练就能在*中间*层获得强大的密集特征（参见[多模态架构](./04_multimodal_architectures.md)）。
@@ -245,7 +257,10 @@ DINOv2 通过结合 DINO + iBOT（逐 token 施加的 MIM 式目标）部分解�
 | Franca | Venkataramanan, Pariza, Salehi et al. | 2025 | arXiv | 完全开放的 SSL；嵌套 Matryoshka 聚类、RASA |
 | DINOv3 | Siméoni, Vo, Seitzer et al. | 2025 | arXiv | 在 LVD-1689M 上训练的 7B ViT；Gram 锚定；蒸馏模型家族 |
 | LeJEPA | Balestriero, LeCun | 2025 | arXiv | SIGReg 各向同性高斯正则化；无启发式技巧 |
-| V-JEPA 2.1 | Meta FAIR | 2026 | arXiv | 面向视频的密集预测损失 + 深度自监督 |
+| V-JEPA 2.1 | Mur-Labadia, Muckley, Bar et al. | 2026 | arXiv | 面向视频的密集预测损失 + 深度自监督 |
+| Proving and Improving the Platonic Representation Hypothesis with JEPAs | Balestriero, LeCun | 2026 | arXiv | 不同模态上的 JEPA 表征至多相差一个旋转 |
+| LeJEPA Features Are Not Isotropic, and Should Not Be | Das, Chaudhari | 2026 | arXiv | 表明 SIGReg 未能达到自身设定的目标 |
+| 360°-JEPA | Zhang, Lian, Yu et al. | 2026 | arXiv | 以视线对齐的潜在预测将编码器适配到全景图像 |
 
 ---
 
@@ -267,6 +282,9 @@ DINOv2 通过结合 DINO + iBOT（逐 token 施加的 MIM 式目标）部分解�
 | I-JEPA (ViT-H/14) | ImageNet | 线性 Top-1 | ~77% | 比 MAE 快 5 倍 |
 | DINOv2 + 寄存器 (ViT-g/14) | ImageNet | 线性 Top-1 | 87.1% | [Darcet2024] |
 | Franca (ViT-L/14, 518², RASA) | ImageNet | 线性 Top-1 | 85.2% | 公开数据（LAION-600M） |
+| DINOv3 (ViT-7B/16) | ImageNet | 线性 Top-1 | 88.4% | LVD-1689M 预训练 [Simeoni2025] |
+| DINOv3 (ViT-7B/16) | ADE20K | 线性 mIoU | 55.9 | 相同协议下 DINOv2 为 49.5，SigLIP 2 为 42.7 |
+| DINOv3（ViT-7B/16，冻结） | COCO 检测 | mAP | 66.1 | Plain-DETR 检测头；使用测试时增强（不使用时为 65.6） |
 | AIMv2-3B (448²) | ImageNet | 冻结主干 Top-1 | 89.5% | 自回归多模态预训练 |
 | V-JEPA 2 (ViT-g) | Something-Something v2 | 探测 Top-1 | 77.3% | 此前最佳 69.7%（InternVideo2-1B） |
 | V-JEPA 2 (ViT-g) | Epic-Kitchens-100 | 动作预测 | 39.7% | 此前最佳 27.6% |
@@ -306,7 +324,7 @@ DINOv2 通过结合 DINO + iBOT（逐 token 施加的 MIM 式目标）部分解�
 
 8. **大规模下的密集特征退化**：DINOv3 记录了在 7B 规模上长时间 SSL 训练会提升全局指标而使 patch 级特征退化，并用 Gram 锚定在经验上修复了这一问题。退化为何发生，以及是否存在能在构造上避免它的目标函数，仍是开放问题。
 
-9. **大规模下的理论优先 SSL**：LeJEPA 提供了可证明、无启发式技巧的目标函数，但它在网络规模和 7B 参数下能否与高度工程化的配方（DINOv3）竞争尚未得到检验。
+9. **大规模下的理论优先 SSL**：LeJEPA 提供了可证明、无启发式技巧的目标函数，但它在网络规模和 7B 参数下能否与高度工程化的配方（DINOv3）竞争尚未得到检验。2026 年末的分析还质疑其各向同性高斯目标是否真正达到，甚至是否值得追求。
 
 10. **密集视频 SSL**：V-JEPA 2 在运动理解和规划上表现出色，但需要专门的后续工作（V-JEPA 2.1）才能获得密集、时间一致的特征。能同时产生强大的全局视频语义和密集时空特征的单一目标函数仍然缺失。
 
@@ -326,3 +344,7 @@ DINOv2 通过结合 DINO + iBOT（逐 token 施加的 MIM 式目标）部分解�
 - [Balestriero & LeCun, *LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics*, arXiv 2025 (2511.08544)](https://github.com/rbalestr-lab/lejepa)
 - [Assran et al., *V-JEPA 2*, arXiv 2025 (2506.09985)，以及 V-JEPA 2.1 (2603.14482)](https://github.com/facebookresearch/vjepa2)
 - [Fini et al., *Multimodal Autoregressive Pre-training of Large Vision Encoders* (AIMv2), CVPR 2025](https://github.com/apple/ml-aim)
+- [Zhang et al., *360°-JEPA: Latent Prediction Is All You Need*, arXiv 2026](https://arxiv.org/abs/2612.22573)
+- [Balestriero & LeCun, *Proving and Improving the Platonic Representation Hypothesis with JEPAs*, arXiv 2026](https://arxiv.org/abs/2610.39302)
+- [Das & Chaudhari, *LeJEPA Features Are Not Isotropic, and Should Not Be*, arXiv 2026](https://arxiv.org/abs/2611.31216)
+- [Lin et al., *Modern Self-Supervised Vision Transformers Are Pareidolic*, arXiv 2026](https://arxiv.org/abs/2611.31238)

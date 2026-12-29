@@ -1,6 +1,6 @@
 # World Models for Embodied AI
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Research Frontier
 > **Related Sections:**
 > - [Vision-Language-Action Models](./01_vla_models.md)
@@ -8,7 +8,13 @@
 > - [Generative Vision — Video Diffusion & Generation](../10_generative_vision/02_video_generation.md)
 > - [Self-Supervised Representation Learning](../03_architectures/03_self_supervised_learning.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **World-action models (WAMs) went from research topic to common design** in the second half of 2026: GR00T 2, FLUX 3 Action, Praxis-1, RynnUnify, V-JEPA Policy, Long-WAM and GreenWAM, with a summary of what changed.
+> - Added **Genie 4**, **Interactive World Simulation with Cosmos**, World Labs' **Atlas** and **Martel** (World Labs is now part of AMD), and **SuperMimic** (CoRL 2026 Best Paper).
+> - Open problems updated with new evidence. No V-JEPA 3 has appeared; V-JEPA 2.1 is still the newest.
+> - Corrections: I-JEPA's block sizes were reversed (the context block is large, each target covers 15–20%); STORM is by Zhang et al. (2023).
+
+> **October 2026 update:**
 > - Added **Dreamer 4** (offline-only Minecraft diamonds inside a scalable world model) and noted DreamerV3's 2025 *Nature* publication.
 > - Added **Genie 3** (real-time 720p/24 fps interactive worlds, Aug 2025) with Project Genie, SIMA 2 and the Genie-3-based Waymo World Model; noted World Labs Marble.
 > - Extended the JEPA line: corrected V-JEPA 2 authorship (Assran et al.), added V-JEPA 2.1 (Mar 2026), JEPA-WMs and LeJEPA; noted AMI Labs.
@@ -26,7 +32,7 @@ The field has bifurcated around a foundational architectural tension: **pixel-sp
 
 Yann LeCun's position paper "A Path Towards Autonomous Machine Intelligence" [LeCun 2022] crystallised the research agenda: world models are the missing ingredient for autonomous agents, and they should be trained via a Joint-Embedding Predictive Architecture (JEPA) with energy-based learning rather than by generative pixel synthesis. This thesis directly challenged the prevailing paradigm of end-to-end Vision-Language-Action (VLA) models and sparked a productive disagreement that continues to organise the field in 2026.
 
-By October 2026 the two camps had partially converged in practice. On the generative side, real-time interactive world models (Genie 3) and multi-billion-parameter physical-AI video models (Cosmos-Predict2.5, Cosmos 3) became **training and evaluation environments** for robot policies, and video-diffusion backbones were fine-tuned into **World Action Models** that jointly predict future frames and actions (Cosmos Policy, DreamZero), which in early 2026 topped real-world generalist-policy leaderboards. On the latent side, V-JEPA 2-AC showed zero-shot planning on real robots from a model pretrained mostly on Internet video, V-JEPA 2.1 improved dense features, and Dreamer 4 showed that agents can be trained purely inside a learned world model from offline data. LeCun's departure from Meta to found AMI Labs (2026) signals that latent world models are now also a commercial bet.
+By December 2026 the two camps had partially converged in practice. On the generative side, real-time interactive world models (Genie 3, Genie 4) and multi-billion-parameter physical-AI video models (Cosmos-Predict2.5, Cosmos 3) became **training and evaluation environments** for robot policies, and video-diffusion backbones were fine-tuned into **World Action Models** that jointly predict future frames and actions (Cosmos Policy, DreamZero), which in early 2026 topped real-world generalist-policy leaderboards. By November a WAM had replaced the VLA design in NVIDIA's GR00T line. On the latent side, V-JEPA 2-AC showed zero-shot planning on real robots from a model pretrained mostly on Internet video, V-JEPA 2.1 improved dense features, Dreamer 4 showed that agents can be trained purely inside a learned world model from offline data, and V-JEPA Policy built a WAM directly on frozen V-JEPA 2.1 features. LeCun's departure from Meta to found AMI Labs (2026) signals that latent world models are now also a commercial bet.
 
 ---
 
@@ -127,14 +133,14 @@ Dreamer 4 [Hafner, Yan, Lillicrap 2025, arXiv 2509.24527] replaces the RSSM with
 
 ## I-JEPA: Prediction in Representation Space for Images
 
-I-JEPA (Image-based Joint-Embedding Predictive Architecture) [Assran et al., CVPR 2023, arXiv 2301.08243] is the first large-scale validation of LeCun's JEPA thesis on images. Rather than reconstructing pixels (as in MAE [He et al. 2022]) or enforcing view-invariance (as in DINO [Caron et al. 2021]), I-JEPA predicts the *representation* of multiple target image patches from a single context patch.
+I-JEPA (Image-based Joint-Embedding Predictive Architecture) [Assran et al., CVPR 2023, arXiv 2301.08243] is the first large-scale validation of LeCun's JEPA thesis on images. Rather than reconstructing pixels (as in MAE [He et al. 2022]) or enforcing view-invariance (as in DINO [Caron et al. 2021]), I-JEPA predicts the *representation* of multiple target image blocks from a single context block.
 
-**Architecture:** Two ViT encoders (context encoder $E_\theta$ and exponential-moving-average target encoder $E_\xi$), plus a narrow predictor network $p_\phi$. The context block is a randomly sampled contiguous region; target blocks are 4 non-overlapping regions sampled from the rest of the image. The predictor conditions on positional embeddings of target locations to avoid the trivial solution of ignoring position.
+**Architecture:** Two ViT encoders (context encoder $E_\theta$ and exponential-moving-average target encoder $E_\xi$), plus a narrow predictor network $p_\phi$. The 4 target blocks are sampled first and may overlap each other; the context block is one large region from which any overlap with the targets is removed. The predictor conditions on positional embeddings of target locations to avoid the trivial solution of ignoring position.
 
 ```
 Masking strategy:
-  Context: 1 large block  (~15% of tokens)
-  Targets: 4 blocks       (~85% of tokens)
+  Targets: 4 blocks       (each 15–20% of the image)
+  Context: 1 large block  (85–100% of the image, minus the target blocks)
   Loss: L2 in representation space only — no pixel reconstruction
 ```
 
@@ -209,7 +215,7 @@ Genie 2 [Parker-Holder et al., DeepMind, announced December 4 2024] scales the c
 - Trained on a large-scale diverse internet video dataset
 - Demonstrates emergent capabilities at scale not present in smaller models
 
-Genie 2 has not been released publicly as of June 2026 and peer-reviewed benchmark numbers are not yet available; the above is based on DeepMind's December 2024 blog announcement.
+No public release of Genie 2 is known, and it has been superseded by Genie 3 and Genie 4; the above is based on DeepMind's December 2024 blog announcement.
 
 ### Genie 3 (August 2025) and Its Descendants
 
@@ -217,7 +223,19 @@ Genie 3 [Google DeepMind, announced August 5 2025] is the first world model in t
 
 Access widened in January 2026 through **Project Genie**, an experimental prototype for Google AI Ultra subscribers in the US, and in February 2026 Waymo described a **Waymo World Model** built on Genie 3 to simulate rare driving scenarios. Genie 3 has no public technical report with quantitative benchmarks; the above facts come from DeepMind and Waymo announcements.
 
-**Related 3D-world generators.** World Labs' **Marble** (commercially launched November 2025) generates persistent, downloadable 3D worlds (Gaussian splats / meshes) from text, images or video—an *explicit* 3D alternative to Genie's frame-autoregressive approach that is attractive for robotics simulation because the output can be imported into physics engines.
+### Genie 4 (October 2026)
+
+Genie 4 [Google DeepMind, announced 27 October 2026] adds three things to real-time interactive generation: more **realism**, anchored by Gemini Omni; **native audio**, generated on the fly; and **live language control** of the camera, weather and characters while the world runs. After limited testing it became available in Project Genie and through the Gemini API and Google AI Studio. DeepMind lists the limits: **about one minute** of continuous interaction, imperfect reproduction of real locations, and audio accuracy that still needs work. It gives no quantitative benchmark, and its robotics use (Gemini 4 Argon writes a plan, Genie 4 renders it) is an early experiment.
+
+**An open alternative with explicit state.** Matrix-Game 4.0 (arXiv 2610.27999) lets a lightweight game engine keep the world state and rules, and uses the video model only as a renderer.
+
+**Related 3D-world generators.** World Labs builds 3D alternatives to Genie's frame-autoregressive approach, which suit robotics because their output can be used in simulators:
+
+- **Marble** (November 2025) generates persistent, downloadable 3D worlds (Gaussian splats / meshes) from text, images or video.
+- **Atlas** (September 2026; arXiv 2612.12474) is an autoregressive diffusion model that treats 3D reconstruction and generation as one view-synthesis task. Code and weights are planned for early 2027.
+- **Martel** (December 2026; arXiv 2612.35454) fine-tunes Atlas to build a persistent 3D world directly from one image.
+
+AMD agreed in September 2026 to buy World Labs for about $8.2B in stock, and World Labs has since confirmed that it is part of AMD.
 
 ---
 
@@ -232,7 +250,7 @@ DIAMOND (DIffusion As a Model Of eNvironment Dreams) [Alonso, Jelley, Micheli, K
 | Model | Mean HNS | IQM |
 |---|---|---|
 | DIAMOND (2024) | **1.46** | **0.64** |
-| STORM [Shamsian et al. 2024] | 1.266 | — |
+| STORM [Zhang et al. 2023] | 1.266 | — |
 | DreamerV3 [Hafner 2023] | 1.097 | — |
 | IRIS [Micheli et al. 2023] | 1.046 | — |
 
@@ -268,6 +286,7 @@ Cosmos [Agarwal et al., NVIDIA, arXiv 2501.03575, announced CES January 2025] is
 | Cosmos-Reason2 (2B, 8B; 32B in Apr 2026) | Dec 2025 | Successor reasoning VLM; Cosmos-Reason2-2B is the VLM backbone of GR00T N1.7 |
 | **Cosmos Policy** (arXiv 2601.16163) | Jan 2026 | Fine-tunes Cosmos-Predict2-2B into a visuomotor policy that outputs actions, future states (images + proprioception) and values; supports best-of-N model-based planning; LIBERO, RoboCasa and ALOHA results |
 | **Cosmos 3** | May–June 2026 | Omnimodal Mixture-of-Transformers family (Super 64B, Nano 16B, Edge 4B from July 2026). One model exposes a **Reasoner** surface (text out) and a **Generator** surface (vision, sound and action out): world prediction, transfer, action-conditioned forward dynamics and policies (e.g., Cosmos3-Nano-Policy-DROID) |
+| **Interactive World Simulation with Cosmos** (arXiv 2611.06627) | Oct–Nov 2026 | Recipe that turns Cosmos 3 Nano into real-time streaming simulators for bimanual robots (48 FPS, 166 ms latency, 480p on one GB300), sim-to-real transfer and multi-view driving |
 
 The trajectory—from separate predict / transfer / reason models in 2025 to a single model that reasons, simulates and acts in 2026—mirrors the convergence of world models and VLAs discussed below.
 
@@ -278,14 +297,14 @@ The trajectory—from separate predict / transfer / reason models in 2025 to a s
 Beyond planning, three robotics uses of learned world models matured in 2025–2026:
 
 1. **Synthetic trajectory generation.** NVIDIA's **DreamGen** (arXiv 2505.12705; GR00T-Dreams blueprint) fine-tunes a video world model on a target robot, prompts it with new instructions to generate "neural trajectories", labels them with pseudo-actions from an inverse-dynamics or latent-action model, and trains a policy on them—enabling behaviours and environments never teleoperated. GR00T N1.5 incorporated DreamGen data. **Genie Envisioner** (AgiBot, arXiv 2508.05635) packages a video-diffusion world model, an action decoder and a neural simulator into one manipulation platform.
-2. **Policy evaluation.** Real-robot evaluation is slow and noisy. **Ctrl-World** (arXiv 2510.10125) is a controllable multi-view world model that rolls out generalist policies (e.g., π0.5) in imagination to rank them and to generate data for policy improvement. Google DeepMind evaluated Gemini Robotics policies, including out-of-distribution and safety scenarios, inside a **Veo-based world simulator** (arXiv 2512.10675). 1X uses its **1X World Model** to evaluate NEO policies.
-3. **RL in imagination.** **WoVR** (arXiv 2602.13977) uses a world model as a reliable simulator for RL post-training of VLAs, and Dreamer 4 does so end-to-end in Minecraft.
+2. **Policy evaluation.** Real-robot evaluation is slow and noisy. **Ctrl-World** (arXiv 2510.10125) is a controllable multi-view world model that rolls out generalist policies (e.g., π0.5) in imagination to rank them and to generate data for policy improvement. Google DeepMind evaluated Gemini Robotics policies, including out-of-distribution and safety scenarios, inside a **Veo-based world simulator** (arXiv 2512.10675). 1X uses its **1X World Model** to evaluate NEO policies. Runway reports a 0.95 correlation between results inside its world model and on real robots.
+3. **RL in imagination.** **WoVR** (arXiv 2602.13977) uses a world model as a reliable simulator for RL post-training of VLAs, and Dreamer 4 does so end-to-end in Minecraft. NVIDIA trained GR00T 2 with RL inside **DreamDojo** (arXiv 2602.06949), a robot world model pre-trained on human video; success on four real tasks rose from 43% to 72%. **SuperMimic** (arXiv 2610.28480) goes further and backpropagates through a differentiable model of humanoid dynamics: 3 hours on one GPU beat a baseline trained for 7 days on 128 GPUs.
 
 Large video models also display **emergent zero-shot visual reasoning** ("Video models are zero-shot learners and reasoners", Veo 3, arXiv 2509.20328): segmentation, edge detection, maze solving and simple physical reasoning emerge from generative pretraining, supporting the view that video models can serve as general vision-and-physics foundation models.
 
 ---
 
-## World Action Models (2025–2026)
+## World-Action Models (2025–2026)
 
 A **World Action Model (WAM)**—also called a video-action model—jointly models future observations and actions, typically by adding action tokens or an action head to a pretrained video-diffusion transformer:
 
@@ -305,8 +324,24 @@ WAM objective (schematic):
 | DreamZero (arXiv 2602.15922) | Feb 2026 | Wan2.1-I2V-14B (also Wan2.2-5B) | Trained on DROID only; reported #1 on RoboArena and MolmoSpaces (Feb 2026); ~0.6 s inference on GB200 with DiT caching; few-shot adaptation to new embodiments (AgiBot, YAM) |
 | Fast-WAM (arXiv 2603.16666) | Mar 2026 | Video-diffusion WAM | Asks whether test-time future imagination is needed; skipping it greatly reduces latency |
 | Being-H0.7 (arXiv 2605.00078) | Apr 2026 | Latent WAM from egocentric human video | Future-aware latent reasoning (NeurIPS 2026) |
+| FLUX 3 Action (Black Forest Labs) | Sep 2026 | 7B video-action diffusion transformer | Open weights; 42.9% on RoboLab-120 |
+| V-JEPA Policy (arXiv 2609.37250) | Sep 2026 | Frozen V-JEPA 2.1 encoder | WAM in latent space, with no video generator; 0.9B parameters |
+| Long-WAM (arXiv 2610.10528) | Oct 2026 | Autoregressive video model | 19.2 s of context raises RoboCasa GR-1 success from 63.3% to 78.7%, but only with autoregressive video pre-training |
+| GreenWAM (arXiv 2610.18774) | Oct 2026 | Robot world foundation model | One model as simulator and policy across 20 robot families |
+| RynnUnify (arXiv 2610.32965) | Oct 2026 | 16B unified reasoner + video generator | Interleaves language and video planning, with a world-action extension |
+| **GR00T 2** (NVIDIA whitepaper) | Nov 2026 | Cosmos-Predict2.5-2B | 402,730 h of human video; 40% / 71% / 95% on new tasks with 0 / 1 / 5 demos (tasks chosen among those learnable with five) |
+| **Praxis-1** (Runway, arXiv 2612.04352) | Nov 2026 | 27B mixture-of-experts video model + small action expert | Open weights (Apache 2.0); 46.2% on RoboLab-120 |
 
-By mid-2026, survey papers ("World Action Models: The Next Frontier in Embodied AI", arXiv 2605.12090) treat WAMs as a third family alongside VLAs and planning-based world models. Their appeal is that they inherit physical and temporal priors from Internet video; their costs are size and latency (5–14B+ parameters) and the possibility that imagined futures are physically wrong.
+By mid-2026, survey papers ("World Action Models: The Next Frontier in Embodied AI", arXiv 2605.12090) treat WAMs as a third family alongside VLAs and planning-based world models. Their appeal is that they inherit physical and temporal priors from Internet video; their costs are size and latency and the possibility that imagined futures are physically wrong. Two later surveys (arXiv 2606.20781, 2609.16074) also cover WAMs that do not use a video generator.
+
+### What Changed in the Second Half of 2026
+
+1. **Human video became the main fuel.** A video-prediction loss needs no action labels. In NVIDIA's ablation, human video raised GR00T 2's real-robot success on 72 tasks from 18% to 41%, with no sign of levelling off.
+2. **Models became fast enough to use.** DreamZero needed 14B parameters and ~0.6 s on data-centre hardware. GR00T 2 has 2B and takes 153 ms on an RTX 5090, or 124 ms onboard for its Lightning variant.
+3. **The two camps met.** V-JEPA Policy builds a WAM on frozen JEPA features, which beat discriminative and reconstructive ones in its tests, especially under distribution shift.
+4. **The idea spread.** EponaX (arXiv 2611.35081) applies it to driving, and XPENG announced WorldGPT for cars, robots and drones.
+
+Results still vary widely: on NVIDIA's YAM tasks GR00T 2 averaged 71.7%, but Fast-WAM (8.3%) and FLUX 3 Action (0%) fell below the VLA π0.5 (12.5%). [VLA Models](./01_vla_models.md#vla-or-world-action-model-late-2026) weighs the two designs.
 
 ---
 
@@ -322,11 +357,11 @@ The debate crystallises around two incompatible prior beliefs about what world m
 | **Interpretability** | Latent space opaque to humans | Generated frames human-readable |
 | **Sample efficiency** | High (compact latents, fast rollout) | Lower (decoder training overhead) |
 | **Sim-to-real** | Requires latent-to-action mapping | Can generate camera images for downstream |
-| **Scaling behaviour** | Improving (V-JEPA 2 at 1.2B params / 1M+ video hours; V-JEPA 2.1 scaling) but few public scaling laws | Demonstrated (Cosmos 20M video hours; Cosmos 3 up to 64B; Genie 3 real-time) |
-| **Use as robot policy (2026)** | Goal-image planning (V-JEPA 2-AC, CEM) | World Action Models (DreamZero, Cosmos Policy) |
+| **Scaling behaviour** | Improving (V-JEPA 2 at 1.2B params / 1M+ video hours; V-JEPA 2.1 scaling) but few public scaling laws | Demonstrated (Cosmos 20M video hours; Cosmos 3 up to 64B; Genie 3 / 4 real-time) |
+| **Use as robot policy (2026)** | Goal-image planning (V-JEPA 2-AC, CEM); latent WAM (V-JEPA Policy) | World-action models (GR00T 2, Praxis-1, FLUX 3 Action, DreamZero) |
 | **Physical plausibility** | No ground-truth guarantee | FID/FVD optimised; physics may be violated |
 
-**Hybrid trend (2025–2026):** Several groups have merged both paradigms. V-JEPA 2-AC [Assran et al. 2025] predicts in latent space but adds an action-conditioned post-training stage — effectively a JEPA with a thin generative head. DIAMOND [Alonso et al. 2024] generates pixels but uses them as RL observations, not as training targets for the policy backbone. The emerging consensus is that **pure pixel generation is unnecessary** for robot control but that **some form of decoding back to observable space** remains useful for sim data generation and interpretability. The 2026 World Action Model results complicate this picture: generative video pretraining appears to be an excellent *initialisation* for policies even when the generated pixels are discarded at inference (Fast-WAM), suggesting that the debate is less about the training signal's modality than about which representation transfers best to action.
+**Hybrid trend (2025–2026):** Several groups have merged both paradigms. V-JEPA 2-AC [Assran et al. 2025] predicts in latent space but adds an action-conditioned post-training stage — effectively a JEPA with a thin generative head. DIAMOND [Alonso et al. 2024] generates pixels but uses them as RL observations, not as training targets for the policy backbone. The emerging consensus is that **pure pixel generation is unnecessary** for robot control but that **some form of decoding back to observable space** remains useful for sim data generation and interpretability. The 2026 World Action Model results complicate this picture: generative video pretraining appears to be an excellent *initialisation* for policies even when the generated pixels are discarded at inference (Fast-WAM), suggesting that the debate is less about the training signal's modality than about which representation transfers best to action. V-JEPA Policy (September 2026) tests this directly: a policy that predicts future JEPA latents, with no pretrained generator, is competitive with WAM and VLA baselines on LIBERO, LIBERO-Plus and RoboCasa-GR1.
 
 ---
 
@@ -351,6 +386,12 @@ The debate crystallises around two incompatible prior beliefs about what world m
 | Evaluating Gemini Robotics Policies in a Veo World Simulator | Google DeepMind | 2025 | arXiv 2512.10675 | Video-model-based policy evaluation incl. safety and OOD |
 | Cosmos Policy: Fine-Tuning Video Models for Visuomotor Control and Planning | NVIDIA | 2026 | arXiv 2601.16163 | Video WFM → policy + world model + value function |
 | DreamZero: World Action Models Are Zero-Shot Policies | Ye et al. (NVIDIA) | 2026 | arXiv 2602.15922 | 14B WAM; top of RoboArena (Feb 2026) |
+| V-JEPA Policy: Building Effective World-Action Models on Predictive Visual Latents | Zhang et al. | 2026 | arXiv 2609.37250 | WAM on frozen V-JEPA 2.1 latents, without a video generator |
+| Long-WAM: Scaling the Context of World-Action Models | Huang et al. | 2026 | arXiv 2610.10528 | Causal video pre-training makes long history useful for control |
+| SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model | Liao et al. (UC Berkeley) | 2026 | CoRL 2026 (Best Paper); arXiv 2610.28480 | Policy gradients through a learned dynamics model; >1000× fewer GPU-hours |
+| GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation | NVIDIA | 2026 | Whitepaper (Nov 2026) | 2B WAM; human-video scaling study; RL inside a world model |
+| Praxis-1: From Video Pretraining to Robot Control | Gupta et al. (Runway) | 2026 | arXiv 2612.04352 | Open 27B WAM; most action error traced to predicting the wrong future |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv 2612.12474 | One framewise autoregressive model for 3D reconstruction and generation |
 | A Path Towards Autonomous Machine Intelligence | LeCun | 2022 | OpenReview (white paper) | Foundational JEPA thesis; H-JEPA + EBM framework; world models as the core of autonomous intelligence |
 
 ---
@@ -375,6 +416,9 @@ The debate crystallises around two incompatible prior beliefs about what world m
 | Dreamer 4 | Minecraft (diamond) | Task completion | Achieved from offline data only | First reported offline-only diamond agent |
 | Genie 3 | Interactive generation | Resolution / frame rate | 720p @ 24 fps, minutes of consistency | No public quantitative benchmark |
 | DreamZero-DROID | RoboArena / MolmoSpaces | Leaderboard rank | #1 / #1 (Feb 2026) | Trained from scratch on DROID only |
+| Best WAM / Praxis-1 / FLUX 3 Action / DreamZero | RoboLab-120 (sim) | Success rate | 66.8% / 46.2% / 42.9% / 25.7% | Late Dec 2026 (best WAM: CamUVA-Cosmos3-Nano); best VLA 61.0% |
+| GR00T 2 + RL in DreamDojo | Four real manipulation tasks | Mean success rate | 43% → 72% | RL inside a learned world model; NVIDIA-reported |
+| Cosmos3-Nano-Sim-Bimanual | Interactive robot simulation, 480p | Speed / latency | 48.1 FPS / 166 ms | Single GB300 GPU; NVIDIA-reported |
 
 ---
 
@@ -386,8 +430,8 @@ The debate crystallises around two incompatible prior beliefs about what world m
 | **Pixel-space WM (DIAMOND/Cosmos)** | Human-interpretable generated frames; enables sim data pipelines; visual consistency evaluated with FID/FVD | Slow inference (diffusion denoising adds latency per step); can generate visually plausible but physically incorrect scenes; decoder training overhead |
 | **Action-conditioned WM (V-JEPA 2-AC, Genie)** | Bridges passive video pretraining to active control; enables goal-conditioned planning; latent action models require no action labels | Action label scarcity limits fine-tuning signal; latent action spaces may not align to robot morphology; transfer from 2D video to 3D robot workspace uncertain |
 | **Generative WM as data engines (Cosmos/Isaac Lab)** | Massively scalable synthetic data; domain randomisation; reduces need for expensive real-world data collection | Sim-to-real gap remains; physical plausibility not guaranteed; training cost enormous (20M video hours for Cosmos) |
-| **World Action Models (DreamZero, Cosmos Policy)** | Physical/temporal priors from Internet video; strong zero-shot generalisation; built-in prediction and value for planning | 5–14B+ parameters; sub-second-to-seconds latency without distillation; imagined futures can be wrong |
-| **Real-time interactive WMs (Genie 3)** | Unlimited diverse environments for agent training and evaluation; promptable counterfactual events | Closed access; minutes-scale consistency; no guarantee of physical correctness; not action-calibrated to real robots |
+| **World-action models (GR00T 2, Praxis-1, DreamZero)** | Physical/temporal priors from video; learn from human video without action labels; strong few-shot and cross-embodiment transfer; built-in prediction for planning | Many open models have 7B or more parameters; onboard use needs heavy optimisation; imagined futures can be wrong; large differences between models |
+| **Real-time interactive WMs (Genie 3 / 4, Cosmos interactive simulation)** | Unlimited diverse environments for agent training and evaluation; promptable counterfactual events | Genie is closed and limited to minutes at most; no guarantee of physical correctness; only robot-specific models take real robot actions |
 | **Evaluation metrics (FVD/FID vs. physical plausibility)** | FVD/FID are standardised and widely used | High FVD does not correlate with planning quality; physics violations invisible to perceptual metrics; new physics-aware benchmarks (WorldModelBench, VideoCon-Physics) not yet standard |
 
 ---
@@ -396,23 +440,23 @@ The debate crystallises around two incompatible prior beliefs about what world m
 
 1. **Evaluation beyond FVD/FID.** Standard video quality metrics (FID, FVD) measure perceptual realism but are uncorrelated with physical plausibility and downstream RL performance [c.f. WorldModelBench 2025]. A standard benchmark for *decision-centric* world model evaluation — analogous to BenchML for representations — does not yet exist.
 
-2. **Passive video → active control transfer.** V-JEPA 2 demonstrates promise but requires ~62 hours of robot data for action conditioning; Genie's latent action approach is untested beyond 2D video domains. Whether world models trained on diverse internet video can be efficiently adapted to novel robot morphologies at near-zero action-label cost is unresolved.
+2. **Passive video → active control transfer.** V-JEPA 2 demonstrates promise but requires ~62 hours of robot data for action conditioning; Genie's latent action approach is untested beyond 2D video domains. GR00T 2 learns tasks shown only by humans, but the robot usually still needs its own [task-agnostic play data](./04_cross_embodiment.md#late-2026-transfer-without-target-robot-demonstrations). Whether world models trained on diverse internet video can be efficiently adapted to novel robot morphologies at near-zero action-label cost is unresolved.
 
-3. **Long-horizon consistency and memory.** DreamerV3's RSSM and Genie's autoregressive transformer both degrade in consistency beyond 15–60 seconds of rollout. Structured state representations (object-centric, graph-based) may help but impose inductive bias that limits generality.
+3. **Long-horizon consistency and memory.** DreamerV3's RSSM and Genie's autoregressive transformer both degrade in consistency beyond 15–60 seconds of rollout. Structured state representations (object-centric, graph-based) may help but impose inductive bias that limits generality. LongWM-Bench (arXiv 2611.36088) tested 12 interactive world models over 60–180 seconds and found that similar visual consistency can hide large differences in remembering revisited places.
 
-4. **Physical law compliance.** Current pixel-space models violate mass conservation, collision physics, and rigidity constraints in generated rollouts. Integrating physics priors (neuro-symbolic constraints, differentiable simulation) without sacrificing scalability is an open architectural challenge.
+4. **Physical law compliance.** Current pixel-space models violate mass conservation, collision physics, and rigidity constraints in generated rollouts. NoPeWorld (arXiv 2611.27963) finds that no open model it tested reliably prevents objects from passing through each other. Integrating physics priors (neuro-symbolic constraints, differentiable simulation) without sacrificing scalability is an open architectural challenge.
 
 5. **Compute trade-off: simulation vs. real data.** Cosmos requires ~9,000 trillion tokens of training data; Isaac Lab simulation generates synthetic data that may not close the reality gap. The optimal mix of real robot data, human video, and simulation for world model pretraining is empirically unknown.
 
 6. **Unified architecture for perception, prediction, and planning.** Current systems separate the representation backbone (ViT), the dynamics model (RSSM/transformer), and the policy network. A single architecture that jointly optimises all three — analogous to how transformers unified language tasks — would simplify training and potentially improve consistency.
 
-7. **Scaling laws for world models.** Unlike language models, no empirical scaling law (compute × data → performance) has been established for world models applicable to embodied AI. The relationship between model size, training data, and downstream robot policy quality is largely unknown.
+7. **Scaling laws for world models.** Unlike language models, no empirical scaling law (compute × data → performance) has been established for world models applicable to embodied AI. Data points are accumulating: EgoScale (arXiv 2602.16710), GR00T 2 and Figure's Helix 2.5 all report steady gains from more human data. How results scale with model size and compute is still unknown.
 
-8. **Do policies need imagination?** World Action Models are trained to predict the future, but Fast-WAM-style results suggest the benefit may come mostly from the pretrained representation rather than from test-time rollouts. When explicit imagination helps (long-horizon, contact-rich, safety-critical tasks) is unresolved.
+8. **Do policies need imagination?** World Action Models are trained to predict the future, but Fast-WAM-style results suggest the benefit may come mostly from the pretrained representation rather than from test-time rollouts. When explicit imagination helps (long-horizon, contact-rich, safety-critical tasks) is unresolved. Current practice favours *cheap* imagination: GR00T 2 uses one or two video denoising steps. Praxis-1's authors find that its action error is about five times larger with an imagined future than with the true one, so better prediction should still pay off.
 
-9. **Validity of world-model-based evaluation.** Veo-, Ctrl-World- and 1X-style policy evaluators are increasingly used to rank policies; establishing when their rankings agree with real-world outcomes—especially for failures and safety events—is an open methodological question.
+9. **Validity of world-model-based evaluation.** Veo-, Ctrl-World-, Runway- and 1X-style policy evaluators are increasingly used to rank policies; vendors report high correlations on their own tasks, but establishing when their rankings agree with real-world outcomes—especially for failures and safety events—is an open methodological question.
 
-10. **Latency and edge deployment.** Real-time generation (Genie 3, Cosmos3-Edge, distillation such as DMD2) is progressing, but WAM policies still require data-centre GPUs for sub-second inference.
+10. **Latency and edge deployment.** Sub-second WAM inference no longer needs a data centre: GR00T 2 runs in 153 ms on a workstation GPU, and Lightning in 124 ms onboard. Larger models, faster replanning on humanoids, and interactive simulators without server-class GPUs remain open.
 
 ---
 
@@ -432,3 +476,9 @@ The debate crystallises around two incompatible prior beliefs about what world m
 - [DreamZero](https://github.com/dreamzero0/dreamzero) — World Action Model code and checkpoints
 - [LeJEPA](https://github.com/rbalestr-lab/lejepa) — heuristic-free JEPA training
 - [JEPA-WMs](https://github.com/facebookresearch/jepa-wms) — study of JEPA world models for physical planning
+- [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/) — NVIDIA's world-action model, with whitepaper and demos
+- [FLUX 3 Action](https://huggingface.co/blog/black-forest-labs/flux-3-action) and [Praxis-1](https://runway.com/news/company-news/praxis-1-is-now-available) — open-weight WAMs from video-generation labs
+- [V-JEPA Policy](https://arxiv.org/abs/2609.37250), [Long-WAM](https://arxiv.org/abs/2610.10528) and [World Action Models: A Survey](https://arxiv.org/abs/2606.20781) — WAM papers from 2026
+- [Genie 4](https://deepmind.google/models/genie/) — model page with capabilities and stated limitations
+- [Interactive World Simulation with Cosmos](https://research.nvidia.com/labs/cosmos-lab/cosmos-simulation/) — real-time simulators, recipes and checkpoints
+- [Atlas](https://www.worldlabs.ai/blog/atlas-paper) and [Martel](https://www.worldlabs.ai/blog/martel) — World Labs' 3D world models

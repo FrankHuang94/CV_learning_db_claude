@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/04_pose_estimation.md](../../cv-knowledge-base/02_core_tasks/04_pose_estimation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [深度估计](./05_depth_estimation.md) | [光流与跟踪](./06_optical_flow_tracking.md) | [机器人感知](../06_robotics_and_embodied_ai/08_perception_for_robotics.md) | [三维视觉与场景理解](../04_3d_vision_and_scene/00_3d_representations.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - SAM 3D Body（arXiv 编号 2602.15989 已核实）发表于 **CVPR 2026**。后续工作主要集中在提速：Fast SAM 3D Body（ECCV 2026）、UniBody 和 **InstantHMR**（2026年11月；手机 NPU 上每人 5.5 ms）。
+> - 新增 **OmniHMR**（2026年12月）：直接预测顶点而非人体模型参数，可覆盖婴幼儿和肢体缺失者。
+> - 已确认的发表会议：Human3R（ICLR 2026）、Anny（ECCV 2026）。
+
+> **2026年10月更新：**
 > - 新增 **SAM 3D Body**（Meta，2025年11月；论文 arXiv 2602.15989）：基于新的 **Momentum Human Rig（MHR）** 人体模型的可提示全身人体网格恢复（HMR），采用 DINOv3-H+ 骨干，在 3DPW 上 MPJPE 为 54.8 mm，在 EMDB 上为 61.7 mm。
 > - 新增 2024–2026 年 **基础模型规模的 HMR** 浪潮：NLF（NeurIPS 2024）、Multi-HMR（ECCV 2024）、GVHMR（SIGGRAPH Asia 2024）、PromptHMR（CVPR 2025）、SMPLest-X（TPAMI 2025）、Human3R（2025），以及替代性人体模型（MHR、Anny）。
 > - 新增 **以人为中心的基础模型** Sapiens（ECCV 2024）与 **Sapiens2**（ICLR 2026；10 亿张人体图像，最多 50 亿参数），以及实时端到端二维姿态估计（采用 RLE 的 YOLO26-pose；RF-DETR 关键点预览版）。
@@ -95,7 +100,7 @@ M(\beta, \theta) = W\!\left(T_P(\beta,\theta),\, J(\beta),\, \theta,\, \mathcal{
 
 其中 T_P 为施加形状与姿态后的模板，J(β) 为由形状回归得到的关节位置，W 为线性混合蒙皮函数。SMPL-X 将 SMPL 扩展到手部和面部表情。
 
-**替代性人体模型（2025–2026）。** **MHR——Momentum Human Rig** [MHR2025]（Meta，arXiv 2511.15586）将骨骼结构与表面形状解耦，提供 45 个身份（形状）参数、204 个关节运动参数、72 个面部表情参数、七个细节层级（LOD）以及基于神经网络的姿态矫正形变；它是 SAM 3D Body 的输出表示。**Anny**（NAVER LABS）是一个源自 MakeHuman 的开放、可微人体模型，用单一拓扑覆盖从婴儿到老人的各类体型；一个预测 Anny 参数的 Multi-HMR 检查点于 2026年2月发布。SMPL(-X)、MHR 与 Anny 并存，使跨模型评测和转换成为一个现实问题。
+**替代性人体模型（2025–2026）。** **MHR——Momentum Human Rig** [MHR2025]（Meta，arXiv 2511.15586）将骨骼结构与表面形状解耦，提供 45 个身份（形状）参数、204 个关节运动参数、72 个面部表情参数、七个细节层级（LOD）以及基于神经网络的姿态矫正形变；它是 SAM 3D Body 的输出表示。**Anny**（NAVER LABS）是一个源自 MakeHuman 的开放、可微人体模型，用单一拓扑覆盖从婴儿到老人的各类体型；一个预测 Anny 参数的 Multi-HMR 检查点于 2026年2月发布，该模型本身发表于 ECCV 2026。SMPL(-X)、MHR 与 Anny 并存，使跨模型评测和转换成为一个现实问题。
 
 ---
 
@@ -124,11 +129,19 @@ VIBE [Kocabas2020] 将 HMR 扩展到视频，用 GRU 时序编码器处理逐帧
 - **GVHMR** [Shen2024]（SIGGRAPH Asia 2024）：利用 **重力-视角坐标（gravity-view coordinates）** 从单目视频中恢复以世界坐标为参考的人体运动，将运动与相机旋转解耦。
 - **SMPLest-X** [Yin2025]（TPAMI 2025）：在 SMPLer-X 基础上对数据和模型规模进行"极致扩展"，用于表达性（身体 + 手 + 脸）人体姿态与形状估计。
 - **PromptHMR** [Wang2025b]（CVPR 2025）：一种可提示的 HMR 模型，以空间和语义提示（例如目标人物的框和掩码）为条件，提升了在拥挤和交互场景中的鲁棒性。
-- **Human3R** [Chen2025h]（arXiv 2510.06219）："Everyone Everywhere All at Once"——基于 CUT3R 流式三维重建模型，从视频中在线、前馈地联合重建多个人体及其周围的四维场景。
+- **Human3R** [Chen2025h]（ICLR 2026；arXiv 2510.06219）："Everyone Everywhere All at Once"——基于 CUT3R 流式三维重建模型，从视频中在线、前馈地联合重建多个人体及其周围的四维场景。
 
 ### SAM 3D Body（Meta，2025）
 
-**SAM 3D Body（3DB）** [Yang2026]（Meta Superintelligence Labs；2025年11月19日与 SAM 3D Objects 一同发布检查点和数据；论文 arXiv 2602.15989）是一个 **可提示的单图像全身 HMR 模型**。它采用编码器-解码器架构，以 **MHR** 参数化估计身体、足部和手部（可由单独的手部解码器精修手部），并以 SAM 系列的风格接受辅助的 **二维关键点和掩码提示**。训练使用多阶段标注流程，结合可微优化、多视角几何、稠密关键点检测，以及一个挖掘罕见姿态和视角的数据引擎；数据集已公开。使用 DINOv3-H+（8.4 亿参数）骨干时，它报告 **3DPW 上 MPJPE 54.8 mm**、**EMDB 上 61.7 mm**、RICH 上 PVE 60.3 mm，以及 FreiHAND 手部 PA-MPJPE 5.5 mm，并在遮挡和不寻常视角下的定性效果优于 CameraHMR、NLF 和 HMR 2.0。
+**SAM 3D Body（3DB）** [Yang2026]（Meta Superintelligence Labs；2025年11月19日与 SAM 3D Objects 一同发布检查点和数据；论文 arXiv 2602.15989，CVPR 2026）是一个 **可提示的单图像全身 HMR 模型**。它采用编码器-解码器架构，以 **MHR** 参数化估计身体、足部和手部（可由单独的手部解码器精修手部），并以 SAM 系列的风格接受辅助的 **二维关键点和掩码提示**。训练使用多阶段标注流程，结合可微优化、多视角几何、稠密关键点检测，以及一个挖掘罕见姿态和视角的数据引擎；数据集已公开。使用 DINOv3-H+（8.4 亿参数）骨干时，它报告 **3DPW 上 MPJPE 54.8 mm**、**EMDB 上 61.7 mm**、RICH 上 PVE 60.3 mm，以及 FreiHAND 手部 PA-MPJPE 5.5 mm，并在遮挡和不寻常视角下的定性效果优于 CameraHMR、NLF 和 HMR 2.0。
+
+**从数秒到实时。** 发布的模型处理每张图像需要数秒，2026 年的后续工作着力降低这一开销：
+
+- **Fast SAM 3D Body**（ECCV 2026，arXiv 2603.15603）无需重新训练。它将多裁剪特征提取并行化，对解码器剪枝，并用前馈映射取代迭代式的 MHR 到 SMPL 拟合，端到端最多提速 10.9 倍。作者将其用于仅靠视觉的人形机器人遥操作。
+- **UniBody**（arXiv 2612.24195，2026年12月）将上述模型蒸馏为同时处理身体与手部的单一解码器：单人时比 SAM 3D Body 快 8.9 倍，16 人时快 7.5 倍。
+- **InstantHMR**（arXiv 2611.09195，2026年11月）在公开的 SAM 3D Body 标注上训练小型 MHR 回归器。它在三星 Galaxy S23 的 NPU 上每人只需 5.5 ms，3DPW 上 PA-MPJPE 为 40.0 mm，EMDB 上为 48.8 mm。
+
+**训练人群之外的身体。** 参数化回归器会把婴儿放大到成人比例，并凭空补出缺失的肢体。**OmniHMR**（arXiv 2612.13981，2026年12月）直接预测网格顶点并省略不存在的顶点，因此婴儿、儿童和成人的人体模型可以共同监督同一个网络。它报告幼儿的 MPJPE 为 80.1 mm（基线为 101–206 mm），并在其 LimbLoss 基准上检出 98 % 的缺失手臂和全部缺失的腿。
 
 ```mermaid
 graph LR
@@ -231,8 +244,11 @@ graph LR
 | Any6D: Model-free 6D Pose Estimation of Novel Objects | Lee et al. | 2025 | CVPR | 从单张 RGB-D 锚点图像估计 6-DoF 姿态与尺寸 |
 | SMPLest-X: Ultimate Scaling for Expressive Human Pose and Shape Estimation | Yin et al. | 2025 | TPAMI | 面向 SMPL-X 恢复的数据/模型扩展 |
 | MHR: Momentum Human Rig | Meta | 2025 | arXiv | 骨骼与表面解耦的参数化人体模型；多细节层级；姿态矫正 |
-| SAM 3D Body: Robust Full-Body Human Mesh Recovery | Yang, Kukreja, Pinkus et al. | 2026 | arXiv | 基于 MHR 的可提示全身 HMR；DINOv3 骨干；2025年11月发布 |
+| SAM 3D Body: Robust Full-Body Human Mesh Recovery | Yang, Kukreja, Pinkus et al. | 2026 | CVPR | 基于 MHR 的可提示全身 HMR；DINOv3 骨干；2025年11月发布 |
 | Sapiens2 | Khirodkar, Wen, Martinez, Dong, Su, Saito | 2026 | ICLR | 10 亿张人体图像预训练；1 亿–50 亿参数 |
+| Fast SAM 3D Body | Yang, He, Jing et al. | 2026 | ECCV | 无需训练即可加速 SAM 3D Body；最多 10.9 倍 |
+| InstantHMR: Real-Time Human Mesh Recovery on Your Phone | Adjel, Chalabi, Bonnet | 2026 | arXiv 2611.09195 | 移动端 MHR 回归器；手机 NPU 上每人 5.5 ms |
+| OmniHMR: Non-parametric Human Mesh Recovery across Ages and Anatomies | Kratimenos, Chatzichristodoulou, Wang, Maragos, Daniilidis | 2026 | arXiv 2612.13981 | 直接预测顶点；覆盖婴儿、儿童与肢体缺失 |
 
 ---
 
@@ -252,6 +268,7 @@ graph LR
 | RF-DETR Keypoint (preview) | COCO val | AP (OKS) | 71.8 | T4 上 9.7 ms（Roboflow 协议） |
 | SAM 3D Body (DINOv3-H+) | 3DPW | MPJPE (mm) | 54.8 | 单图像；MHR 输出；官方检查点 |
 | SAM 3D Body (DINOv3-H+) | EMDB | MPJPE (mm) | 61.7 | 同一检查点；RICH 上 PVE 60.3 mm |
+| InstantHMR | 3DPW | PA-MPJPE (mm) | 40.0 | Galaxy S23 NPU 上每人 5.5 ms；作者的统一协议 |
 
 *注：FoundationPose 的确切 BOP 分数因数据划分而异；所列数值来自原论文。*
 
@@ -281,7 +298,7 @@ graph LR
 - **可变形或透明物体的 6-DoF 姿态：** 刚体姿态方法对软体、布料、液体或透明物体失效；类别级 6-DoF 估计尚处于起步阶段。
 - **边缘设备上的实时 6-DoF 跟踪：** FoundationPose 的渲染-比较流程对 GPU 要求高；神经光场或隐式表示方法必须经过蒸馏才能用于嵌入式机器人。
 - **身体+手+脸的统一重建：** 在视频帧率下进行 SMPL-X 恢复，并准确估计手指和面部表情，仍是重大挑战。
-- **人体模型碎片化：** SMPL/SMPL-X、MHR（SAM 3D Body）与 Anny 如今并存；3DPW/EMDB 等基准假定 SMPL 拓扑，因此公平比较需要有损的模型间拟合。需要共享的评测协议或与拓扑无关的指标。
+- **人体模型碎片化：** SMPL/SMPL-X、MHR（SAM 3D Body）与 Anny 如今并存；3DPW/EMDB 等基准假定 SMPL 拓扑，因此公平比较需要有损的模型间拟合。需要共享的评测协议或与拓扑无关的指标。InstantHMR 在统一协议下对 11 种方法的重新评测是第一步。
 - **从单图像基础 HMR 到一致的四维人体：** SAM 3D Body 和 Sapiens2 都是逐图像的；如何将其鲁棒性与以世界为参考的时序模型（GVHMR、Human3R）及无漂移的场景重建结合起来，仍是开放问题。
 - **数据引擎与伪标签偏差：** 现代 HMR 依赖来自优化和多视角拟合的伪标签；标注流程中的偏差（例如偏向常见体型和相机模型）如何传播到基础模型中，基本上尚未被度量。
 
@@ -296,6 +313,8 @@ graph LR
 - [COCO Keypoints Challenge](https://cocodataset.org/#keypoints-2023) — 标准二维姿态基准及 OKS 指标定义
 - [BOP Benchmark](https://bop.felk.cvut.cz/home/) — 采用 VSD/MSSD/MSPD 指标的 6-DoF 物体姿态排行榜
 - [SAM 3D Body (arXiv:2602.15989)](https://arxiv.org/abs/2602.15989) · [代码与检查点](https://github.com/facebookresearch/sam-3d-body) — 可提示的全身 HMR [Yang2026]
+- [Fast SAM 3D Body (arXiv:2603.15603)](https://arxiv.org/abs/2603.15603) · [UniBody (arXiv:2612.24195)](https://arxiv.org/abs/2612.24195) · [InstantHMR (arXiv:2611.09195)](https://arxiv.org/abs/2611.09195) — 实时化的后续工作
+- [OmniHMR (arXiv:2612.13981)](https://arxiv.org/abs/2612.13981) — 跨年龄与身体结构的非参数化 HMR
 - [MHR: Momentum Human Rig (arXiv:2511.15586)](https://arxiv.org/abs/2511.15586) — SAM 3D Body 使用的参数化人体模型 [MHR2025]
 - [Sapiens (arXiv:2408.12569)](https://arxiv.org/abs/2408.12569) · [Sapiens2 (arXiv:2604.21681)](https://arxiv.org/abs/2604.21681) — 以人为中心的基础模型 [Khirodkar2024, Khirodkar2026]
 - [Neural Localizer Fields (arXiv:2407.07532)](https://arxiv.org/abs/2407.07532) — 连续的三维人体姿态与形状 [Sarandi2024]

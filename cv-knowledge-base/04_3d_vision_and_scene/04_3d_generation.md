@@ -1,10 +1,16 @@
 # 3D Content Generation: Text-to-3D and Image-to-3D
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [3D Generation (Generative Vision)](../10_generative_vision/03_3d_generation.md) · [Gaussian Splatting](./02_gaussian_splatting.md) · [3D Representations](./00_3d_representations.md) · [Spatial Intelligence](../12_research_frontier_2024_2026/06_spatial_intelligence.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New section on **3D as code**: models that write a program instead of a mesh (Code-Any-Shape, Dust 9B, 3DCodeVerse, and a survey of the field).
+> - **World generation became native 3D**: World Labs' **Martel** (21 Dec 2026) turns one image into a persistent scene as splats or a PBR mesh. Tencent's open **HY-World 2.0** was added.
+> - **Hy3D 3.6** (Tencent, 30 Nov 2026) targets high-poly production assets and is available through an API only.
+> - Confirmed: **SAM 3D** was a CVPR 2026 Oral and one of two Best Paper honorable mentions.
+
+> **October 2026 update:**
 > - New section on **native 3D latent generative models**, now the dominant paradigm. It covers TRELLIS (CVPR 2025 Spotlight, SLAT latents) and **TRELLIS.2** ("Native and Compact Structured Latents for 3D Generation", **CVPR 2026 Best Student Paper**; O-Voxel, 4B flow transformers, up to 1536³ with PBR materials).
 > - **Hunyuan3D** lineage: 2.0 (Jan 2025), 2.1 (Jun 2025, first fully open-source PBR pipeline), 2.5, Omni (Sep 2025, controllable), and 3.0 (Sep 2025, 1536³, served via Tencent Cloud). Also covers TripoSG and Direct3D-S2 (NeurIPS 2025).
 > - **SAM 3D** (Meta, Nov 2025): SAM 3D Objects (shape, texture and layout from a single image, robust to occlusion) and SAM 3D Body (promptable human mesh recovery with the Momentum Human Rig).
@@ -21,6 +27,8 @@ DreamFusion [Poole2022] established the SDS (Score Distillation Sampling) loss a
 Feed-forward approaches emerged in 2023 with Zero-1-to-3 [Liu2023] (viewpoint-conditioned novel view synthesis from a single image via fine-tuned diffusion), LRM [Hong2023] (large transformer predicting NeRF directly from a single image in 5 seconds), and TripoSR [Tochilkin2024] (open-source LRM with improved data and training). Shap-E and Point-E (OpenAI) explored direct generation of implicit functions and point clouds respectively. MeshGPT [Siddiqui2024] closed the loop with autoregressive native mesh generation.
 
 From 2025, a third paradigm became dominant: **native 3D latent generation**. A 3D VAE compresses assets into a structured (usually sparse-voxel or vector-set) latent, and a large diffusion/flow transformer is trained directly in that latent space, conditioned on an image or text. TRELLIS [Xiang2025], Hunyuan3D 2.x [Tencent2025], TripoSG [Li2025] and Direct3D-S2 [Wu2025b] established the recipe. TRELLIS.2 [Xiang2026] won the **CVPR 2026 Best Student Paper Award** by extending it to arbitrary topology and PBR materials at up to 1536³. Meta's SAM 3D [SAM3DTeam2025] moved the problem from clean object images to *in-the-wild* scenes with occlusion and layout.
+
+A fourth route took shape in the second half of 2026: **generating a program** that builds the asset, using language models rather than 3D decoders. It competes with latent generation on man-made objects, where parts and dimensions matter more than surface detail.
 
 ---
 
@@ -235,6 +243,7 @@ Tencent's Hunyuan3D series is the most widely deployed *open* native-3D pipeline
 - **Hunyuan3D 2.1** (Jun 2025, arXiv 2506.15442) is described by its authors as the first fully open-source **PBR** asset pipeline. It includes the shape model (3.3B) and a PBR paint model (2B) that generates albedo, metallic and roughness maps, together with released data processing and training code.
 - **Hunyuan3D 2.5** (technical report Jun 2025) and **Hunyuan3D-Omni** (Sep 2025, arXiv 2509.21245) are, respectively, a higher-fidelity scaled version and a controllable framework built on 2.1. Omni accepts point-cloud, voxel, skeleton and bounding-box controls.
 - **Hunyuan3D 3.0** (announced 16 Sep 2025) reports 1536³ geometric resolution and roughly 3× precision over prior versions, according to Tencent's announcement. It is accessed via the Hunyuan3D engine and Tencent Cloud API, not as open weights.
+- **Hy3D 3.6** (30 Nov 2026; the series now carries the Hy3D brand) concentrates on high-poly character, prop and clothing assets: cleaner surfaces, clearer part boundaries and better PBR textures. One VAE and one DiT handle geometry and texture together, and post-training includes preference optimization. Tencent cites blind tests with professional artists but publishes no scores. Access is through Tencent Cloud and Tencent's own tools; the newest open weights remain the 2.x family and its September 2025 derivatives (Omni and Part).
 
 ### Other Open Native-3D Generators
 
@@ -245,14 +254,34 @@ Tencent's Hunyuan3D series is the most widely deployed *open* native-3D pipeline
 
 Meta's SAM 3D (released 19 Nov 2025, arXiv 2511.16624) brings the SAM philosophy of promptable models trained with a model-in-the-loop data engine to 3D. It has two models:
 
-- **SAM 3D Objects** reconstructs **shape, texture and layout** (object pose and scale in the camera frame) of a masked object from a single natural image. It is robust to occlusion and clutter, and several objects can be composed into a scene. Meta's data engine produced roughly 3.14M meshes for almost 1M real images by having humans rank and select model-generated candidates. Training is progressive: synthetic pre-training followed by real-image post-training to close the sim-to-real gap. Meta introduced the **SA-3DAO** (3D Artist Objects) benchmark and reports strong human-preference wins over prior single-image methods (a ≥5:1 win rate has been reported). Code and weights are released under the SAM License.
+- **SAM 3D Objects** reconstructs **shape, texture and layout** (object pose and scale in the camera frame) of a masked object from a single natural image. It is robust to occlusion and clutter, and several objects can be composed into a scene. Meta's data engine produced roughly 3.14M meshes for almost 1M real images by having humans rank and select model-generated candidates. Training is progressive: synthetic pre-training followed by real-image post-training to close the sim-to-real gap. Meta introduced the **SA-3DAO** (3D Artist Objects) benchmark and reports strong human-preference wins over prior single-image methods (at least a 5:1 win rate on real-world objects and scenes, according to the paper). Code and weights are released under the SAM License.
 - **SAM 3D Body** is promptable (masks, 2D keypoints) full-body human mesh recovery, including hands and feet. It uses the new **Momentum Human Rig (MHR)**, a parametric model that decouples skeleton from surface shape.
 
-SAM 3D was reported among the CVPR 2026 Best Paper honorable mentions. Meta notes that current limitations include one-object-at-a-time prediction and no reasoning about physical contact or interpenetration.
+SAM 3D was presented as a CVPR 2026 Oral and received one of the two **Best Paper honorable mentions**. A 3D Artist Objects dataset and a public Hugging Face leaderboard followed in June 2026. Meta notes that current limitations include one-object-at-a-time prediction and no reasoning about physical contact or interpenetration.
 
 ### From Objects to Worlds
 
-Native-3D generators increasingly feed **world generation**. Tencent's **HunyuanWorld 1.0** (Jul 2025) generates explorable, simulation-ready 3D worlds. World Labs' **Marble** product generates persistent 3D worlds. World Labs also maintains **Spark**, an open-source THREE.js Gaussian-splat renderer, reflecting how much world generation relies on splats as an output format. WorldMirror (ICML 2026) and other feed-forward reconstructors close the loop from generated video to 3D. See [Spatial Intelligence](../12_research_frontier_2024_2026/06_spatial_intelligence.md).
+Native-3D generators increasingly feed **world generation**. Two routes now compete.
+
+**Generate views, then reconstruct.** Tencent's **HunyuanWorld 1.0** (Jul 2025) started from panoramas. Its successor **HY-World 2.0** [HYWorld2026] (Apr 2026, open weights) runs four stages: panorama generation, trajectory planning, keyframe-based world expansion, and composition into 3DGS with the feed-forward reconstructor WorldMirror 2.0. World Labs' **Marble** product also outputs persistent worlds as splats, and the company maintains **Spark**, an open-source THREE.js splat renderer. Its **Atlas** model [AtlasTeam2026] (announced Sep 2026, released through web apps and APIs in Nov) generates consistent posed views and, in the Atlas-3D variant, depth and splats.
+
+**Generate the world directly in 3D.** **Martel** [Martel2026] (World Labs, 21 Dec 2026, arXiv 2612.35454) fine-tunes Atlas to output volumes instead of views, which avoids having to cover every hidden surface with a camera. It works from coarse to fine: a voxel layout of the whole area (from the image, a top-down map, or both), then jointly refined 10 m blocks, then appearance as Gaussian splats (lighting baked in) or as a mesh with PBR materials (relightable). A block takes about a minute, and the paper shows scenes about 80 m across. Editing the map regenerates only the affected part. World Labs calls Martel a research exploration, and its technical report contains no benchmark comparison with other systems, so quality claims rest on demonstrations.
+
+World Labs itself changed hands: AMD announced the purchase on 28 September 2026 (all stock, reported at about $8.2B), and the company described itself as part of AMD by 8 December. It plans to release Atlas code and weights in early 2027.
+
+See [Spatial Intelligence](../12_research_frontier_2024_2026/06_spatial_intelligence.md).
+
+---
+
+## 3D as Code (2026)
+
+Latent generators output finished geometry. A second family has a language model write a **program** (Blender Python, CadQuery or a purpose-built language) that constructs the asset. The output stays editable: change one number and run it again. The 3D Coding survey [He2026] (arXiv 2612.17181) covers the field's 50 datasets and 71 benchmarks.
+
+- **Code-Any-Shape** [Zheng2026] (arXiv 2612.11712) goes from one image to a program in a single forward pass. It uses a new geometry language, GeoFunc, and trains on 617K image–code triplets with supervised learning followed by reinforcement learning on the executed result. The authors report matching agent-based methods at roughly 200× lower cost.
+- **Dust** [Neveu2026] (Sandflow, arXiv 2612.20963; 15 Dec 2026) consists of open-weight 2B, 4B and 9B models built on Qwen3.5. They write in **Sand3D**, a compact language in which each part is placed on a named face of another. The training library has over 110,000 programs. The reward combines shape and appearance with checks that the program runs, that parts are attached and that the size is right. Weights are CC BY-NC 4.0; the library is Apache-2.0.
+- **3DCodeVerse** [Gao2026] (arXiv 2610.22341) takes the agent route: a dataset of about 2M executable programs plus a multi-agent harness that runs the code, measures the result and revises it.
+
+**How good is it?** On 3DCodeBench, Sandflow reports a rigid F1 of 0.475 for Dust 9B, with 99.5% of programs building successfully. That is level with GPT-5.5 (0.468) and Claude Opus 5.5 (0.485) and below GPT-6.2 Sol (0.537). An F1 near 0.5 also shows how far single-pass programs are from matching the target shape. The approach suits furniture, tools and mechanical parts; organic shapes still favour native 3D models.
 
 ---
 
@@ -278,8 +307,12 @@ flowchart TD
     T --> N[Native 3D Latent]
     I --> N
     N --> TR[TRELLIS / TRELLIS.2\nSparse-voxel latent + flow\nPBR, up to 1536³]
-    N --> HY[Hunyuan3D 2.x / 3.0\nShape DiT + PBR Paint]
+    N --> HY[Hunyuan3D 2.x to Hy3D 3.6\nShape DiT + PBR texture]
     N --> S3D[SAM 3D Objects\nIn-the-wild shape + layout]
+    I --> W["Native 3D world: Martel<br/>voxel layout → splats or PBR mesh"]
+    T --> C["3D as code<br/>Dust, Code-Any-Shape, agents"]
+    I --> C
+    C --> X["Execute program<br/>editable parametric asset"]
 ```
 
 ---
@@ -302,8 +335,12 @@ flowchart TD
 | Hunyuan3D 2.1: From Images to High-Fidelity 3D Assets with Production-Ready PBR Material | Tencent Hunyuan3D Team | 2025 | arXiv | Fully open PBR pipeline (albedo/metallic/roughness); training code released |
 | TripoSG: High-Fidelity 3D Shape Synthesis using Large-Scale Rectified Flow Models | Li et al. (VAST) | 2025 | arXiv | 1.5B rectified flow over SDF VAE; ~2M training pairs |
 | Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention | Wu et al. (DreamTech) | 2025 | NeurIPS | Spatial Sparse Attention; 1024³ SDF generation on 8 GPUs |
-| SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | arXiv | In-the-wild single-image shape, texture and layout; data engine; SA-3DAO benchmark |
+| SAM 3D: 3Dfy Anything in Images | Chen, Chu, Gleize, Liang, Sax, Tang et al. (Meta) | 2025 | CVPR 2026 (Oral, Best Paper Honorable Mention) | In-the-wild single-image shape, texture and layout; data engine; SA-3DAO benchmark |
 | Native and Compact Structured Latents for 3D Generation (TRELLIS.2) | Xiang et al. (Tsinghua, MSR, USTC, Microsoft AI) | 2026 | CVPR (Best Student Paper) | O-Voxel with PBR; arbitrary topology; 4B flow models up to 1536³ |
+| HY-World 2.0: A Multi-Modal World Model for Reconstructing, Generating, and Simulating 3D Worlds | Tencent HY-World Team | 2026 | arXiv 2604.14268 | Open four-stage pipeline from text or image to navigable 3DGS worlds |
+| Code Any Shape: Feedforward 3D Program Generation from a Single Image | Zheng, Cao, Wang, Wang, Fei, Xie et al. | 2026 | arXiv 2612.11712 | GeoFunc language, 617K image–code triplets; image to program in one pass |
+| Dust: Small Open Models That Write 3D Assets as Code | Neveu, Loy, Paureau, Jusseaux, Avezoux, Qorchi et al. (Sandflow) | 2026 | arXiv 2612.20963 | 2B–9B open-weight models; Sand3D language; execution-based RL reward |
+| Martel: A Persistent 3D World Generator | Martel Team (World Labs) | 2026 | arXiv 2612.35454 | Single image to large native-3D scenes as splats or PBR meshes |
 
 ---
 
@@ -320,7 +357,8 @@ flowchart TD
 | Shap-E | ShapeNet Eval | FID | not publicly reported | Faster generation but lower quality |
 | TRELLIS.2 (4B) | — | Generation time (H100) | ~3 s @512³ / ~17 s @1024³ / ~60 s @1536³ | Shape + PBR material; per official repo |
 | Direct3D-S2 | — | Attention speed-up (SSA) | 3.9× fwd / 9.6× bwd | vs dense attention on sparse volumes; authors' claim |
-| SAM 3D Objects | SA-3DAO + human preference | Win rate vs prior methods | ≥5:1 (reported) | Single in-the-wild image; Meta's claim |
+| SAM 3D Objects | SA-3DAO + human preference | Win rate vs prior methods | ≥5:1 | Single in-the-wild image; human preference test in the paper |
+| Dust 9B | 3DCodeBench | Rigid F1 / build rate | 0.475 / 99.5% | One attempt per task; GPT-6.2 Sol 0.537, Claude Opus 5.5 0.485; developer-reported |
 
 ---
 
@@ -333,6 +371,8 @@ flowchart TD
 | Native mesh generation (MeshGPT) | Compact, clean artist-quality topology; directly usable in rendering/simulation | Limited to ShapeNet-like objects; no texture generation yet; limited generalization |
 | Native 3D latent flow (TRELLIS.2, Hunyuan3D, TripoSG) | High-resolution geometry (up to 1536³); PBR materials; seconds to a minute; open weights for several models | Dense remeshing/retopology still needed for production; large 3D datasets required; licences vary (some API-only) |
 | In-the-wild reconstruction-generation (SAM 3D) | Handles occlusion, clutter and scene layout; promptable | One object at a time; no physical contact reasoning; SAM License terms |
+| 3D as code (Dust, Code-Any-Shape) | Editable, parametric, tiny files; natural fit for agents, CAD and simulation; small open models are competitive | Weak on organic shapes; limited shape accuracy; programs can fail to run |
+| Native 3D worlds (Martel) | Persistent geometry, including hidden surfaces; relightable PBR option; local editing | No benchmark comparison yet; 3D training data is scarce; weights not released |
 
 ---
 
@@ -340,12 +380,12 @@ flowchart TD
 
 - **Janus problem remains unsolved at scale:** Multi-view consistent generation fundamentally requires either multi-view diffusion training (MVDream, Zero123++) or explicit 3D consistency constraints. Current methods still exhibit Janus-like artifacts on complex prompts.
 - **Texture quality and detail:** Feed-forward methods (LRM, TripoSR) produce blurry textures compared to optimization-based approaches. High-frequency texture generation at scale is a key open problem. Native-3D models with PBR heads (Hunyuan3D 2.1, TRELLIS.2) have substantially narrowed this gap. Relightable, physically correct materials and UV-free texture representations (cf. HKTex, ECCV 2026 Best Paper, in [00_3d_representations.md](./00_3d_representations.md)) are the next frontier.
-- **Scene generation (not just objects):** 3D generation has mostly focused on single objects. Text-to-scene (multiple objects with spatial relationships, backgrounds, lighting) remains hard; SceneWiz3D and Set-the-Scene are early attempts. In 2025–2026, SAM 3D added per-object layout from real images, and world-generation systems (HunyuanWorld, Marble) produce explorable scenes. Compositional, editable, physically consistent multi-object scenes are still open.
-- **Topology and production readiness:** O-Voxel (TRELLIS.2) handles open and non-manifold surfaces. Artist-grade topology, UVs, rigging and part decomposition straight from the generator remain largely unsolved.
+- **Scene generation (not just objects):** 3D generation has mostly focused on single objects. Text-to-scene (multiple objects with spatial relationships, backgrounds, lighting) remains hard; SceneWiz3D and Set-the-Scene are early attempts. In 2025–2026, SAM 3D added per-object layout from real images, and world-generation systems (HY-World 2.0, Marble) produce explorable scenes. Martel adds explicit geometry, relightable materials and map-based editing at neighbourhood scale. Physically consistent scenes with separable, movable objects are still open.
+- **Topology and production readiness:** O-Voxel (TRELLIS.2) handles open and non-manifold surfaces. Artist-grade topology, UVs, rigging and part decomposition straight from the generator remain largely unsolved. Tencent names exactly these as the next field of competition, and code-based generation offers clean parts by construction.
 - **Physical plausibility:** Generated 3D assets often violate physics — floating parts, intersecting geometry, incorrect proportions. Incorporating physical priors or simulation-based feedback during generation is an emerging area.
 - **Video-to-3D:** Given the abundance of video data, learning 3D generation from monocular video (rather than posed multi-view data) is highly valuable but requires solving appearance vs. geometry ambiguity.
-- **Controllable generation:** Fine-grained control over generated 3D assets (shape, material, part articulation) is limited. Text is too coarse for precise geometric specification; CAD-like control interfaces are needed.
-- **Evaluation metrics:** PSNR/FID/CLIP similarity inadequately capture 3D consistency, geometric accuracy, and perceptual quality simultaneously. A unified 3D generation benchmark is lacking. SAM 3D's SA-3DAO and its Hugging Face leaderboard (2026) are a step toward real-image evaluation, but most native-3D papers still rely on user studies and in-house comparisons.
+- **Controllable generation:** Fine-grained control over generated 3D assets (shape, material, part articulation) is limited. Text is too coarse for precise geometric specification. Programs expose exact dimensions, and top-down maps (Martel) expose layout, but neither yet controls fine organic detail.
+- **Evaluation metrics:** PSNR/FID/CLIP similarity inadequately capture 3D consistency, geometric accuracy, and perceptual quality simultaneously. A unified 3D generation benchmark is lacking. SAM 3D's SA-3DAO and its Hugging Face leaderboard (2026) are a step toward real-image evaluation, but most native-3D papers still rely on user studies and in-house comparisons. Scores for code-based generation also depend on whether failed programs are counted.
 
 ---
 
@@ -365,3 +405,7 @@ flowchart TD
 - [SAM 3D Body GitHub (Meta)](https://github.com/facebookresearch/sam-3d-body) — promptable human mesh recovery with MHR
 - [TripoSG GitHub (VAST)](https://github.com/VAST-AI-Research/TripoSG) — 1.5B rectified-flow shape model
 - [Direct3D-S2 GitHub](https://github.com/DreamTechAI/Direct3D-S2) — NeurIPS 2025 sparse-attention gigascale generation
+- [HY-World 2.0 GitHub (Tencent)](https://github.com/Tencent-Hunyuan/HY-World-2.0) — open 3D world generation and WorldMirror 2.0
+- [Martel (World Labs)](https://www.worldlabs.ai/blog/martel) — interactive examples and technical report
+- [Sand3D GitHub (Sandflow)](https://github.com/Sandflow-ai/sand3d) — the modelling language behind Dust
+- [3D Coding survey project page](https://halley-lab.github.io/3d-coding) — taxonomy, datasets and benchmarks

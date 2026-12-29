@@ -1,10 +1,12 @@
 # Image Processing: Filtering, Edges, Frequency, and Pyramids
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Foundational
 > **Related Sections:** [Feature Engineering](./03_feature_engineering.md) · [Image Formation](./01_image_formation.md) · [CV Overview](./00_overview.md) · [Classical Geometry](./04_classical_geometry.md)
 
-> **🆕 October 2026 update:** No major changes to classical image processing. The BSD68 denoising table was corrected (its columns actually reported σ = 15 and σ = 25, and the BM3D figures were wrong), and OpenCV 5.0.0 (June 2026), the first stable 5.x release of the reference library for these operators, is noted.
+> **🆕 December 2026 update:** No changes to the theory. Library versions refreshed: OpenCV 5.1 (Nov 2026 on PyPI) and Kornia 0.10 (Dec 2026).
+
+> **October 2026 update:** No major changes to classical image processing. The BSD68 denoising table was corrected (its columns actually reported σ = 15 and σ = 25, and the BM3D figures were wrong), and OpenCV 5.0.0 (June 2026), the first stable 5.x release of the reference library for these operators, is noted.
 
 ---
 
@@ -16,7 +18,7 @@ The mathematical backbone of classical image processing is **linear systems theo
 
 Beyond linear filtering, the field includes nonlinear operations — median filtering for salt-and-pepper noise, morphological operators for binary structure analysis, histogram operations for global intensity normalisation — and multi-scale representations (Gaussian and Laplacian pyramids, wavelets) that serve as the conceptual precursors to the feature pyramid networks and multi-scale attention mechanisms in modern deep architectures.
 
-In practice, almost all of the operators below are used through OpenCV (now in two maintained lines: 4.x and 5.x, with 5.0.0 released in June 2026) or through GPU tensor libraries such as PyTorch/Kornia, where the same kernels appear as fixed or learnable convolutions.
+In practice, almost all of the operators below are used through OpenCV (now in two maintained lines: 4.x and 5.x, with 5.0.0 released in June 2026 and 5.1 in November 2026; version 5 needs C++17 and drops the old C API) or through GPU tensor libraries such as PyTorch/Kornia, where the same kernels appear as fixed or learnable convolutions.
 
 ---
 
@@ -351,4 +353,4 @@ PSNR = $10 \log_{10}(255^2 / \text{MSE})$. Grayscale additive white Gaussian noi
 - [Dabov, K. et al. (2007). Image Denoising by Sparse 3D Transform-Domain Collaborative Filtering. *IEEE TIP*, 16(8), 2080–2095.](https://doi.org/10.1109/TIP.2007.901238) — BM3D algorithm.
 - [Szeliski, R. (2022). *Computer Vision: Algorithms and Applications*, Ch. 3.](https://szeliski.org/Book/) — Filtering and pyramids in the context of modern CV.
 - [Zhang, K. et al. DnCNN official repository.](https://github.com/cszn/DnCNN) — Reference BSD68 results for BM3D, WNNM, TNRD and DnCNN at σ = 15/25/50.
-- [OpenCV releases.](https://github.com/opencv/opencv/releases) — Reference implementations of the filters, morphology, pyramids and interpolation kernels in this file; 5.0.0 released June 2026 alongside the continuing 4.x line (4.14.0, July 2026).
+- [OpenCV releases.](https://github.com/opencv/opencv/releases) — Reference implementations of the filters, morphology, pyramids and interpolation kernels in this file; 5.0.0 released June 2026 and 5.1.0 in November 2026, alongside the continuing 4.x line (4.14.0, July 2026).

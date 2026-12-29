@@ -1,6 +1,6 @@
 # Future Trends in Computer Vision and Embodied AI (2024–2026)
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Research Frontier
 > **Related Sections:**
 > - [../06_robotics_and_embodied_ai/11_generalist_vs_specialist.md](../06_robotics_and_embodied_ai/11_generalist_vs_specialist.md) — Architectural debate underlying embodied foundation models
@@ -8,8 +8,13 @@
 > - [../05_multimodal_vision_language/](../05_multimodal_vision_language/) — VLM architectures that are being scaled
 > - [../09_efficiency_and_deployment/](../09_efficiency_and_deployment/) — Tiny model deployment for edge robotics
 
-> **🆕 October 2026 update:**
-> - Added a **"Reality Check (October 2026)"** section that scores each trend's predictions against what actually happened from mid-2025 to October 2026.
+> **🆕 December 2026 update:**
+> - The **Reality Check** now runs to December 2026. Verdicts rose for trend 4 (video as policy is mainstream: GR00T 2, Praxis-1, π1) and trend 6 (the first tactile foundation models appeared). One new row covers a development this file did not predict: **agentic LLM robot control**.
+> - New generalization evidence: GR00T 2 (40% zero-shot on 50 unseen tasks) and Helix 2.5 (56% in 30 unseen homes).
+> - Corrected the GR00T N1.7 license (Apache 2.0 code, NVIDIA Open Model License weights).
+
+> **October 2026 update:**
+> - Added a **"Reality Check"** section that scores each trend's predictions against what actually happened from mid-2025 onward.
 > - Updated evidence per trend: π\*0.6 / π0.7, Gemini Robotics 2, GR00T N1.7, Generalist GEN-0/GEN-1 (corrected data figures), SenseNova-SI and Cambrian-S for spatial intelligence, D4RT (CVPR 2026 Best Paper) and VGGT-Ω for 4D, World Action Models (DreamZero, Cosmos Policy) for video-as-data.
 > - Simulation and edge: Genesis World 1.0, Newton under the Linux Foundation, Cosmos 3 (incl. 4B Cosmos3-Edge), Jetson AGX Thor.
 > - World models went mainstream (Genie 3, World Labs Marble, Cosmos 3, V-JEPA 2.1); event-camera and tactile foundation models remain largely missing.
@@ -18,9 +23,9 @@
 
 ## Overview
 
-This section distills the research agenda that is actively driving funding, publications, and industrial investment in computer vision and embodied AI as of October 2026. It is grounded in peer-reviewed papers, researcher statements, and observable engineering trends — not speculation. Each trend is presented as a problem statement, a summary of current evidence, and a frank assessment of what remains unsolved.
+This section distills the research agenda that is actively driving funding, publications, and industrial investment in computer vision and embodied AI as of December 2026. It is grounded in peer-reviewed papers, researcher statements, and observable engineering trends — not speculation. Each trend is presented as a problem statement, a summary of current evidence, and a frank assessment of what remains unsolved.
 
-The organizing theme is that the field is transitioning from *perceiving* the world (classical CV) to *acting* within it (embodied AI), and the missing infrastructure for that transition defines most of the open problems below. Because several of these trends were written as forecasts, the [Reality Check (October 2026)](#reality-check-october-2026-predictions-vs-outcomes) section near the end compares them with what was actually published and deployed between mid-2025 and October 2026.
+The organizing theme is that the field is transitioning from *perceiving* the world (classical CV) to *acting* within it (embodied AI), and the missing infrastructure for that transition defines most of the open problems below. Because several of these trends were written as forecasts, the [Reality Check (December 2026)](#reality-check-december-2026-predictions-vs-outcomes) section near the end compares them with what was actually published and deployed between mid-2025 and December 2026.
 
 ---
 
@@ -32,13 +37,15 @@ The central hypothesis driving the largest robotics investments of 2025–2026 i
 
 ### Current Evidence
 
-Open X-Embodiment [Collaboration2023] demonstrated that cross-embodiment training — pooling data from 22 different robots across 33 institutions — yields meaningful transfer. RT-1-X improved ~50% in success rates compared to training on a single robot's data. RT-2-X achieved 3× emergent-skill success over RT-1-X by adding internet-scale pre-training.
+Open X-Embodiment [Collaboration2023] demonstrated that cross-embodiment training — pooling data from 22 different robots across 34 labs in 21 institutions — yields meaningful transfer. RT-1-X improved ~50% in success rates compared to training on a single robot's data. RT-2-X reached about 3× RT-2's success on emergent skills (75.8% vs. 27.3%), a gain that comes from adding other robots' data.
 
 Physical Intelligence's π₀ [Black2024] was trained on 10,000+ hours of robot demonstrations across 68 tasks and 7 robot configurations, and demonstrated state-of-the-art performance on deformable manipulation and long-horizon household tasks, categories that had previously resisted end-to-end learning.
 
 Generalist AI's GEN-0 and GEN-1 [GeneralistAI2025] represent the first published scaling curves for robot manipulation. **GEN-0** (November 2025) was pre-trained on ~270,000 hours of real-world manipulation data, collected largely with human-worn "data hands" grippers across homes, warehouses and workplaces, and was presented as evidence that scaling laws apply to robot learning. **GEN-1** (April 2026) was trained from scratch on roughly **half a million hours** of such data; Generalist reports average success rising to **99%** on tasks where previous models reached **64%**, ~3× faster execution, and ~1 hour of robot data per task. The company notes GEN-1 targets short (typically sub-minute) tasks with limited variability, so these results do not yet establish combinatorial or long-horizon generalization.
 
-**2026 evidence.** Three further results strengthen the bet without proving it. Physical Intelligence's **π0.7** (April 2026) reports *early signs of compositional generalization*—recombining skills to operate unseen appliances and to fold laundry on a platform with no folding data—while **π\*0.6** (November 2025) shows VLAs can improve from their own deployment experience via advantage-conditioned RL (Recap), roughly doubling throughput on hard tasks. Google DeepMind's **Gemini Robotics 2** (July 2026) extends a frontier-model VLA to whole-body humanoid control. NVIDIA's **GR00T N1.7** (Apache 2.0) adds 20K hours of egocentric human video to robot pretraining. All are company-reported (see [VLA & Embodied AI 2025–2026](./04_vla_embodied_2025_2026.md)).
+**2026 evidence.** Three further results strengthen the bet without proving it. Physical Intelligence's **π0.7** (April 2026) reports *early signs of compositional generalization*—recombining skills to operate unseen appliances and to fold laundry on a platform with no folding data—while **π\*0.6** (November 2025) shows VLAs can improve from their own deployment experience via advantage-conditioned RL (Recap), roughly doubling throughput on hard tasks. Google DeepMind's **Gemini Robotics 2** (July 2026) extends a frontier-model VLA to whole-body humanoid control. NVIDIA's **GR00T N1.7** (open weights, commercially usable) adds 20K hours of egocentric human video to robot pretraining. All are company-reported (see [VLA & Embodied AI 2025–2026](./04_vla_embodied_2025_2026.md)).
+
+**Late-2026 evidence.** Three results measured generalization directly. **GR00T 2** (November), pre-trained on 402,730 h of human video, succeeds zero-shot in 40% of trials on 50 tasks never shown on the target robot, and in 95% after five demonstrations. The 95% is high partly by construction, since the tasks were chosen among those the model learns with five demonstrations. Figure's **Helix 2.5** (September) isolates the cause: human-data pre-training alone lifts zero-shot success in 30 unseen homes from 9% to 56%. Physical Intelligence's **π1** (December) reports completing at least half of the work on tasks of nearly 7 minutes in unseen scenes, against 39 s for π0.7. The bet now has controlled evidence, but the companies themselves still produce it.
 
 ### Data-Scale Estimates
 
@@ -48,7 +55,8 @@ Current best-guess estimates for reaching strong generalization across common ho
 Current frontier (2025):  ~10,000–50,000 hours of demonstrations
 Frontier (2026):          ~20,000 h robot teleop (e.g., LingBot-VLA) up to
                           ~500,000 h human-worn gripper data (GEN-1),
-                          plus ~20,000 h human video (GR00T N1.7)
+                          plus ~20,000 h (GR00T N1.7) to ~400,000 h
+                          (GR00T 2) of egocentric human video
 Estimated requirement:     ~500,000–2,000,000 hours
 Current synthetic throughput (Genesis @ 43M FPS): ~9 months of
   real-time simulation in 11 hours of compute
@@ -58,7 +66,7 @@ Simulation fidelity remains the bottleneck: Genesis [Genesis2024] achieves 43 mi
 
 ### Timeline Uncertainty
 
-No credible researcher has stated a specific timeline for a "general household robot." The current trajectory suggests that models with strong in-distribution generalization (familiar environments, familiar object categories) are achievable by 2027–2028, while out-of-distribution robustness in arbitrary homes remains a 5–10 year research problem. *October 2026 note:* raw data scale reached the lower bound of the estimate above sooner than expected (via human-worn data collection rather than teleoperation), but published success rates remain concentrated on short, in-distribution tasks; the 2027–2028 in-distribution forecast still looks plausible, and nothing published changes the out-of-distribution estimate.
+No credible researcher has stated a specific timeline for a "general household robot." The current trajectory suggests that models with strong in-distribution generalization (familiar environments, familiar object categories) are achievable by 2027–2028, while out-of-distribution robustness in arbitrary homes remains a 5–10 year research problem. *December 2026 note:* raw data scale reached the lower bound of the estimate above sooner than expected, through human video and human-worn devices rather than teleoperation. The 2027–2028 in-distribution forecast still looks plausible. Out-of-distribution success is now being measured (40–56% zero-shot), which is real progress but far from the reliability a home needs, so the 5–10 year estimate stands.
 
 ---
 
@@ -96,7 +104,7 @@ Current VLMs solve step 1 reliably; steps 2–4 remain active research.
 
 ### 2025–2026 Progress
 
-The diagnosis moved from single images to video: **VSI-Bench** (*Thinking in Space*, CVPR 2025) showed that MLLMs watching a room-scale video build only local "cognitive maps" and that linguistic chain-of-thought does not help. The remedy that worked best was **scale and curation of spatial data**: **Cambrian-S** (VSI-590K, Nov 2025) and **SenseNova-SI** (8M samples, CVPR 2026) produced 7–8B open models that score ~67–69 on VSI-Bench versus 55.0 for GPT-5 under a common evaluation. At the same time, geometry encoders from feed-forward reconstruction (VGGT, CUT3R) were fused into MLLMs, and robotics labs shipped dedicated **embodied-reasoning** models (Gemini Robotics-ER 1.5 → ER 2, Molmo2-ER, Cosmos Reason) as the spatial layer above VLAs. Multi-image and perspective-taking benchmarks (MMSI-Bench, ViewSpatial) remain far from solved (best ~40–60). See [Spatial Intelligence](./06_spatial_intelligence.md).
+The diagnosis moved from single images to video: **VSI-Bench** (*Thinking in Space*, CVPR 2025) showed that MLLMs watching a room-scale video build only local "cognitive maps" and that linguistic chain-of-thought does not help. The remedy that worked best was **scale and curation of spatial data**: **Cambrian-S** (VSI-590K, Nov 2025) and **SenseNova-SI** (8M samples, CVPR 2026) produced 7–8B open models that score ~67–69 on VSI-Bench versus 55.0 for GPT-5 under a common evaluation. At the same time, geometry encoders from feed-forward reconstruction (VGGT, CUT3R) were fused into MLLMs, and robotics labs shipped dedicated **embodied-reasoning** models (Gemini Robotics-ER 1.5 → ER 2, Molmo2-ER, Cosmos Reason) as the spatial layer above VLAs. In late 2026 geometry moved inside the model itself: **Molmo 3** (open, 4B/8B) outputs metric depth, normals and 3D grounding, and **Uspace** answers questions and reconstructs the scene in one streaming pass. Frontier VLM agents nevertheless map unseen rooms poorly (best 41.7% overlap on SpatialScout). See [Spatial Intelligence](./06_spatial_intelligence.md).
 
 ---
 
@@ -119,7 +127,7 @@ The progression in scene representation has been:
 
 **ST-4DGS** [SIGGRAPH2024] focuses on spatial-temporal consistency — ensuring that a person walking across a scene maintains consistent geometry and texture across frames, which is required for stable robot scene representations.
 
-**D4RT** [Zhang2026] (Google DeepMind / UCL / Oxford, CVPR 2026 Best Paper) encodes a video once into a global scene representation and answers independent queries for the 3D position of any pixel at any time in any camera frame, unifying depth, point-cloud, camera-pose and 3D-tracking estimation; DeepMind reports up to 300× efficiency gains over prior methods. **VGGT-Ω** (CVPR 2026 Best Paper Finalist) shows that feed-forward reconstruction of static and dynamic scenes scales predictably with model and data size. See [4D and Dynamic Scenes](./05_4d_and_dynamic_scenes.md).
+**D4RT** [Zhang2026] (Google DeepMind / UCL / Oxford, CVPR 2026 Best Paper) encodes a video once into a global scene representation and answers independent queries for the 3D position of any pixel at any time in any camera frame, unifying depth, point-cloud, camera-pose and 3D-tracking estimation; the paper reports 18–300× higher 3D-tracking throughput than prior methods and the best camera pose and depth on Sintel. **VGGT-Ω** (CVPR 2026 Best Paper Finalist) shows that feed-forward reconstruction of static and dynamic scenes scales predictably with model and data size. See [4D and Dynamic Scenes](./05_4d_and_dynamic_scenes.md).
 
 ### Connection to World Models for Robotics
 
@@ -138,7 +146,7 @@ World model goal:
 
 V-JEPA 2 [Meta2025] from Meta, released June 2025, addresses exactly this problem. A 1.2B-parameter model trained on 1 million hours of video and 1 million images learns abstract predictive representations of physical dynamics. In a second stage, action-conditioned learning on ~62 hours of robot data enables planning in image space. V-JEPA 2-AC was deployed zero-shot on Franka arms in two different labs and achieved pick-and-place via image-goal planning without collecting any environment-specific data — a significant demonstration of world model utility for robotics. **V-JEPA 2.1** (March 2026) updated the recipe to learn high-quality, temporally consistent *dense* features (dense predictive loss, deep self-supervision, multi-modal tokenizers).
 
-**Generative world models (2025–2026).** In parallel, pixel-space and 3D-space world models matured rapidly: Google DeepMind's **Genie 3** (August 2025) generates interactive worlds in real time (720p, 24 fps) that stay consistent for minutes; World Labs launched **Marble** (November 2025), which produces persistent, exportable 3D worlds; NVIDIA's **Cosmos 3** (May 2026) merges reasoning, world prediction, domain transfer and action generation into one model family. Reported 2026 developments—e.g., broader public access to Genie-based world exploration, Waymo building a driving world model on Genie 3, and Yann LeCun's world-model start-up AMI Labs raising a large initial round—indicate that world models have become a primary investment target, though these business details come from press coverage rather than technical reports.
+**Generative world models (2025–2026).** In parallel, pixel-space and 3D-space world models matured rapidly: Google DeepMind's **Genie 3** (August 2025) generates interactive worlds in real time (720p, 24 fps) that stay consistent for minutes; World Labs launched **Marble** (November 2025), which produces persistent, exportable 3D worlds; NVIDIA's **Cosmos 3** (May 2026) merges reasoning, world prediction, domain transfer and action generation into one model family. In Q4, **Genie 4** (October) added native audio and live language control, though sessions currently last about a minute, and World Labs, bought by **AMD** for about \$8.2B, published **Atlas** and **Martel**. Reported 2026 developments—e.g., broader public access to Genie-based world exploration, Waymo building a driving world model on Genie 3, and Yann LeCun's world-model start-up AMI Labs raising a large initial round—indicate that world models have become a primary investment target, though these business details come from press coverage rather than technical reports.
 
 ---
 
@@ -188,7 +196,9 @@ None of these approaches has fully solved the action label problem. It remains o
 
 ### 2025–2026 Progress
 
-Two pragmatic answers gained traction. (1) **Shared action spaces for humans and robots**: NVIDIA's GR00T N1.7 represents actions as *relative end-effector deltas* consistent across human and robot data, which lets it pretrain on 20K hours of EgoScale egocentric human video; Generalist sidesteps retargeting by having humans wear robot-like "data hands" grippers, reaching ~500K hours. (2) **Video generation as policy (approach D) became competitive**: *World Action Models* that jointly predict video and actions—NVIDIA's **Cosmos Policy** and **DreamZero**—gained traction, with DreamZero reaching the top of the real-world RoboArena and MolmoSpaces leaderboards in early 2026 and adapting to new robots from ~30 minutes of play data. Inference cost (seconds per step on an H100 without caching) is the main remaining obstacle for approach D.
+Two pragmatic answers gained traction. (1) **Shared action spaces for humans and robots**: NVIDIA's GR00T N1.7 represents actions as *relative end-effector deltas* consistent across human and robot data, which lets it pretrain on 20K hours of EgoScale egocentric human video; Generalist sidesteps retargeting by having humans wear robot-like "data hands" grippers, reaching ~500K hours. (2) **Video generation as policy (approach D) became competitive**: *World Action Models* that jointly predict video and actions—NVIDIA's **Cosmos Policy** and **DreamZero**—gained traction, with DreamZero reaching the top of the real-world RoboArena and MolmoSpaces leaderboards in early 2026 and adapting to new robots from ~30 minutes of play data.
+
+By late 2026 approach D was mainstream. NVIDIA rebuilt GR00T as a WAM (**GR00T 2**), and **FLUX 3 Action** and **Praxis-1** shipped as open-weight WAMs. The inference obstacle largely fell: GR00T 2 Lightning predicts in 124 ms onboard a Jetson Thor. Two results bear on the action-label problem. NVIDIA found that adding its full human-video set raised real-robot task progress from 50% to 70%. Runway reported that ordinary **web video matched teleoperated robot video** as pre-training data (final placement error 16.1 cm against 16.0 cm). The second is a vendor study on one metric, but it is direct support for the internet-video hypothesis.
 
 ---
 
@@ -214,7 +224,7 @@ Physical simulation for robot training is not new — MuJoCo has been used for R
 
 **Newton** [NVIDIA-Google-Disney2025]: A unified physics engine announced by NVIDIA, Google DeepMind, and Disney Research, building on MuJoCo-Warp. Claims up to 152× speedup for locomotion and 313× for manipulation on RTX 4090 compared to CPU MuJoCo. By 2026 Newton is an open-source **Linux Foundation** project (Apache-2.0) built on NVIDIA Warp with **MuJoCo Warp** as its primary backend, emphasizing GPU computation, OpenUSD support and differentiability.
 
-**2026 updates.** The Genesis team released **Genesis World 1.0** (May 2026) together with a position piece on the role of simulation in scalable robotics. On the generative side, **Cosmos 3** (May 2026; 64B Super, 16B Nano, 4B Edge) and Cosmos-Predict 2.5 action-conditioned models are used to synthesize robot training data and as action-conditioned learned simulators, blurring the line between physics simulation and world models.
+**2026 updates.** The Genesis team released **Genesis World 1.0** (May 2026) together with a position piece on the role of simulation in scalable robotics. On the generative side, **Cosmos 3** (May 2026; 64B Super, 16B Nano, 4B Edge) and Cosmos-Predict 2.5 action-conditioned models are used to synthesize robot training data and as action-conditioned learned simulators, blurring the line between physics simulation and world models. In Q4, **Isaac Lab 3.0** (29 October) made physics and rendering backends interchangeable, including Newton with rigid, deformable and particle simulation; **Newton 1.9** and **MuJoCo 4.2** followed in December. NVIDIA also reports that success in reconstructed digital twins tracks real success (Pearson 0.92 over 14 GR00T 2 policies), which makes simulation useful for *evaluation* as well as training.
 
 ### When Is Sim Data Sufficient?
 
@@ -272,9 +282,11 @@ action = policy_head(combined)
 
 Recent work [ViTaSCOPE2025] uses implicit neural representations to estimate in-hand pose and extrinsic contacts from visuotactile observations. FlowTouch [FlowTouch2025] addresses view-invariant tactile prediction, enabling policies trained with one camera viewpoint to generalize to others.
 
-In industry, Figure's **Helix 02** (early 2026) highlights tactile sensing and palm cameras for fine manipulation such as extracting pills and dispensing small syringe volumes (company-reported), but no visuotactile *foundation model* comparable to vision-only VLAs had been published as of October 2026.
+In industry, Figure's **Helix 02** (early 2026) highlights tactile sensing and palm cameras for fine manipulation such as extracting pills and dispensing small syringe volumes (company-reported).
 
-The fundamental open problem is the lack of large-scale visuotactile datasets. Most published work trains on fewer than 1,000 demonstrations per task; a foundation model for manipulation requiring real tactile feedback would need orders of magnitude more data.
+**The first tactile foundation models arrived in late 2026.** They get scale from human hands rather than robots. **Spark-0** (arXiv:2610.22342) pre-trains on a 1,000-hour tactile-glove dataset; keeping the touch signal raises *vision-only* success on a humanoid benchmark from 52.5% to 71.7%, so touch helps even as training supervision alone. **TouchWAM** (arXiv:2612.09653) adds a tactile stream to a world action model trained on 8,048 hours, and estimates contact from ordinary human video. **LingBot-Touch** (arXiv:2611.12806) learns one representation across piezoresistive, magnetic and vision-based sensors.
+
+The data gap remains large. These corpora are 50–400× smaller than the human video behind GR00T 2, sensors are not standardized, and the results have not been reproduced independently.
 
 ---
 
@@ -303,7 +315,7 @@ Typical large VLA:      7B–55B params, requires A100/H100 (400W+)
 
 **NanoVLA** [NanoVLA2025]: Routes decoupled vision-language understanding to a nano-sized policy, separating perception (handled by a quantized VLM) from action generation (handled by a tiny reactive network).
 
-**2025–2026 developments.** The hardware ceiling rose with **Jetson AGX Thor** (August 2025), and vendors began shipping edge-targeted variants of frontier stacks: **GR00T N1.7** runs inference on a single 16 GB-class GPU including Jetson AGX Thor/Orin with ONNX/TensorRT export; **Gemini Robotics On-Device** (June 2025) and **On-Device 2** (July 2026) run locally on robots; **Cosmos3-Edge** (4B, July 2026) targets real-time robot policy and visual reasoning on Jetson; and **SmolVLA** (~0.45B, Hugging Face) targets consumer GPUs. Research on extreme compression continues, e.g., **ActQuant** (2026) explores sub-4-bit, action-guided quantization of VLAs.
+**2025–2026 developments.** The hardware ceiling rose with **Jetson AGX Thor** (August 2025), and vendors began shipping edge-targeted variants of frontier stacks: **GR00T N1.7** runs inference on a single 16 GB-class GPU including Jetson AGX Thor/Orin with ONNX/TensorRT export; **Gemini Robotics On-Device** (June 2025) and **On-Device 2** (July 2026) run locally on robots; **Cosmos3-Edge** (4B, July 2026) targets real-time robot policy and visual reasoning on Jetson; and **SmolVLA** (~0.45B, Hugging Face) targets consumer GPUs. By late 2026 even world action models ran onboard: **GR00T 2 Lightning** (2B) takes 124 ms per prediction on Jetson Thor, at a clear cost in dexterity relative to the full model. Research on extreme compression continues, e.g., **ActQuant** (2026) explores sub-4-bit, action-guided quantization of VLAs.
 
 ### The Performance-Efficiency Tradeoff
 
@@ -359,7 +371,7 @@ Event camera:
 
 ### The Missing Foundation Model
 
-Despite demonstrated advantages, there are no large-scale foundation models trained on event camera data as of October 2026 (to our knowledge, no event-camera model at the scale of VGGT, DINOv3 or V-JEPA 2 has been published). Key obstacles:
+Despite demonstrated advantages, there are no large-scale foundation models trained on event camera data as of December 2026 (to our knowledge, no event-camera model at the scale of VGGT, DINOv3 or V-JEPA 2 has been published). The common workaround is to *borrow* frame-based foundation models: **ALIVE** (arXiv:2611.24579) uses events to refresh frozen DINOv3 features between frames, and **SFE-VGGT** (arXiv:2609.36929) distills VGGT's geometric priors into an event model without paired RGB. Key obstacles:
 1. **Data scarcity**: Event datasets contain thousands of sequences; ImageNet-scale event datasets do not exist
 2. **Representation heterogeneity**: Event streams are sparse, asynchronous, and variable-density — poor fit for standard CNN/ViT architectures without conversion to frame-based representations (voxel grids, time surfaces)
 3. **Simulation gap**: Simulating realistic event data from synthetic scenes remains approximate
@@ -391,7 +403,7 @@ The safety stakes for embodied AI differ categorically from those for language m
 
 **Provable Probabilistic Safety** [ProvoSafe2025]: Derived from conformal prediction, provides probabilistic guarantees ("the robot will not exceed safe force limits with probability ≥ 0.99") without requiring full formal verification of the neural network.
 
-**Safety as a reasoning-layer capability (2026).** Frontier embodied-reasoning models now report safety-specific evaluations: Google's **Gemini Robotics ER 2** reports 97.9% on safety-instruction following (vs. 47.2% for ER 1.6), and ER 1.6 reported improved hazard identification. These are vendor benchmarks of *semantic* safety understanding, not guarantees on physical behavior. Two 2026 surveys—on VLA safety (threats, evaluations, mechanisms; arXiv:2604.23775) and on risks, attacks and defenses in embodied AI (arXiv:2605.02900)—map adversarial and jailbreak risks that are specific to language-conditioned robots.
+**Safety as a reasoning-layer capability (2026).** Frontier embodied-reasoning models now report safety-specific evaluations: Google's **Gemini Robotics ER 2** reports 97.9% on safety-instruction following (vs. 47.2% for ER 1.6), and ER 1.6 reported improved hazard identification. These are vendor benchmarks of *semantic* safety understanding, not guarantees on physical behavior. Two 2026 surveys—on VLA safety (threats, evaluations, mechanisms; arXiv:2604.23775) and on risks, attacks and defenses in embodied AI (arXiv:2605.02900)—map adversarial and jailbreak risks that are specific to language-conditioned robots. In November 2026 Google released **ASIMOV-Jailbreak**, an open benchmark of disguised unsafe requests to robots (99.5% resistance for Gemini 4 Argon, 82% for ER 2), and gave Gemini Robotics 2.5 inference-time guidance that steers motion away from people. The need is real: researchers testing GPT-6 Astra as a policy stopped the real-robot trial after unsafe motions (arXiv:2609.24170). Formal standards lag: ISO's catalog still listed ISO 25785-1, the planned standard for robots that must actively balance, as a committee draft.
 
 ### The Specification Problem
 
@@ -403,23 +415,24 @@ The hardest open problem in embodied AI safety is not technical but conceptual:
 
 ---
 
-## Reality Check (October 2026): Predictions vs. Outcomes
+## Reality Check (December 2026): Predictions vs. Outcomes
 
-The trends above were first written as forecasts. The table scores them against verifiable releases between mid-2025 and October 2026.
+The trends above were first written as forecasts. The table scores them against verifiable releases between mid-2025 and December 2026.
 
-| Trend | What this file predicted / assumed | What actually happened (mid-2025 → Oct 2026) | Verdict |
+| Trend | What this file predicted / assumed | What actually happened (mid-2025 → Dec 2026) | Verdict |
 |---|---|---|---|
-| 1. Embodied foundation models | Growing evidence for cross-embodiment generalization; data scale the bottleneck | π\*0.6 (RL from experience), π0.7 (early compositional generalization), Gemini Robotics 2 (whole-body), GR00T N1.7 (open, human-video pretraining); GEN-1 at ~500K hours | **On track / faster on data**; OOD robustness still unproven, results mostly self-reported |
-| 2. Spatial intelligence | VLMs fail spatial reasoning; synthetic 3D data is the main lever | Video spatial benchmarks (VSI-Bench, VSI-SUPER, MMSI); 8M-sample spatial data lets 8B open models beat GPT-5 on VSI-Bench; embodied-reasoning models productized | **Partly realized** — large gains on benchmarks, unclear transfer to manipulation |
-| 3. 4D scenes → world models | 4D-GS extends to predictive world models | Feed-forward 4D reconstruction won CVPR 2026 Best Paper (D4RT); Genie 3, Marble, Cosmos 3 made world models mainstream | **Exceeded** on reconstruction speed and generative worlds; action-conditioned physical accuracy still weak |
-| 4. Video as robot data engine | Action-label problem unsolved | Shared human–robot action spaces (GR00T N1.7), wearable data capture (Generalist), World Action Models top RoboArena | **Meaningful progress** — not solved, but approach (D) became competitive |
-| 5. Simulation renaissance | GPU/differentiable sim + generative scenes become a data source | Newton (Linux Foundation, MuJoCo Warp backend), Genesis World 1.0, Cosmos 3 for synthetic data | **On track**; deformables/liquids sim-to-real still open |
-| 6. Tactile–visual fusion | Needed for dexterity; data-limited | Tactile sensing in commercial humanoids (Helix 02); no visuotactile foundation model published | **Slower than hoped** |
-| 7. Tiny/edge foundation models | Compression to Jetson budgets | Jetson AGX Thor; GR00T N1.7 on Thor/Orin; Gemini Robotics On-Device 2; Cosmos3-Edge (4B); SmolVLA | **On track**, driven by larger edge hardware as much as by compression |
-| 8. Event-based vision | No event-camera foundation model | Still none at foundation scale | **Unchanged** |
-| 9. Safety and alignment | Specification problem unsolved | Vendor safety-reasoning benchmarks (ER 2); VLA safety surveys; no general-purpose robot safety standard broadly ratified | **Unchanged in substance** |
+| 1. Embodied foundation models | Growing evidence for cross-embodiment generalization; data scale the bottleneck | π\*0.6 (RL from experience), π0.7 (early compositional generalization), Gemini Robotics 2 (whole-body), π1 (horizon near 7 min); GEN-1 at ~500K hours, GR00T 2 on ~400K hours of human video; first zero-shot numbers in unseen settings (40%, 56%) | **On track / faster on data**; OOD generalization now measured but unreliable, results still self-reported |
+| 2. Spatial intelligence | VLMs fail spatial reasoning; synthetic 3D data is the main lever | Video spatial benchmarks (VSI-Bench, VSI-SUPER, MMSI); 8M-sample spatial data let 8B open models beat GPT-5 on VSI-Bench; Molmo 3 and Uspace put metric geometry inside open MLLMs; embodied-reasoning models productized | **Partly realized** — large gains on question answering, first small gains in manipulation (Molmo 3), weak active mapping |
+| 3. 4D scenes → world models | 4D-GS extends to predictive world models | Feed-forward 4D reconstruction won CVPR 2026 Best Paper (D4RT); Genie 3 → 4, Marble → Atlas/Martel and Cosmos 3 made world models mainstream; AMD bought World Labs | **Exceeded** on reconstruction speed and generative worlds; action-conditioned physical accuracy still weak |
+| 4. Video as robot data engine | Action-label problem unsolved | Shared human–robot action spaces (GR00T N1.7), wearable data capture (Generalist); World Action Models became NVIDIA's flagship (GR00T 2) and shipped openly (Praxis-1, FLUX 3 Action), with inference near 0.1 s | **Ahead of forecast** (raised) — approach (D) is mainstream; action labels from raw internet video still not solved |
+| 5. Simulation renaissance | GPU/differentiable sim + generative scenes become a data source | Newton (Linux Foundation, MuJoCo Warp backend), Genesis World 1.0, Isaac Lab 3.0, Cosmos 3 for synthetic data; simulation also used to evaluate policies | **On track**; deformables/liquids sim-to-real still open |
+| 6. Tactile–visual fusion | Needed for dexterity; data-limited | Tactile sensing in commercial humanoids (Helix 02); first tactile foundation models in Q4 2026 (Spark-0, LingBot-Touch, TouchWAM) | **Late, now moving** (raised); data and sensors still fragmented |
+| 7. Tiny/edge foundation models | Compression to Jetson budgets | Jetson AGX Thor; GR00T N1.7 on Thor/Orin; Gemini Robotics On-Device 2; Cosmos3-Edge (4B); SmolVLA; GR00T 2 Lightning onboard at 124 ms | **On track**, driven by larger edge hardware as much as by compression |
+| 8. Event-based vision | No event-camera foundation model | Still none at foundation scale; RGB foundation models are adapted to events instead | **Unchanged** |
+| 9. Safety and alignment | Specification problem unsolved | Vendor safety-reasoning and jailbreak benchmarks (ER 2, ASIMOV-Jailbreak); VLA safety surveys; no general-purpose robot safety standard broadly ratified | **Unchanged in substance** |
+| (Not predicted) Agentic robot control | — | After GPT-6 Astra (Sept 2026), LLM agents with tools lead the simulated RoboLab-120 (89.2% vs 66.8% for the best trained policy) but take 12–38 s per call; the working pattern on real robots is an LLM planner above a fast policy | **Missed by this file**; likely to reshape trends 1 and 2 |
 
-The main surprise relative to the original forecasts is how quickly **world models and feed-forward 3D/4D reconstruction** moved from research to the center of both academic awards and industrial roadmaps, and how much of the 2026 data scaling came from **human-centric data** (egocentric video, wearable grippers) rather than robot teleoperation.
+The main surprise relative to the original forecasts is how quickly **world models and feed-forward 3D/4D reconstruction** moved from research to the center of both academic awards and industrial roadmaps, and how much of the 2026 data scaling came from **human-centric data** (egocentric video, wearable grippers) rather than robot teleoperation. The late-2026 surprise is that general-purpose LLMs became competitive robot planners without robot training. Progress was slowest where it depends on new hardware or institutions: touch, event cameras and safety standards.
 
 ---
 
@@ -441,6 +454,9 @@ The main surprise relative to the original forecasts is how quickly **world mode
 | Scaling Spatial Intelligence with Multimodal Foundation Models (SenseNova-SI) | Cai et al. | 2026 | CVPR 2026 | 8M-sample spatial data scaling; open SOTA on spatial benchmarks |
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing, …, Zisserman, Zhang, Sajjadi | 2026 | CVPR 2026 (Best Paper) | Query-based feed-forward 4D reconstruction and tracking |
 | DreamZero: World Action Models Are Zero-Shot Policies | NVIDIA GEAR | 2026 | arXiv:2602.15922 | Joint video + action model; #1 RoboArena (Feb 2026) |
+| GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation | NVIDIA | 2026 | NVIDIA whitepaper | World action model; gains scale with human video |
+| Has GPT-6-Astra Achieved Embodied Intelligence? | Team SenseNova, Cai, et al. | 2026 | arXiv:2610.22471 | Reach and limits of agentic LLM robot control |
+| Spark-0: Scaling Spatially Aligned Tactile Pretraining for Robot Dexterous Manipulation | Chen, Lin, Lyu, et al. | 2026 | arXiv:2610.22342 | 1,000 h of human touch as pretraining supervision |
 
 ---
 
@@ -458,7 +474,10 @@ The main surprise relative to the original forecasts is how quickly **world mode
 | GEN-1 | Generalist task suite | Avg success | 99% (vs 64% prior) | Company-reported; short tasks |
 | π\*0.6 (Recap) | Hard real-world tasks | Throughput / failure rate | ~2× / ~0.5× | Company-reported |
 | Gemini Robotics ER 2 | Safety-instruction following | Accuracy | 97.9% (vs 47.2% ER 1.6) | Google-reported |
-| D4RT | 4D reconstruction suites | Efficiency | Up to 300× vs prior methods | DeepMind-reported; CVPR 2026 Best Paper |
+| D4RT | Sintel (dynamic video) | Camera-pose ATE / depth AbsRel | 0.065 / 0.171 | VGGT 0.168 / 0.318; CVPR 2026 Best Paper |
+| GR00T 2 | 50 tasks unseen on the target robot | Success, 0 / 5 demos | 40% / 95% | Tasks chosen as learnable from 5 demos; NVIDIA-reported |
+| Helix 2.5 | 3 whole-body tasks in 30 unseen homes | Zero-shot success | 56% (9% without Index) | Company-reported |
+| Agentic LLM / best trained policy (a WAM) | RoboLab-120 (simulation) | Success | 89.2% / 66.8% | Leaderboard, Dec 2026; 12.5 s vs 0.44 s per call |
 
 ---
 
@@ -470,14 +489,14 @@ The main surprise relative to the original forecasts is how quickly **world mode
 | **Spatial intelligence** | SpatialVLM demonstrates metric estimation is learnable; RGB-D integration (SpatialBot) improves grounding; curated spatial data lets 8B open models exceed GPT-5 on VSI-Bench (2026) | Many general VLMs still fail ordinal and multi-view spatial questions (MMSI-Bench best ~40–43); 3D spatial reasoning not yet integrated into mainstream VLA pipelines |
 | **4D scene / world models** | Real-time 4D-GS at 82 FPS; feed-forward 4D reconstruction in seconds (D4RT); V-JEPA 2 zero-shot robot deployment; Genesis enables fast counterfactual simulation | Sim-to-real gap for deformable/liquid; world model action conditioning is approximate; predicting contact events reliably is open |
 | **Safety/alignment** | Constraint layers deployable today; provable probabilistic bounds available; formal LTL methods demonstrated on simple tasks | Specification problem unsolved; RLHF for physical actions poorly validated; no ISO-equivalent safety standard for general-purpose AI-controlled robots yet ratified |
-| **World Action Models / generative world models** | Exploit internet-scale video pretraining; top real-world leaderboards (DreamZero); interactive worlds (Genie 3, Marble) | Slow inference; physical accuracy and contact dynamics unverified; evaluation inside learned simulators may be optimistic |
-| **Human-centric data scaling** | Egocentric video and wearable grippers reach 10⁵-hour scale cheaply (GR00T N1.7, GEN-1) | Embodiment gap and action retargeting remain approximate; data largely proprietary |
+| **World Action Models / generative world models** | Exploit internet-scale video pretraining; best trained policies on RoboLab-120; can run onboard (GR00T 2 Lightning); interactive worlds (Genie 4, Atlas) | Interactive sessions last about a minute (Genie 4); physical accuracy and contact dynamics unverified; evaluation inside learned simulators may be optimistic |
+| **Human-centric data scaling** | Egocentric video and wearable grippers reach 10⁵-hour scale cheaply (GR00T 2, GEN-1); NVIDIA opened 100,000 h (Human-1M-100K) | Embodiment gap and action retargeting remain approximate; most data still proprietary |
 
 ---
 
 ## Open Problems & Research Gaps
 
-1. **The action label problem at scale.** Extracting robot-executable actions from unlabeled internet video — the key to 100× more training data — remains unsolved. Latent action pre-training is promising but has not been validated to match supervised demonstration quality on complex manipulation tasks. Shared relative end-effector action spaces (GR00T N1.7) and World Action Models (DreamZero, Cosmos Policy) narrowed the gap in 2026, but neither has yet shown that *unlabeled internet* video (as opposed to curated egocentric capture) yields equivalent gains.
+1. **The action label problem at scale.** Extracting robot-executable actions from unlabeled internet video — the key to 100× more training data — remains unsolved. Latent action pre-training is promising but has not been validated to match supervised demonstration quality on complex manipulation tasks. Shared relative end-effector action spaces (GR00T N1.7) and World Action Models (DreamZero, Cosmos Policy) narrowed the gap in 2026. Runway's web-video result (Praxis-1) is an early sign that *unlabeled internet* video can match robot video, but it is one vendor study and does not cover dexterous tasks.
 
 2. **Deformable and liquid sim-to-real transfer.** Genesis and MuJoCo MJX handle rigid bodies and soft bodies, but reliably training policies that transfer to real fabric, rope, granular media, and liquids is an open problem. The fundamental issue is that small errors in material parameters compound across contact sequences.
 
@@ -485,15 +504,15 @@ The main surprise relative to the original forecasts is how quickly **world mode
 
 4. **Spatial reasoning in multi-step manipulation.** Current spatial VLMs answer static image questions. Spatial reasoning across a multi-step manipulation sequence — tracking how a scene's spatial relationships change as the robot acts — is barely studied.
 
-5. **Tactile data at foundation model scale.** The largest published visuotactile datasets contain tens of thousands of contact examples. A foundation model for dexterous manipulation would require millions to billions of tactile observations. Synthetic tactile generation (simulating GelSight images from contact geometry) is a promising but underexplored direction.
+5. **Tactile data at foundation model scale.** Human-touch corpora reached 500–1,000 hours in late 2026 (TouchScale, arXiv:2610.10288; HumanTouch), up from tens of thousands of contact examples. That is still far below vision-scale data, and incompatible sensors make datasets hard to merge. Synthetic tactile generation (simulating GelSight images from contact geometry) is a promising but underexplored direction.
 
 6. **Formal safety for open-world robot deployment.** Translating natural language safety requirements into enforceable formal specifications, and verifying that a neural policy respects those specifications in open-world environments, does not yet have a satisfactory solution. This is arguably the gating problem for deploying general-purpose robots in homes and hospitals.
 
 7. **Cross-embodiment policy transfer theory.** Empirical evidence shows that cross-embodiment training helps, but there is no theoretical account of when and why transfer should succeed or fail. A theory that predicts transfer quality from morphological similarity, task similarity, and training data statistics would enable principled architecture and data-mixing decisions.
 
-8. **Independent, real-world evaluation.** Most headline 2026 robotics numbers (Gemini Robotics 2, π0.7, GEN-1, Helix 02) are self-reported on proprietary hardware and task suites. Shared real-world evaluation (e.g., RoboArena) exists but covers a narrow embodiment range; credible third-party benchmarks are a prerequisite for comparing trends 1, 4 and 7.
+8. **Independent, real-world evaluation.** Most headline 2026 robotics numbers (Gemini Robotics 2/2.5, π0.7/π1, GR00T 2, GEN-1, Helix 02/2.5) are self-reported on in-house task suites. Shared real-world evaluation (e.g., RoboArena) exists but covers a narrow embodiment range, and simulators that pause while a model thinks hide the latency of agentic systems; credible third-party benchmarks are a prerequisite for comparing trends 1, 4 and 7.
 
-9. **Validating learned world models as simulators.** As generative world models (Genie 3, Cosmos 3, WAMs) are used for training and evaluating policies, methods to certify that their predicted dynamics—especially contact and failure cases—match reality are largely missing.
+9. **Validating learned world models as simulators.** As generative world models (Genie 4, Cosmos 3, WAMs) are used for training and evaluating policies, methods to certify that their predicted dynamics—especially contact and failure cases—match reality are largely missing.
 
 ---
 
@@ -514,5 +533,8 @@ The main surprise relative to the original forecasts is how quickly **world mode
 - [NVIDIA Cosmos 3](https://github.com/NVIDIA/Cosmos) — unified world foundation models for physical AI
 - [Newton physics engine](https://github.com/newton-physics/newton) — Linux Foundation GPU simulator (MuJoCo Warp backend)
 - [V-JEPA 2 / 2.1 code](https://github.com/facebookresearch/vjepa2) — self-supervised video world models
-- [Genie 3 (Google DeepMind)](https://deepmind.google/discover/blog/genie-3-a-new-frontier-for-world-models/) — real-time interactive world model
+- [Genie 3 (Google DeepMind)](https://deepmind.google/discover/blog/genie-3-a-new-frontier-for-world-models/) and [Genie 4](https://deepmind.google/models/genie/) — real-time interactive world models
+- [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/), [Praxis-1](https://runway.com/research/introducing-praxis-1) and [Helix 2.5](https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization) — late-2026 evidence on video and human data
+- [Has GPT-6-Astra Achieved Embodied Intelligence? (arXiv:2610.22471)](https://arxiv.org/abs/2610.22471) and [RoboLab leaderboard](https://research.nvidia.com/labs/srl/projects/robolab/leaderboard.html) — agentic robot control
+- [Spark-0 (arXiv:2610.22342)](https://arxiv.org/abs/2610.22342), [TouchWAM (arXiv:2612.09653)](https://arxiv.org/abs/2612.09653) and [LingBot-Touch (arXiv:2611.12806)](https://arxiv.org/abs/2611.12806) — tactile foundation models
 - [VLA Safety survey (arXiv:2604.23775)](https://arxiv.org/abs/2604.23775) — threats, evaluations and mechanisms

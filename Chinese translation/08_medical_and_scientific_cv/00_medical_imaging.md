@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/08_medical_and_scientific_cv/00_medical_imaging.md](../../cv-knowledge-base/08_medical_and_scientific_cv/00_medical_imaging.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：**
 > - [语义分割](../02_core_tasks/02_semantic_segmentation.md)
@@ -10,7 +10,13 @@
 > - [科学成像](./02_scientific_imaging.md)
 > - [数据集与基准](../11_datasets_and_benchmarks/00_core_datasets.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **FDA 清单**：共 1,709 项，决定日期截至 2026 年 9 月 30 日，其中 76% 属于放射学。FDA 现将该页面命名为 "Super Intelligence-Enabled Medical Devices"。
+> - **欧盟 AI Act**：自 2026 年 7 月 27 日生效的数字综合法案（Digital Omnibus）把医疗器械中 AI 的高风险规则推迟到 **2028 年 8 月 2 日**。
+> - **nnInteractive v2**（2026 年 12 月）在 221 个数据集上训练，据报告在 31 个留出数据集上优于十二种交互式方法。**VoxTell**（CVPR 2026）为 3D CT、MRI 和 PET 增加了自由文本提示。
+> - 少见的前瞻性证据：**CARE** CT 模型（预印本，2026 年 12 月）包含一个前瞻性队列和一项随机阅片试验。
+
+> **2026年10月更新：**
 > - 新增**可提示（promptable）与通用 3D 分割**（2025–2026）章节：MedSAM2（将 SAM 2.1 适配到 3D 体数据与视频）、nnInteractive（CVPR 2025 交互式 3D 分割挑战赛冠军）、VISTA3D（CVPR 2025）及其 CT+MR 后继模型 NV-Segment-CTMR、BiomedParse v2（文本提示的 3D 分割），以及 Meta SAM 3 / SAM 3.1 概念提示对医学领域的意义。
 > - 补充 **nnU-Net Revisited**（MICCAI 2024）的结论：经过合理调参的 CNN U-Net 仍可匹敌甚至超越 Transformer 与 Mamba 分割器；并补充 TotalSegmentator MRI（Radiology 2025）。
 > - 新增 **3D 生成式合成数据**章节（MAISI v1/v2、NV-Generate-CTMR）。
@@ -99,17 +105,18 @@ flowchart LR
     A["3D 体数据 / 视频<br/>CT · MRI · PET · US · 3D 显微"] --> B{"提示类型"}
     B -->|"点 / 框 / 涂鸦 / 套索"| C["交互式 3D 分割器<br/>nnInteractive · MedSAM2"]
     B -->|"类别 ID / 分割一切"| D["通用自动分割器<br/>VISTA3D · NV-Segment-CTMR · TotalSegmentator"]
-    B -->|"自由文本概念"| E["文本提示分割器<br/>BiomedParse v2 · SAM 3 式概念提示"]
+    B -->|"自由文本概念"| E["文本提示分割器<br/>BiomedParse v2 · VoxTell · SAM 3 式概念提示"]
     C --> F["3D 掩码 + 人工修正循环"]
     D --> F
     E --> F
 ```
 
 - **MedSAM2** [Ma2025] 将 SAM 2.1 适配到 3D 医学图像和医学视频：把切片或帧视为带记忆注意力的时间序列。它在超过 455,000 个 3D 图像–掩码对和 76,000 帧视频上训练。作者在人在回路（human-in-the-loop）流程中用它标注了 5,000 个 CT 病灶、3,984 个肝脏 MRI 病灶和 251,550 帧超声心动图，并估计这使人工标注成本降低了 85% 以上。模型权重、3D Slicer 插件以及用于 FLARE 2025 泛癌挑战赛的高效基线均已公开。
-- **nnInteractive** [Isensee2025] 来自 DKFZ，是一种完全 3D 的交互式开放集分割器。它接受在 2D 中绘制的点、涂鸦、框以及新的**套索（lasso）**提示，并返回完整的 3D 掩码。它在 120 多个体数据集（CT、MRI、PET、3D 显微）上训练，获得了 CVPR 2025 *Foundation Models for Interactive 3D Biomedical Image Segmentation* 挑战赛第一名。2026 年它增加了客户端/服务器模式和用于远程 GPU 推理的 Docker 镜像。
+- **nnInteractive** [Isensee2025] 来自 DKFZ，是一种完全 3D 的交互式开放集分割器。它接受在 2D 中绘制的点、涂鸦、框以及新的**套索（lasso）**提示，并返回完整的 3D 掩码。第一版在 120 多个体数据集（CT、MRI、PET、3D 显微）上训练，获得了 CVPR 2025 *Foundation Models for Interactive 3D Biomedical Image Segmentation* 挑战赛第一名。2026 年它增加了客户端/服务器模式和用于远程 GPU 推理的 Docker 镜像。**2.0 版**（2026 年 12 月）在 221 个公开数据集、137 万个标注对象上训练。在 31 个留出数据集（包括其他物种和显微图像）上，作者报告其在各对比方法所支持的每种提示类型下均优于十二种交互式方法。配套论文 **nnInteractive Agent**（arXiv 2610.31080）展示了通用 AI 智能体根据自然语言请求来放置提示并修正掩码。
 - **VISTA3D** [He2025]（NVIDIA/MONAI，CVPR 2025）将针对 127 种解剖结构和病灶类型的自动"分割一切"（11,454 个训练体数据）与交互式 3D 点修正统一起来。其后继模型 **NV-Segment-CTMR**（2025 年 10 月）在超过 3 万例 CT 和 MRI 扫描上微调，支持 300 多个类别（共定义 345 个），涵盖 CT 躯体、MRI 躯体和 MRI 脑部。
 - **BiomedParse** [Zhao2025]（Nature Methods 2025）根据文本提示在九种模态上联合完成分割、检测和识别。其 **v2** 版本（2025 年 10 月完成发布）转向原生 3D（CT、MRI、超声、PET、3D 显微；200 多个任务），采用 BoltzFormer 解码器处理小目标，并内置目标存在性分类器。它在 CVPR 2025 文本引导 3D 生物医学分割挑战赛中排名第一。
-- **SAM 3**（Meta，2025 年 11 月）增加了*可提示概念分割*：名词短语或示例提示会返回所有匹配的实例。SAM 3.1 检查点（2026 年 3 月）增加了更快的多目标跟踪。对医学而言，概念提示接口是继框/点提示之后的自然下一步，但由于其训练数据为自然图像，SAM 3 仍像 SAM 和 SAM 2 一样需要领域适配。参见[实例与全景分割](../02_core_tasks/03_instance_panoptic_segmentation.md)。
+- **VoxTell** [Rokuss2026]（DKFZ，CVPR 2026，arXiv 2511.11450）把自由形式的文本（从单个词到完整的临床句子）映射为 3D 掩码。它在超过 62,000 个 CT、MRI 和 PET 体数据上训练，覆盖 1,000 多个解剖和病理类别，并能分割出报告式语句所描述的特定实例。
+- **SAM 3**（Meta，2025 年 11 月）增加了*可提示概念分割*：名词短语或示例提示会返回所有匹配的实例。SAM 3.1 检查点（2026 年 3 月）增加了更快的多目标跟踪。对医学而言，概念提示接口是继框/点提示之后的自然下一步，但由于其训练数据为自然图像，SAM 3 仍像 SAM 和 SAM 2 一样需要领域适配。Medical SAM3 研究 [Jiang2026]（arXiv 2601.10880）对此做了测量：除非提供由真值导出的框，否则原版 SAM 3 在医学数据上性能大幅下降；需要在 10 种模态的 33 个数据集上做完整微调才能恢复性能。MedSAM-3 [Liu2025]（arXiv 2511.19046）采取了类似的微调路线来支持文本提示。参见[实例与全景分割](../02_core_tasks/03_instance_panoptic_segmentation.md)。
 
 ---
 
@@ -147,9 +154,11 @@ $$\phi^* = \arg\min_\phi \mathcal{L}_{sim}(I_F, I_M \circ \phi) + \lambda \mathc
 
 ## 临床转化与监管（2025–2026）
 
-- **FDA 授权。** 美国 FDA 公开的 *AI-Enabled Medical Device List（AI 赋能医疗器械清单）* 在 2026 年累计条目突破 1,500 项。行业媒体报道，截至 2026 年春季更新共有 1,524 项，2026 年年中更新后约为 1,600 项；具体数字因快照日期和纳入标准而异。放射学始终占主导：约占 2025 年授权的 75%，约占累计清单的 76%（一项截至 2025 年 12 月的 Cureus 分析报告为 76.5%）。大型影像设备厂商（GE HealthCare、Siemens Healthineers、Philips）在厂商排名中领先，部分原因是内嵌 AI 的扫描仪也计入统计。
-- **监管框架。** FDA 关于 AI 赋能器械软件**预定变更控制计划（Predetermined Change Control Plans, PCCPs）**的最终指南（2024 年 12 月）允许制造商预先规定模型在获批后如何再训练和更新。2025 年 1 月的一份指南草案涵盖 AI 赋能器械软件功能的**全生命周期管理与上市申报内容**。在欧盟，除 MDR 认证外，《人工智能法案》（AI Act）将大多数医学影像 AI 归类为高风险。
-- **证据缺口。** 大多数获批器械是基于回顾性、且常为单站点证据的 510(k) 许可。前瞻性随机评估仍然罕见。开放权重的通用模型（如 MedGemma 1.5）明确*不是*临床级产品，其开发者声明在任何临床使用之前都需要针对具体任务进行验证和微调。
+- **FDA 授权。** FDA 表示，截至 2026 年 9 月已授权超过 1,700 种此类器械。其公开清单（页面日期为 2026 年 12 月 9 日）包含 1,709 项，决定日期截至 2026 年 9 月 30 日；行业媒体在春季报道的数字为 1,524 项。其中 1,295 项（76%）的主审专业组为放射学；2025 年授权的 335 项中有 254 项属于放射学（同为 76%）；以上占比由清单直接统计得出。FDA 提醒该清单并不完整。大型影像设备厂商（GE HealthCare、Siemens Healthineers、Philips）在厂商排名中领先，部分原因是内嵌 AI 的扫描仪也计入统计。
+- **名称。** 到 2026 年 12 月，FDA 已把这些页面改名为 "Super Intelligence-Enabled Medical Devices"，并说明 "SI" 以前称为人工智能。指南文件的标题仍保留 "AI-enabled"，因此检索时两种说法都应使用。
+- **监管框架。** FDA 关于 AI 赋能器械软件**预定变更控制计划（Predetermined Change Control Plans, PCCPs）**的最终指南（2024 年 12 月）允许制造商预先规定模型在获批后如何再训练和更新。2025 年 1 月的一份指南草案涵盖 AI 赋能器械软件功能的**全生命周期管理与上市申报内容**；到 2026 年 12 月，FDA 仍将其列为草案。
+- **欧盟时间表。** 除 MDR 认证外，《人工智能法案》（AI Act）还将本身即为医疗器械、或作为其安全部件且需第三方符合性评估的 AI 视为高风险（附件一路径），这涵盖了大多数医学影像 AI。由于协调标准迟迟未就绪，关于 AI 的数字综合法案（Digital Omnibus）于 2026 年 7 月 27 日生效，把这类嵌入产品的系统的义务从 2027 年 8 月 2 日推迟到 **2028 年 8 月 2 日**；附件三所列的独立高风险用途则自 2027 年 12 月 2 日起适用。MDR 义务不受此次推迟影响。
+- **证据缺口。** 大多数获批器械是基于回顾性、且常为单站点证据的 510(k) 许可。前瞻性随机评估仍然罕见。近期的一个例子是 CT 基础模型 **CARE** [Zhuang2026]（arXiv 2612.02207），其作者报告了一项覆盖 3,800 多名患者的前瞻性多中心研究，以及一项已注册的随机交叉试验：在模型辅助下，12 名放射科医生的准确率从 78.3% 提高到 91.5%，阅片时间缩短 32%。该工作为预印本，尚待同行评审。开放权重的通用模型（如 MedGemma 2）明确*不是*临床级产品，其开发者声明在任何临床使用之前都需要针对具体任务进行验证和微调。
 
 ---
 
@@ -169,7 +178,8 @@ $$\phi^* = \arg\min_\phi \mathcal{L}_{sim}(I_F, I_M \circ \phi) + \lambda \mathc
 | MAISI: Medical AI for Synthetic Imaging | Guo et al. | 2025 | WACV | 用于生成带配对掩码 CT 体数据的 3D 潜在扩散；可控合成数据 |
 | VISTA3D: A Unified Segmentation Foundation Model for 3D Medical Imaging | He et al. | 2025 | CVPR | 基于 11,454 个 CT 体数据，对 127 个类别进行自动 + 交互式 3D 分割 |
 | MedSAM2: Segment Anything in 3D Medical Images and Videos | Ma et al. | 2025 | arXiv | 将 SAM 2.1 适配到 3D/视频；45.5 万 3D 图像对 + 7.6 万帧；标注成本降低 >85% |
-| nnInteractive: Redefining 3D Promptable Segmentation | Isensee, Rokuss, Krämer et al. | 2025 | arXiv | 3D 交互式开放集分割（点/涂鸦/框/套索）；CVPR 2025 挑战赛冠军 |
+| nnInteractive: Universal 3D Segmentation from Intuitive 2D Prompts (v1 title: Redefining 3D Promptable Segmentation) | Isensee, Rokuss, Krämer et al. | 2025（v2 2026） | arXiv | 3D 交互式开放集分割（点/涂鸦/框/套索）；CVPR 2025 挑战赛冠军；v2 在 221 个数据集上训练 |
+| VoxTell: Free-Text Promptable Universal 3D Medical Image Segmentation | Rokuss, Langenberg, Kirchhoff, Isensee, Hamm, Ulrich et al. | 2026 | CVPR | 自由文本到 3D 掩码；62,000+ 个 CT/MRI/PET 体数据，1,000 多个类别 |
 
 ---
 
@@ -187,6 +197,7 @@ $$\phi^* = \arg\min_\phi \mathcal{L}_{sim}(I_F, I_M \circ \phi) + \lambda \mathc
 | nnInteractive | CVPR 2025 交互式 3D 生物医学分割挑战赛 | 最终排名 | 第 1 名 | 多模态 3D，交互式提示 |
 | BiomedParse (v2) | CVPR 2025 文本引导 3D 生物医学分割挑战赛 | 最终排名 | 第 1 名 | 文本提示的体分割 |
 | MedSAM2 | 人在回路标注（CT 病灶、肝脏 MRI、超声心动图视频） | 标注成本 | 降低 >85% | 作者相对人工标注的估计 |
+| CARE 辅助的放射科医生 | 随机交叉试验（12 名阅片者，7,440 次解读） | 诊断准确率 | 78.3% → 91.5% | 阅片时间中位数减少 32%；预印本 |
 
 ---
 
@@ -200,7 +211,7 @@ $$\phi^* = \arg\min_\phi \mathcal{L}_{sim}(I_F, I_M \circ \phi) + \lambda \mathc
 | 半监督（伪标签、mean-teacher） | 减轻标注负担 | 确认偏差；对超参数敏感 |
 | 域适配（对抗、归一化） | 提升跨站点泛化 | 对抗训练不稳定；需要目标域样本 |
 | 可提示 3D 基础分割器（MedSAM2、nnInteractive） | 开放集；一个模型覆盖多种结构；标注速度大幅提升；已集成到查看器 | 需要人在回路；质量依赖提示；对罕见解剖结构缺乏保证 |
-| 通用 / 文本提示分割器（VISTA3D、NV-Segment-CTMR、BiomedParse v2） | 开箱即用支持数百个类别；自动分割加交互式修正 | 词表固定或受本体约束；不同类别和模态间性能不均 |
+| 通用 / 文本提示分割器（VISTA3D、NV-Segment-CTMR、BiomedParse v2、VoxTell） | 开箱即用支持数百个类别；自动分割加交互式修正 | 词表固定或受本体约束；不同类别和模态间性能不均 |
 | 合成 3D 数据（MAISI、NV-Generate-CTMR） | 可控的罕见病灶增强；便于保护隐私的共享 | 生成器偏差；逼真度 ≠ 临床保真度；必须在真实外部数据上验证 |
 
 ---
@@ -213,7 +224,7 @@ $$\phi^* = \arg\min_\phi \mathcal{L}_{sim}(I_F, I_M \circ \phi) + \lambda \mathc
 - **异构可用性下的多模态融合**：患者可能有 CT 但没有 MRI；能够在推理时通过学习式插补或模态无关潜空间优雅处理缺失模态的模型仍处于起步阶段。
 - **全分辨率病理**：在临床相关分辨率下端到端处理十亿像素级 WSI（而非基于图块并进行激进下采样），在没有新的层次化架构或近似注意力机制的情况下，计算上仍不可行。
 - **严格的基准评测**：正如 nnU-Net Revisited 所示，不一致的基线和薄弱的验证会夸大所报告的增益；社区标准协议、统计效力充足的测试集和外部验证仍未成为常规。
-- **监管与前瞻性验证**：尽管 FDA 清单已超过 1,500 个 AI 赋能器械（约四分之三为放射学），但很少有器械经过前瞻性随机验证；基准性能与真实世界临床影响之间的差距依然存在。
+- **监管与前瞻性验证**：尽管 FDA 清单已超过 1,700 个器械（约四分之三为放射学），但很少有器械经过前瞻性随机验证，CARE 那样的试验仍属例外；基准性能与真实世界临床影响之间的差距依然存在。
 - **可提示与生成式工具的验证**：交互式分割器和合成数据生成器将误差来源转移到了提示和生成器上；目前缺乏衡量用户间差异、提示鲁棒性以及合成数据所致偏差的标准。
 - **已部署系统中的持续学习**：随着患者人群、扫描仪和疾病流行率随时间变化，已部署模型需要持续适配，同时不能灾难性地遗忘先前学到的解剖知识；PCCP 提供了监管路径，但并非技术解决方案。
 
@@ -227,11 +238,14 @@ $$\phi^* = \arg\min_\phi \mathcal{L}_{sim}(I_F, I_M \circ \phi) + \lambda \mathc
 - [BraTS 2023 挑战赛综述（arXiv）](https://arxiv.org/abs/2305.09011)
 - [MedSAM：医学图像中的分割一切（Nature Communications 2024）](https://www.nature.com/articles/s41467-024-44824-z)
 - [MedSAM2：3D 医学图像与视频中的分割一切（arXiv 2025）](https://arxiv.org/abs/2504.03600)
-- [nnInteractive：重新定义 3D 可提示分割（arXiv 2025）](https://arxiv.org/abs/2503.08373)
+- [nnInteractive（arXiv；v2，2026 年 12 月）](https://arxiv.org/abs/2503.08373)
+- [VoxTell（CVPR 2026，GitHub）](https://github.com/MIC-DKFZ/VoxTell)
+- [CARE：视觉–语言 CT 基础模型（arXiv 2026）](https://arxiv.org/abs/2612.02207)
 - [VISTA3D / NV-Segment-CTMR（MONAI VISTA 代码库）](https://github.com/Project-MONAI/VISTA)
 - [BiomedParse v1/v2（GitHub）](https://github.com/microsoft/BiomedParse)
 - [TotalSegmentator（CT 与 MRI）](https://github.com/wasserth/TotalSegmentator)
 - [NV-Generate-CTMR / MAISI 合成 CT 与 MRI](https://github.com/NVIDIA-Medtech/NV-Generate-CTMR)
-- [FDA AI 赋能医疗器械清单](https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-enabled-medical-devices)
+- [FDA 器械清单，现名 "Super Intelligence-Enabled Medical Devices"](https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices)
+- [欧盟委员会：数字综合法案之后的 AI Act 时间表](https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act)
 - [MONAI 框架文档](https://monai.io/)
 - [Grand Challenge 基准评测平台](https://grand-challenge.org/)

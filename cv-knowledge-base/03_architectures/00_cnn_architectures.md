@@ -1,6 +1,6 @@
 # CNN Architectures: From LeNet to ConvNeXt
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate → Advanced
 > **Related Sections:**
 > - [Image Classification](../02_core_tasks/00_image_classification.md)
@@ -8,7 +8,9 @@
 > - [Hybrid Architectures](./02_hybrid_architectures.md)
 > - [Efficient Architectures](../09_efficiency_and_deployment/01_efficient_architectures.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:** No major change to the CNN line since October. New convolution-attention encoders for small VLMs (LFM3-VL, Oct 2026) are covered in [Hybrid Architectures](./02_hybrid_architectures.md).
+
+> **October 2026 update:**
 > - New section **Post-ConvNeXt Developments (2023–2026)**: ConvNeXt V2 (FCMAE + GRN), large-kernel UniRepLKNet, DenseNets Reloaded (RDNet), OverLoCK (CVPR 2025 Oral) and MambaOut (CVPR 2025).
 > - ConvNets as **distillation students of foundation models**: DINOv3 (Meta, Aug 2025) ships ConvNeXt-T/S/B/L backbones distilled from its 7B ViT teacher (distillation code released Nov 2025).
 > - Key Papers, Benchmark and timeline extended (ConvNeXt V2-H 88.9%, UniRepLKNet-XL 88.0%); CNN-specific SSL open problem updated (FCMAE, LeJEPA on ConvNeXt V2).

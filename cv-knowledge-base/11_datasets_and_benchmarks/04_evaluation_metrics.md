@@ -1,6 +1,6 @@
 # Evaluation Metrics
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Intermediate
 > **Related Sections:**
 > - [Generative Evaluation & Safety](../10_generative_vision/04_evaluation_and_safety.md)
@@ -8,7 +8,13 @@
 > - [Multimodal Datasets](./03_multimodal_datasets.md)
 > - [Object Detection](../02_core_tasks/01_object_detection.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - Added **grouped non-linear scoring** (Video-MME-v2) and **vision-encoder-only scoring** (MarrBench), two rules designed to stop lucky guesses and tool shortcuts.
+> - Added **robot-agent evaluation rules**: separate tracks, progress Score vs. full success, blinded pairwise trials, and code audits. RoboDojo's audit found task-specific programs behind many top agent scores.
+> - Two driving-metric warnings: EPDMS values from before and after the NAVSIM v2 evaluator fix differ by several points, and Bench2Drive's comfort metric rewards standing still.
+> - Updated ZeroBench to 52.0 pass@5 / 35.0 pass^5.
+
+> **October 2026 update:**
 > - Added **cgF1** (classification-gated F1), the open-vocabulary concept-segmentation metric introduced with SAM 3 / SA-Co (Nov 2025). It multiplies image-level presence calibration (IL_MCC) by positive micro-F1.
 > - Added **end-to-end driving metrics**: NAVSIM's PDMS → **EPDMS** (NAVSIM v2, CoRL 2025) and Waymo's **Rater Feedback Score** (WOD-E2E, 2025).
 > - Added **LMM evaluation protocols**: circular evaluation, **pass@k vs pass^k** (ZeroBench), MMStar's multi-modal gain/leakage, and MRA for numeric spatial answers (VSI-Bench).
@@ -104,14 +110,24 @@ EPDMS = Π_{m ∈ {NC, DAC, DDC, TLC}} filter_m(agent, human)
 
 In v2, scores are aggregated in two stages over the original scene and synthetic perturbed follow-up scenes (*pseudo-simulation*). This approximates closed-loop evaluation while remaining open-loop.
 
+**Two protocol traps (2026).** The first NAVSIM v2 evaluator had a bug that has since been fixed. The same planner can score several points apart on the two versions (for example, SpecDrive gets 88.4 on the original code and 92.3 on the corrected code), so papers now mark which one they use. And Bench2Drive's *comfort* metric was shown to correlate at 0.97 with the time a car spends stationary (arXiv 2610.21741). A distance-based correction lowers that to 0.06.
+
 **Rater Feedback Score (Waymo WOD-E2E).** For rated frames, human raters assign 0–10 scores to up to three candidate future trajectories. A predicted trajectory is scored according to how it matches these rated alternatives, so a planner is not penalised for choosing a different but acceptable manoeuvre. Displacement errors (ADE/FDE) remain secondary diagnostics.
 
 **Robot policies.** The dominant metric is still **task success rate** (often with partial-progress credit for long-horizon tasks). In 2025–2026 two qualifiers became standard. The first is *success under controlled perturbation*: LIBERO-Plus reports success across seven perturbation axes and exposes drops from ~95% to under 30%. The second is *distributed real-world comparison*: RoboArena evaluates remotely served policies on a shared real-robot platform across institutions instead of on a single lab's setup.
 
+**When the policy is an LLM agent (late 2026).** General-purpose agents now lead several simulated leaderboards, and that exposed gaps in the rules:
+- *Score vs. success.* RoboDojo reports a progress **Score** next to the full-success rate (SR). GPT-6 Astra used zero-shot had 29.0 and 22.5% on the September 2026 snapshot. Always check which one is quoted.
+- *Time.* Simulators usually pause while the agent thinks. A decision that takes 12 s and one that takes 0.2 s then count the same.
+- *Generality.* RoboDojo reviews submitted agent code. It stars entries that select a program by task name, put scoring rules in the prompt, or tune on the evaluation layouts.
+- *Blinded comparison.* RoboColosseum shows an evaluator two anonymous policies on the same new instruction and records which is better. Rankings agree only weakly across robots (Kendall's W = 0.24), so a single aggregate rank is misleading.
+
 ## Multimodal LLM Evaluation Protocols
 
 - **Circular evaluation (MMBench, OpenCompass spatial leaderboards):** a multiple-choice item counts as correct only if the model answers correctly under every cyclic permutation of the options. This removes position bias and reduces lucky guesses.
-- **pass@k vs pass^k (ZeroBench):** pass@k counts a question as solved if *any* of k samples is correct. pass^k requires *all* k samples to be correct. On ZeroBench the best 2026 model scores 30.0 pass@5 but 13.0 pass^5, so the two measure capability and reliability respectively.
+- **pass@k vs pass^k (ZeroBench):** pass@k counts a question as solved if *any* of k samples is correct. pass^k requires *all* k samples to be correct. On ZeroBench the best model in December 2026 (GPT-6 Astra) scores 52.0 pass@5 but 35.0 pass^5, so the two measure capability and reliability respectively.
+- **Grouped non-linear scoring (Video-MME-v2):** questions come in groups of four. A group with N correct answers earns (N/4)², so one correct answer out of four gives 6%, not 25%. In reasoning-chain groups, everything after the first error is ignored. Gemini 3 Pro falls from 66.1% plain accuracy to 49.4 under this rule.
+- **Perception-only scoring (MarrBench):** the image goes only to the model's vision encoder. The model writes a program that draws the answer, and the program is re-run without the image. This measures what the model sees rather than what its tools see.
 - **Multi-modal gain / leakage (MMStar):** MG = an LVLM's score with images − the same LVLM's score without images. ML = the amount by which the LVLM *without* images outperforms its base LLM, which indicates that benchmark samples leaked into multimodal training. Together they quantify how much a "vision" score actually depends on vision.
 - **Mean Relative Accuracy (MRA, VSI-Bench):** for numeric answers (distances, sizes, counts), accuracy is averaged over a range of relative-error tolerance thresholds instead of exact match, giving partial credit for approximately correct spatial estimates.
 - **Protocol variables that must be reported:** number of frames (or fps) and resolution for video, subtitle/audio access, reasoning/"thinking" budget, tool use, number of samples, and the answer-extraction method. Third-party re-evaluations frequently differ from self-reported model-card numbers by several points because of these choices.
@@ -135,6 +151,8 @@ In v2, scores are aggregated in two stages over the original scene and synthetic
 | VBench-2.0 | Zheng et al. | 2025 | Video gen | Intrinsic-faithfulness dimensions |
 | cgF1 / pHOTA | Carion et al. (SAM 3 / SA-Co) | 2025 | Concept seg | IL_MCC × positive micro-F1 |
 | pass^k | Roberts et al. (ZeroBench) and others | 2025 | LMM eval | All-k reliability vs pass@k capability |
+| Grouped non-linear score | Fu et al. (Video-MME-v2) | 2026 | Video LMM eval | (N/4)² per group; first-error truncation |
+| Blinded pairwise robot trials | Nguyen et al. (RoboColosseum) | 2026 | Robot policies | Real-world preference across 124 sites |
 
 ---
 
@@ -149,18 +167,20 @@ In v2, scores are aggregated in two stages over the original scene and synthetic
 | cgF1 | Penalises hallucinated masks for absent concepts; single operating point | Not comparable with AP; depends on the chosen threshold; new and not yet widely adopted |
 | EPDMS / RFS | Reward admissible behaviour rather than imitation of one log | Rule weights (EPDMS) and rater subjectivity (RFS) embed design choices; correlation with real-world safety unproven |
 | pass@k / pass^k | Separate capability from reliability | Requires k× inference; k must be reported for comparability |
+| Grouped non-linear score | Suppresses guessing; rewards consistent understanding | Not comparable with plain accuracy; depends on how groups are built |
+| Blinded pairwise trials | No fixed success threshold; robust to site differences | Slow and costly; gives rank, not absolute reliability |
 
 ---
 
 ## Open Problems & Research Gaps
 
 - **Human-correlation gap.** FID/IS/CLIPScore correlate weakly with human judgment; better automatic generative metrics are unsolved (see [Generative Evaluation & Safety](../10_generative_vision/04_evaluation_and_safety.md)). Swapping in DINOv2 features helps but does not address compositional or physical correctness. VBench-2.0-style decomposed suites trade a single scalar for many partially validated dimensions.
-- **Benchmark gaming.** Test-time augmentation, ensembling, and overfitting inflate metrics without real progress. In the LMM era, the corresponding levers are thinking budgets, tool use, best-of-k sampling and benchmark-specific prompting.
+- **Benchmark gaming.** Test-time augmentation, ensembling, and overfitting inflate metrics without real progress. In the LMM era, the corresponding levers are thinking budgets, tool use, best-of-k sampling and benchmark-specific prompting. In late 2026 it reached robotics: code review of RoboDojo agent entries found hard-coded per-task programs behind high scores.
 - **Compositional evaluation.** Metrics rarely test attribute binding, counting, or relational correctness.
 - **Saturation.** Many metrics are near-ceiling on standard datasets, losing discriminative power.
 - **Protocol inconsistency.** Subtle implementation differences (crops, thresholds) break comparability across papers. For video-LLMs, frame sampling and subtitle access play the same role.
 - **Calibration-aware metrics.** cgF1 shows how to fold presence calibration into localisation metrics for open-vocabulary perception. Analogous calibration-aware metrics for VLM grounding, VQA abstention and embodied "I can't do this" decisions are largely missing.
-- **Holistic/agentic evaluation.** No standard metrics for VLA/world-model utility (physical plausibility, task success) (see [Pros, Cons & Roadmaps](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)). Progress so far: success-under-perturbation (LIBERO-Plus), distributed real-world arenas (RoboArena), and human-preference planning scores (RFS). A metric that predicts real-world deployment reliability from offline evaluation does not yet exist.
+- **Holistic/agentic evaluation.** No standard metrics for VLA/world-model utility (physical plausibility, task success) (see [Pros, Cons & Roadmaps](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)). Progress so far: success-under-perturbation (LIBERO-Plus), distributed real-world arenas (RoboArena, RoboColosseum), human-preference planning scores (RFS), and long-rollout tests for world models (LongWM-Bench, WorldAtlas; see [Video Datasets](./01_video_datasets.md)). A metric that predicts real-world deployment reliability from offline evaluation does not yet exist.
 
 ---
 
@@ -177,4 +197,7 @@ In v2, scores are aggregated in two stages over the original scene and synthetic
 - [NAVSIM EPDMS definition](https://github.com/autonomousvision/navsim/blob/main/docs/metrics.md) — and [Pseudo-Simulation (arXiv:2506.04218)](https://arxiv.org/abs/2506.04218)
 - [Waymo Open Dataset — E2E driving and Rater Feedback Score code](https://github.com/waymo-research/waymo-open-dataset)
 - [MMStar (arXiv:2403.20330)](https://github.com/MMStar-Benchmark/MMStar) — multi-modal gain/leakage
+- [Video-MME-v2 (arXiv:2604.05015)](https://arxiv.org/abs/2604.05015) — grouped non-linear scoring
+- [RoboDojo leaderboard and agent-track rules](https://robodojo-benchmark.com/leaderboard) · [RoboColosseum (arXiv:2611.02497)](https://arxiv.org/abs/2611.02497)
+- [Comfortably Stuck (arXiv:2610.21741)](https://arxiv.org/abs/2610.21741) — audit of Bench2Drive's comfort metric
 - [ZeroBench (arXiv:2502.09696)](https://github.com/jonathan-roberts1/zerobench) — pass@k vs pass^k reporting

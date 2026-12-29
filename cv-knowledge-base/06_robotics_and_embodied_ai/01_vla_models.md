@@ -1,6 +1,6 @@
 # Vision-Language-Action (VLA) Models
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Research Frontier
 > **Related Sections:**
 > - [Embodied AI Overview and Roadmap](./00_overview_roadmap.md)
@@ -8,7 +8,12 @@
 > - [Research Frontier 2024–2026](../12_research_frontier_2024_2026/04_vla_embodied_2025_2026.md)
 > - [Datasets and Benchmarks](../11_datasets_and_benchmarks/02_3d_and_robotics_datasets.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New summaries: **π1**, **GR00T 2** (a world-action model that ends the GR00T line's use of the VLA design), **Gemini Robotics 2.5**, **Helix 2.5 and The Loop**, and **RoboTTT** (CoRL 2026 Best Student Paper).
+> - New section **"VLA or World-Action Model?"** weighs the two designs, plus frontier LLMs used directly as policies. The RL section and all tables are updated.
+> - Corrections: GR00T N1.7 weights use the NVIDIA Open Model License (only the code is Apache 2.0); π₀ base weights have been open in openpi since February 2025; OpenVLA's DINOv2 ViT-L encoder has ~300M parameters, not 1.1B.
+
+> **October 2026 update:**
 > - New model summaries for **π0.5 (open-sourced) + Knowledge Insulation**, **π\*0.6 / Recap**, **Gemini Robotics 1.5 / ER 1.5 / On-Device**, **GR00T N1.5 → N1.6 → N1.7**, **SmolVLA**, **OpenVLA-OFT**, **TRI Large Behavior Models**, updated **Figure Helix** details, and a survey of the 2025–2026 open-VLA ecosystem (X-VLA, InternVLA-M1, GR-3, WALL-OSS, MolmoAct2).
 > - New section on **RL fine-tuning of VLAs** (RL4VLA, VLA-RL, RIPT-VLA, SimpleVLA-RL, πRL, DSRL, Recap, world-model RL) with a method table.
 > - New action-head material: Knowledge Insulation, Real-Time Chunking (RTC), discrete-diffusion action decoding.
@@ -23,7 +28,9 @@ Vision-Language-Action (VLA) models are neural architectures that condition robo
 
 Architecturally, every VLA shares three components. First, a **vision encoder** maps one or more RGB images (and sometimes depth, wrist cameras, or proprioceptive readings) into a sequence of visual tokens. Second, a **language model backbone** processes the interleaved visual and text tokens, producing a rich contextual representation. Third, an **action head** maps the final hidden states of the backbone to robot actions. The design choices that differentiate VLAs are: (a) the scale and pretraining regime of the backbone, (b) the architecture and output format of the action head, and (c) the data pipeline that bridges robot trajectories with Internet-scale pretraining data.
 
-The field has moved rapidly. RT-1 [Brohan2022] (late 2022) trained a compact transformer from scratch on 130k in-house demonstrations, achieving impressive results within a fixed kitchen environment but no web pretraining. RT-2 [Brohan2023] (mid-2023) demonstrated that co-fine-tuning a 55B vision-language model on robot data transferred Internet knowledge—including object concepts and chain-of-thought reasoning—to robot policies, more than doubling success on unseen objects relative to RT-1. The 2024–2025 generation introduced flow-matching action heads (π₀ [Black2024]), open-weight models (OpenVLA [Kim2024]), and humanoid-specific dual-system architectures (GR00T N1 [NVIDIA2025]). By mid-2026, VLAs are being deployed in commercial settings—BMW factories, domestic pilots—and the research frontier has shifted to long-horizon generalisation, on-device inference efficiency, and multi-robot coordination. Three developments define the late-2025 to October-2026 period: (i) **RL post-training** of VLAs, culminating in Physical Intelligence's π\*0.6, which improves from its own deployment experience via the Recap algorithm [PI2025Recap]; (ii) the separation of **embodied reasoning** from **action generation** in frontier systems (Gemini Robotics-ER 1.5 orchestrating the Gemini Robotics 1.5 VLA [GoogleDeepMind2025b], and from July 2026 Gemini Robotics ER 2 orchestrating the whole-body Gemini Robotics 2 [GoogleDeepMind2026]); and (iii) a rich **open-weight ecosystem**—π0.5 in openpi, GR00T N1.5/N1.6/N1.7, SmolVLA, OpenVLA-OFT, X-VLA—that has pushed the standard LIBERO benchmark to ~97–98% and forced the field toward harder real-world evaluation (RoboArena) and world-model-based policy evaluation. During 2026 the frontier moved further, to **whole-body** humanoid VLAs (Figure Helix 02, Gemini Robotics 2) and to early **compositional generalization** in a single generalist (π0.7) [FigureAI2026, PI2026].
+The field has moved rapidly. RT-1 [Brohan2022] (late 2022) trained a compact transformer from scratch on 130k in-house demonstrations, achieving impressive results within a fixed kitchen environment but no web pretraining. RT-2 [Brohan2023] (mid-2023) demonstrated that co-fine-tuning a 55B vision-language model on robot data transferred Internet knowledge—including object concepts and chain-of-thought reasoning—to robot policies, more than doubling success on unseen objects relative to RT-1. The 2024–2025 generation introduced flow-matching action heads (π₀ [Black2024]), open-weight models (OpenVLA [Kim2024]), and humanoid-specific dual-system architectures (GR00T N1 [NVIDIA2025]). By mid-2026, VLAs are being deployed in commercial settings—BMW factories, domestic pilots—and the research frontier has shifted to long-horizon generalisation, on-device inference efficiency, and multi-robot coordination. Three developments define the period from late 2025 to autumn 2026: (i) **RL post-training** of VLAs, culminating in Physical Intelligence's π\*0.6, which improves from its own deployment experience via the Recap algorithm [PI2025Recap]; (ii) the separation of **embodied reasoning** from **action generation** in frontier systems (Gemini Robotics-ER 1.5 orchestrating the Gemini Robotics 1.5 VLA [GoogleDeepMind2025b], and from July 2026 Gemini Robotics ER 2 orchestrating the whole-body Gemini Robotics 2 [GoogleDeepMind2026]); and (iii) a rich **open-weight ecosystem**—π0.5 in openpi, GR00T N1.5/N1.6/N1.7, SmolVLA, OpenVLA-OFT, X-VLA—that has pushed the standard LIBERO benchmark to ~97–98% and forced the field toward harder real-world evaluation (RoboArena) and world-model-based policy evaluation. During 2026 the frontier moved further, to **whole-body** humanoid VLAs (Figure Helix 02, Gemini Robotics 2) and to early **compositional generalization** in a single generalist (π0.7) [FigureAI2026, PI2026].
+
+In late 2026 the VLA template itself was challenged. NVIDIA replaced it with a **world-action model (WAM)** in GR00T 2, Figure stopped initialising Helix from a vision-language model, and Physical Intelligence's π1 made actions a pre-training modality. Google's Gemini Robotics 2.5 remains a VLA. [VLA or World-Action Model?](#vla-or-world-action-model-late-2026) compares the designs.
 
 ---
 
@@ -54,7 +61,10 @@ The backbone provides the "reasoning engine" of the VLA. Its scale has grown sub
 | 2025 | GR00T N1.6 | Cosmos-Reason-2B variant + 32-layer DiT | 3B |
 | 2026 | GR00T N1.7 | Cosmos-Reason2-2B (Qwen3-VL) + 16-layer DiT | 3B |
 | 2026 | π0.7 | Gemma 3 4B + action expert | 4B + ~0.86B (reported) |
-| 2026 | Gemini Robotics 2 | Gemini (undisclosed size) | — |
+| 2026 | Gemini Robotics 2 / 2.5 | Gemini (undisclosed size) | — |
+| 2026 | Helix 2.5 | Trained from random weights on human data (no VLM initialisation) | — |
+| 2026 | GR00T 2 (world-action model) | Cosmos-Predict2.5-2B video diffusion transformer; frozen Cosmos-Reason1 text encoder | 2B |
+| 2026 | π1 | VLM plus action/video generation and value prediction | 8B VLM (total not reported) |
 
 The backbone processes a flat token sequence: `[image tokens] [task description tokens] [history tokens]`, and its output at the final layer is used by the action head. For discrete-action VLAs (RT-2, OpenVLA), the backbone's language modelling head is repurposed directly to predict action tokens. For continuous-action VLAs (π₀, GR00T N1), the backbone produces a latent vector that conditions a separate generative action head.
 
@@ -132,6 +142,10 @@ A further alternative keeps actions as discrete tokens but decodes them with **m
 
 Action-chunking policies execute open-loop for H steps; if the next chunk takes longer to compute than the control period, naive switching produces pauses or discontinuities. **Real-Time Chunking** [Black2025RTC] (NeurIPS 2025) generates the next chunk *while the current one executes*, freezing the actions that will be executed during the inference delay and **inpainting** the rest with a guided flow-matching sampler; a training-time variant (arXiv 2512.05964) conditions on the committed prefix directly during training, removing inference-time guidance overhead. RTC wrappers were announced with the GR00T N1.6 tooling, and RLinf added RTC support for simulation (LIBERO) and real Franka robots in 2026.
 
+#### Joint Video-Action Denoising (world-action models, 2026)
+
+World-action models generate **future video and the action chunk together**. In GR00T 2 and FLUX 3 Action, video and action tokens share one diffusion transformer; in Praxis-1, a small action expert reads the video backbone while both denoise. Either way, actions are conditioned on the imagined future. GR00T 2 needs one or two denoising steps for video and two to four for actions [NVIDIA2026GR00T2]. See [World Models](./02_world_models.md) for the objective and the model list.
+
 ---
 
 ## VLA Inference Stack
@@ -151,7 +165,7 @@ graph TD
 
     subgraph LMBackbone ["Language Model Backbone (Llama-2 7B / PaliGemma 3B / Eagle-2 / Cosmos-Reason2-2B)"]
         TOK[Tokenize Instruction]
-        CONCAT[Concatenate Tokens\n[visual | text | proprioception]]
+        CONCAT["Concatenate Tokens\nvisual | text | proprioception"]
         ATTN[Transformer Layers\nCausal + Cross-Attention]
         LATENT[Backbone Latent z\nshape: D_model]
     end
@@ -188,7 +202,7 @@ graph TD
 
 ## Model-by-Model Technical Summaries
 
-### RT-1 (Brohan et al., 2022, CoRL / RSS 2023)
+### RT-1 (Brohan et al., 2022, RSS 2023)
 
 RT-1 is the first demonstration that a compact (35M parameter) transformer, trained at scale on real robot demonstrations, can achieve broad task coverage within a fixed environment. The architecture applies FiLM conditioning to inject language embeddings into each residual block of an EfficientNet-B3 visual encoder, producing 81 language-conditioned visual tokens per frame. A TokenLearner module then compresses these to 8 tokens via learned weighted pooling, dramatically reducing the sequence length fed to the 8-layer transformer backbone. Six image frames are concatenated (6 × 8 = 48 tokens total), and the transformer outputs an 11-dimensional discrete action token (3D translation, 3D rotation, gripper, base x/y/yaw, episode termination), each discretised to 256 bins.
 
@@ -238,13 +252,13 @@ The backbone is PaliGemma (3B parameters, Google's open VLM built on SigLIP + Ge
 - Unseen objects (instance + spatial OOD): ~59% (−13 pp)
 - Comparison: ACT achieves 48% in-distribution, drops to ~6% on unseen objects
 
-**Key limitation:** Training data is proprietary and not released; the model itself is not fully open-weight; inference latency (73 ms) precludes operation above ~14 Hz without speculative decoding or distillation.
+**Key limitation:** Training data is proprietary and not released (base weights have been available in openpi since February 2025); inference latency (73 ms) precludes operation above ~14 Hz without speculative decoding or distillation.
 
 ---
 
 ### OpenVLA (Kim et al., 2024, CoRL)
 
-OpenVLA is the first fully open-weight, open-data VLA matching the performance of RT-2 on standard benchmarks. The backbone is Prismatic-7B, which pairs Llama 2 (7B) with a fused vision encoder combining DINOv2-ViT-L (1.1B) and SigLIP-ViT-So400M (400M). The fused encoder produces richer visual representations than either encoder alone, combining DINOv2's spatial/geometric features with SigLIP's semantic language-aligned features. Actions are discretised to 256 bins per dimension (7 dimensions for a 7-DoF manipulator) and predicted autoregressively, matching RT-2's output format.
+OpenVLA is the first fully open-weight, open-data VLA matching the performance of RT-2 on standard benchmarks. The backbone is Prismatic-7B, which pairs Llama 2 (7B) with a fused vision encoder combining DINOv2-ViT-L (~300M) and SigLIP-ViT-So400M (400M). The fused encoder produces richer visual representations than either encoder alone, combining DINOv2's spatial/geometric features with SigLIP's semantic language-aligned features. Actions are discretised to 256 bins per dimension (7 dimensions for a 7-DoF manipulator) and predicted autoregressively, matching RT-2's output format.
 
 The model is trained on the full Open X-Embodiment dataset (970k trajectories), making it the most broadly trained open-weight robot policy as of its release. Both model weights and training code are released under permissive licences.
 
@@ -305,6 +319,17 @@ Figure's flagship demo is **~4 minutes of autonomous dishwasher unloading and re
 
 ---
 
+### Helix 2.5 and The Loop (Figure AI, September–December 2026)
+
+**Helix 2.5** (17 September 2026) was pre-trained **from random weights on Index**, Figure's dataset of human behaviour, whereas Helix 02 started from a vision-language model [FigureAI2026b]. It was then fine-tuned for three whole-body tasks: tidying, folding towels and making beds.
+
+- **Result.** In blind trials in 30 unseen homes, with no partial credit, it succeeded in **56%** of trials. The same setup without Index pre-training reached **9%**.
+- **Scaling.** Over an 8× range of Index data, each doubling lowered the robot action-prediction loss predictably. Model size was fixed.
+
+**The Loop** (22 December 2026) is a facility where 400 robots practise washing dishes. Every five minutes they upload successes and failures, and receive an updated policy [FigureAI2026c]. Figure has not published success rates or learning curves.
+
+---
+
 ### OpenVLA-OFT (Kim, Finn, Liang, Feb 2025, arXiv 2502.19645)
 
 OpenVLA-OFT studies **how to fine-tune** a VLA rather than how to pretrain it. Replacing OpenVLA's autoregressive 256-bin decoding with (a) **parallel decoding** of a whole action chunk in one forward pass, (b) **continuous actions with an L1 regression** objective, and (c) FiLM-based language conditioning for multi-view inputs, raises the LIBERO average from 76.5% to **97.1%** and increases action-generation throughput by roughly 26×. The recipe (OFT) is widely reused as the SFT starting point for VLA RL work (SimpleVLA-RL, RLinf).
@@ -325,9 +350,29 @@ NVIDIA iterated GR00T roughly every six months, with all versions released as ~3
 |---|---|---|---|---|
 | N1.5 (mid-2025) | Eagle 2.5, **frozen** in pre- and post-training; simplified MLP adapter | Flow-matching DiT | FLARE (future latent representation alignment) on human ego-video; DreamGen synthetic neural trajectories | Language following on GR-1 tasks 93.3% vs. 46.6% (N1); better few-shot and novel-object generalisation |
 | N1.6 (late 2025) | Internal Cosmos-Reason-2B variant; top 4 VLM layers unfrozen; native-aspect-ratio images | 2× larger DiT (32 vs. 16 layers) | State-relative action chunks; several thousand extra hours of teleop data (bimanual YAM, AgiBot Genie-1, etc.); RTC/async wrappers | ≈97% LIBERO average; BEHAVIOR-1K and Unitree G1 loco-manipulation checkpoints |
-| N1.7 (2026) | Cosmos-Reason2-2B (Qwen3-VL) | Flow-matching DiT (16 layers), action horizon 40, state/action dim 132 | **Relative end-effector action space shared across robots and humans**; 20K hours of EgoScale human video; Apache 2.0; ONNX/TensorRT export to Jetson Thor/Orin | Comparable to N1.6 with improved generalisation and language following |
+| N1.7 (2026) | Cosmos-Reason2-2B (Qwen3-VL) | Flow-matching DiT (16 layers), action horizon 40, state/action dim 132 | **Relative end-effector action space shared across robots and humans**; 20K hours of EgoScale human video; Apache 2.0 code, weights under the NVIDIA Open Model License; ONNX/TensorRT export to Jetson Thor/Orin | Comparable to N1.6 with improved generalisation and language following |
 
-The trajectory is instructive: NVIDIA moved from a general VLM toward a **physical-reasoning VLM** (Cosmos Reason), from absolute to **relative action spaces**, and from robot-only data toward **human video at scale**.
+The trajectory is instructive: NVIDIA moved from a general VLM toward a **physical-reasoning VLM** (Cosmos Reason), from absolute to **relative action spaces**, and from robot-only data toward **human video at scale**. GR00T 2 completes the move by replacing the VLM backbone with a video model.
+
+---
+
+### GR00T 2 (NVIDIA, November 2026)
+
+GR00T 2 (CoRL, 9 November 2026; previewed as "GR00T N2") is a **world-action model, not a VLA** [NVIDIA2026GR00T2]. It is covered here because it replaces the GR00T VLAs.
+
+- **Architecture.** One 2B transformer, initialised from the video model **Cosmos-Predict2.5-2B**, jointly denoises future video and an action chunk. A frozen Cosmos-Reason1 encodes the instruction, and small per-embodiment layers map states and actions.
+- **Pre-training data.** 402,730 hours of egocentric human video, 10,184 hours of handheld UMI demonstrations and 23,500 hours of teleoperation.
+- **Adaptation.** On 50 tasks never recorded on the target robot, success is 40% zero-shot, 71% with one demonstration and 95% with five, after a 30-minute LoRA fine-tune on one RTX 5090. It also learns tasks shown only by humans or handheld devices (see [transfer without target-robot demonstrations](./04_cross_embodiment.md#late-2026-transfer-without-target-robot-demonstrations)).
+- **Long tasks.** After post-training it averages 71.7% on six gripper tasks and 68.6% on seven dexterous-hand tasks; the better VLA baseline reaches 12.5% and 0.7%.
+- **GR00T 2 Lightning** uses four times fewer spatial video tokens and predicts in 124 ms on a humanoid's onboard Jetson Thor, but drops to 34.3% on the dexterous-hand tasks.
+
+**Caveats.** NVIDIA chose the 50 tasks among those the model learns with five demonstrations, so the 95% is partly by construction, and the long-task results use at most 20 trials each. Weights were promised for December 2026 but were not on Hugging Face by the 29th; GR00T N1.7 remains the downloadable release.
+
+---
+
+### RoboTTT (NVIDIA, Stanford and UT Austin, CoRL 2026 Best Student Paper, arXiv 2607.15275)
+
+Most VLAs see one or a few frames. **RoboTTT** adds a **test-time-training** layer to each DiT layer of GR00T N1.7: *fast weights* are updated by gradient descent during both training and inference, so history is stored in weights instead of tokens [Jiang2026]. Context grows to **8K timesteps** (over four minutes) at constant latency. On three long assembly tasks it averages 79% completion, against 42% for GR00T N1.7.
 
 ---
 
@@ -349,7 +394,19 @@ Announced on 30 July 2026, the second-generation family keeps the ER-planner + V
 - **Gemini Robotics ER 2** is the embodied-reasoning and planning model. It is available to developers in Google AI Studio, and Google describes it as its safest robotics model on the **ASIMOV-2** safety benchmark. It ships with a new **ASIMOV-Agentic** benchmark, which tests agentic safety behaviours such as asking a human for help when uncertain.
 - **Gemini Robotics On-Device 2** runs locally on the robot and adapts to new embodiments within hours of data. Like the VLA, it is limited to early-access partners.
 
-The results so far come from Google's announcement and model card rather than independent evaluation.
+The results so far come from Google's announcement and model card rather than independent evaluation. ER 2 entered public preview on Google Cloud in October 2026.
+
+---
+
+### Gemini Robotics 2.5 (Google DeepMind, November 2026)
+
+Gemini Robotics 2.5 (10 November 2026) is, in Google's words, its most capable **VLA** [GoogleDeepMind2026b].
+
+- **Dexterity.** Tested on over 200 tasks, including tying a bow and pipetting. Google reports 30–100% higher success rates than earlier baselines, depending on the task type, and 20–30% faster completion.
+- **Factory pilot.** Apptronik's Apollo 2 sorted parts into trays at two Mercedes-Benz plants with a **96%** success rate, with Gemini Robotics ER tracking the workflow.
+- **Safety.** Guidance at inference time steers motion around hazards. The open **ASIMOV-Jailbreak** benchmark tests disguised unsafe requests: Gemini 4 Argon resists 99.5%, ER 2 82%.
+
+Google has not disclosed the architecture or per-task success rates, and the model is available to partners only.
 
 ---
 
@@ -380,6 +437,18 @@ Because the policy is trained with a supervised loss on all data rather than a p
 
 ---
 
+### π1 (Physical Intelligence, December 2026)
+
+Earlier π models added robot control to an existing vision-language model. π1 (16 December 2026) treats **robot actions as a modality in pre-training**, next to language, images and video [PI2026pi1].
+
+- **Architecture.** An **8B VLM** plus components that generate actions and video, and one that predicts **value** for reinforcement learning. This puts π1 between a VLA and a world-action model.
+- **Long tasks.** The model plans, tracks progress and picks its next sub-goal before acting, which targets π0.7's main weakness.
+- **Physical task horizon.** This is the length of task, timed on a skilled teleoperator, at which a model gets through about half of the work. The company reports **6 min 53 s** for π1, 39 s for π0.7 and 8 s for π0.5, over 300+ instructions in unseen scenes and 10,000+ trials.
+- **New robots.** Without extra training it passed 90% task progress on two robots absent from its training data.
+- **Caveats.** All results are the company's own. A horizon at 50% progress is not a success rate. Access is through a partner API, without weights. This summary relies on press coverage.
+
+---
+
 ### Large Behavior Models (TRI, July 2025, arXiv 2507.05331)
 
 TRI's "A Careful Examination of Large Behavior Models for Multitask Dexterous Manipulation" is notable for **methodology**: blind, randomised A/B evaluation with statistical confidence intervals across real and simulated bimanual tasks. Its LBMs are diffusion-transformer policies (language-conditioned, multi-camera) pretrained on ~1,700 hours of robot data (TRI teleoperation, OXE subsets and simulation). Reported findings: pretraining improves robustness and success, and fine-tuned LBMs reach a target performance with substantially less task-specific data than single-task baselines—but gains are smaller than headline demos suggest and require careful evaluation to detect. In August 2025, Boston Dynamics and TRI showed an LBM controlling the electric Atlas humanoid for long-horizon whole-body manipulation.
@@ -397,6 +466,26 @@ TRI's "A Careful Examination of Large Behavior Models for Multitask Dexterous Ma
 | Galaxea G0 (Sep 2025, arXiv 2509.00576) | Galaxea | Dual-system VLA + Galaxea Open-World Dataset |
 | MolmoAct2 (2026, arXiv 2605.02881) | Allen AI | Fully open "action reasoning model" family for real-world deployment |
 | DreamZero (Feb 2026, arXiv 2602.15922) | NVIDIA | World Action Model (video-diffusion backbone) — see [World Models](./02_world_models.md) |
+| FLUX 3 Action, Praxis-1, RynnUnify, V-JEPA Policy (Sep–Nov 2026) | Black Forest Labs; Runway; Alibaba DAMO; Zhang et al. | Open world-action models — see [World Models](./02_world_models.md) |
+| SenseNova-RoboRSI-27B (Nov 2026) | SenseTime | Agent that chooses between calling a VLA and writing control code; learned in simulation, then tested on two real arms; 34.7 points on RoboDojo (company-reported) |
+
+---
+
+## VLA or World-Action Model? (late 2026)
+
+| Aspect | VLA (π0.7, Gemini Robotics 2.5, GR00T N1.7) | World-action model (GR00T 2, FLUX 3 Action, Praxis-1) |
+|---|---|---|
+| Starting point | Vision-language model | Video generation model |
+| Predicts | Actions | Future video and actions together |
+| Use of human video | Needs action labels or a shared action space | Video-prediction loss applies directly |
+| Language and reasoning | Inherited from the VLM | Usually a frozen text encoder; planning left to a separate model |
+| Inference cost | One backbone pass plus a small action head | Extra video tokens; needs few-step denoising |
+
+**For the WAM design.** NVIDIA compared GR00T 2 with a GR00T N1.7 VLA pre-trained on the same data. When chemistry-lab tasks were taught only by gloved humans, GR00T 2 succeeded in 10–65% of trials and the VLA in none. NVIDIA's explanation: video prediction captures *what should happen*, which humans and robots share, so the action part only learns *how this robot does it*.
+
+**For caution.** The two models also differ in backbone and initialisation, so the test does not isolate video prediction. Other WAMs can do worse than VLAs: on NVIDIA's six YAM tasks π0.5 (12.5%) beat Fast-WAM (8.3%) and FLUX 3 Action (0%), although FLUX 3 Action beats π0.5 on RoboLab-120 (42.9% vs. 28.0%). On that board in late December, the best WAM (66.8%) and the best VLA (61.0%) were close. Gemini Robotics 2.5 is still a VLA, and π1 combines both ideas. **Large-scale human data and predictive pre-training may matter more than the architecture label**, but no published experiment has settled this.
+
+**A third route: no robot training.** Frozen GPT-6 Astra ranked above 40 public policies on RoboDojo-Sim in September 2026 with 22.5% average success (arXiv 2609.24170). It was poor at precise and dynamic tasks, and the real-robot test was stopped after unsafe motions. Agents built on such models now lead several simulation boards but need seconds per decision; see [The Agentic Turn](./07_pros_cons_roadmaps.md#the-agentic-turn-late-2026).
 
 ---
 
@@ -409,9 +498,9 @@ graph LR
     P["Pretrained VLA"] --> S["SFT on task demos"]
     S --> R{"RL post-training"}
     R --> SIM["Simulation RL\nPPO / GRPO, sparse success reward\nSimpleVLA-RL · VLA-RL · πRL"]
-    R --> REAL["Real-world RL\nvalue / advantage conditioning\nπ*0.6 Recap"]
+    R --> REAL["Real-world RL\nvalue / advantage conditioning, GRPO\nπ*0.6 Recap · GR00T 2 · The Loop"]
     R --> LAT["Latent-noise RL\nsteer frozen diffusion policy\nDSRL"]
-    R --> WM["World-model RL\nimagined rollouts\nWoVR"]
+    R --> WM["World-model RL\nimagined rollouts\nWoVR · DreamDojo with GR00T 2"]
     SIM --> D["Deployed policy"]
     REAL --> D
     LAT --> D
@@ -429,6 +518,8 @@ graph LR
 | Self-Improving Embodied Foundation Models | 2025 (NeurIPS, arXiv 2509.15155) | Google DeepMind EFMs | Steps-to-go reward from the model itself; autonomous practice | Self-improvement more sample-efficient than more imitation data |
 | Recap (π\*0.6) | 2025 (arXiv 2511.14759) | π0.6 | Advantage-conditioned policy, distributional value function, human corrections | Real-world throughput >2× on complex tasks |
 | WoVR | 2026 (arXiv 2602.13977) | VLAs | RL inside a learned world model as simulator | Reduces real/sim rollout cost |
+| GRPO-induced self-imitation | 2026 (GR00T 2 whitepaper) | GR00T 2 | GRPO on real robots, then supervised training on the successful GRPO rollouts | Four precision tasks: 40–76% after SFT → 88–98% |
+| RL in DreamDojo | 2026 (GR00T 2 whitepaper) | GR00T 2 | Closed-loop RL inside a learned world model with a learned success detector | 43% → 72% average on four real tasks, measured outside the world model |
 
 The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supports most of these algorithms across simulators (ManiSkill, LIBERO, RoboTwin, BEHAVIOR, Isaac Lab) and real robots, and was adopted by Isaac Lab 3.0 for VLA post-training.
 
@@ -441,18 +532,22 @@ The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supp
 | RT-1 | FiLM-EfficientNet + custom Transformer (35M) | Discrete 256-bin tokens, 11-dim | 130k episodes, 13 robots, 17 months | No | High success on known tasks (97%); efficient inference at 3 Hz | No web pretraining; brittle to novel objects/scenes |
 | RT-2 | PaLI-X 55B or PaLM-E 12B | Discrete action tokens (VLM vocab) | Robot data + Internet VLM data | No | Emergent chain-of-thought; 2× improvement on unseen objects vs. RT-1 | 55B inference cost; discrete actions; proprietary weights |
 | OpenVLA | Prismatic-7B (Llama-2 + DINOv2 + SigLIP) | Discrete 256-bin per-dimension tokens | 970k episodes (Open X-Embodiment) | Yes (weights + code) | First open-weight VLA matching RT-2; strong benchmark performance | Discrete action head; no action chunking; 7B inference memory |
-| π₀ | PaliGemma 3B | Flow matching action expert (~300M params), H=50 chunk | 10,000+ hrs proprietary multi-robot data | Partial (architecture described; weights not fully released) | Dexterous high-frequency manipulation; multimodal action distribution; 50 Hz | Proprietary data; 73 ms inference latency; limited open-world generalisation |
+| π₀ | PaliGemma 3B | Flow matching action expert (~300M params), H=50 chunk | 10,000+ hrs proprietary multi-robot data | Yes (weights in openpi, Feb 2025; training data closed) | Dexterous high-frequency manipulation; multimodal action distribution; 50 Hz | Proprietary data; 73 ms inference latency; limited open-world generalisation |
 | GR00T N1 | Eagle-2 (2.2B total, 1.34B VLM) | Diffusion Transformer (DiT) + embodiment-specific Action Decoder | 50k trajectories + 3M egocentric videos + Isaac Sim synthetic | Yes (2.2B on HuggingFace) | Humanoid whole-body control; strong sim-to-real pipeline; variable-DoF support | Benchmark numbers limited to internal evaluation at release |
 | π0.5 | PaliGemma-based (~3B class) | Flow-matching expert (+ FAST tokens with KI) | Heterogeneous: robot, mobile manipulation, web, verbal instructions | Yes (openpi, Sept 2025) | Open-world generalisation to unseen homes; hierarchical sub-task prediction | Training data proprietary; long-horizon reliability still limited |
 | π\*0.6 | π0.6 (larger than π0.5) | Flow-matching expert, advantage-conditioned | π0.6 data + autonomous experience + human corrections | No | Learns from deployment; >2× throughput on complex tasks | Requires value model, corrections and per-task RL; company-reported results only |
 | π0.7 | Gemma 3 4B | Action expert (~860M) | Heterogeneous robot + non-robot data with subtask / subgoal-image context | No | Early compositional generalization; one generalist ≈ π\*0.6 specialists | Needs step-by-step guidance on long tasks; no standardized external benchmark |
 | Gemini Robotics 1.5 | Gemini (undisclosed) | Proprietary | Multi-embodiment (ALOHA, Franka, Apollo) | No (ER 1.5 via API) | Thinking before acting; Motion Transfer; ER orchestration with tools | Closed weights; limited third-party evaluation |
 | Gemini Robotics 2 | Gemini (undisclosed) | Proprietary, whole-body | Undisclosed | No (ER 2 in AI Studio; VLA and On-Device 2 early access only) | Whole-body humanoid control; ER 2 planner rated safest on ASIMOV-2 | Closed; early-access only; limited third-party evaluation |
-| GR00T N1.6 / N1.7 | Cosmos-Reason(2)-2B | Flow-matching DiT, relative actions | 10k+ h robot data; N1.7 adds 20K h human video | Yes (N1.7 Apache 2.0) | Strong open baseline (~97% LIBERO); edge deployment | Humanoid-centric; generalist real-world performance below frontier closed models |
+| GR00T N1.6 / N1.7 | Cosmos-Reason(2)-2B | Flow-matching DiT, relative actions | 10k+ h robot data; N1.7 adds 20K h human video | Yes (N1.7: Apache 2.0 code, NVIDIA Open Model License weights) | Strong open baseline (~97% LIBERO); edge deployment | Humanoid-centric; generalist real-world performance below frontier closed models |
 | SmolVLA | SmolVLM2 (truncated), 450M | Flow-matching expert | Community LeRobot datasets | Yes | Runs on consumer GPUs/CPUs; async inference | Lower ceiling on complex dexterous tasks |
 | OpenVLA-OFT | Prismatic-7B | Parallel-decoded continuous chunks (L1) | OXE + task data | Yes | 97.1% LIBERO; 26× faster than OpenVLA | 7B memory footprint; single-embodiment fine-tuning |
 | Helix (Figure) | 7B VLM (S2) + 80M visuomotor (S1) | Continuous 35-DoF at 200 Hz | ~500 h teleop (reported) | No | Onboard whole-upper-body humanoid control | No academic benchmark numbers |
 | Helix 02 (Figure) | VLM (S2) + visuomotor policy (S1) + ~1 kHz controller (S0) | Continuous whole-body control | Undisclosed (teleop + 1,000+ h human motion for S0, reported) | No | One learned stack for balance, locomotion and manipulation; ~4-min autonomous dishwasher demo | No throughput/error metrics or academic benchmarks |
+| Helix 2.5 (Figure) | From scratch on human data (Index) | Continuous whole-body control | Index + task data | No | 56% zero-shot success in 30 unseen homes | Three tasks only; closed |
+| Gemini Robotics 2.5 | Gemini (undisclosed) | Proprietary | Undisclosed | No (partners only) | 200+ dexterous tasks; 96% in a factory pilot | No per-task success rates disclosed |
+| GR00T 2 (WAM) | Cosmos-Predict2.5-2B | Joint video-action denoising | 402,730 h human video + UMI + teleop | Announced as open; weights not released as of 29 Dec 2026 | Few-shot adaptation; onboard Lightning variant | Mostly NVIDIA-run tests; long tasks still ~70% |
+| π1 | 8B VLM | Generative action and video parts + value prediction | Undisclosed | No (partner API) | ~7-min task horizon; controls unseen robots | Company-reported only |
 
 ---
 
@@ -460,7 +555,7 @@ The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supp
 
 | Paper | Authors | Year | Venue | Key Contribution |
 |-------|---------|------|-------|-----------------|
-| RT-1: Robotics Transformer for Real-World Control at Scale | Brohan, Brown et al. | 2022 | CoRL / RSS 2023 | First large-scale Transformer robot policy; 130k demo training; 97% on 700+ tasks |
+| RT-1: Robotics Transformer for Real-World Control at Scale | Brohan, Brown et al. | 2022 | RSS 2023 | First large-scale Transformer robot policy; 130k demo training; 97% on 700+ tasks |
 | RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control | Brohan/Zitkovich et al. | 2023 | CoRL | VLM co-fine-tuning for robot control; action-as-text-token paradigm; emergent chain-of-thought |
 | Open X-Embodiment: Robotic Learning Datasets and RT-X Models | Open X-Embodiment Collaboration | 2023 | ICRA 2024 (Best Paper) | 22-embodiment, 527-skill cross-embodiment dataset; positive transfer across robots |
 | OpenVLA: An Open-Source Vision-Language-Action Model | Kim et al. | 2024 | CoRL | First open-weight, open-data 7B VLA matching RT-2 on standard benchmarks |
@@ -482,6 +577,12 @@ The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supp
 | Helix 02 | Figure AI | 2026 | Company blog | System 0/1/2 whole-body humanoid control on Figure 03 |
 | π0.7: a Steerable Generalist Robotic Foundation Model | Physical Intelligence | 2026 | arXiv 2604.15483 | Rich-context prompting (subtasks, subgoal images); early compositional generalization; generalist ≈ π\*0.6 specialists |
 | Gemini Robotics 2 / ER 2 / On-Device 2 | Google DeepMind | 2026 | DeepMind blog + model card | Whole-body humanoid VLA; ER 2 planner with ASIMOV-2 / ASIMOV-Agentic safety evaluation |
+| RoboTTT: Context Scaling for Robot Policies | Jiang et al. (NVIDIA, Stanford, UT Austin) | 2026 | CoRL 2026 (Best Student Paper); arXiv 2607.15275 | Test-time training for 8K-timestep context |
+| Helix 2.5: Zero-Shot 30-Home Generalization | Figure AI | 2026 | Company blog | Human-data pre-training from scratch |
+| GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation | NVIDIA | 2026 | Whitepaper (Nov 2026) | World-action model that replaces the GR00T VLAs |
+| Gemini Robotics 2.5 | Google DeepMind | 2026 | DeepMind blog | Broad-dexterity VLA; industrial kitting pilot |
+| π1 | Physical Intelligence | 2026 | Company release (Dec 2026) | Actions as a pre-training modality; physical task horizon metric |
+| An Unexpected Robot Policy: Early Evaluations of GPT-6 Astra on RoboDojo and Beyond | Zhang et al. | 2026 | arXiv 2609.24170 | Frozen general LLM as a manipulation policy; strengths and unsafe failures |
 
 ---
 
@@ -514,6 +615,9 @@ The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supp
 | π0.7 (single generalist) | Real laundry / espresso / box building | Task performance | ≈ π\*0.6 RL specialists | Company-reported; no standardized external benchmark |
 | Helix 02 (Figure AI) | Autonomous dishwasher unload/reload (Figure 03) | Continuous autonomous duration | ~4 min | Company demo; 8-hour shifts claimed without throughput/error metrics |
 | DreamZero-DROID | RoboArena (real, crowd-sourced) | Leaderboard rank | #1 (Feb 2026) | World Action Model trained only on DROID |
+| Best WAM / best VLA / Praxis-1 / FLUX 3 Action / π0.5 | RoboLab-120 (sim) | Success rate | 66.8% / 61.0% / 46.2% / 42.9% / 28.0% | Live leaderboard, late Dec 2026 (CamUVA-Cosmos3-Nano; TG-WGI-RSI); LLM agents reach 89.2% |
+| GR00T 2 / π0.5 / GR00T N1.7 | YAM long-horizon tasks (real, 6 tasks) | Mean success rate | 71.7% / 12.5% / 8.3% | NVIDIA-reported; up to 20 trials per task |
+| GPT-6 Astra (no robot training) | RoboDojo-Sim (42 tasks) | Average success rate | 22.5% | 2,100 trials; first on the 10 Sep 2026 snapshot; real-robot test stopped for safety |
 
 ---
 
@@ -530,21 +634,22 @@ The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supp
 | Small VLAs (SmolVLA, X-VLA-0.9B) | Train and run on modest hardware; fast iteration; accessible to academia | Lower capacity for semantic generalisation and long-horizon tasks |
 | ER-planner + VLA executor (Gemini Robotics 1.5 / 2) | Language interface is interpretable; tool use; reuses frontier-model reasoning | Two-model latency; errors at the language interface; closed models |
 | Three-tier whole-body control (Helix 02 System 0/1/2) | Learned ~1 kHz balance layer lets one stack walk and manipulate; long autonomous sequences | No public metrics; proprietary hardware and data; hard to replicate |
+| World-action models instead of VLAs (GR00T 2, FLUX 3 Action, Praxis-1) | Learn directly from human video; stronger transfer across embodiments in NVIDIA's tests; the predicted future can be inspected and steered | Extra cost of video tokens; weaker built-in language reasoning; results vary widely between models; little independent evaluation |
 
 ---
 
 ## Open Problems & Research Gaps
 
 - **Bridging discrete and continuous action representations at scale:** Discrete tokenisation preserves VLM structure but loses action fidelity; flow matching gains fidelity but loses the simplicity of next-token prediction. A principled approach that achieves both simultaneously—possibly via vector-quantised latent action spaces or adaptive tokenisation—is an open problem.
-- **On-device inference for large backbones:** Deploying a 7B+ parameter VLA at 50 Hz on embedded hardware (e.g., NVIDIA Jetson Orin, 40 TOPS NPUs) requires aggressive quantisation, speculative decoding, or dedicated inference engines. The Gemini Robotics On-Device releases (2025, and On-Device 2 in 2026, which adapts to new embodiments within hours of data) are significant steps, but generalising the approach across architectures remains unsolved.
-- **Contact-rich and deformable manipulation:** VLAs trained primarily on pick-and-place tasks generalise poorly to insertion, peg-in-hole, cloth manipulation, or liquid pouring. These tasks require force feedback integration into the VLA loop, which no current architecture handles robustly.
+- **On-device inference for large backbones:** Deploying a 7B+ parameter VLA at 50 Hz on embedded hardware (e.g., NVIDIA Jetson Orin, 40 TOPS NPUs) requires aggressive quantisation, speculative decoding, or dedicated inference engines. The Gemini Robotics On-Device releases (2025, and On-Device 2 in 2026, which adapts to new embodiments within hours of data) are significant steps, and GR00T N1.7 (~28 Hz) and GR00T 2 Lightning (124 ms per prediction) now run on Jetson AGX Thor. These are 2–3B models; larger backbones remain harder to run onboard.
+- **Contact-rich and deformable manipulation:** VLAs trained primarily on pick-and-place tasks generalise poorly to insertion, peg-in-hole, cloth manipulation, or liquid pouring. These tasks require force feedback integration into the VLA loop, which few architectures handle robustly. Real-world RL now makes narrow precision skills reliable (88–98% for GR00T 2), but each task needs its own training.
 - **Action distribution shift between human demonstrations and robot execution:** Demonstrations collected via teleoperation exhibit human motion artefacts (hesitation, overshoot, retries) that are suboptimal for the robot to imitate. Learning to extract intent rather than trajectory-level behaviour from imperfect demonstrations is an active research direction (see DAgger variants, implicit behavioural cloning).
 - **Principled uncertainty quantification:** VLAs do not have well-calibrated uncertainty estimates. A policy should recognise when it is out-of-distribution and either request human intervention or attempt a conservative fallback—capabilities that current autoregressive and flow-matching heads do not provide. Gemini Robotics ER 2's ASIMOV-Agentic benchmark, which checks whether a model asks a human for help when uncertain, is an early attempt to evaluate this at the planner level.
 - **Multi-task interference in shared backbone weights:** Co-fine-tuning a VLM on both text tasks and robot control risks catastrophic forgetting of language capabilities and task interference among robot tasks. The optimal data mixture ratios and training curricula are not well understood theoretically.
-- **Evaluation standardisation:** The field lacks a universally adopted benchmark comparable to ImageNet or BOP for manipulation. Each paper uses different robot platforms, tasks, and success criteria, making cross-paper comparisons unreliable. Community-driven efforts (LIBERO, SimplerEnv, RoboSuite) became widely used in 2025, but LIBERO is now saturated (~97–98% for many models) and perturbation variants show brittle generalisation behind those scores. Distributed real-robot evaluation (RoboArena, arXiv 2506.18123), large household simulators (BEHAVIOR-1K, RoboCasa) and world-model-based evaluation (Veo world simulator, Ctrl-World) are the 2026 candidates.
+- **Evaluation standardisation:** The field lacks a universally adopted benchmark comparable to ImageNet or BOP for manipulation. Each paper uses different robot platforms, tasks, and success criteria, making cross-paper comparisons unreliable. Community-driven efforts (LIBERO, SimplerEnv, RoboSuite) became widely used in 2025, but LIBERO is now saturated (~97–98% for many models) and perturbation variants show brittle generalisation behind those scores. Distributed real-robot evaluation (RoboArena, arXiv 2506.18123), large household simulators (BEHAVIOR-1K, RoboCasa) and world-model-based evaluation (Veo world simulator, Ctrl-World) are the 2026 candidates. RoboLab-120 (arXiv 2604.09860) and RoboDojo became the common boards in late 2026, but rankings do not always match real-robot results.
 - **Reward, value and success detection for RL:** Recap and related methods hinge on value functions and success labels. General, cross-task progress estimators—possibly provided by ER-VLMs—are needed for RL to scale beyond a handful of hand-picked tasks.
-- **Memory and long context:** VLAs typically condition on one or a few frames. Multi-scale memory (PI's MEM, 2026; MemER, ICLR 2026) is an early answer to tasks that require remembering what was done minutes ago.
-- **Compositional generalization:** π0.7 shows early skill recombination (e.g. folding laundry on a robot with no laundry data), but it still needs step-by-step coaching on long tasks, and no standardized external benchmark yet measures compositional generalization.
+- **Memory and long context:** VLAs typically condition on one or a few frames. Multi-scale memory (PI's MEM, 2026; MemER, ICLR 2026) is an early answer to tasks that require remembering what was done minutes ago; RoboTTT's fast weights (8K timesteps) are a second one. Hours-long memory remains open.
+- **Compositional generalization:** π0.7 shows early skill recombination (e.g. folding laundry on a robot with no laundry data), but it still needs step-by-step coaching on long tasks, and no standardized external benchmark yet measures compositional generalization. π1 is reported to break long instructions into sub-goals by itself, which outside groups have not yet tested.
 
 ---
 
@@ -571,3 +676,8 @@ The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supp
 - [π0.7 (arXiv 2604.15483)](https://arxiv.org/abs/2604.15483) and [blog](https://www.pi.website/blog/pi07) — Steerable generalist with early compositional generalization
 - [Gemini Robotics 2 (DeepMind blog)](https://deepmind.google/blog/gemini-robotics-2-brings-whole-body-intelligence-to-robots/) and [ER 2 model card](https://deepmind.google/models/model-cards/gemini-robotics-er-2/) — Whole-body VLA, ER 2 and On-Device 2
 - [Figure Helix 02](https://figure.ai/news/helix-02) — System 0/1/2 whole-body humanoid control
+- [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/) and [whitepaper](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf) — World-action model, ablations and limitations
+- [RoboTTT (arXiv 2607.15275)](https://arxiv.org/abs/2607.15275) — Test-time training for long-context robot policies
+- [Gemini Robotics 2.5 (DeepMind blog)](https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/) — Dexterity, factory pilot and safety evaluation
+- [Helix 2.5](https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization) and [The Loop](https://www.figure.ai/news/introducing-the-loop-real-world-reinforcement-learning-at-fleet-scale) — Human-data pre-training and fleet-scale RL
+- [π1 coverage (The Next Web)](https://thenextweb.com/news/physical-intelligence-1-5bn-20-6bn-valuation-pi1) and [Humanoids Daily](https://www.humanoidsdaily.com/news/physical-intelligence-1-5-billion-20-6-billion-valuation) — Release details and task-horizon numbers

@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/03_architectures/00_cnn_architectures.md](../../cv-knowledge-base/03_architectures/00_cnn_architectures.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级 → 高级
 > **相关章节：**
 > - [图像分类](../02_core_tasks/00_image_classification.md)
@@ -10,7 +10,9 @@
 > - [混合架构](./02_hybrid_architectures.md)
 > - [高效架构](../09_efficiency_and_deployment/01_efficient_architectures.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：** 自 10 月以来 CNN 路线没有重大变化。面向小型 VLM 的新型卷积-注意力编码器（LFM3-VL，2026年10月）见[混合架构](./02_hybrid_architectures.md)。
+
+> **2026年10月更新：**
 > - 新增章节 **ConvNeXt 之后的发展（2023–2026）**：ConvNeXt V2（FCMAE + GRN）、大卷积核 UniRepLKNet、DenseNets Reloaded（RDNet）、OverLoCK（CVPR 2025 Oral）以及 MambaOut（CVPR 2025）。
 > - 卷积网络作为**基础模型的蒸馏学生模型**：DINOv3（Meta，2025年8月）发布了从其 7B ViT 教师模型蒸馏得到的 ConvNeXt-T/S/B/L 骨干网络（蒸馏代码于2025年11月发布）。
 > - 扩充了关键论文、基准性能表与时间线（ConvNeXt V2-H 88.9%、UniRepLKNet-XL 88.0%）；更新了 CNN 专用自监督学习的开放问题（FCMAE、基于 ConvNeXt V2 的 LeJEPA）。

@@ -1,10 +1,15 @@
 # Autonomous Driving Perception Stack: BEV Perception, Multi-Camera Fusion, and 3D Detection
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [AV Stack Overview](./00_overview.md) · [Occupancy Prediction](./02_occupancy_prediction.md) · [End-to-End Driving](./03_end_to_end_driving.md) · [Simulation & Data](./04_simulation_and_data.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - The sensor debate now has more evidence: Waymo at 925,000+ rides per week with LiDAR, Tesla running wheel-less camera-only Cybercabs, and **NAVSIM v2+** (Dec 2026), which measures when LiDAR helps end-to-end planners.
+> - Added GAIA-4's generated radar and Alpamayo 2's use of 2D grounding and auto-labeling as perception by-products.
+> - Corrected benchmark numbers against the original papers: BEVFusion 72.9 NDS (test) / 71.4 (val), CenterPoint 71.8 / 66.4 L2 mAPH (vehicle / pedestrian), BEVDepth 60.9 NDS (test).
+
+> **October 2026 update:**
 > - New section **"2025–2026: Foundation Backbones, Sparse Queries and Perception inside Driving Foundation Models"**: DINOv3/SAM 3 as backbones and auto-labelers, Point Transformer V3 / Sonata for LiDAR, sparse long-range detectors, and EMMA-style detection as text generation.
 > - Sensor debate updated: Waymo's 6th-gen driver (13 cameras, 4 LiDARs, 6 radars), Tesla and XPeng vision-only robotaxis in testing or service, and Waymo's generative LiDAR simulation.
 > - Corrected Waymo sensor-suite and mileage figures; new Key Papers, Open Problems and Further Reading.
@@ -64,10 +69,10 @@ BEVFusion [Liu2022] (MIT, ICRA 2023, arXiv:2205.13542) argued that the key chall
 3. **Fusion**: Concatenates camera-BEV and LiDAR-BEV feature maps in the same grid, then applies a convolutional fusion head for joint detection and map segmentation.
 
 The critical insight is that LiDAR-BEV and camera-BEV features are **aligned by construction** in the same metric space, avoiding the geometric inconsistencies of early fusion (raw sensor alignment) or late fusion (independent 3D box merging). The authors report:
-- **73.4% NDS on nuScenes validation**
+- **72.9% NDS and 70.2% mAP on the nuScenes test set** (71.4% / 68.5% on validation)
 - **+1.3% mAP and NDS over TransFusion** (previous SOTA) on the test split
 - **13.6% higher mIoU** for BEV map segmentation
-- **1.9× reduction in MACs** vs. TransFusion at comparable accuracy
+- **1.9× reduction in MACs** vs. TransFusion
 
 A concurrent work from Beijing Institute of Technology also named BEVFusion [Liang2022] proposes a similar idea; the MIT version is the more widely cited variant.
 
@@ -79,9 +84,9 @@ The production autonomy industry is divided along the sensor axis:
 
 **Camera-only (Tesla)**: Tesla argues that human drivers navigate solely with cameras, and therefore cameras with sufficient scale of training data are sufficient. FSD v12 processes eight cameras through a large transformer backbone, with no LiDAR at any stage. The system has been trained on **10 million video clips** [Tesla2024] and demonstrates emergent generalization. The critical engineering advantage is cost: a production LiDAR adds $200–$2,000+ to BOM. The key scientific weakness is **metric depth ambiguity**: any monocular depth estimate has an inherent scale ambiguity that can only be resolved by multi-frame temporal fusion or geometry priors, introducing failure modes in rapid depth-change scenarios (e.g., cut-ins, sudden stops).
 
-**LiDAR-primary (Waymo)**: Waymo's 5th-generation driver (Jaguar I-PACE) carries 5 LiDARs, 29 cameras and 6 radars. The 6th-generation driver (announced 2024, on Zeekr and Hyundai Ioniq 5 platforms) reduces this to 13 cameras, 4 LiDARs and 6 radars to cut cost while keeping overlapping redundancy. LiDAR provides unambiguous metric 3D coordinates and 360° coverage at 10 Hz; FMCW LiDARs can add per-point radial velocity. Waymo's public safety data grew from 7.1 million rider-only miles [Waymo2023Safety] to ~96 million by June 2025. In 2026 Waymo operated about 500k paid rides per week. The historic disadvantage, LiDAR cost and mechanical reliability, has eroded as automotive LiDAR prices fall, especially with Chinese suppliers such as Hesai and RoboSense.
+**LiDAR-primary (Waymo)**: Waymo's 5th-generation driver (Jaguar I-PACE) carries 5 LiDARs, 29 cameras and 6 radars. The 6th-generation driver (announced 2024, on Zeekr and Hyundai Ioniq 5 platforms) reduces this to 13 cameras, 4 LiDARs and 6 radars to cut cost while keeping overlapping redundancy. LiDAR provides unambiguous metric 3D coordinates and 360° coverage at 10 Hz; FMCW LiDARs can add per-point radial velocity. Waymo's public safety data grew from 7.1 million rider-only miles [Waymo2023Safety] to ~96 million by June 2025. By December 2026 Waymo reported 420M+ lifetime driverless miles and more than 925,000 rides per week. The historic disadvantage, LiDAR cost and mechanical reliability, has eroded as automotive LiDAR prices fall, especially with Chinese suppliers such as Hesai and RoboSense.
 
-**2026 status of the debate.** The question has shifted from *"can cameras perceive well enough?"* to *"can a camera-only stack reach driverless reliability at fleet scale?"*. Tesla began unsupervised robotaxi rides in Austin in January 2026, and XPeng's VLA 2.0 robotaxi (no LiDAR, no HD map) entered public-road testing in March 2026. Waymo, Zoox, Baidu, Pony.ai and WeRide all keep LiDAR. No camera-only operator has yet published driverless safety data comparable to Waymo's.
+**2026 status of the debate.** The question has shifted from *"can cameras perceive well enough?"* to *"can a camera-only stack reach driverless reliability at fleet scale?"*. Tesla began unsupervised robotaxi rides in Austin in January 2026 and put the camera-only Cybercab, which has no steering wheel, into service in September. XPeng's VLA 2.0 robotaxi (no LiDAR, no HD map) entered public-road testing in March 2026. Waymo, Zoox, Baidu, Pony.ai and WeRide all keep LiDAR. No camera-only operator has yet published driverless safety data comparable to Waymo's. LiDAR is not a complete answer either: Waymo has suspended driverless freeway rides since November 2026 after its cars entered closed construction zones. On the research side, **NAVSIM v2+** [Jin2026] adds validated synthetic LiDAR and synthetic-night splits to NAVSIM v2. It finds that LiDAR improves planning when the architecture actually uses it, mainly through more precise far-range road boundaries, and that camera-only planners degrade more at night.
 
 The benchmark evidence on nuScenes clearly shows LiDAR-camera fusion outperforming camera-only by **15–20 NDS points** at comparable architectural complexity, suggesting that metric depth is genuinely useful signal for perception. However, this gap may narrow as camera depth estimation improves with larger training datasets.
 
@@ -106,7 +111,7 @@ CenterPoint (CVPR 2021, arXiv:2006.11275) replaced anchor-based bounding box reg
 3. Regresses offset, height, dimensions, and rotation from the detected centers.
 4. Propagates center tracks via a simple velocity-based Kalman filter (CenterPoint-two-stage adds a second-stage refinement on cropped features).
 
-CenterPoint achieves **71.9 mAPH on Waymo** (single model, two-stage), nearly **doubling** the accuracy of PointPillars at Level 2 (66.4 mAPH for pedestrians + vehicles combined). It ranked first among LiDAR-only submissions in multiple Waymo challenges. CenterPoint is now the de facto standard LiDAR detection head, used as the LiDAR branch in BEVFusion and many other multi-modal architectures.
+CenterPoint achieves **71.8 (vehicle) / 66.4 (pedestrian) Level 2 mAPH on the Waymo test set** (single model, two-stage). At publication it ranked first among LiDAR-only submissions. CenterPoint is now the de facto standard LiDAR detection head, used as the LiDAR branch in BEVFusion and many other multi-modal architectures.
 
 ---
 
@@ -130,7 +135,7 @@ Long-range perception (>100 m camera detection) requires careful handling of per
 
 **Sparse and long-range camera detection.** The dense-BEV paradigm is giving way to **fully sparse query** detectors (SparseBEV, Sparse4D v3, StreamPETR), which avoid the $O(HW)$ BEV grid. Far3D [Jiang2024Far3D] (AAAI 2024) extends camera detection to ~150 m on Argoverse 2 by generating 3D queries from 2D detections and depth priors. Sparse queries also integrate naturally with E2E planners (SparseDrive, DiffusionDrive).
 
-**Perception as a by-product of driving foundation models.** Waymo's EMMA [Hwang2024EMMA] performs camera-only 3D detection by *generating box coordinates as text* from a Gemini-based MLLM, and is competitive on the Waymo Open Dataset. Co-training on planning, detection and road-graph estimation improves all three. Production VLA and world-action stacks (XPeng VLA 2.0, Huawei ADS 4, Tesla FSD v14) no longer expose a classical box list as the primary interface; explicit perception outputs survive mainly as auxiliary heads and visualisation. On the simulation side, the **Waymo World Model** (built on Genie 3, February 2026) generates *both* camera video and Waymo-specific LiDAR returns. This lets perception be stress-tested on synthetic long-tail scenes (see [Simulation & Data](./04_simulation_and_data.md)).
+**Perception as a by-product of driving foundation models.** Waymo's EMMA [Hwang2024EMMA] performs camera-only 3D detection by *generating box coordinates as text* from a Gemini-based MLLM, and is competitive on the Waymo Open Dataset. Co-training on planning, detection and road-graph estimation improves all three. Production VLA and world-action stacks (XPeng VLA 2.0, Huawei ADS 4, Tesla FSD v14) no longer expose a classical box list as the primary interface; explicit perception outputs survive mainly as auxiliary heads and visualisation. Large reasoning models also feed perception offline: NVIDIA's open **Alpamayo 2 Super** (34B, August 2026) does 2D grounding, VQA and structured auto-labeling with the same weights that predict trajectories. On the simulation side, the **Waymo World Model** (built on Genie 3, February 2026) generates *both* camera video and Waymo-specific LiDAR returns. Wayve's **GAIA-4** (August 2026) adds generated *radar* with Doppler alongside camera video. This lets perception be stress-tested on synthetic long-tail scenes (see [Simulation & Data](./04_simulation_and_data.md)).
 
 ---
 
@@ -140,10 +145,10 @@ Long-range perception (>100 m camera detection) requires careful handling of per
 |-------|---------|------|-------|-----------------|
 | Lift, Splat, Shoot | Philion & Fidler | 2020 | ECCV | Differentiable camera-to-BEV via depth distributions; foundational LSS |
 | BEVFormer | Li et al. | 2022 | ECCV | Spatial cross-attention + temporal self-attention; 56.9% NDS camera-only |
-| BEVFusion (MIT) | Liu et al. | 2022 | ICRA 2023 | Unified LiDAR-camera BEV fusion; 73.4% NDS |
+| BEVFusion (MIT) | Liu et al. | 2022 | ICRA 2023 | Unified LiDAR-camera BEV fusion; 72.9% NDS (test) |
 | BEVDepth | Li et al. | 2022 | AAAI 2023 | Explicit depth supervision; significant NDS gain over pure LSS |
 | PointPillars | Lang et al. | 2019 | CVPR | Real-time LiDAR detection via pillar pseudo-images |
-| CenterPoint | Yin et al. | 2021 | CVPR | Center heatmap 3D detection; 71.9 mAPH on Waymo |
+| CenterPoint | Yin et al. | 2021 | CVPR | Center heatmap 3D detection; 71.8 / 66.4 L2 mAPH (vehicle / pedestrian) on Waymo |
 | PETR | Liu et al. | 2022 | ECCV | 3D position encoding for camera-only detection without BEV grid |
 | StreamPETR | Wang et al. | 2023 | ICCV | Long-range temporal fusion via sparse propagation queries |
 | Far3D | Jiang et al. | 2024 | AAAI | Long-range (~150 m) camera 3D detection via 2D-guided 3D queries |
@@ -151,6 +156,7 @@ Long-range perception (>100 m camera detection) requires careful handling of per
 | Sonata | Wu et al. | 2025 | CVPR | Self-supervised point-cloud pre-training on PTv3 |
 | EMMA | Hwang et al. (Waymo) | 2024 | arXiv 2410.23262 | MLLM-based driving model; camera-only 3D detection as text generation |
 | DINOv3 | Siméoni et al. (Meta) | 2025 | arXiv | 7B SSL vision backbone with strong dense features; widely used for frozen-feature perception |
+| NAVSIM v2+ | Jin et al. | 2026 | arXiv 2612.18155 | Synthetic LiDAR and night splits for NAVSIM v2; isolates when LiDAR helps E2E planning |
 
 ---
 
@@ -160,9 +166,9 @@ Long-range perception (>100 m camera detection) requires careful handling of per
 |-------|---------|--------|-------|-------|
 | BEVFormer | nuScenes test | NDS | 56.9% | Camera-only; ECCV 2022 |
 | BEVFormer v2 | nuScenes test | NDS | ~63.4% | Camera-only + perspective head |
-| BEVFusion (MIT) | nuScenes test | NDS | 73.9% | LiDAR + Camera |
-| BEVDepth | nuScenes val | NDS | ~60.0% | Camera-only + LiDAR depth supervision |
-| CenterPoint | Waymo val | mAPH L2 | ~66.4% | LiDAR-only (veh + ped) |
+| BEVFusion (MIT) | nuScenes test | NDS | 72.9% | LiDAR + Camera; 71.4% on val |
+| BEVDepth | nuScenes test | NDS | 60.9% | Camera-only + LiDAR depth supervision |
+| CenterPoint | Waymo test | mAPH L2 | 71.8 / 66.4 | LiDAR-only; vehicle / pedestrian |
 | PointPillars | Waymo val | mAP L1 | 63.3% | LiDAR-only; real-time baseline |
 
 ---
@@ -187,6 +193,7 @@ Long-range perception (>100 m camera detection) requires careful handling of per
 - **4D radar integration**: Emerging 4D imaging radars offer dense, all-weather point clouds; how to best fuse them with cameras and LiDAR in BEV remains an open research question.
 - **Long-range detection**: Detecting and classifying objects at 150–300 m with cameras remains challenging; this range is critical for highway merging and high-speed scenarios.
 - **Perception observability in VLA stacks**: When perception is implicit in a VLA or world-action model, standard perception metrics (mAP, NDS) no longer measure what the planner "sees". Probing and auxiliary-head methods for auditing implicit perception are immature.
+- **Temporary road layouts**: Cones, closed lanes and police traffic breaks rarely appear in detection taxonomies, yet they caused Waymo's 2026 freeway suspensions. Benchmarks for recognising a closed road at highway speed barely exist.
 - **Foundation-model auto-labeling quality**: Open-vocabulary auto-labelers (SAM 3, VLMs) scale long-tail annotation, but their systematic errors can propagate into training data. Label-noise auditing at fleet scale is unsolved.
 
 ---
@@ -201,5 +208,6 @@ Long-range perception (>100 m camera detection) requires careful handling of per
 - [arXiv:2401.06542 Robustness-Aware 3D Detection Review](https://arxiv.org/abs/2401.06542) — survey of robustness in AV detection
 - [Pointcept / Point Transformer V3 GitHub](https://github.com/Pointcept/PointTransformerV3) — PTv3 and Sonata code
 - [arXiv:2410.23262 EMMA](https://arxiv.org/abs/2410.23262) — detection and planning in a single MLLM
+- [NAVSIM v2+ (arXiv:2612.18155)](https://arxiv.org/abs/2612.18155) — when LiDAR helps end-to-end driving
 - [Meta DINOv3](https://ai.meta.com/dinov3/) — self-supervised vision backbone (Aug 2025)
 - [Waymo 6th-generation Driver blog](https://waymo.com/blog/2024/08/meet-the-6th-generation-waymo-driver/) — sensor-suite redesign

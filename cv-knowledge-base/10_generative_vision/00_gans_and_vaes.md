@@ -1,10 +1,15 @@
 # GANs and VAEs: Foundations of Deep Generative Vision
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Diffusion Models](./01_diffusion_models.md) | [3D Generation](./03_3d_generation.md) | [Evaluation and Safety](./04_evaluation_and_safety.md) | [Video Generation](./02_video_generation.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - Exact figures checked against the papers: R3GAN (FID 2.75 on FFHQ-256), RAE (1.51 unguided / 1.13 guided on ImageNet-256), and the follow-up RAEv2 (guided FID 1.06 after 80 epochs).
+> - The pixel-space counter-trend has moved from ImageNet to text-to-image: DeCo and PixelDiT (CVPR 2026), then AMD's Nitro-P (Nov 2026).
+> - Several wrong entries in the Benchmark table (BigGAN-deep, VQGAN, CycleGAN, StyleGAN2 note) were corrected from the original papers.
+
+> **October 2026 update:**
 > - New section on the 2024–2026 afterlife of GANs and VAEs: modern GAN baselines (R3GAN), adversarial distillation / post-training (ADD, LADD, Seaweed-APT) now used in production few-step generators such as Seedream 4.0.
 > - New coverage of the "tokenizer renaissance": high-compression autoencoders (DC-AE, Wan 2.2 VAE, the open FLUX.2 VAE), representation-aligned latents (VA-VAE, REPA-E) and Representation Autoencoders (RAE), plus the pixel-space counter-trend (JiT).
 > - Key Papers, Benchmark, Open Problems and Further Reading extended accordingly; the "hybrid GAN-diffusion is unexplored at scale" claim has been corrected.
@@ -152,7 +157,7 @@ Although neither GANs nor VAEs are the headline generator in 2025–2026 frontie
 
 ### A modern GAN baseline: R3GAN
 
-Huang et al. [Huang2024R3GAN] ("The GAN is dead; long live the GAN!", NeurIPS 2024) revisited GAN training from first principles. They derive a well-behaved **regularized relativistic GAN loss** (RpGAN + zero-centred gradient penalties R1 and R2) with local convergence guarantees, which removes the need for most of the empirical tricks accumulated since DCGAN/StyleGAN. With this loss a deliberately simple, modernized ResNet-style backbone (grouped convolutions, inverted bottlenecks, no normalization) is competitive with StyleGAN2 and with some diffusion baselines on FFHQ, ImageNet, CIFAR-10 and Stacked-MNIST, while keeping single-step sampling.
+Huang et al. [Huang2024R3GAN] ("The GAN is dead; long live the GAN!", NeurIPS 2024) revisited GAN training from first principles. They derive a well-behaved **regularized relativistic GAN loss** (RpGAN + zero-centred gradient penalties R1 and R2) with local convergence guarantees, which removes the need for most of the empirical tricks accumulated since DCGAN/StyleGAN. With this loss a deliberately simple, modernized ResNet-style backbone (grouped convolutions, inverted bottlenecks, no normalization) surpasses StyleGAN2 on FFHQ, ImageNet, CIFAR-10 and Stacked-MNIST (FFHQ-256 FID 2.75 vs. 3.78 at the same network capacity) and compares favourably with some diffusion baselines, while keeping single-step sampling.
 
 ```
 Relativistic pairing loss with zero-centred penalties (R3GAN):
@@ -178,11 +183,11 @@ Since the generator's quality is upper-bounded by the autoencoder's reconstructi
 
 | Direction | Representative work | Idea |
 |-----------|--------------------|------|
-| High spatial compression | DC-AE [Chen2025DCAE]; Wan 2.2 VAE (16×16×4 spatio-temporal) | 32–64× spatial downsampling with residual "space-to-channel" shortcuts; fewer tokens for high-res image/video DiTs |
+| High spatial compression | DC-AE [Chen2025DCAE]; Wan 2.2 VAE (16×16×4 spatio-temporal) | 32–64× spatial downsampling with residual "space-to-channel" shortcuts; fewer tokens for high-res image/video DiTs. GRACE [Kim2026GRACE] compresses an existing video autoencoder further while keeping it compatible with the already pre-trained DiT |
 | Representation-aligned latents | VA-VAE / LightningDiT [Yao2025VAVAE]; REPA-E [Leng2025REPAE] | Align VAE latents with a frozen vision foundation model (DINOv2) or train VAE and diffusion end-to-end, resolving the reconstruction-vs-generation trade-off of high-dimensional latents |
-| Representation Autoencoders | RAE [Zheng2025RAE] | Replace the VAE encoder by a *frozen* pretrained representation encoder (e.g. DINOv2, SigLIP) plus a trained decoder; DiTs trained in this semantic latent space converge faster and reach strong ImageNet FID |
-| Open, reusable tokenizers | FLUX.2 VAE (Apache-2.0) [BFL2025FLUX2] | A standalone, permissively licensed autoencoder released separately from the (non-commercial) generator weights |
-| Pixel space without a tokenizer | JiT [LiHe2025JiT] | Large-patch plain Transformers predicting the clean image (x-prediction) directly in pixel space, questioning whether a learned tokenizer is necessary at all |
+| Representation Autoencoders | RAE [Zheng2025RAE]; RAEv2 [Singh2026RAEv2] | Replace the VAE encoder by a *frozen* pretrained representation encoder (e.g. DINOv2, SigLIP) plus a trained decoder; DiTs trained in this semantic latent space converge faster and reach ImageNet-256 FID 1.51 without and 1.13 with guidance. RAEv2 sums the last *k* encoder layers, shows that RAE and REPA are complementary, and reports guided FID 1.06 after 80 epochs |
+| Open, reusable tokenizers | FLUX.2 VAE (Apache-2.0) [BFL2025FLUX2] | A standalone, permissively licensed autoencoder released separately from the (non-commercial) generator weights. Reuse across vendors is now common: Sand AI's MAGI-2 (Dec 2026) encodes its references with the Wan 2.2 VAE |
+| Pixel space without a tokenizer | JiT [LiHe2025JiT]; DeCo [Ma2025DeCo], PixelDiT [Yu2025PixelDiT]; Nitro-P (AMD) | Large-patch plain Transformers predicting the clean image (x-prediction) directly in pixel space, questioning whether a learned tokenizer is necessary at all. Successors split the work between a coarse DiT for semantics and a light local pixel decoder for detail, and scale to text-to-image (see [Diffusion Models](./01_diffusion_models.md)) |
 
 The common theme is that the old VAE trade-off — reconstruction fidelity vs. a smooth, easily-modelled latent — is now explicitly engineered rather than left to the KL weight $\beta$.
 
@@ -234,8 +239,9 @@ graph LR
 | Fast High-Resolution Image Synthesis with LADD | Sauer et al. | 2024 | SIGGRAPH Asia | Latent adversarial distillation using teacher-diffusion features as discriminator (SD3-Turbo) |
 | Deep Compression Autoencoder (DC-AE) | Chen et al. | 2024 | ICLR 2025 | 32–128× spatial compression autoencoder for efficient high-res latent diffusion |
 | Reconstruction vs. Generation (VA-VAE / LightningDiT) | Yao et al. | 2025 | CVPR | Vision-foundation-model-aligned VAE latents; resolves high-dim latent optimization dilemma |
-| Diffusion Adversarial Post-Training (Seaweed-APT) | Lin et al. | 2025 | arXiv | Adversarial post-training against real data for one-step image and video generation |
+| Diffusion Adversarial Post-Training (Seaweed-APT) | Lin et al. | 2025 | ICML | Adversarial post-training against real data for one-step image and video generation |
 | Diffusion Transformers with Representation Autoencoders (RAE) | Zheng et al. | 2025 | arXiv | Frozen representation encoder + trained decoder as the latent space for DiTs |
+| Improved Baselines with Representation Autoencoders (RAEv2) | Singh et al. | 2026 | arXiv (2605.18324) | Multi-layer encoder features; RAE + REPA are complementary; guided FID 1.06 on ImageNet-256 in 80 epochs |
 
 ---
 
@@ -243,15 +249,18 @@ graph LR
 
 | Model | Dataset | Metric | Score | Notes |
 |-------|---------|--------|-------|-------|
-| StyleGAN2 | FFHQ 1024px | FID | 2.84 | Truncation ψ=0.5 |
+| StyleGAN2 | FFHQ 1024px | FID | 2.84 | Config F (large networks) |
 | StyleGAN3-T | FFHQ 1024px | FID | 2.79 | Translation equivariant |
-| BigGAN-deep | ImageNet 512px | FID | 3.24 | Truncation threshold 0.5 |
-| BigGAN-deep | ImageNet 128px | IS | 232.5 | Best reported IS at time |
+| R3GAN | FFHQ 256px | FID | 2.75 | 1 NFE; StyleGAN2 at the same capacity: 3.78 |
+| BigGAN-deep | ImageNet 512px | FID | 7.5 | No truncation; IS 152.8 |
+| BigGAN-deep | ImageNet 128px | IS | 166.5 | Truncated to match real-data IS; FID 7.4 (at 256px: IS 232.5, FID 8.1) |
 | VQ-VAE-2 | ImageNet 256px | FID | 31.11 | Autoregressive prior |
-| VQGAN | ImageNet 256px | FID | 7.94 | Transformer prior (GPT-style) |
-| CycleGAN | Horse→Zebra | AMT fool rate | 25.5% | Human perceptual evaluation |
+| VQGAN | ImageNet 256px | FID | 15.78 | Class-conditional GPT-style prior, no rejection; 5.20 when only 5% of samples are kept by a classifier |
+| CycleGAN | Map→Aerial photo | AMT fool rate | 26.8% | Human perceptual evaluation; 23.2% for photo→map |
 | DCGAN | CelebA 64px | FID | ~37 | Baseline; modern implementations vary |
 | LightningDiT + VA-VAE | ImageNet 256px | FID | 1.35 | Diffusion on foundation-model-aligned VAE latents [Yao2025VAVAE]; shows tokenizer design dominates |
+| DiT-DH-XL + RAE | ImageNet 256px | FID | 1.13 | With guidance; 1.51 without [Zheng2025RAE] |
+| RAEv2 | ImageNet 256px | FID | 1.06 | With guidance, 80 training epochs [Singh2026RAEv2] |
 
 ---
 
@@ -274,7 +283,7 @@ graph LR
 - **VAE sharpness**: The blurriness of VAE reconstructions under pixel-space likelihood is theoretically understood (mean-seeking vs. mode-seeking behavior) but practical solutions — perceptual losses, VQ bottlenecks, flow decoders — each introduce their own approximations.
 - **Codebook utilization**: VQ-VAE codebooks frequently exhibit collapse (many codes unused). Entropy-constrained codebook learning, EMA updates, and residual quantization are active research directions.
 - **Hybrid GAN-diffusion**: Adversarial objectives are now used at production scale for few-step distillation and post-training (ADD, LADD, DMD2, Seaweed-APT, Seedream 4.0). What remains open is *theory*: when adversarial post-training preserves the teacher's diversity versus when it silently re-introduces mode dropping, and how to choose discriminator feature spaces (DINOv2, teacher features, video encoders) in a principled way.
-- **What should a tokenizer optimize?**: VA-VAE, REPA-E and RAE show that latent *learnability* matters as much as reconstruction PSNR/rFID, while JiT suggests the tokenizer can sometimes be dropped entirely. A unified criterion that predicts downstream generative FID from autoencoder properties does not yet exist.
+- **What should a tokenizer optimize?**: VA-VAE, REPA-E and RAE show that latent *learnability* matters as much as reconstruction PSNR/rFID, while JiT, DeCo and Nitro-P suggest the tokenizer can sometimes be dropped entirely, at a higher per-step cost. A unified criterion that predicts downstream generative FID from autoencoder properties does not yet exist.
 - **Inversion quality**: GAN inversion (projecting real images into $\mathcal{W}$ or $\mathcal{W+}$ space) still struggles with rare faces, complex backgrounds, and accessories. No inversion method achieves both reconstruction fidelity and editability simultaneously.
 - **Equivariance in generation**: StyleGAN3's equivariance result suggests rethinking convolution as the core operator in generators. Whether equivariant architectures generalize to video, 3D, and multimodal settings is open.
 - **Theoretical analysis of ELBO tightness**: The gap between the ELBO and the true log-likelihood in VAEs is poorly characterized for high-dimensional image distributions; importance-weighted bounds improve estimates but the practical implications for generation quality are not fully understood.
@@ -295,4 +304,6 @@ graph LR
 - [Chen et al. (2024), "Deep Compression Autoencoder for Efficient High-Resolution Diffusion Models," ICLR 2025](https://arxiv.org/abs/2410.10733)
 - [Yao et al. (2025), "Reconstruction vs. Generation: Taming Optimization Dilemma with Visual Foundation Model Aligned Latent Diffusion Models," CVPR 2025](https://arxiv.org/abs/2501.01423)
 - [Zheng et al. (2025), "Diffusion Transformers with Representation Autoencoders"](https://arxiv.org/abs/2510.11690)
+- [Singh et al. (2026), "Improved Baselines with Representation Autoencoders" (RAEv2)](https://arxiv.org/abs/2605.18324)
+- [Kim et al. (2026), "GRACE: Generation-aware latent compression for efficient video generation"](https://arxiv.org/abs/2610.10524)
 - [Li & He (2025), "Back to Basics: Let Denoising Generative Models Denoise" (JiT)](https://arxiv.org/abs/2511.13720)

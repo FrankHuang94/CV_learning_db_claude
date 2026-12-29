@@ -1,10 +1,17 @@
 # 3D Reconstruction
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Structure-from-Motion & SLAM](../04_3d_vision_and_scene/03_sfm_and_slam.md) · [Neural Radiance Fields](../04_3d_vision_and_scene/01_nerf_and_variants.md) · [Gaussian Splatting](../04_3d_vision_and_scene/02_gaussian_splatting.md) · [Depth Estimation](./05_depth_estimation.md) · [3D Generation](../04_3d_vision_and_scene/04_3d_generation.md) · [4D and Dynamic Scenes](../12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md) · [Research Frontier](../12_research_frontier_2024_2026/00_overview_latest.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Reconstruction meets generation:** World Labs' **Atlas** (technical report 8 Dec 2026) treats both as view synthesis and, with depth post-training, beats specialist models on multi-view depth. **Martel** (21 Dec) turns one image into a persistent 3D scene. World Labs is now part of AMD.
+> - **Streaming reconstruction** with fixed memory: **Delta3R** (Tencent, Dec 2026) holds 11.9 GiB from 100 to 10,000 frames; LingBot-Map 2.0 corrects its own drift.
+> - Efficient 4D: **MoGe-4D** (Microsoft, Nov 2026) follows D4RT's query idea. D4RT's accuracy numbers are now quoted from the paper.
+> - Confirmed: Heat Kernel Textures won the ECCV 2026 Best Paper award; WorldMirror is an ICML 2026 paper and Depth Anything 3 an ICLR 2026 Oral.
+> - Clarified: the CVPR 2026 honorable mention belongs to "SAM 3D: 3Dfy Anything in Images" (SAM 3D Objects) only. SAM 3D Body is a separate CVPR 2026 paper.
+
+> **October 2026 update:**
 > - **Feed-forward multi-view transformers** have replaced pairwise pointmaps as the state of the art. Added Fast3R and CUT3R (CVPR 2025); **VGGT** (CVPR 2025 Best Paper); its successors **π³** (ICLR 2026, reference-free), **MapAnything** (3DV 2026, metric, accepts optional priors), **Depth Anything 3** (Nov 2025) and Tencent's **WorldMirror**; and 2026 scaling work, **VGGT-Ω** (CVPR 2026 Oral) and **VGG-T³** (CVPR 2026, linear-time, 1k images in 54 s).
 > - **Dynamic/4D reconstruction:** MonST3R (ICLR 2025), MegaSaM (CVPR 2025) and **D4RT** (Google DeepMind, **CVPR 2026 Best Paper**), a query-based model for depth, 3D tracks and cameras that is 18–300× faster than prior methods.
 > - **Single-image / generative 3D:** **SAM 3D** (Meta, Nov 2025; CVPR 2026 honorable mention) and **TRELLIS.2** ("Native and Compact Structured Latents for 3D Generation", **CVPR 2026 Best Student Paper**).
@@ -22,7 +29,7 @@ The dominant classical approach—**Structure from Motion (SfM)** [Schönberger2
 
 The most significant recent advance is the emergence of **feedforward geometric models**. DUSt3R [Wang2024] reformulates all pairwise geometric problems—depth, pose, intrinsics—as **pointmap regression**: given a pair of images, a ViT encoder–decoder directly regresses two aligned 3D point clouds (one per image) expressed in a common coordinate frame, without any camera calibration input. MASt3R [Leroy2024] augments DUSt3R with dense local feature outputs, enabling simultaneous metric reconstruction and image matching. These models represent a paradigm shift analogous to DETR in detection: eliminating hand-crafted geometric pipelines in favour of end-to-end learning.
 
-From 2025 the pairwise formulation gave way to **multi-view feed-forward transformers** that process tens to hundreds of images jointly. VGGT [Wang2025] (CVPR 2025 Best Paper) regresses cameras, depth, point maps and tracks for all views in under a second. π³, MapAnything and Depth Anything 3 removed the reference-view bias, added metric scale and optional geometric priors, and simplified the prediction targets. In 2026 the frontier moved to **scaling and long sequences** (VGGT-Ω, VGG-T³) and to **dynamic 4D scenes**: D4RT [Zhang2026], the CVPR 2026 Best Paper, reconstructs depth, 3D motion and cameras from video through a single query interface. In parallel, **generative single-image 3D** (SAM 3D, TRELLIS.2) now produces complete, textured object assets and scene layouts from one photograph.
+From 2025 the pairwise formulation gave way to **multi-view feed-forward transformers** that process tens to hundreds of images jointly. VGGT [Wang2025] (CVPR 2025 Best Paper) regresses cameras, depth, point maps and tracks for all views in under a second. π³, MapAnything and Depth Anything 3 removed the reference-view bias, added metric scale and optional geometric priors, and simplified the prediction targets. In 2026 the frontier moved to **scaling and long sequences** (VGGT-Ω, VGG-T³) and to **dynamic 4D scenes**: D4RT [Zhang2026], the CVPR 2026 Best Paper, reconstructs depth, 3D motion and cameras from video through a single query interface. In parallel, **generative single-image 3D** (SAM 3D, TRELLIS.2) now produces complete, textured object assets and scene layouts from one photograph. By the end of 2026 the two lines had begun to merge: Atlas [AtlasTeam2026] covers dense reconstruction and free generation with a single view-synthesis model.
 
 ---
 
@@ -82,7 +89,7 @@ F(\tau) = \frac{2 \cdot \text{Prec}(\tau) \cdot \text{Rec}(\tau)}{\text{Prec}(\t
 
 **TRELLIS and TRELLIS.2** [Xiang2025] (Microsoft Research with Tsinghua and USTC). TRELLIS (CVPR 2025) introduced **structured 3D latents**: sparse voxels carrying features, decoded to Gaussians, radiance fields or meshes. **TRELLIS.2** ("Native and Compact Structured Latents for 3D Generation", arXiv 2512.14692, **CVPR 2026 Best Student Paper**) replaces iso-surface fields (SDF, FlexiCubes) with **O-Voxel**, a field-free sparse "omni-voxel" structure. O-Voxel encodes geometry together with PBR material attributes and handles open, non-manifold and enclosed surfaces. A sparse compression VAE downsamples 16×, so a fully textured 1024³ asset becomes about **9.6K latent tokens**. A **4B-parameter flow-matching** generator trained on public 3D data outputs PBR-textured meshes at 512³–1536³.
 
-**SAM 3D** [SAM3DTeam2025] (Meta, "SAM 3D: 3Dfy Anything in Images", arXiv 2511.16624, Nov 2025; listed among CVPR 2026 Best Paper honorable mentions) targets **in-the-wild, occluded, cluttered** single images rather than clean object renders. **SAM 3D Objects** predicts per-object geometry, texture and pose/layout from a masked object, enabling full-scene reconstruction from one photo. **SAM 3D Body** recovers human body shape and pose. Training combines synthetic pre-training with real-world alignment through a human- and model-in-the-loop data engine, which annotated about 3.14M meshes over nearly 1M images according to secondary reports. Meta reports at least a 5:1 human-preference win rate over prior methods on real-world objects and scenes.
+**SAM 3D** [SAM3DTeam2025] (Meta, "SAM 3D: 3Dfy Anything in Images", arXiv 2511.16624, Nov 2025; listed among CVPR 2026 Best Paper honorable mentions) targets **in-the-wild, occluded, cluttered** single images rather than clean object renders. **SAM 3D Objects** predicts per-object geometry, texture and pose/layout from a masked object, enabling full-scene reconstruction from one photo. Training combines synthetic pre-training with real-world alignment through a human- and model-in-the-loop data engine, which annotated about 3.14M untextured meshes and 100K textured ones over almost 1M images. Meta reports at least a 5:1 human-preference win rate over prior methods on real-world objects and scenes. The companion model **SAM 3D Body**, which recovers human shape and pose, is a separate paper (arXiv 2602.15989, CVPR 2026); see [Pose Estimation](./04_pose_estimation.md).
 
 ---
 
@@ -106,7 +113,7 @@ F(\tau) = \frac{2 \cdot \text{Prec}(\tau) \cdot \text{Rec}(\tau)}{\text{Prec}(\t
 
 **HF-NeuS** [Wang2022]: adds high-frequency detail by disentangling coarse geometry (SDF) from fine texture displacement, improving reconstruction of thin structures.
 
-**3DGS-based surface reconstruction** (2024): SuGaR [Guédon2024] and 2DGS [Huang2024] extend 3D Gaussian Splatting with surface constraints (binding Gaussians to mesh faces, or flattening Gaussians to 2D discs), enabling fast surface reconstruction from multi-view images at NeRF-comparable quality. Surface-bound Gaussian representations remained an active topic in 2026. The reported ECCV 2026 Best Paper, "Heat Kernel Textures — the Geodesic Gaussians That Do Not Splat" (Foti, Korkmaz, Zafeiriou, Birdal; Imperial College London), proposes a texture representation defined on the surface via heat-kernel (geodesic) Gaussians rather than splatted 3D primitives.
+**3DGS-based surface reconstruction** (2024): SuGaR [Guédon2024] and 2DGS [Huang2024] extend 3D Gaussian Splatting with surface constraints (binding Gaussians to mesh faces, or flattening Gaussians to 2D discs), enabling fast surface reconstruction from multi-view images at NeRF-comparable quality. Surface-bound Gaussian representations remained an active topic in 2026. The ECCV 2026 Best Paper, "Heat Kernel Textures — the Geodesic Gaussians That Do Not Splat" (Foti, Korkmaz, Zafeiriou, Birdal; Imperial College London; arXiv 2609.07557), proposes a texture representation defined on the surface via heat-kernel (geodesic) Gaussians rather than splatted 3D primitives.
 
 ---
 
@@ -157,8 +164,8 @@ flowchart LR
 
 - **π³** [Wang2026a] (Shanghai AI Lab / ZJU; arXiv 2507.13347; **ICLR 2026**) argues that anchoring to a designated reference view is a harmful inductive bias. A fully **permutation-equivariant** transformer predicts affine-invariant camera poses and scale-invariant *local* point maps for every view without a reference frame. This makes it robust to input order and gives state-of-the-art camera pose, monocular and video depth, and point-map accuracy. **Pi3X** (Dec 2025) adds a convolutional head (fewer grid artifacts), optional pose, intrinsics and depth conditioning, continuous confidence, and approximate metric scale.
 - **MapAnything** [Keetha2026] (Meta Reality Labs and CMU; arXiv 2509.13414; **3DV 2026**) is a "universal" metric model. It takes images plus any optional subset of intrinsics/rays, poses and depth, and regresses a **factored** representation of per-view depth, ray maps, poses and one global **metric scale factor**. One model covers more than 12 tasks: uncalibrated SfM, calibrated MVS, monocular metric depth, localization, depth completion and more. It is released under both CC BY-NC and Apache 2.0 checkpoints.
-- **Depth Anything 3** [Lin2025] (ByteDance Seed, Nov 2025) uses a plain DINO ViT with input-adaptive cross-view attention and a single **depth-ray** target, and reports average gains over VGGT of roughly 35–44% in pose accuracy and 24–25% in geometric accuracy. See [Depth Estimation](./05_depth_estimation.md).
-- **WorldMirror** (HunyuanWorld-Mirror, Tencent, arXiv 2510.10726, Oct 2025) adds **any-prior prompting**: available poses, intrinsics and depth are tokenized and injected. A single forward pass outputs point clouds, multi-view depth, cameras, surface normals and **3D Gaussians**.
+- **Depth Anything 3** [Lin2025] (ByteDance Seed, ICLR 2026 Oral) uses a plain DINO ViT with input-adaptive cross-view attention and a single **depth-ray** target, and reports average gains over VGGT of roughly 35–44% in pose accuracy and 24–25% in geometric accuracy. See [Depth Estimation](./05_depth_estimation.md).
+- **WorldMirror** (HunyuanWorld-Mirror, Tencent, ICML 2026, arXiv 2510.10726) adds **any-prior prompting**: available poses, intrinsics and depth are tokenized and injected. A single forward pass outputs point clouds, multi-view depth, cameras, surface normals and **3D Gaussians**.
 
 ```latex
 % MapAnything factored output for view i (schematic):
@@ -175,11 +182,27 @@ Global attention over all tokens makes VGGT-style models quadratic in the number
 
 Streaming variants (CUT3R's recurrent state, causal VGGT-style transformers with KV caches, DA3-Streaming's sliding windows, and chunk-and-align pipelines) trade some accuracy for bounded memory on long-video or large-area input. A CVPR 2026 line of work (e.g. KV-cache compression for causal VGGT models, test-time-training reconstruction of long sequences) targets the memory growth of such caches.
 
+By late 2026, streaming models were closing the gap to offline ones:
+
+- **Delta3R** [Liu2026] (Tencent, CASIA et al.; arXiv 2612.31363, Dec 2026) starts from VGGT-Ω and keeps history in a **fixed-size recurrent state**. All tokens of a new frame update the state jointly, each with its own write strength, while a sliding window with anchor frames supplies local correspondence and scale. On an extended SpatialBench (119 scenes, about 560 frames each) it reports 0.911 depth accuracy (δ<1.25) against 0.814 for the best online rival, LingBot-Map, and the best F-score. Memory stays at 11.9 GiB from 100 to 10,000 frames. Global drift is not solved: trajectory error is slightly worse than LingBot-Map's unless windows are stitched with loop closure.
+- **LingBot-Map 2.0** (Robbyant, arXiv 2611.36099, Nov 2026) lets its upper layers switch from causal to bidirectional attention at any moment. They then re-process all selected keyframes and refresh the cache, so drift correction happens inside the network instead of in a separate optimiser.
+- **Uspace** (arXiv 2612.41456, Dec 2026) builds streaming reconstruction into a multimodal LLM. One 4B model answers spatial questions and predicts per-frame depth and pose at about 33 ms per frame, matching CUT3R's pose accuracy on Co3Dv2.
+
 ### Dynamic Scenes and 4D Reconstruction
 
 - **MonST3R** [Zhang2025a] (ICLR 2025) extends DUSt3R to dynamic video by estimating a point map **per timestep**. It fine-tunes on scarce posed dynamic data and outputs time-varying point clouds, per-frame cameras, video depth and motion masks.
 - **MegaSaM** [Li2025] (Google DeepMind, UC Berkeley, U. Michigan; CVPR 2025 Oral) is an optimization pipeline. A differentiable bundle-adjustment system (DROID-SLAM lineage), initialized with monocular depth priors, estimates cameras, focal length and consistent video depth from casual dynamic videos, robustly and quickly.
-- **D4RT** [Zhang2026] (Zhang, Le Moing et al.; Google DeepMind, UCL, Oxford; arXiv 2512.08924; **CVPR 2026 Best Paper**) is fully feed-forward. A video encoder builds a global scene representation, and a lightweight decoder answers independent **space-time queries** (source pixel, source time, target time, camera time) with a 3D position. The same interface yields depth maps, point clouds, dense 3D tracks (including through occlusion) and full camera parameters for static and dynamic scenes. Cost is linear in the number of queries. DeepMind reports 18–300× faster inference than previous methods (about 5 s for a one-minute video on one TPU chip) with state-of-the-art accuracy on dynamic benchmarks. See [Optical Flow & Tracking](./06_optical_flow_tracking.md) for the query formulation.
+- **D4RT** [Zhang2026] (Zhang, Le Moing et al.; Google DeepMind, UCL, Oxford; arXiv 2512.08924; **CVPR 2026 Best Paper**) is fully feed-forward. A video encoder builds a global scene representation, and a lightweight decoder answers independent **space-time queries** (source pixel, source time, target time, camera time) with a 3D position. The same interface yields depth maps, point clouds, dense 3D tracks (including through occlusion) and full camera parameters for static and dynamic scenes. Cost is linear in the number of queries. The paper reports 18–300× higher 3D-tracking throughput than previous methods, and DeepMind quotes about 5 s for a one-minute video on one TPU chip. Against π³, D4RT lowers point-cloud error from 1.139 to 0.768 on Sintel and from 0.030 to 0.028 on ScanNet, and raises pose AUC on RealEstate10K from 78.7 to 83.5. Weights are not public. See [Optical Flow & Tracking](./06_optical_flow_tracking.md) for the query formulation.
+- **MoGe-4D** [Wang2026c] (Microsoft; arXiv 2611.32198, Nov 2026) makes such queries **dense**. Each query maps all pixels of a source frame to a target time in both a shared and a camera-centred frame, which gives relative camera pose in closed form. Scene features are computed once and a light decoder renders dense maps at flexible resolution. The authors report state-of-the-art dense 3D tracking and reconstruction on par with dedicated 3D models.
+
+### Unifying Reconstruction and Generation: Atlas and Martel (World Labs, 2026)
+
+**Atlas** [AtlasTeam2026] (released 1 Sep 2026; arXiv 2612.12474, 8 Dec 2026) is a 14B-parameter **autoregressive diffusion model over posed images**. It is pretrained on text, images and video, and generates one view at a time given all earlier views, whether these are photographs or its own output. With many input views the scene is tightly constrained and the task is reconstruction; with one or none it is generation. Two results stand out.
+
+- *View synthesis:* on Mip-NeRF 360 and DL3DV, with inputs ranging from two views to dense capture, it has the lowest LPIPS in every setting but one. The exception is Mip-NeRF 360 with all views, where Zip-NeRF remains better.
+- *Explicit 3D:* after post-training on depth data, **Atlas-3D** predicts depth and Gaussian splats. With known cameras its mean depth error over seven benchmarks is 0.0255 AbsRel, against 0.0291 for π³X and 0.0398 for Depth Anything 3. In an ablation with a 5B version, removing the 2D pretraining more than doubles the error (0.136 vs. 0.063).
+
+Atlas needs camera poses as input and is far more expensive than VGGT-style regression (8 diffusion steps per view after distillation). **Martel** (21 Dec 2026) fine-tunes Atlas to generate 3D directly: a coarse voxel layout first, then 10-metre blocks, output as Gaussian splats or a PBR mesh at real-world scale. AMD completed its acquisition of World Labs in November 2026, and the team plans to release Atlas code and weights in early 2027.
 
 ---
 
@@ -204,13 +227,16 @@ Streaming variants (CUT3R's recurrent state, causal VGGT-style transformers with
 | VGGT | Wang, Chen, Karaev, Vedaldi, Rupprecht, Novotny | 2025 | CVPR 2025 (Best Paper) | Alternating-attention transformer; cameras, depth, points, tracks in <1 s |
 | π³ | Wang, Zhou, Zhu et al. (Shanghai AI Lab) | 2025 | ICLR 2026 | Permutation-equivariant, reference-free geometry; Pi3X update |
 | MapAnything | Keetha, Müller, Schönberger et al. (Meta, CMU) | 2025 | 3DV 2026 | Universal metric reconstruction with optional priors; 12+ tasks |
-| WorldMirror (HunyuanWorld-Mirror) | Liu et al. (Tencent) | 2025 | arXiv 2510.10726 | Any-prior prompting; points, depth, cameras, normals, 3DGS |
-| Depth Anything 3 | Lin, Chen, Liew et al. (ByteDance Seed) | 2025 | arXiv 2511.10647 | Plain ViT + depth-ray target; beats VGGT on pose and geometry |
-| SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | arXiv 2511.16624; CVPR 2026 HM | In-the-wild single-image object/scene and body reconstruction |
+| WorldMirror (HunyuanWorld-Mirror) | Liu et al. (Tencent) | 2025 | ICML 2026 | Any-prior prompting; points, depth, cameras, normals, 3DGS |
+| Depth Anything 3 | Lin, Chen, Liew et al. (ByteDance Seed) | 2025 | ICLR 2026 (Oral) | Plain ViT + depth-ray target; beats VGGT on pose and geometry |
+| SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | CVPR 2026 (Best Paper Honorable Mention) | In-the-wild single-image object and scene reconstruction (SAM 3D Objects) |
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing et al. (Google DeepMind) | 2025 | CVPR 2026 (Best Paper) | Query-based 4D reconstruction + tracking; 18–300× faster |
 | Native and Compact Structured Latents for 3D Generation (TRELLIS.2) | Xiang et al. (Tsinghua, MSR, USTC) | 2025 | CVPR 2026 (Best Student Paper) | O-Voxel; 16× compression VAE; 4B flow model; PBR meshes |
 | VGG-T³ | Elflein et al. (NVIDIA, Vector, U. Toronto) | 2026 | CVPR 2026 | Test-time-training global attention; linear in views; 1k images in 54 s |
 | VGGT-Ω | Wang, Chen, Zhang et al. (Oxford, Meta) | 2026 | CVPR 2026 (Oral) | Predictable scaling of feed-forward 3D; 30% training memory; 15× data |
+| MoGe-4D: Efficient, Flexible, and Unified Dense 4D Reconstruction and Tracking | Wang, Xin, Xu et al. (Microsoft) | 2026 | arXiv 2611.32198 | Dense 4D queries over paired world/camera point maps |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv 2612.12474 | 14B view-synthesis model spanning reconstruction and generation |
+| Delta3R: Delta Memory for Streaming 3D Reconstruction | Liu, Wang, Guo et al. (Tencent, CASIA) | 2026 | arXiv 2612.31363 | Frame-wise delta attention; constant memory up to 10K frames |
 
 ---
 
@@ -255,6 +281,16 @@ Streaming variants (CUT3R's recurrent state, causal VGGT-style transformers with
 
 *The DA3 README states that DA3-Large reaches results comparable to VGGT on this suite. Cross-paper pose numbers (VGGT, π³, MapAnything) use different frame sampling and are not directly comparable.*
 
+### Late-2026 Results (values from the cited papers)
+
+| Method | Benchmark | Metric | Score | Best other method in the same table |
+|--------|-----------|--------|-------|----------------------------------------|
+| Atlas-3D (with camera poses) | 7-dataset multi-view depth | AbsRel ↓ | 0.0255 | π³X 0.0291 |
+| Atlas-3D (VGGT-Ω poses) | 7-dataset multi-view depth | AbsRel ↓ | 0.0338 | π³ 0.0357; VGGT-Ω 0.0382 |
+| Delta3R (direct mode) | Extended SpatialBench Dense | δ<1.25 ↑ / F-score ↑ | 0.911 / 0.551 | LingBot-Map 0.814 / 0.505 |
+| D4RT | Sintel point cloud | L1 ↓ | 0.768 | π³ 1.139 |
+| D4RT | RealEstate10K camera pose | AUC ↑ | 83.5 | π³ 78.7 |
+
 ### Efficiency of Feed-Forward and 4D Models
 
 | Method | Setting | Reported speed | Notes |
@@ -262,6 +298,8 @@ Streaming variants (CUT3R's recurrent state, causal VGGT-style transformers with
 | VGGT | Tens of views | < 1 s per scene | Official repo; memory grows quadratically with views |
 | VGG-T³ | 1,000 images | 54 s | 11.6× faster than softmax-attention baseline; linear in views |
 | D4RT | 1-minute video | ~5 s on one TPU chip | 18–300× faster than prior 4D methods (DeepMind) |
+| D4RT | Camera pose only | 200+ FPS on an A100 | 9× faster than VGGT, 100× faster than MegaSaM (paper) |
+| Delta3R | 100 → 10,000 frames | 11.9 GiB constant memory | LingBot-Map 27.4 GiB, Abot-Recon 52.5 GiB at 10K frames |
 | VGGT-Ω | Training | ~30% of VGGT training memory | +77% camera accuracy on Sintel vs. previous best |
 
 ---
@@ -277,21 +315,22 @@ Streaming variants (CUT3R's recurrent state, causal VGGT-style transformers with
 | Single-image (LRM/Pixel2Mesh) | No multi-view requirement; fast; large-scale training | Ambiguous depth from single view; hallucination of occluded geometry |
 | Multi-view feed-forward transformers (VGGT, π³, MapAnything, DA3) | Cameras + dense geometry for 1–100s of unposed images in seconds; good BA/3DGS initialisation | Quadratic attention memory; drift on very long sequences; best weights often non-commercial |
 | 4D feed-forward (D4RT, MonST3R, CUT3R) | Handles moving objects; joint depth, tracks and cameras from casual video | Dynamic ground truth scarce; accuracy on fast non-rigid motion still limited |
-| Generative single-image 3D (SAM 3D, TRELLIS.2) | Complete textured assets / PBR meshes from one image; plausible occluded parts | Hallucinated geometry is not measurement; scale and layout ambiguous; heavy models |
+| View-synthesis world models (Atlas) | One model from dense reconstruction to free generation; plausible completion of unseen areas | Needs camera poses; diffusion cost per view; generated content is not measured geometry |
+| Generative single-image 3D (SAM 3D, TRELLIS.2, Martel) | Complete textured assets / PBR meshes from one image; plausible occluded parts | Hallucinated geometry is not measurement; scale and layout ambiguous; heavy models |
 
 ---
 
 ## Open Problems & Research Gaps
 
-- **Large-scale outdoor reconstruction:** DUSt3R and MASt3R were designed for object-level and room-scale scenes. Fast3R, VGG-T³ (1k images in 54 s) and streaming models push to thousands of frames. Globally consistent, drift-free feed-forward reconstruction of city-scale or driving logs, without falling back to bundle adjustment, remains open.
+- **Large-scale outdoor reconstruction:** DUSt3R and MASt3R were designed for object-level and room-scale scenes. Fast3R, VGG-T³ (1k images in 54 s) and streaming models (Delta3R: 10K frames in constant memory) push far beyond that. Globally consistent, drift-free feed-forward reconstruction of city-scale or driving logs, without falling back to bundle adjustment, remains open.
 - **Feed-forward vs. optimization:** Feed-forward models (VGGT, π³, DA3) now often initialise or replace COLMAP, yet the most accurate pipelines still refine with bundle adjustment. Whether pure scaling (VGGT-Ω) closes the remaining accuracy gap is an open empirical question.
 - **Dynamic and non-rigid 4D reconstruction:** D4RT, MonST3R and MegaSaM handle moving objects, but real-world 4D ground truth is scarce, evaluation relies heavily on synthetic data (e.g. Sintel), and highly non-rigid or fast motion is still hard.
-- **Reconstruction vs. generation:** Generative models (SAM 3D, TRELLIS.2) hallucinate unseen geometry convincingly. Calibrated uncertainty that separates observed from imagined surfaces is needed before such outputs can be used for measurement or robotics.
+- **Reconstruction vs. generation:** Generative models (SAM 3D, TRELLIS.2, Atlas) hallucinate unseen geometry convincingly. Calibrated uncertainty that separates observed from imagined surfaces is needed before such outputs can be used for measurement or robotics.
 - **Accurate surface normals and thin structures:** Neural SDFs struggle to reconstruct thin objects (grass, hair, wires) because the zero-level set degenerates; hybrid representations combining NeRF density near surfaces with SDF for boundaries are being explored but not standardised.
 - **Real-time neural reconstruction:** 3D Gaussian Splatting enables real-time rendering but reconstruction still requires minutes to hours of optimisation; truly real-time neural reconstruction (e.g., for robotics or AR) at scene scale is unsolved.
 - **Material and appearance disentanglement:** Most reconstruction methods conflate geometry with surface appearance; separating intrinsic albedo, surface normals, and illumination from multi-view images (inverse rendering) without known lighting is still an open problem.
 - **Generalisation to in-the-wild textures:** Learned MVS and feedforward models trained on synthetic/curated data can fail on real scenes with unusual materials; domain randomisation and self-supervised adaptation strategies are incomplete.
-- **Uncertainty quantification:** Surface reconstruction models rarely provide per-point uncertainty estimates; calibrated 3D confidence maps would be critical for robotic manipulation and AR scene understanding where erroneous geometry is dangerous.
+- **Uncertainty quantification:** Surface reconstruction models rarely provide per-point uncertainty estimates; calibrated 3D confidence maps would be critical for robotic manipulation and AR scene understanding where erroneous geometry is dangerous. A linear probe on VGGT's frozen features detects wrong camera poses with 93.5% ROC-AUC, well above the model's own confidence output (79.7%), so the information exists but is not reported (arXiv 2610.35806).
 - **Integration with scene semantics:** Most geometric reconstruction pipelines are class-agnostic; jointly reconstructing geometry and semantic labels (panoptic 3D reconstruction) at scale, particularly in open-vocabulary settings, is an emerging research area.
 
 ---
@@ -315,3 +354,7 @@ Streaming variants (CUT3R's recurrent state, causal VGGT-style transformers with
 - [Fast3R: Towards 3D Reconstruction of 1000+ Images in One Forward Pass (arXiv:2501.13928)](https://arxiv.org/abs/2501.13928) — CVPR 2025
 - [SAM 3D Objects (facebookresearch)](https://github.com/facebookresearch/sam-3d-objects) — paper arXiv:2511.16624
 - [TRELLIS.2 (microsoft)](https://github.com/microsoft/TRELLIS.2) — CVPR 2026 Best Student Paper; arXiv:2512.14692
+- [Atlas (arXiv:2612.12474)](https://arxiv.org/abs/2612.12474) · [project page](https://worldlabs.ai/blog/atlas-paper) — View synthesis from reconstruction to generation
+- [Delta3R (arXiv:2612.31363)](https://arxiv.org/abs/2612.31363) · [LingBot-Map 2.0 (arXiv:2611.36099)](https://arxiv.org/abs/2611.36099) — Streaming reconstruction
+- [MoGe-4D (arXiv:2611.32198)](https://arxiv.org/abs/2611.32198) — Dense 4D reconstruction and tracking
+- [Heat Kernel Textures (arXiv:2609.07557)](https://arxiv.org/abs/2609.07557) — ECCV 2026 Best Paper

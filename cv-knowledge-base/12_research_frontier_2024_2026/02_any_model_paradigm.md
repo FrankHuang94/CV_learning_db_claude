@@ -1,6 +1,6 @@
 # The "Anything" Model Paradigm
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Research Frontier
 > **Related Sections:**
 > - [Semantic Segmentation](../02_core_tasks/02_semantic_segmentation.md)
@@ -8,9 +8,15 @@
 > - [Open-Vocabulary Detection](../05_multimodal_vision_language/03_open_vocabulary_detection.md)
 > - [Overview: Latest](./00_overview_latest.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New subsection **"Two Challengers to the Recipe (2026)"**: image generators tuned into perception models (Vision Banana, Open Vision Banana) and VLMs with native pixel decoders (WeVisOne-VL, Molmo 3).
+> - Added **Depth Pro 2** (sharp, video-consistent metric depth), **VGGT-Ω** details and **Atlas** (one model for reconstruction and generation).
+> - Text-prompted 3D grounding is now available in open models (Molmo 3, ArcheOne-3D).
+> - Status check: SAM 3.1, DINOv3 and Depth Anything 3 are still the newest releases of their lines, and no public D4RT weights were found.
+
+> **October 2026 update:**
 > - **SAM 3** (Nov 2025, ICLR 2026): from visual prompts to *concept* prompts—detect, segment and track every instance of a noun phrase or exemplar; SA-Co benchmark (270K concepts); **SAM 3.1** Object Multiplex (Mar 2026).
-> - **SAM 3D Objects / SAM 3D Body** (Nov 2025; CVPR 2026 Best Paper Honorable Mention) and **Depth Anything 3** (Nov 2025) extend the recipe to single-image 3D and any-view geometry.
+> - **SAM 3D Objects** (Nov 2025; CVPR 2026 Best Paper Honorable Mention), its companion **SAM 3D Body** and **Depth Anything 3** (Nov 2025) extend the recipe to single-image 3D and any-view geometry.
 > - New subsection on **feed-forward geometry "anything" models**: VGGT (CVPR 2025 Best Paper), MapAnything, D4RT (CVPR 2026 Best Paper).
 > - Recipe now spreads beyond vision (SAM Audio) and into unified world models (Cosmos 3); Key Papers, Benchmarks and Open Problems updated.
 
@@ -22,7 +28,7 @@ The "Segment Anything"-style paradigm is the most consequential structural shift
 
 What makes a model genuinely "universal" rather than merely large is the combination of **task generality** and **prompt-based zero-shot transfer**. SAM does not classify; it segments *whatever it is pointed at*, decoupling the geometric task (find the mask) from the semantic task (name it). This separation is the paradigm's conceptual core and the reason these models compose so well with open-vocabulary semantics (Grounded-SAM = Grounding DINO + SAM). This file dissects the recipe, surveys the major instances, and examines the limits of universality.
 
-In 2025–2026 the paradigm entered a second phase along three axes. **Semantic**: SAM 3 [Carion2025] closes much of the "segments but doesn't name" gap by accepting *concept* prompts and returning all matching instances with identities across video. **Geometric**: the "anything" ambition moved from 2D masks to 3D and 4D—single-image object and human reconstruction (SAM 3D), any-view depth and pose (Depth Anything 3 [Lin2025], VGGT [Wang2025], MapAnything [Keetha2025]) and dynamic-scene reconstruction (D4RT [Zhang2025]). **Modal**: the recipe is now applied to audio (SAM Audio) and folded into unified world models (NVIDIA Cosmos 3) that both perceive and generate.
+In 2025–2026 the paradigm entered a second phase along three axes. **Semantic**: SAM 3 [Carion2025] closes much of the "segments but doesn't name" gap by accepting *concept* prompts and returning all matching instances with identities across video. **Geometric**: the "anything" ambition moved from 2D masks to 3D and 4D—single-image object and human reconstruction (SAM 3D), any-view depth and pose (Depth Anything 3 [Lin2025], VGGT [Wang2025], MapAnything [Keetha2025]) and dynamic-scene reconstruction (D4RT [Zhang2025]). **Modal**: the recipe is now applied to audio (SAM Audio) and folded into unified world models (NVIDIA Cosmos 3) that both perceive and generate. Late in 2026 a different pressure appeared: general models, both image generators and VLMs, began to match the specialists on their own tasks (see [Two Challengers](#two-challengers-to-the-recipe-2026) below).
 
 ---
 
@@ -68,17 +74,31 @@ graph TD
 
 **Depth Anything 3** [Lin2025] (ByteDance Seed, Nov 2025) generalizes from one image to **any number of views, with or without known poses**. Two deliberately minimal choices define it: a single plain transformer (a vanilla DINO encoder) as backbone with no 3D-specific architecture, and a single **depth-ray** prediction target (per-pixel depth plus ray origin/direction) from which cameras and point clouds are derived, avoiding multi-task losses. Trained only on public academic datasets, DA3 is reported to outperform DA2 on monocular depth and VGGT on multi-view depth and pose; variants range from 0.08B to 1.40B parameters, with metric and streaming (DA3-Streaming, <12 GB GPU memory for very long videos) versions.
 
+**Depth Pro 2** [Hu2026] (Apple, Nov 2026) targets a trade-off that the Depth Anything line leaves open: single-frame models give sharp boundaries, while multi-frame models give temporal consistency. One network handles images and video at native resolution, and the authors report better metric accuracy, sharpness and consistency than prior work. Code and weights are public.
+
 ### Feed-Forward Geometry "Anything" Models (2025–2026)
 
 A parallel line replaced classical SfM/MVS and per-scene optimization with a single network that accepts *arbitrary* view counts and inputs:
 
-- **VGGT** [Wang2025] (Oxford VGG + Meta; **CVPR 2025 Best Paper**): a 1B-parameter transformer that predicts camera intrinsics/extrinsics, depth maps, point maps and 3D point tracks from one to hundreds of views in seconds. Released VGGT-Omega in May 2026.
+- **VGGT** [Wang2025] (Oxford VGG + Meta; **CVPR 2025 Best Paper**): a 1B-parameter transformer that predicts camera intrinsics/extrinsics, depth maps, point maps and 3D point tracks from one to hundreds of views in seconds. Its successor **VGGT-Ω** (May 2026; CVPR 2026 Oral) covers dynamic scenes, uses about 30% of VGGT's training memory and trains on 15× more supervised data than prior work.
 - **MapAnything** [Keetha2025] (Meta/CMU; 3DV 2026): one transformer for *metric* 3D reconstruction that optionally ingests intrinsics, depth or poses alongside images and supports 12+ tasks (SfM, MVS, monocular metric depth, registration, depth completion) in one model; released with Apache-2.0 and non-commercial checkpoints.
 - **D4RT** [Zhang2025] (Google DeepMind, UCL, Oxford; **CVPR 2026 Best Paper**): encodes a video once into a global scene representation; a lightweight decoder answers independent queries "where is pixel *p* from frame *t* in 3D at time *t′*, seen from camera *c*?". Depth, point tracking, and camera pose all become special cases of the same query, and parallel queries yield up to 300× faster inference than prior dynamic-reconstruction methods, according to the authors. This is the "promptable" idea transplanted to 4D: the prompt is a space-time query rather than a click.
+- **Atlas** [AtlasTeam2026] (World Labs, Dec 2026): a 14B autoregressive diffusion model that treats reconstruction and generation as one task, view synthesis with many or few input views. The authors report beating prior methods in nearly every novel-view setting and, after post-training on depth, specialist reconstruction models. Weights are promised for early 2027.
 
 ### Recognize / Track / Grounded Anything
 
 **Recognize Anything (RAM, RAM++)** [Zhang2023] provides strong open-set image tagging. **Track Anything** couples SAM with video trackers for interactive video object segmentation. **Grounded-SAM** composes **Grounding DINO** (open-vocabulary detection, see [Open-Vocabulary Detection](../05_multimodal_vision_language/03_open_vocabulary_detection.md)) with SAM to achieve text-prompted "detect-and-segment anything," exemplifying the paradigm's compositionality. SAM 3 now subsumes much of the Grounded-SAM pipeline in a single model, although composition with MLLMs remains necessary for reasoning-heavy queries.
+
+### Two Challengers to the Recipe (2026)
+
+Both challengers drop the third ingredient of the recipe, the purpose-built promptable architecture, and reach similar tasks from a general model.
+
+- **Image generators as perception models.** *Image Generators are Generalist Vision Learners* [Gabeur2026] (Google, Apr 2026) instruction-tunes Nano Banana Pro into **Vision Banana**, which answers vision tasks by painting an RGB image. The authors report that it beats or rivals SAM 3 on segmentation and the Depth Anything series on metric depth, zero-shot. The model is closed. **Open Vision Banana** [Jadon2026] reproduces the idea with open 4B and 9B generators and 2.1M–3.8M public training pairs: it reaches 73.9 zero-shot mIoU on Cityscapes, against 69.9 reported for Vision Banana, but stays well behind on instance segmentation.
+- **VLMs with native pixel decoders.** Tencent's **WeVisOne-VL** [Liang2026] (Oct 2026; 2B and 4B, built on Qwen3-VL) adds a 9.6M-parameter decoder, triggered by a special token, and covers detection, counting, OCR, segmentation and matting without SAM. Ai2's **Molmo 3** (Dec 2026; 4B and 8B) adds masks, point depth, surface normals, cross-view correspondence and 3D boxes to one open VLM.
+
+Ai2's evaluation shows where the line now runs. On SA-Co/Gold, whose short noun phrases are what SAM 3 was built for, SAM 3 leads Molmo 3 8B by 92.2 to 84.0 mIoU. On PixMoPoints-Eval2, whose queries are more complex, SAM 3 drops to 53.5, against 68.7 for Molmo 3 8B and 69.5 for the closed Gemini 4 Argon. Specialists keep their edge inside their own task definition and lose it once the prompt needs language understanding.
+
+General agents are still coarse, however. **MarrBench** [Tang2026] gives ten frontier models 54 classic vision tasks and requires the output map to be drawn by code the model writes. The best model (Gemini 4 Argon) scores 65.2/100, and every model earns 14–36 points more on coarse criteria than on pixel-level ones.
 
 ### Beyond Vision and Toward Unified Models
 
@@ -103,6 +123,13 @@ A parallel line replaced classical SfM/MVS and per-scene optimization with a sin
 | Depth Anything 3: Recovering the Visual Space from Any Views | Lin, Chen, Liew, et al. | 2025 | arXiv 2511.10647 | Plain-transformer depth-ray prediction for any-view depth and pose |
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing, Koppula, et al. | 2025 | CVPR 2026 (Best Paper) | Query-based unified 4D reconstruction; up to 300× faster |
 | SAM Audio | Meta | 2025 | arXiv 2512.18099 | Text/visual/span-prompted sound separation |
+| Image Generators are Generalist Vision Learners (Vision Banana) | Gabeur, Long, Peng, et al. | 2026 | arXiv 2604.20329 | Instruction-tuned image generator rivals SAM 3 and Depth Anything by painting outputs as RGB |
+| Open Vision Banana: A Fully Open Recipe for Generative Visual Perception | Jadon, Pariza, Ruthardt, et al. | 2026 | arXiv 2611.15844 | Open reproduction with 4B/9B generators; 73.9 zero-shot Cityscapes mIoU |
+| WeVisOne-VL: Unified Visual Perception from Objects to Pixels | Liang, Pan, Li, et al. | 2026 | arXiv 2610.31329 | VLM with a 9.6M pixel decoder: detection, counting, OCR, segmentation, matting |
+| Depth Pro 2: Sharp and Temporally Consistent Metric Monocular Depth | Hu, Mihajlovic, Duong, et al. | 2026 | arXiv 2611.26603 | One network for image and video metric depth; open weights |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team, Park, Johnson, Mildenhall, et al. | 2026 | arXiv 2612.12474 | 14B model spanning dense reconstruction to single-image generation |
+| ArcheOne-3D: Grounding Any 3D Object in the Wild | Liang, Tu, Zhao, et al. | 2026 | arXiv 2612.19038 | Instruction-guided 3D box grounding from an image, with optional depth input |
+| MarrBench: Can Multimodal Agents Solve Classic Vision Tasks? | Tang, Xu, Zhai, et al. | 2026 | arXiv 2611.38006 | 54 classic vision tasks solved by agent-written code; pixel-level precision lags |
 
 ---
 
@@ -120,7 +147,11 @@ A parallel line replaced classical SfM/MVS and per-scene optimization with a sin
 | SAM 3D Body (DINOv3-H+) | Human mesh recovery | 3DPW / MPJPE; FreiHAND / PA-MPJPE | 54.8; 5.5 | vs. CameraHMR, NLF, HMR2.0b (qualitative claims of improvement) |
 | Depth Anything 3 (Nested-Giant-Large) | Pose (ray head) | ScanNet++ / AUC3; HiRoom / AUC3 | 89.4; 84.4 | Ray head beats camera head on 4/5 datasets |
 | VGGT-1B-Commercial | Camera pose | Co3D / AUC@30 | 90.37 | Original checkpoint 89.98 |
-| D4RT | Dynamic 4D reconstruction | Dynamic-scene benchmarks | SOTA (per authors); up to 300× faster | Weights not publicly released at time of writing |
+| D4RT | Dynamic 4D reconstruction | Dynamic-scene benchmarks | SOTA (per authors); up to 300× faster | No public weights found as of Dec 2026 |
+| VGGT-Ω | Camera pose (dynamic) | Sintel / camera-estimation accuracy | +77% over previous best | Per authors; CVPR 2026 Oral |
+| Molmo 3 8B | Concept seg; complex-query seg | SA-Co/Gold; PixMoPoints-Eval2 / mIoU | 84.0; 68.7 | SAM 3: 92.2; 53.5 (Ai2 evaluation; mIoU, not cgF1) |
+| Molmo 3 8B | Point depth | Depth-Eval / δ<1.25 | 83.0 | Gemini 4 Argon 62.0; benchmark built by Ai2 |
+| Open Vision Banana | Semantic seg (zero-shot) | Cityscapes / mIoU | 73.9 | Vision Banana 69.9 (as reported) |
 
 ---
 
@@ -135,19 +166,20 @@ A parallel line replaced classical SfM/MVS and per-scene optimization with a sin
 | Concept prompts (SAM 3) | Exhaustive instance recall with identities; open-vocabulary detection, segmentation and tracking in one model | Short noun phrases only; complex referring expressions need an MLLM agent; ~20–25% gap to humans on SA-Co |
 | Feed-forward 3D/4D (VGGT, DA3, MapAnything, D4RT) | Seconds instead of hours; unified outputs (pose, depth, tracks); strong priors for robotics/AR | Metric scale, very long sequences and unusual optics remain hard; licensing varies (commercial vs. non-commercial checkpoints; some weights unreleased) |
 | Human-in-the-loop 3D data engines (SAM 3D) | Scales 3D supervision on real images where ground truth is unavailable | Preference-based labels encode annotator aesthetics; physical accuracy of hidden geometry is unverifiable |
+| General models as perceivers (Vision Banana, WeVisOne-VL, Molmo 3) | Understand complex language prompts; one model for many tasks; can answer "not present" | Slower and larger than specialists; weaker on instance-level and pixel-precise output; strongest generator-based version is closed |
 
 ---
 
 ## Open Problems & Research Gaps
 
-- **Semantic universality.** SAM is geometrically universal but semantically blank; truly universal *recognition* (open-world naming at SAM's coverage) is unsolved. SAM 3's concept prompts and SA-Co (270K concepts) are a large step, but long-tail, fine-grained and compositional concepts still lag human performance.
+- **Semantic universality.** SAM is geometrically universal but semantically blank; truly universal *recognition* (open-world naming at SAM's coverage) is unsolved. SAM 3's concept prompts and SA-Co (270K concepts) are a large step, but long-tail, fine-grained and compositional concepts still lag human performance. VLMs with pixel decoders (WeVisOne-VL, Molmo 3) handle longer queries better but are less exhaustive than SAM 3 on simple ones.
 - **Efficiency.** The ViT encoders are heavy; distilling "Anything" models to edge/real-time budgets (MobileSAM, EfficientSAM) trades accuracy for speed. Distilled DINOv3 students and SAM 3.1's multiplexed tracking are recent efficiency moves.
-- **3D and 4D "Anything."** Extending the recipe to promptable 3D/4D scene understanding (cf. [4D & Dynamic Scenes](./05_4d_and_dynamic_scenes.md)) progressed quickly in 2025–2026 (SAM 3D, DA3, VGGT, MapAnything, D4RT), but these models still reconstruct geometry rather than *semantically* segmenting and reasoning about 3D/4D scenes; a "SAM 3 in 4D" with concept prompts remains open.
+- **3D and 4D "Anything."** Extending the recipe to promptable 3D/4D scene understanding (cf. [4D & Dynamic Scenes](./05_4d_and_dynamic_scenes.md)) progressed quickly in 2025–2026 (SAM 3D, DA3, VGGT, MapAnything, D4RT), but these models still reconstruct geometry rather than *semantically* segmenting and reasoning about 3D/4D scenes; a "SAM 3 in 4D" with concept prompts remains open. Molmo 3 and ArcheOne-3D now return 3D boxes for a text query on a single image, which covers the static, object-level part of that goal.
 - **Data-engine bias.** Automatic annotation inherits and amplifies teacher-model biases and failure modes.
-- **Metric grounding.** Depth Anything yields *relative* depth; universal *metric* depth remains harder. MapAnything and DA3-Metric close part of the gap, but scale ambiguity persists without auxiliary inputs.
+- **Metric grounding.** Depth Anything yields *relative* depth; universal *metric* depth remains harder. MapAnything and DA3-Metric close part of the gap, and Depth Pro 2 adds temporal consistency, but scale ambiguity persists without auxiliary inputs.
 - **Evaluation of universality.** No agreed protocol measures how "universal" a model truly is versus benchmark-distribution overfitting.
 - **Composability guarantees.** Pipelines like Grounded-SAM lack error bounds when modules are chained.
-- **Unification vs. specialization.** It is unclear whether separate "anything" models (segmentation, depth, 3D, audio) will persist as tools called by MLLM agents, or be absorbed into unified perceive-and-generate world models (Cosmos 3-style).
+- **Unification vs. specialization.** It is unclear whether separate "anything" models (segmentation, depth, 3D, audio) will persist as tools called by MLLM agents, or be absorbed into unified perceive-and-generate world models (Cosmos 3-style). The late-2026 evidence points to absorption for language-heavy queries, and to specialists surviving where exhaustive recall, pixel precision or speed matter.
 
 ---
 
@@ -165,3 +197,8 @@ A parallel line replaced classical SfM/MVS and per-scene optimization with a sin
 - [MapAnything (arXiv:2509.13414)](https://arxiv.org/abs/2509.13414) — universal metric 3D reconstruction
 - [D4RT (arXiv:2512.08924)](https://arxiv.org/abs/2512.08924) — CVPR 2026 Best Paper
 - [SAM Audio (arXiv:2512.18099)](https://arxiv.org/abs/2512.18099) — promptable audio separation
+- [Vision Banana (arXiv:2604.20329)](https://arxiv.org/abs/2604.20329) and [Open Vision Banana (arXiv:2611.15844)](https://arxiv.org/abs/2611.15844) — image generators as perception models
+- [WeVisOne-VL](https://tencent.github.io/WeVisOne-VL/) — object- and pixel-level perception in one VLM
+- [Molmo 3](https://allenai.org/blog/molmo3) — open VLM with 3D grounding and segmentation
+- [Depth Pro 2](https://apple-aiml-research.github.io/ml-depth-pro-2/) — image and video metric depth
+- [Atlas](https://www.worldlabs.ai/blog/atlas-paper) — reconstruction and generation as view synthesis

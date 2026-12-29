@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/12_research_frontier_2024_2026/01_scaling_laws_vision.md](../../cv-knowledge-base/12_research_frontier_2024_2026/01_scaling_laws_vision.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 研究前沿
 > **相关章节：**
 > - [视觉 Transformer](../03_architectures/01_vision_transformers.md)
@@ -10,7 +10,13 @@
 > - [多模态架构](../03_architectures/04_multimodal_architectures.md)
 > - [概览：最新进展](./00_overview_latest.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增小节 **“人类视频 → 机器人：首批具身缩放曲线（2026）”**：EgoScale、Helix 2.5 / Index、GR00T 2 与 Open-HumanWAM 分别测量了机器人学习如何随第一人称人类视频小时数提升。
+> - 来自 CoRL 2026 的两个新维度：**策略上下文长度**（RoboTTT，最佳学生论文）与仿真算力（SuperMimic，最佳论文）。
+> - 补充几何与世界模型的缩放证据（VGGT-Ω、Atlas）以及因果视频编码器的缩放证据（CausalViT）。
+> - 量化了推理算力在 MMMU-Pro 上的回报：从最低到最高推理强度约提升 3 分。
+
+> **2026年10月更新：**
 > - 新增关于 **无语言监督的自监督缩放**（2025）的小节：Web-SSL（在 MC-2B 上训练 0.3B→7B 的 Web-DINO）与 DINOv3（7B ViT、17 亿张精选图像、Gram anchoring），二者共同削弱了“大规模下必须依赖语言监督”的假设。
 > - 新增关于 **2025 年对比式/生成式编码器缩放** 的小节：SigLIP 2、Perception Encoder、Meta CLIP 2（全球数据；在 ViT-H/14 上打破“多语言诅咒”）、AIMv2。
 > - 新增关于 **原生多模态模型缩放定律**（Shukor et al.，ICCV 2025 oral）的小节：早期融合与晚期融合表现相当，MoE 可学习模态专属权重。
@@ -24,7 +30,7 @@
 
 典型的论证包括 ViT-22B [Dehghani2023]，它将朴素 Vision Transformer 扩展到 220 亿参数，显示出持续但次线性的增益；CLIP/EVA-CLIP/SigLIP 的对比式视觉-语言缩放；以及 DataComp 和 MetaCLIP 的数据精选结果，表明*用哪些*图文对训练可能比用多少对更重要。本文形式化缩放关系、梳理经验证据，并解释为何视觉的缩放行为与语言不同——这一差异对 [优缺点与路线图](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md) 中的具身智能缩放之争有直接影响。
 
-2025–2026 年的结果带来三点重要修正。第一，**完全不使用语言监督的自监督视觉学习，其扩展效果与 CLIP 相当甚至更好**，前提是模型和数据足够大且数据经过精选（Web-SSL [Fan2025]、DINOv3 [Simeoni2025]）；大规模下真正的瓶颈是*长时间训练中稠密特征的退化*，DINOv3 用 Gram anchoring 解决了这一问题。第二，**目标函数与数据分布持续改变缩放常数**：sigmoid 损失、描述生成/自回归目标（AIMv2 [Fini2025]）、中间层对齐（Perception Encoder [Bolya2025]）以及全球多语言数据精选（Meta CLIP 2 [Chuang2025]）都带来了单纯扩大规模无法获得的增益。第三，**原生多模态模型**遵循与 LLM 相近的缩放定律，早期融合架构可与晚期融合（视觉编码器 + LLM）架构相媲美 [Shukor2025]。
+2025–2026 年的结果带来四点重要修正。第一，**完全不使用语言监督的自监督视觉学习，其扩展效果与 CLIP 相当甚至更好**，前提是模型和数据足够大且数据经过精选（Web-SSL [Fan2025]、DINOv3 [Simeoni2025]）；大规模下真正的瓶颈是*长时间训练中稠密特征的退化*，DINOv3 用 Gram anchoring 解决了这一问题。第二，**目标函数与数据分布持续改变缩放常数**：sigmoid 损失、描述生成/自回归目标（AIMv2 [Fini2025]）、中间层对齐（Perception Encoder [Bolya2025]）以及全球多语言数据精选（Meta CLIP 2 [Chuang2025]）都带来了单纯扩大规模无法获得的增益。第三，**原生多模态模型**遵循与 LLM 相近的缩放定律，早期融合架构可与晚期融合（视觉编码器 + LLM）架构相媲美 [Shukor2025]。第四，**机器人学习有了首批实测的缩放曲线**：在 2026 年的四项研究中，向机器人的迁移效果随人类视频小时数平滑提升。
 
 ---
 
@@ -83,12 +89,13 @@ graph TD
 
 **DINOv3** [Simeoni2025]（Meta，2025 年 8 月）将 DINO 式自监督学习（Self-Supervised Learning, SSL）扩展到 **70 亿参数 ViT（6.7B）**，在 **LVD-1689M**（约 17 亿张精选网络图像，DINOv2 约为 1.42 亿）上训练，另有一个在 SAT-493M 上训练的卫星图像版本。关键的缩放障碍在于：大模型长时间训练时，即便全局指标在提升，稠密（patch 级）特征质量却会*退化*；DINOv3 引入 **Gram anchoring**，一种使 patch 特征的 Gram 矩阵保持接近较早检查点的正则项，从而恢复稠密特征质量。随后将 7B 教师模型蒸馏为 ViT-S/B/L/H+（21M–840M）和 ConvNeXt（29M–198M）学生模型——这一“训练一个巨型模型、交付多个小模型”的做法日益成为标准，将缩放（只做一次）与部署成本解耦。
 
-### 编码器目标再审视（2025）：SigLIP 2、Perception Encoder、Meta CLIP 2、AIMv2
+### 编码器目标再审视（2025–2026）：SigLIP 2、Perception Encoder、Meta CLIP 2、AIMv2、CausalViT
 
 - **SigLIP 2** [Zhai2025] 将 sigmoid 损失与基于描述生成的预训练、自蒸馏和掩码预测相结合，在每个模型规模上都改进了稠密特征和多语言覆盖。
 - **Perception Encoder（PE）** [Bolya2025] 扩展了单一的对比式图像/视频编码器（PE-Core-G14-448：ImageNet 零样本 85.4%），并表明用于稠密预测和多模态大模型的最佳特征位于*中间*层；轻量级对齐（“PE-lang”“PE-spatial”）可将其显露出来。这意味着只衡量最终嵌入的缩放研究低估了大型编码器所学到的东西。
 - **Meta CLIP 2** [Chuang2025]（NeurIPS 2025 spotlight）是首个在*全球*网络数据上从零训练 CLIP 的方案。多语言 CLIP 通常受“多语言诅咒”（curse of multilinguality）困扰（英文准确率低于仅英文训练）；Meta CLIP 2 按新增非英文数据的比例扩大所见样本对数量，并发现 ViT-H/14 是容量拐点，在该规模下全球数据可带来双向收益（ImageNet 零样本比仅英文版本高 0.8%，在 CVQA 上以 57.4% 达到 SOTA）。因此，容量成为从数据多样性中获益的*前提条件*。
 - **AIMv2** [Fini2025]（CVPR 2025 highlight）以多模态自回归目标（解码器重建图像 patch 和描述 token）预训练视觉编码器。冻结主干的 ImageNet 准确率从 86.6%（0.3B，224px）单调提升到 88.5%（2.7B，224px）和 89.5%（2.7B，448px），在大多数多模态理解基准上优于 CLIP 和 SigLIP。
+- **CausalViT** [Diao2026]（2026 年 12 月）将缩放目标从单张图像转向视频流。它是一个历史记忆恒定的因果编码器，先在 200 亿图文对上预训练，再在 50 亿图文对加 100 万小时视频-文本数据上训练。据作者称，其 token 选择器可去除 60–75% 的视觉 token 而精度近乎无损。
 
 ### 原生多模态模型的缩放定律（2025）
 
@@ -97,12 +104,35 @@ Shukor et al. [Shukor2025]（Apple/索邦大学；ICCV 2025 oral）对在图像�
 ### 视频、世界模型与机器人数据的缩放
 
 - **视频自监督学习。** V-JEPA 2 将潜空间预测预训练扩展到 100 万小时以上的视频和 10 亿参数的 ViT-g，并以不到 100 小时的机器人数据进行动作条件后训练；V-JEPA 2.1（2026 年 3 月）将该家族扩展到 20 亿参数（ViT-G/16），其训练方案侧重于时间一致的稠密特征。
-- **机器人数据。** 机器人策略的缩放受限于数据采集而非算力。π₀ 在 1 万+ 小时机器人数据上预训练；NVIDIA 的 GR00T N1.7（2026）用 **2 万小时第一人称人类视频**（EgoScale）扩充机器人数据，NitroGen（CVPR 2026 荣誉提名）则从互联网游戏视频中挖掘动作标签——这些都是用丰富的*人类/智能体视频*替代稀缺的机器人遥操作（teleoperation）数据的例子（参见 [VLA 与具身智能 2025–2026](./04_vla_embodied_2025_2026.md)）。
-- **世界模型。** NVIDIA 的 Cosmos 3（2026 年 5 月）以 4B/16B/64B 规模发布，最大模型定位为蒸馏教师——同样是“一次扩展，蒸馏部署”。
+- **机器人数据。** 机器人策略的缩放受限于数据采集而非算力。π₀ 在 1 万+ 小时机器人数据上预训练；NVIDIA 的 GR00T N1.7（2026）用 **2 万小时第一人称人类视频**（EgoScale）扩充机器人数据，NitroGen（CVPR 2026 荣誉提名）则从互联网游戏视频中挖掘动作标签——这些都是用丰富的*人类/智能体视频*替代稀缺的机器人遥操作（teleoperation）数据的例子（参见 [VLA 与具身智能 2025–2026](./04_vla_embodied_2025_2026.md)）。GR00T 2（2026 年 11 月）将人类视频提高到 402,730 小时，而遥操作数据为 23,500 小时；其收益见下一小节。
+- **世界模型与几何。** NVIDIA 的 Cosmos 3（2026 年 5 月）以 4B/16B/64B 规模发布，最大模型定位为蒸馏教师——同样是“一次扩展，蒸馏部署”。VGGT-Ω [Wang2026]（CVPR 2026 Oral）报告称，前馈式重建的质量随模型与数据规模可预测地提升，其所用有监督数据为以往工作的 15 倍。World Labs 的 Atlas（2026 年 12 月；14B）报告重建质量在预训练过程中呈对数线性提升，并发现在常用的 DL3DV 与 RE10K 数据集饱和之后，网络规模视频仍能继续带来收益。
+
+### 人类视频 → 机器人：首批具身缩放曲线（2026）
+
+2026 年有四项研究改变预训练所用第一人称人类视频的小时数，并测量其中有多少能迁移到机器人：
+
+| 研究 | 人类视频变化范围 | 测量指标 | 报告结果 |
+|-------|--------------------|-------------------|-----------------|
+| EgoScale [Zheng2026]（NVIDIA 等，2026 年 2 月） | 最多 20,854 小时 | 验证损失，以及真实机器人性能 | 小时数与验证损失之间呈对数线性规律，且该损失与真实机器人性能强相关；在 22 自由度灵巧手上，平均成功率比无预训练基线提升 54% |
+| Helix 2.5 / Index（Figure，2026 年 9 月） | 4 个嵌套子集，跨度 8 倍（未说明小时数） | 留出的机器人动作预测损失 | 数据每翻一倍损失都会下降；由较小规模实验预测最大规模实验，误差仅为观测区间的 0.54% |
+| GR00T 2 / Human-1M（NVIDIA，2026 年 11 月） | 402,730 小时的 0%、1%、10%、100% | 72 个任务上的真实机器人成功率 | 成功率 18% → 41%，任务进度 50% → 70%，在 100% 处仍无平台期 |
+| Open-HumanWAM [Ma2026]（2026 年 11 月） | 最多 50,000 小时 | 仿真中的闭环成功率 | 小时数与成功率之间呈对数线性规律；语料、代码与检查点均已发布 |
+
+Helix 2.5 还给出了直接的产品级检验：在任务数据、架构与训练均固定的条件下，Index 预训练使 30 个未见过家庭中的零样本成功率从 9% 升至 56%（公司评测，不计部分得分）。
+
+这些曲线还算不上“机器人版 Chinchilla”：
+
+- **测量对象不同。** 两项考察的是损失，两项考察的是成功率。平滑的损失曲线并不保证平滑的成功率曲线。
+- **数据与算力同时变化。** GR00T 2 以 epoch 固定训练长度，因此小时数越多算力也越多。其作者还指出，0% → 1% 这一步包含额外的共享预训练阶段。
+- **模型规模没有与数据联合变化**，因此没有一项研究给出计算最优的模型/数据比。
+
+CoRL 2026 的两篇获奖论文指向了更多维度。**RoboTTT** [Jiang2026]（最佳学生论文）将策略的视觉-运动*上下文*扩展到 8K 时间步而不增加延迟；以 8K 而非 1K 时间步进行预训练可使性能提升 62%，因此上下文长度本身就像一个独立的缩放维度。**SuperMimic**（最佳论文）则针对仿真算力：通过一个可微世界模型在单 GPU 上训练 3 小时，即超过在 128 块 GPU 上训练 7 天的动作跟踪基线。
 
 ### VLM 中的测试时与强化学习缩放
 
 语言模型的“思考”能力在 2025 年延伸到了视觉。InternVL3.5 的 **Cascade RL**（先离线强化学习以稳定收敛，再在线强化学习）在 MMMU、MathVista 等推理基准上带来大幅提升；大多数前沿多模态大模型（GPT-5、Gemini 3、Qwen3-VL “Thinking”版本、GLM-4.5V）都提供推理模式。这引入了*第三个*缩放维度——推理算力——但其在感知密集型任务（计数、定位、OCR）上的回报远小于数学/图表推理任务。
+
+到 2026 年末，这一效应的大小已可从公开排行榜上直接读出。在 Artificial Analysis 的 MMMU-Pro 测试中，推理强度从 low 提高到 max，GPT-6.3 Astra 从 85.5% 升至 88.5%，Claude Opus 5.5 从 84.7% 升至 87.7%，各约 3 分。为模型提供工具带来的提升更大：Kimi K3.1 Pro 的模型卡列出不使用 Python 时为 84.1，使用时为 90.0。
 
 ---
 
@@ -122,6 +152,12 @@ Shukor et al. [Shukor2025]（Apple/索邦大学；ICCV 2025 oral）对在图像�
 | Perception Encoder | Bolya, Huang, Sun, et al. | 2025 | arXiv 2504.13181 | 最佳嵌入位于中间层；PE-Core-G ImageNet 零样本 85.4% |
 | Meta CLIP 2: A Worldwide Scaling Recipe | Chuang, Li, Wang, et al. | 2025 | NeurIPS（Spotlight） | 全球数据精选；容量阈值（ViT-H/14）打破多语言诅咒 |
 | DINOv3 | Siméoni, Vo, Seitzer, et al. | 2025 | arXiv 2508.10104 | 在 17 亿图像上训练的 7B 自监督 ViT；Gram anchoring；蒸馏模型家族 |
+| EgoScale: Scaling Dexterous Manipulation with Diverse Egocentric Human Data | Zheng, Niu, Xie, et al. | 2026 | arXiv 2602.16710 | 人类视频小时数（20,854 小时）与验证损失之间的对数线性规律；与真实机器人结果相关 |
+| VGGT-Ω | Wang, Chen, Zhang, Karaev, et al. | 2026 | CVPR（Oral）；arXiv 2605.15195 | 重建质量随模型与数据可预测地扩展；有监督数据增加 15 倍 |
+| RoboTTT: Context Scaling for Robot Policies | Jiang, Chebotar, Zheng, et al. | 2026 | CoRL（最佳学生论文）；arXiv 2607.15275 | 测试时训练在恒定延迟下提供 8K 时间步的策略上下文 |
+| Open-HumanWAM: An Open Recipe for Scaling Human and Robot Experience for Embodied Foundation Models | Ma, Li, Tu, et al. | 2026 | arXiv 2611.06817 | 开放的 50,000 小时人类视频语料；下游机器人成功率的对数线性规律 |
+| GR00T 2: Scaling Robot Foundation Models for Generalization, Dexterity, and Adaptation | NVIDIA | 2026 | 白皮书 | 对 402,730 小时人类视频做 0–100% 消融；真实机器人成功率 18% → 41% |
+| CausalViT: A Native Causal Vision Encoder at Million-Token Scale | Diao, Yang, Chen, et al. | 2026 | arXiv 2612.11463 | 历史记忆恒定的因果图像/视频编码器；200 亿图文对、100 万小时视频 |
 
 ---
 
@@ -153,6 +189,7 @@ Shukor et al. [Shukor2025]（Apple/索邦大学；ICCV 2025 oral）对在图像�
 | 大规模无语言自监督（Web-SSL、DINOv3） | 无需图像描述；稠密特征更优；可扩展到 7B | 需要超大精选数据池和长训练周期；稠密特征退化需要额外正则（Gram anchoring） |
 | 巨型教师蒸馏 | 一次昂贵训练服务多种部署规模 | 学生继承教师的偏差；没有教师模型时缩放结论难以复现 |
 | 原生早期融合多模态缩放 | 更简单，小 N 时更便宜；MoE 可按模态专门化 | 需要数万亿多模态 token；消融研究主要来自少数工业实验室 |
+| 用于机器人策略的人类视频 | 远比遥操作数据丰富；收益平滑到足以预测，且据报道直至 40 万小时仍无平台期 | 仍需机器人数据来落地动作；研究均出自拥有数据的实验室，难以复现 |
 
 ---
 
@@ -165,7 +202,7 @@ Shukor et al. [Shukor2025]（Apple/索邦大学；ICCV 2025 oral）对在图像�
 - **稠密特征缩放。** 在长时间训练中，全局指标与稠密指标可能朝相反方向变化（即 Gram anchoring 所修补的问题）；目前缺乏针对 *patch 级* 表征的缩放理论。
 - **多模态联合缩放。** VLM 中视觉编码器、连接器与 LLM 之间的最优资源分配（参见 [大型视觉-语言模型](../05_multimodal_vision_language/02_large_vision_language_models.md)）尚未解决；早期融合的结果表明编码器或许根本不必独立存在。
 - **容量阈值。** Meta CLIP 2 表明数据多样性只有在超过某一模型规模阈值后才有帮助；如何提前预测这类阈值仍是开放问题。
-- **具身缩放定律。** 机器人策略是否遵循类似定律仍在激烈争论中（参见 [优缺点与路线图](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)）；人类视频小时数与机器人遥操作小时数之间的“汇率”尚不清楚。
+- **具身缩放定律。** 2026 年的四项研究发现收益随人类视频小时数平滑增长，但困难任务上的成功率能否持续遵循这些曲线仍有争论（参见 [优缺点与路线图](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)）。人类视频小时数与机器人遥操作小时数之间的“汇率”仍不清楚，也没有研究同时改变模型规模与数据量。
 - **能耗/效率前沿。** 缩放定律忽略了日益上升的边际能耗成本，而这越来越成为实际规模的上限。
 
 ---
@@ -184,3 +221,10 @@ Shukor et al. [Shukor2025]（Apple/索邦大学；ICCV 2025 oral）对在图像�
 - [Meta CLIP 2（arXiv:2507.22062）](https://arxiv.org/abs/2507.22062) — 全球范围的 CLIP 缩放
 - [AIMv2（arXiv:2411.14402）](https://arxiv.org/abs/2411.14402) — 多模态自回归编码器预训练
 - [SigLIP 2（arXiv:2502.14786）](https://arxiv.org/abs/2502.14786) — 多语言、稠密特征增强的 SigLIP
+- [EgoScale（arXiv:2602.16710）](https://arxiv.org/abs/2602.16710) — 灵巧操作的人类视频缩放定律
+- [Helix 2.5](https://www.figure.ai/news/helix-2-5-zero-shot-30-home-generalization) — 人类到人形机器人的迁移缩放定律（Figure）
+- [GR00T 2](https://research.nvidia.com/labs/gear/gr00t-2/) — 项目主页与白皮书（NVIDIA）
+- [Open-HumanWAM（arXiv:2611.06817）](https://arxiv.org/abs/2611.06817) — 开放的 50,000 小时方案
+- [RoboTTT（arXiv:2607.15275）](https://arxiv.org/abs/2607.15275) — 以上下文长度作为缩放维度
+- [VGGT-Ω（arXiv:2605.15195）](https://arxiv.org/abs/2605.15195) — 扩展前馈式重建
+- [CausalViT（arXiv:2612.11463）](https://arxiv.org/abs/2612.11463) — 百万 token 规模的因果视频编码器

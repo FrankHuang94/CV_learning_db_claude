@@ -2,11 +2,17 @@
 
 > **英文原文：** [cv-knowledge-base/11_datasets_and_benchmarks/02_3d_and_robotics_datasets.md](../../cv-knowledge-base/11_datasets_and_benchmarks/02_3d_and_robotics_datasets.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [机器人数据与遥操作](../06_robotics_and_embodied_ai/09_robot_data_and_teleoperation.md) · [仿真与数据](../07_autonomous_driving/04_simulation_and_data.md) · [核心数据集](./00_core_datasets.md) · [评估指标](./04_evaluation_metrics.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **开放的人类第一人称数据跃升了两个数量级**：NVIDIA 发布了其 Human-1M 数据集中的 10 万小时（2026年11月），并用 402,730 小时预训练了 GR00T 2。Figure 封闭的 Index 显示出相同的扩展趋势。
+> - 新增取代 LIBERO 的**新一代策略基准**：RoboCasa365、RoboLab-120、RoboDojo、MolmoSpaces，以及在真实世界进行盲测的 RoboColosseum。
+> - **通用 LLM 智能体如今在多个机器人排行榜上居首。** 在 RoboCasa365 上，基于 GPT-6.3 Astra 的智能体得 93.2，而最佳训练策略为 69.2。许多智能体条目依赖任务专用程序，因此排行榜现已将其单独排名。
+> - 新增 **HABIT**（NeurIPS 2026 E&D 亚军），即在有人的工作空间中录制的机器人示范。WOD-E2E 现已有论文（4,021 个片段），Alpamayo 条目也已覆盖 1.5 和 2 版本。
+
+> **2026年10月更新：**
 > - 新增**工业规模机器人数据**：AgiBot World（来自 100 台机器人的 100 万+ 条轨迹，IROS 2025）和 Galaxea Open-World Dataset（500+ 小时移动操作数据，2025年9月）。
 > - 新增**人类第一人称操作数据**：EgoDex（Apple，829 小时 Vision Pro 视频，含 3D 手部姿态）。并补充了在大规模人类视频语料上预训练 VLA 的趋势（例如 GR00T N1.7 使用了 2 万小时的 EgoScale）。
 > - 新增**端到端（end-to-end）驾驶基准**：带评分者反馈分数（Rater Feedback Score）的 Waymo Open **端到端驾驶**数据集（2025）、**NAVSIM v2** 伪仿真（CoRL 2025），以及配合 Alpamayo 发布的 NVIDIA Physical AI AV 数据集。
@@ -23,7 +29,7 @@
 
 一个较新且日益重要的集群是**机器人学习数据集**：在多种机器人平台、环境和任务上采集的遥操作（teleoperation）操作示范（Open X-Embodiment、DROID、Ego-Exo4D）。这些数据集是视觉-语言-动作模型（Vision-Language-Action, VLA）的训练语料。其核心挑战是*具身异构性*：在 Franka 机械臂上采集的数据无法简单迁移到 UR5 或移动操作机器人上。Open X-Embodiment 等数据集提供了覆盖 22 种机器人平台、按 RLDS 标准化的轨迹，正是为了直接解决这一问题。
 
-2025年中至 2026年，机器人数据格局在三个方面发生了变化。第一，**单一机构的工业化采集**在规模上超过了学术界的数据汇集。仅 AgiBot World 一家就在统一的、传感器丰富的硬件机队上达到了与 OXE 相当的轨迹数量，Galaxea 等公司也发布了数百小时的单一具身移动操作数据。第二，**带 3D 手部姿态的人类第一人称视频**成为一等的预训练数据来源，例如在 Apple Vision Pro 上采集的 EgoDex，以及用于预训练 NVIDIA GR00T N1.7 的 2 万小时 EgoScale 语料。共享的相对末端执行器动作空间使人类数据与机器人数据可以混合使用。第三，由于标准仿真基准已经饱和，**评估转向分布式真实世界竞技场和鲁棒性套件**（RoboArena、LIBERO-Plus）。在自动驾驶领域，对应的转变是从 3D 框感知基准转向使用人类偏好或伪闭环指标的**端到端规划基准**（WOD-E2E、NAVSIM v2）。
+2025年中至 2026年，机器人数据格局在三个方面发生了变化。第一，**单一机构的工业化采集**在规模上超过了学术界的数据汇集。仅 AgiBot World 一家就在统一的、传感器丰富的硬件机队上达到了与 OXE 相当的轨迹数量，Galaxea 等公司也发布了数百小时的单一具身移动操作数据。第二，**带 3D 手部姿态的人类第一人称视频**成为一等的预训练数据来源，例如在 Apple Vision Pro 上采集的 EgoDex，用于预训练 NVIDIA GR00T N1.7 的 2 万小时 EgoScale 语料，以及 GR00T 2 背后的 402,730 小时数据（2026年11月）。共享的相对末端执行器动作空间使人类数据与机器人数据可以混合使用。第三，由于标准仿真基准已经饱和，**评估转向分布式真实世界竞技场和鲁棒性套件**（RoboArena、RoboColosseum、LIBERO-Plus）。在自动驾驶领域，对应的转变是从 3D 框感知基准转向使用人类偏好或伪闭环指标的**端到端规划基准**（WOD-E2E、NAVSIM v2）。
 
 ---
 
@@ -96,7 +102,7 @@ Waymo Open Dataset 包含 Waymo 自动驾驶车辆采集的 1,150 个 20 秒驾�
 
 **扩展：** Waymo Open Dataset v2（2023）增加了相机-激光雷达对应标注；Waymo Open Motion Dataset 提供用于运动预测的未来轨迹标注。
 
-**端到端驾驶数据集（WOD-E2E，2025）：** 这第三个 Waymo 数据集面向长尾场景中仅依赖相机、基于视觉的端到端规划，将多相机图像与高层路线指令配对。截至 2025年4月的发布，它包含 2,037 个训练片段（runs）、一个带评分者反馈标签和场景标签的 479 个片段的验证集，以及 1,505 个片段的测试集。它不再使用相对单条记录轨迹的位移误差，而是引入了**评分者反馈分数（Rater Feedback Score, RFS）**。对于被评分的帧，人类评分者会对最多三条候选未来轨迹给出 0–10 分。预测轨迹按其与这些已评分备选轨迹的匹配程度计分，因此多种可接受的行为都能得到奖励，而不仅是记录下来的那一条。评分代码已公开（参见[评估指标](./04_evaluation_metrics.md)）。
+**端到端驾驶数据集（WOD-E2E，2025）** [Xu2025]（arXiv 2510.26125）：这第三个 Waymo 数据集面向长尾场景中仅依赖相机、基于视觉的端到端规划，将多相机图像与高层路线指令配对。其 4,021 个片段（约 12 小时）专门选自发生频率低于 0.03% 的情形。发布内容包含 2,037 个训练片段（runs）、一个带评分者反馈标签和场景标签的 479 个片段的验证集，以及 1,505 个片段的测试集。它不再使用相对单条记录轨迹的位移误差，而是引入了**评分者反馈分数（Rater Feedback Score, RFS）**。对于被评分的帧，人类评分者会对最多三条候选未来轨迹给出 0–10 分。预测轨迹按其与这些已评分备选轨迹的匹配程度计分，因此多种可接受的行为都能得到奖励，而不仅是记录下来的那一条。论文说明了其重要性：平均位移误差更好的模型，RFS 往往并*不*更高。评分代码已公开（参见[评估指标](./04_evaluation_metrics.md)）。
 
 ---
 
@@ -106,7 +112,7 @@ Waymo Open Dataset 包含 Waymo 自动驾驶车辆采集的 1,150 个 20 秒驾�
 
 **NAVSIM** 基于 OpenScene/nuPlan 日志构建，介于脆弱的开环 L2 指标和昂贵的闭环仿真之间。**NAVSIM v2** 引入了*伪仿真（pseudo-simulation）*：在规划轨迹附近用合成观测增强真实日志，再通过两阶段聚合来近似闭环行为。作者报告其与闭环仿真高度相关，而计算量约为后者的 1/6。v2 还引入了**扩展 PDM 分数（Extended PDM Score, EPDMS）**、困难的 **navhard** 划分以及官方 2025 挑战赛（AGC 2025）。
 
-**NVIDIA Physical AI Autonomous Vehicles 数据集（2025–2026）：** NVIDIA 在 Hugging Face 上发布了一个大型多相机驾驶数据集，并配有开发工具包（`physical_ai_av`）。它是开放的 **Alpamayo** 推理型 VLA 系列的训练与评估语料。Alpamayo-R1 于 2025 年发布，在 CES 2026 上更名为 Alpamayo 1，随后 Alpamayo 1.5 于 2026年3月发布。这标志着向带推理标注的开放、工业规模端到端驾驶数据的转变。参见[仿真与数据](../07_autonomous_driving/04_simulation_and_data.md)。
+**NVIDIA Physical AI Autonomous Vehicles 数据集（2025–2026）：** NVIDIA 在 Hugging Face 上发布了一个大型驾驶数据集，并配有开发工具包（`physical_ai_av`）：来自 25 个国家的 1,700 多小时、30.6 万个片段，配备 7 个相机、激光雷达和毫米波雷达。它支持开放的 **Alpamayo** 推理型 VLA 系列的训练与评估。Alpamayo-R1 在 CES 2026 上更名为 Alpamayo 1，随后发布了 Alpamayo 1.5（2026年3月）、Alpamayo 2 Super（340 亿参数，2026年8月）和 Alpamayo 2 Edge（约 20 亿参数，2026年11月）。这些模型的训练数据远多于公开部分：两个 Alpamayo 2 模型约使用了 115,000 小时。这标志着向带推理标注的开放、工业规模端到端驾驶数据的转变。参见[仿真与数据](../07_autonomous_driving/04_simulation_and_data.md)。
 
 ---
 
@@ -195,15 +201,42 @@ EgoDex 包含在 Apple Vision Pro 上用 ARKit 录制的 **829 小时** 30 Hz、
 
 ---
 
+## Human-1M-100K、Index 与 HABIT（2026）
+
+**Human-1M-100K**（NVIDIA，2026年11月）是一套百万小时级人类工作视频的开放部分：10 万小时、340 万个片段、每只手 21 个关键点、6 自由度头部位姿和带时间戳的动作文本，采用 LeRobot 格式和 CC BY 4.0 许可。其规模约为 EgoDex 的 120 倍。NVIDIA 使用同一数据集中的 402,730 小时预训练 GR00T 2，并加入 10,184 小时手持夹爪（UMI）数据和 23,500 小时遥操作数据。其消融实验是迄今最清晰的公开扩展证据：人类视频用量为 0%、1%、10% 和 100% 时，真实机器人的任务进度从 50% 上升到 70%。数据集细节见[视频数据集](./01_video_datasets.md)。
+
+**Index**（Figure，2026年8月；封闭）指向同样的结论。Figure 报告，在其他条件不变时，用它进行预训练使 30 个未见过的家庭中的零样本成功率从 9% 提高到 56%，且机器人动作预测损失随数据量每翻一倍而可预测地下降。
+
+**HABIT** [Song2026]（NeurIPS 2026 Evaluations & Datasets 亚军；arXiv 2606.31682）填补了另一个空白。几乎所有机器人数据都是在场景中没有其他人的情况下录制的，因此策略学会了忽略人。HABIT 包含 10,563 个双臂操作片段（164 小时，60 项任务），其中人类担任*协作者*、*同事*或*监督者*。在其上训练能产生仅用机器人数据得不到的行为：等待提示、避让，以及听从指向手势。
+
+---
+
 ## 机器人策略基准及其饱和（2025–2026）
 
-仿真基准仍是比较 VLA 最便宜的方式，但最流行的那个如今已经饱和。
+仿真基准仍是比较 VLA 最便宜的方式。最流行的 LIBERO 已经饱和，2026 年间更难的新一代基准取而代之。
 
 - **LIBERO**（2023）：四个套件（Spatial、Object、Goal、Long）。微调后的 VLA 已达到上限。例如在 openpi 中微调的 π0.5 报告了 98.8 / 98.2 / 98.0 / 92.4（**平均 96.85%**）。
 - **LIBERO-Plus** [Fei2025]（2025年10月）用 10,030 个任务，沿七个扰动维度重新测试 LIBERO 策略：物体布局、相机视角、机器人初始状态、语言改写、光照、背景纹理和传感器噪声。在适度的相机或初始状态偏移下，成功率**从约 95% 跌至 30% 以下**，且模型在很大程度上*忽略了语言指令*。这有力地表明 LIBERO 分数衡量的是记忆而非泛化。
 - **RoboTwin 2.0**（ICML 2026）：一个可扩展的双臂仿真基准与数据生成器，具有强领域随机化。它承办了 CVPR 2025 MEIS 挑战赛，并于 2026年3月扩展出依赖记忆的操作套件 RMBench。
 - **BEHAVIOR-1K** [Li2024]：在 OmniGibson 仿真器中，从时间使用调查中选出的 1,000 项日常家务活动。它被用作长时程移动操作挑战基准（2025 BEHAVIOR Challenge）。
 - **RoboArena**（2025）：一种*分布式真实世界*评估，策略以远程服务的方式部署，并在多个机构的 DROID 平台上接受评估。它是对单一实验室真实机器人结果难以复现这一问题的回应。
+- **RoboCasa365** [Nasiriany2026]（ICLR 2026）：2,500 个厨房中的 365 项家务任务，配有 600 多小时人类示范和 1,600 多小时合成示范。排行榜使用 50 项任务，并区分已见组合与未见组合。
+- **RoboLab-120**（NVIDIA，arXiv 2604.09860）：高保真仿真中的 120 项对语言敏感的桌面任务。参评条目必须声明是否使用过仿真数据训练。
+- **RoboDojo**（arXiv 2607.04434）：42 项仿真任务和 18 项真实任务，覆盖泛化、记忆、精度、长时程和开放词汇指令。它同时报告过程得分（Score）和完全成功率。
+- **MolmoSpaces**（Ai2，arXiv 2602.11337）：一个开放生态，包含 23 万多个室内环境和 13 万个物体，可在 MuJoCo、Isaac 和 ManiSkill 中运行。
+- **RoboColosseum** [Nguyen2026]（arXiv 2611.02497）：在 124 个地点的真实机器人上对相互竞争的策略进行成对盲测，并设有微调赛道。在 5,699 次比较中，不同机器人上的策略排名仅弱相关（Kendall's W = 0.24），零样本排名也几乎不能说明微调后的排名。在 G1 人形机器人上，没有任何策略完成五项任务中的任何一项。
+
+### 智能体在仿真中超越训练策略（2026 年末）
+
+2026年9月的一项研究 [Zhang2026] 将 GPT-6 Astra 零样本地直接*当作策略*使用，未做任何机器人微调。它在 RoboDojo-Sim 上超过 9 月 10 日排行榜中的 40 个公开策略，排名第一，平均成功率为 22.5%，得分为 29.0。由于模型反复发出不安全的动作，该研究中止了真实机器人测试。到 12 月下旬，更强的条目已将其超越，领先者是会编写代码、调用感知工具、并常把学习得到的策略当作子技能的智能体。
+
+| 排行榜（2026年12月下旬） | 最佳智能体系统 | 最佳学习策略（VLA / WAM） | GR00T N1.7 / π0.5 |
+|---|---|---|---|
+| RoboCasa365（总分） | 基于 GPT-6.3 Astra 的 TermiAgent-RSI：93.2 | Xiaomi-Robotics-2：69.2（未见组合上 44.8%） | 29.8 / 16.9 |
+| RoboLab-120（成功率） | silos-0：89.2% | CamUVA-Cosmos3-Nano：66.8%；已发布的开放权重模型中，Praxis-1 为 46.2%，其后是 FLUX 3 Action 的 42.9% | — / 28.0% |
+| RoboDojo-Sim（得分 / 成功率） | Galbot-RUA：96.7 / 95.7%，不含开放词汇划分 | PhysBrain-1.5-VLA-3B：50.5 / 45.8% | 2.9 / 11.4（得分） |
+
+解读这些数字需要谨慎。条目均为自行提交。智能体每次决策需要数秒，期间仿真器暂停等待，而学习策略只需几百毫秒。最重要的是，许多智能体条目并不通用。RoboDojo 维护者在代码审查后为它们加上星号，审查发现了按任务名称选择的任务专用程序、粘贴进提示词的评分规则，以及在评估布局上的调参。RoboLab（12月7日起）和 RoboDojo 现在都为智能体设立单独的排名。在 RoboColosseum 的真实世界盲测中，智能体与 VLA 大致持平。
 
 ---
 
@@ -222,7 +255,7 @@ EgoDex 包含在 Apple Vision Pro 上用 ARKit 录制的 **829 小时** 30 Hz、
 | DROID | Khazatsky et al. (Stanford/Berkeley) | 2024 | RSS | 7.6 万条轨迹、18 个实验室、564 个场景、86 项任务，真实场景 |
 | Ego-Exo4D | Grauman et al. (Meta AI) | 2024 | CVPR | 1,422 小时第一人称+第三人称视频、熟练活动、ego-exo 对应任务 |
 | NAVSIM v2 (pseudo-simulation) | Cao, Hallgarten, …, Geiger (Tübingen/NVIDIA/Bosch/OpenDriveLab) | 2025 | CoRL | 伪闭环自动驾驶评估；EPDMS；navhard 划分；成本约为闭环的 1/6 |
-| Waymo Open E2E Driving (WOD-E2E) | Waymo | 2025 | 数据集发布 | 2,037 训练 / 479 验证 / 1,505 测试片段；相机 + 路线指令；评分者反馈分数 |
+| Waymo Open E2E Driving (WOD-E2E) | Xu et al. (Waymo) | 2025 | arXiv 2510.26125 | 2,037 训练 / 479 验证 / 1,505 测试片段；相机 + 路线指令；评分者反馈分数 |
 | uCO3D | Liu et al. (Meta) | 2025 | arXiv | 约 17 万个 360° 物体视频、约 1K 个 LVIS 类别、逐视频 3DGS + 描述 |
 | SAM 3D / SA-3DAO | SAM 3D Team (Meta) | 2025/2026 | Meta 技术报告 | 基于人类反馈数据引擎的单图像 3D；艺术家物体 3D 基准 + 排行榜 |
 | AgiBot World | Bu et al. (AgiBot / OpenDriveLab) | 2025 | IROS | 100 万+ 条轨迹、100 台机器人、100+ 个复刻场景；GO-1 策略 |
@@ -230,6 +263,13 @@ EgoDex 包含在 Apple Vision Pro 上用 ARKit 录制的 **829 小时** 30 Hz、
 | EgoDex | Hoque et al. (Apple) | 2025 | arXiv | 829 小时 Vision Pro 第一人称视频、3D 头部/身体/手部姿态、194 项任务 |
 | LIBERO-Plus | Fei et al. (Fudan et al.) | 2025 | arXiv | 10,030 个扰动 LIBERO 任务、7 个维度；暴露 VLA 的脆弱性 |
 | RoboTwin 2.0 | RoboTwin Platform team | 2026 | ICML | 带领域随机化的双臂仿真基准 + 数据生成器 |
+| Human-1M-100K | NVIDIA | 2026 | 数据集发布（CC BY 4.0） | 10 万小时带手部/头部位姿的人类第一人称工作视频；Human-1M 的开放部分 |
+| HABIT | Song et al. | 2026 | NeurIPS E&D（亚军） | 10,563 个片段、164 小时、60 项任务，机器人工作空间中有人 |
+| RoboCasa365 | Nasiriany et al. | 2026 | ICLR | 365 项厨房任务、2,500 个场景、2,200 多小时示范 |
+| RoboLab | Yang et al. (NVIDIA) | 2026 | arXiv 2604.09860 | 高保真仿真基准；RoboLab-120 任务集 |
+| RoboDojo | Chen et al. | 2026 | arXiv 2607.04434 | 统一的仿真（42 项任务）与真实（18 项任务）基准 |
+| MolmoSpaces | Kim et al. (Ai2) | 2026 | arXiv 2602.11337 | 23 万多个环境，不依赖特定仿真器 |
+| RoboColosseum | Nguyen et al. | 2026 | arXiv 2611.02497 | 124 个地点的 5,699 次真实世界盲测比较 |
 
 ---
 
@@ -250,6 +290,10 @@ EgoDex 包含在 Apple Vision Pro 上用 ARKit 录制的 **829 小时** 30 Hz、
 | LIBERO | 仿真，单臂 | 4 个套件 × 10 项任务 | 成功率 | 已饱和（每个套件约 97–99%） |
 | LIBERO-Plus | 仿真，扰动版 LIBERO | 10,030 项任务 | 扰动下的成功率 | 大幅下降（相机/初始状态偏移下 <30%） |
 | RoboArena | 真实 DROID 平台，分布式 | 多机构 | 远程部署策略的真实世界评估汇总 | 活跃 |
+| RoboCasa365 | 仿真，家庭移动操作 | 50 项评估任务 | 平均成功率（已见 / 未见组合） | 活跃；智能体 93，学习策略 69 |
+| RoboLab-120 | 仿真，桌面 | 120 项任务 | 成功率 | 活跃；自 2026年12月起分赛道 |
+| RoboDojo | 仿真 + 真实 | 42 + 18 项任务 | 得分与成功率 | 活跃；仿真智能体赛道接近上限 |
+| RoboColosseum | 真实机器人，4 种具身形态 | 124 个地点 | 成对盲测偏好；微调成功率 | 活跃；未饱和 |
 
 ---
 
@@ -268,6 +312,9 @@ EgoDex 包含在 Apple Vision Pro 上用 ARKit 录制的 **829 小时** 30 Hz、
 | EgoDex | 大规模原生 3D 手部姿态；扩展成本低（无需机器人） | 人到机器人的具身差距；仅限桌面；需要重定向（retargeting） |
 | WOD-E2E | 长尾场景；人类偏好指标可容纳多模态的未来 | 已评分子集较小；仅相机；评分者主观性 |
 | NAVSIM v2 | 以开环成本得到与闭环相关的分数 | 合成观测可能带有渲染伪影；智能体非反应式 |
+| Human-1M-100K | 规模极大、许可宽松，带手部位姿和带时间戳的语言 | 无机器人动作；需要重定向；任务由供应商定义 |
+| HABIT | 以人机共处场景为核心的大型数据集 | 单一双臂平台；60 项任务 |
+| RoboCasa365 / RoboLab / RoboDojo | 技能覆盖更广；公开且频繁更新的排行榜 | 智能体利用了被放慢的仿真时间；条目自行提交；仅限仿真（RoboDojo 的真实赛道除外） |
 | LIBERO | 低成本、可复现的 VLA 比较 | 已饱和；LIBERO-Plus 表明分数反映的是对固定视角/初始状态的记忆 |
 
 ---
@@ -276,13 +323,14 @@ EgoDex 包含在 Apple Vision Pro 上用 ARKit 录制的 **829 小时** 30 Hz、
 
 - **缩小 3D 的仿真到现实差距：** ShapeNet 和 Objaverse 提供合成 3D 数据，ScanNet 提供真实扫描，但合成渲染与真实 RGB-D 数据之间的领域差距仍是 3D 检测与重建的主要瓶颈。
 - **多具身机器人学习：** DROID 和 OXE 展示了跨具身的收益，但在没有显式具身条件表征的情况下，弥合根本不同的运动学结构（机械臂、移动底盘、灵巧手）仍未解决。
-- **标准化的机器人数据集评估：** 与视觉基准不同，机器人操作数据集缺乏公认的评估协议。每篇论文使用不同的环境、物体和成功标准，使比较几乎不可能。2025–2026 年的应对措施都只解决了部分问题：分布式真实世界竞技场（RoboArena）提升了可复现性，但缓慢且昂贵；鲁棒性套件（LIBERO-Plus）暴露了脆弱性，但仅限于仿真。LIBERO（约 97%）这类已饱和的仿真基准不应再被用作主要证据。
-- **人到机器人的数据迁移：** 人类第一人称语料（EgoDex 829 小时；GR00T N1.7 中的 EgoScale 2 万小时）如今比开放遥操作数据大一到两个数量级。其中有多少能够迁移、通过哪种动作表征（相对末端执行器、关键点、潜在动作）迁移，尚未有受控的扩展研究给出结论。
+- **标准化的机器人数据集评估：** 与视觉基准不同，机器人操作数据集缺乏公认的评估协议。每篇论文使用不同的环境、物体和成功标准，使比较几乎不可能。2025–2026 年的应对措施都只解决了部分问题：分布式真实世界竞技场（RoboArena）提升了可复现性，但缓慢且昂贵；鲁棒性套件（LIBERO-Plus）暴露了脆弱性，但仅限于仿真。LIBERO（约 97%）这类已饱和的仿真基准不应再被用作主要证据。RoboColosseum 还给出一个警示：在一种机器人或一种协议上得到的排名，很难迁移到另一种。
+- **人到机器人的数据迁移：** 人类第一人称语料在开放领域已达到 10 万小时，在 NVIDIA 内部超过 40 万小时，远超开放遥操作数据。首批受控扩展研究（EgoScale、GR00T 2、Figure Index）都发现了稳定的收益，但每一项都来自拥有数据的公司自身。哪种动作表征迁移效果最好（相对末端执行器、关键点、潜在动作，或视频预测本身）仍是开放问题。
+- **当智能体也能参赛时，机器人基准衡量的是什么：** 在暂停的仿真中每步规划 12 秒的 LLM 智能体，考察的是推理而非控制。基准需要真实时间限制、独立赛道和真实机器人验证，其数字才能对部署有所说明。
 - **面向规划的人类偏好指标：** WOD-E2E 的评分者反馈标签和 NAVSIM 的伪仿真都试图摆脱"单一记录轨迹"的假设。二者之间的一致性，以及它们与真实闭环安全性的一致性，目前未知。
 - **大规模室外 3D 场景理解：** 按自动驾驶标准，Waymo Open 规模很大，但与视觉数据集相比很小。扩展到数百万个完整标注的驾驶场景是一项重大的数据采集挑战。
 - **时序 4D 理解：** 大多数 3D 数据集是静态的（ScanNet、ShapeNet）或只提供短序列。理解场景如何随时间变化（物体状态变化、人体运动、可变形物体）严重缺乏研究。
 - **长时程操作数据集：** DROID 和 OXE 包含的是短任务示范（通常 <2 分钟）。大规模记录多步骤、跨多天家务任务的数据集基本不存在。
-- **世界模型预训练数据：** 视频预测和世界模型研究（Genie、UniSim）需要具有丰富 3D 结构的大规模多样化视频，但目前没有专为此构建、规模足够的数据集。Genie 3（Google DeepMind，2025年8月）等交互式世界模型使用的是专有语料。目前不存在规模相当的开放带动作标签视频，社区只能拼接驾驶日志（WOD-E2E、Physical AI AV）、机器人数据（OXE、AgiBot World）和人类第一人称视频。
+- **世界模型预训练数据：** 视频预测和世界模型研究（Genie、UniSim）需要具有丰富 3D 结构的大规模多样化视频，但目前没有专为此构建、规模足够的数据集。Genie 3 和 Genie 4（Google DeepMind，2025年8月与 2026年10月）等交互式世界模型使用的是专有语料。目前不存在规模相当的开放带动作标签视频，社区只能拼接驾驶日志（WOD-E2E、Physical AI AV）、机器人数据（OXE、AgiBot World）和人类第一人称视频。
 
 ---
 
@@ -300,6 +348,11 @@ EgoDex 包含在 Apple Vision Pro 上用 ARKit 录制的 **829 小时** 30 Hz、
 - [AgiBot World Colosseo (arXiv:2503.06669)](https://github.com/OpenDriveLab/AgiBot-World)
 - [Galaxea Open-World Dataset 与 G0/G0.5 VLA](https://github.com/OpenGalaxea/GalaxeaVLA)
 - [EgoDex (arXiv:2505.11709)](https://github.com/apple/ml-egodex)
+- [Human-1M-100K](https://huggingface.co/datasets/nvidia/PhysicalAI-Human-1M-100K) · [EgoScale (arXiv:2602.16710)](https://arxiv.org/abs/2602.16710) · [Helix 2.5 与 Index（Figure）](https://www.figure.ai/news/introducing-index)
+- [HABIT (arXiv:2606.31682)](https://arxiv.org/abs/2606.31682)
+- [RoboCasa365 排行榜](https://robocasa.ai/leaderboard.html) · [RoboLab 排行榜](https://research.nvidia.com/labs/srl/projects/robolab/leaderboard.html) · [RoboDojo 排行榜](https://robodojo-benchmark.com/leaderboard) · [MolmoSpaces](https://molmospaces.allen.ai/leaderboard)
+- [RoboColosseum (arXiv:2611.02497)](https://robocolosseum.ai/) · [GPT-6 Astra 在 RoboDojo 上的表现 (arXiv:2609.24170)](https://arxiv.org/abs/2609.24170)
+- [WOD-E2E (arXiv:2510.26125)](https://arxiv.org/abs/2510.26125)
 - [uCO3D (arXiv:2501.07574)](https://github.com/facebookresearch/uco3d)
 - [SAM 3D Objects 与 SA-3DAO](https://github.com/facebookresearch/sam-3d-objects)
 - [LIBERO-Plus (arXiv:2510.13626)](https://github.com/sylvestf/LIBERO-plus) · [RoboTwin 2.0 (arXiv:2506.18088)](https://github.com/RoboTwin-Platform/RoboTwin) · [RoboArena](https://github.com/robo-arena/roboarena) · [BEHAVIOR-1K](https://github.com/StanfordVL/BEHAVIOR-1K)

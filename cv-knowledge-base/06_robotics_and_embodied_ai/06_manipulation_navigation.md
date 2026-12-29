@@ -1,6 +1,6 @@
 # Robot Manipulation and Navigation
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced | Research Frontier
 > **Related Sections:**
 > - [Perception for Robotics](./08_perception_for_robotics.md)
@@ -8,7 +8,13 @@
 > - [Robot Data and Teleoperation](./09_robot_data_and_teleoperation.md)
 > - [Hardware and Robot Platforms](./12_hardware_robot_platforms.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New section on **contact-rich and tactile dexterity** from CoRL 2026: Play2Perfect, CoStream, T-Rex, the Heterogeneous Tactile Transformer, and real-robot RL on GR00T 2.
+> - New section on **agentic navigation**: SuperNav and SuperNav-1.5 steer a general multimodal model with a tool harness instead of training a navigation model.
+> - Long-horizon work: RoboTTT (CoRL 2026 Best Student Paper) and Helix 2.5 in 30 unseen homes. Open problems 3, 4, 5 and 7 revised.
+> - Corrections: ALOHA Unleashed success rates and data size, DD-PPO's SPL (0.969, not 0.996), the AnyGrasp and Contact-GraspNet descriptions, and NoMaD's ICRA 2024 award.
+
+> **October 2026 update:**
 > - New section on **2025–26 navigation foundation models**: NaVILA and Uni-NaVid (RSS 2025), NavDP, StreamVLN and OmniVLA (ICRA 2026), NavFoM (~8M samples across quadrupeds, drones, wheeled robots and cars), and the dual-system **InternVLA-N1** in the InternNav toolbox.
 > - VLN-CE leaderboard refreshed. InternVLA-N1 (DualVLN) reports 64.3 SR / 58.5 SPL on R2R-CE, and StreamVLN reports 56.4 / 50.2. The **VLN-PE** physical-controller gap is documented (SR drops ~12 points).
 > - Grasping: **GraspGen** (NVIDIA, ICRA 2026; 57M-grasp dataset, diffusion generator + on-generator discriminator) and **DexGraspVLA** (AAAI 2026; 90%+ zero-shot dexterous grasping in clutter).
@@ -45,11 +51,11 @@ GraspNet-1Billion provides 97,280 RGBD images from 190 cluttered scenes captured
 
 ### Contact-GraspNet [Sundermeyer2021]
 
-Contact-GraspNet (ICRA 2021) frames grasp detection as predicting contact points on the object surface rather than scoring pre-sampled approach vectors. A PointNet++ backbone jointly estimates per-point grasp approach directions, width parameters and quality scores. On the ACRONYM benchmark [Eppner2021], Contact-GraspNet reaches a 90%+ grasp success rate in simulation on seen categories, dropping to ~65% on unseen shapes. That drop motivated later work on category-level generalization.
+Contact-GraspNet (ICRA 2021) frames grasp detection as predicting contact points on the object surface rather than scoring pre-sampled approach vectors. A PointNet++ backbone jointly estimates per-point grasp approach directions, width parameters and quality scores. It is trained on 17 million simulated grasps, without object classes, and reaches over 90% success on a real robot picking unseen objects from structured clutter, halving the failure rate of the previous best method.
 
 ### AnyGrasp [Fang2023]
 
-AnyGrasp scales Contact-GraspNet with a RotationNet architecture that handles arbitrary approach angles and a large-scale training set built from GraspNet-1Billion augmented with synthetic renders. In bin-picking evaluations, AnyGrasp achieves a 93.3% success rate clearing bins containing over 300 novel objects, and sustains >900 Mean Picks Per Hour (MPPH) on a single-arm industrial setup, making it among the strongest published results on the GraspNet-1Billion unseen test split.
+AnyGrasp predicts dense 7-DoF grasps (6-DoF pose plus width) using real perception data with analytic labels. It adds awareness of an object's centre of mass for stability, and links grasps across frames so that moving objects can be tracked. In bin-picking evaluations, AnyGrasp achieves a 93.3% success rate clearing bins containing over 300 novel objects, and sustains >900 Mean Picks Per Hour (MPPH) on a single-arm industrial setup, making it among the strongest published results on the GraspNet-1Billion unseen test split.
 
 ### GraspGen [Murali2025] — Diffusion-Based Grasp Generation
 
@@ -77,15 +83,25 @@ A CVAE prior is used to model multi-modal action distributions during training; 
 
 **Mobile ALOHA** [Fu2024] extends the platform with a whole-body mobile base, enabling tasks requiring locomotion and manipulation simultaneously: cooking shrimp on a stove, loading a dishwasher, pressing an elevator button. Co-training Mobile ALOHA policies with static ALOHA data provides substantial data efficiency gains through transfer.
 
-**ALOHA Unleashed** (2024) scales the ACT Transformer backbone and trains on 500–1000 demonstrations per task, achieving 78% success on shoelace tying, 85% on shirt-hanging, and 91% on velcro-strap repair.
+**ALOHA Unleashed** (2024) replaces ACT's CVAE with a diffusion loss on a Transformer encoder-decoder and collects far more data (over 26,000 demonstrations for five real tasks). It reaches 70% on shoelace tying from an easy start and 40% from a messy one, and 75% / 70% on shirt hanging.
 
 ### Hierarchical VLA for Dexterous Grasping
 
 **DexGraspVLA** [Zhong2025] (arXiv:2502.20900; AAAI 2026 Oral) is a *hierarchical* framework for multi-fingered hands. A pre-trained VLM acts as a high-level planner that grounds the target object and decomposes the instruction. A diffusion-policy low-level controller, operating on domain-invariant foundation-model features, executes the dexterous grasp. The authors report **90%+ success on dexterous grasping in cluttered scenes across thousands of unseen object × lighting × background combinations, zero-shot in the real world**, and also robustness to human disturbance with failure recovery. It is a concrete instance of the slow/fast dual-system pattern discussed in [Paradigms & Roadmaps](./07_pros_cons_roadmaps.md).
 
+### Contact-Rich and Tactile Dexterity (2026)
+
+Precise contact was a main theme of CoRL 2026, with three approaches:
+
+- **Reinforcement learning with a better starting point.** Play2Perfect [Lum2026] pretrains a multi-fingered hand by letting it "play" with diverse objects and goals in simulation, then fine-tunes on assembly. It transfers zero-shot, with 60% success on 0.5 mm-clearance insertions and over 50% on multi-part assembly and screwing. RL can also run on the real robot: NVIDIA reports that it lifted GR00T 2 from 40–76% to 88–96% on three insertion tasks.
+- **Touch as a fast correction loop.** T-Rex [Niu2026] adds a high-rate tactile stream to a VLA, trained with a 100-hour tactile dataset. It beats the strongest baseline by about 30 percentage points on average over 12 force-sensitive tasks. The Heterogeneous Tactile Transformer (CoRL 2026, arXiv 2606.29948) learns one representation across four tactile sensors, so a policy is not tied to a single device.
+- **Composition without retraining.** CoStream [Chen2026] adds three simple behaviors together as a single SE(3) command: constraints from foundation models, trajectories from imagined video, and tactile/force corrections. It handles tasks such as seating a GPU in its slot.
+
 ### Generalist VLAs as Manipulation Backbones (2025–2026)
 
 By 2025–2026, much of the most visible dexterous and bimanual work came from **generalist VLAs** rather than per-task imitation. Examples include Physical Intelligence's π0.5, which cleans kitchens and bedrooms in homes not seen during training, and the later RL-refined π*0.6, as well as Google DeepMind's Gemini Robotics family on ALOHA 2 and humanoid platforms, and NVIDIA's GR00T N1.x. These models typically still rely on ALOHA-style bimanual data for their hardest skills (folding, packing, assembly). See [VLA Models](./01_vla_models.md) and [Cross-Embodiment](./04_cross_embodiment.md) for architectures and results.
+
+**Late 2026.** Google DeepMind evaluated **Gemini Robotics 2.5** (Nov 2026) on over 200 tasks and reports 96% success in a parts-kitting pilot with Apptronik's Apollo 2 at Mercedes-Benz. **GR00T 2** (Nov 2026) replaces the VLA with a world-action model; on seven long dexterous-hand tasks NVIDIA reports 68.6% average success, against 0.7% for the best VLA baseline.
 
 ### Deformable Object Manipulation
 
@@ -109,7 +125,7 @@ These stacks are reliable in static environments with accurate maps but degrade 
 
 The Habitat platform [Savva2019] standardized evaluation with three task families:
 
-- **PointGoal**: Navigate to GPS+compass coordinates. DD-PPO [Wijmans2020] achieved near-perfect (99.6% SPL) by training with 2.5 billion environment steps across 64 GPUs.
+- **PointGoal**: Navigate to GPS+compass coordinates. DD-PPO [Wijmans2020] achieved near-perfect navigation (0.969 SPL on validation, within 3–5% of the shortest-path oracle) by training with 2.5 billion environment steps across 64 GPUs.
 - **ObjectGoal**: Navigate to a target object category (e.g., "find a chair"). Requires semantic reasoning; best models combine semantic maps with object priors.
 - **ImageGoal**: Navigate to a location specified by a reference image. Tests visual re-localization under viewpoint change.
 
@@ -119,11 +135,11 @@ The R2R (Room-to-Room) benchmark [Anderson2018] asks agents to follow natural-la
 
 - ScaleVLN achieves 81% Success Rate (SR) / 70% SPL on R2R validation-unseen.
 - NavGPT-2 (LLM-based agent) achieves 74% SR / 61% SPL.
-- RynnBrain-Nav-8B achieves 58.6% SR / 49.6% SPL on VLN-CE (continuous environments).
 
 **2025–2026: continuous environments and physical realism.** Attention has shifted from discrete-graph R2R to **VLN-CE** (continuous Habitat actions) and to **VLN-PE**, which replays VLN episodes with physically simulated robot controllers. Representative results on the R2R-CE val-unseen split:
 
 - **InternVLA-N1 (DualVLN)**: 64.3% SR / 58.5% SPL (61.4 / 51.8 on RxR-CE)
+- **RynnBrain-Nav-8B** (Alibaba DAMO, 2026): 58.6% SR / 49.6% SPL
 - **StreamVLN**: 56.4% SR / 50.2% SPL with its updated checkpoint (54.4 / 45.4 on RxR-CE)
 
 On VLN-PE [Wang2025] (ICCV 2025, "Rethinking the Embodied Gap in Vision-and-Language Navigation"), the same DualVLN model drops from **63.6% SR (idealized "flash" controller) to 51.6% SR with a physical locomotion controller**. This quantifies how much of the classic VLN gap lies in *execution* rather than language grounding.
@@ -132,7 +148,7 @@ On VLN-PE [Wang2025] (ICCV 2025, "Rethinking the Embodied Gap in Vision-and-Lang
 
 **ViNT** [Shah2023] (CoRL 2023) is a Transformer trained on diverse robot navigation datasets across multiple embodiments (wheeled robots, legged robots, drones). Given a current observation and a goal image, ViNT predicts a subgoal image and a low-level action distribution. Trained jointly on datasets from 8 different platforms, ViNT demonstrates strong out-of-distribution generalization and successful zero-shot transfer to pedestrian-dense environments.
 
-**NoMaD** [Sridhar2024] (ICRA 2024 Best Student Paper Finalist) extends ViNT with a diffusion policy head, enabling unified exploration (goal-masked) and goal-directed behavior. The diffusion head produces multi-modal action distributions suitable for uncertainty-aware planning in partially observed environments.
+**NoMaD** [Sridhar2024] (ICRA 2024 Best Conference Paper Award) extends ViNT with a diffusion policy head, enabling unified exploration (goal-masked) and goal-directed behavior. The diffusion head produces multi-modal action distributions suitable for uncertainty-aware planning in partially observed environments.
 
 ```mermaid
 graph TD
@@ -174,6 +190,16 @@ graph LR
 
 Common to all of them: (i) **simulation-heavy training** (Habitat, Isaac Sim, InternScenes), with real-world data used sparingly; (ii) **trajectory or waypoint outputs** consumed by a separate locomotion controller rather than raw motor commands; and (iii) **long-context memory management** (token merging, KV-cache windows, BATS) as the central architectural problem. The original ViNT/NoMaD family remains standard *baselines* inside these toolkits; InternNav ships GNM, ViNT and NoMaD alongside NavDP.
 
+### Agentic Navigation (Late 2026)
+
+A third approach trains no navigation model at all. **SuperNav** [Zhang2026] gives a pretrained multimodal LLM a harness of navigation skills, tools and task memory. The model points at a destination in the camera image, and a geometric planner or a learned local policy drives there. **SuperNav-1.5** [Guo2026] adds persistent memory: an occupancy map divided into areas, with notes that the agent writes and later uses to relocalize and plan routes. Reported results:
+
+- 150 single-object tasks: SuperNav 78.0% SR, against 34.0% for Uni-NaVid and 13.3% for StreamVLN
+- 150 ordered multi-object tasks: 34.0% SR for SuperNav and 52.0% for SuperNav-1.5; the older VLN models stay below 5%
+- HM3D-OVON (1 m threshold): 73.3% and 80.0% SR, with no benchmark-specific training
+
+These are the authors' own comparisons, and the VLN models were tested outside the task type they were trained for. The cost is speed: every decision calls a large reasoning model, and the agentic methods were given a budget of 3,600 seconds per task.
+
 ---
 
 ## Long-Horizon Mobile Manipulation
@@ -186,11 +212,13 @@ Long-horizon mobile manipulation requires composing navigation and manipulation 
 
 The CALVIN benchmark [Mees2022] evaluates sequences of up to 5 language-conditioned manipulation tasks in a single episode, requiring the agent to generalize across novel instructions and object arrangements. The LIBERO benchmark [Liu2023] comprises 130 manipulation tasks organized into four suites (LIBERO-Spatial, LIBERO-Object, LIBERO-Goal, LIBERO-100) specifically testing lifelong and continual learning.
 
-Since 2025, three developments have changed this picture:
+Since 2025, five developments have changed this picture:
 
 - **Generalist VLAs operate as end-to-end mobile manipulators.** π0.5, for example, executes multi-minute household tasks in unseen homes by co-training on mobile-manipulator, static-arm and web data, with a high-level subtask predicted in language at each step.
 - **Simulation suites have grown to household scale.** BEHAVIOR-1K (1,000 activities) and RoboCasa365 (365 kitchen tasks, 2,200+ h of demonstrations) supply long-horizon composite tasks.
 - **Dual-system navigation stacks** (InternVLA-N1) and hierarchical grasping VLAs (DexGraspVLA) make the planner–controller boundary explicit and trainable.
+- **Longer memory.** RoboTTT [Jiang2026] (CoRL 2026 Best Student Paper) stores history in fast weights that are updated by gradient descent at run time. Context grows to 8,000 timesteps without added latency, and the policy completes a five-minute, ten-stage assembly that no baseline finishes.
+- **Whole-body work in unseen homes.** Figure's Helix 2.5 (Sept 2026) tidied rooms, folded towels and made beds in 30 homes from which no data had been collected, with 56% full-task success (company-reported). For whole-body motor learning, see SuperMimic in [Simulation & Data](./05_simulation_and_data.md).
 
 ---
 
@@ -203,6 +231,10 @@ Since 2025, three developments have changed this picture:
 | AnyGrasp | Fang et al. | 2023 | T-RO | Scaled rotational grasp detection; 93.3% bin-picking SR, >900 MPPH |
 | GraspGen: A Diffusion-based Framework for 6-DOF Grasping with On-Generator Training | Murali et al. | 2025 | ICRA 2026 | Diffusion grasp generator + on-generator-trained discriminator; 57M-grasp multi-gripper dataset |
 | DexGraspVLA | Zhong et al. | 2025 | AAAI 2026 | Hierarchical VLM planner + diffusion controller; 90%+ zero-shot dexterous grasping in clutter |
+| Play2Perfect: What Matters in Dexterous Play Pretraining for Precise Assembly? | Lum et al. | 2026 | CoRL 2026 (Oral) | Play pretraining + RL for 0.5 mm insertions with a multi-fingered hand |
+| T-Rex: Tactile-Reactive Dexterous Manipulation | Niu et al. | 2026 | CoRL 2026 | High-rate tactile expert inside a VLA; 100 h tactile dataset |
+| CoStream: Composing Simple Behaviors for Generalizable Complex Manipulation | Chen et al. | 2026 | CoRL 2026 | Semantic, predictive and tactile behaviors composed on SE(3) |
+| RoboTTT: Context Scaling for Robot Policies | Jiang et al. | 2026 | CoRL 2026 (Best Student Paper) | Test-time training gives 8K-timestep context at constant latency |
 | ALOHA + ACT | Zhao et al. | 2023 | RSS | Low-cost bimanual platform; action-chunking transformer; 50-demo learning |
 | Mobile ALOHA | Fu et al. | 2024 | arXiv | Whole-body bimanual mobile manipulation via co-training |
 | ViNT | Shah et al. | 2023 | CoRL | Cross-embodiment visual navigation transformer trained on 8 robot platforms |
@@ -213,9 +245,10 @@ Since 2025, three developments have changed this picture:
 | StreamVLN | Wei et al. | 2025 | ICRA 2026 | Streaming VLN with SlowFast context (KV-cache window + pruned memory) |
 | Embodied Navigation Foundation Model (NavFoM) | Zhang et al. | 2025 | arXiv:2509.12129 | ~8M-sample cross-embodiment, cross-task navigation model; TVI tokens, BATS |
 | OmniVLA | Hirose et al. | 2025 | ICRA 2026 | Omni-modal (language / image / GPS) goal-conditioned navigation VLA |
-| DD-PPO | Wijmans et al. | 2020 | ICLR | Decentralized distributed PPO; 99.6% SPL on PointGoal in Habitat |
+| DD-PPO | Wijmans et al. | 2020 | ICLR | Decentralized distributed PPO; 0.969 SPL on PointGoal in Habitat |
 | CALVIN | Mees et al. | 2022 | RAL | Long-horizon language-conditioned multi-step manipulation benchmark |
 | Ground Slow, Move Fast: A Dual-System Foundation Model for Generalizable VLN (InternVLA-N1 / DualVLN) | Wei et al. | 2025 | ICLR 2026 | Slow VLM grounding + fast diffusion local policy for VLN; SOTA on VLN-CE and VLN-PE |
+| SuperNav: An Agentic Navigation System for Any Task in Any Scene | Zhang et al. | 2026 | arXiv:2610.12126 | Pretrained MLLM + navigation harness; no navigation fine-tuning |
 | ManiSkill3 | Tao et al. | 2024 | arXiv / RSS 2025 | GPU-parallelized manipulation benchmark; >4300 samples/sec in simulation |
 
 ---
@@ -227,16 +260,18 @@ Since 2025, three developments have changed this picture:
 | AnyGrasp | GraspNet-1Billion (unseen) | AP | SOTA (published 2023) | 93.3% bin-pick SR reported |
 | GraspGen | FetchBench (sim) | Grasp success | +17% over prior SOTA | Authors' report; ~20 Hz pre-TensorRT |
 | DexGraspVLA | Real-world cluttered dexterous grasping | Success | 90%+ | Thousands of unseen object/lighting/background combos, zero-shot |
-| DD-PPO | Habitat PointGoal | SPL | 0.996 | 2.5B env steps, 64 GPUs |
+| Play2Perfect | Real insertion, 0.5 mm clearance | Success | 60% | Zero-shot sim-to-real; multi-fingered hand |
+| DD-PPO | Habitat PointGoal (Gibson val) | SPL | 0.969 | RGB-D; 0.948 on test; 2.5B env steps, 64 GPUs |
 | ScaleVLN | R2R val-unseen | SR / SPL | 81% / 70% | Best supervised backbone (2023) |
-| NavGPT-2 | R2R val-unseen | SR / SPL | 74% / 61% | LLM-based agent; no finetuning |
+| NavGPT-2 | R2R val-unseen | SR / SPL | 74% / 61% | Frozen LLM + trained navigation policy |
 | InternVLA-N1 (DualVLN) | VLN-CE R2R val-unseen | SR / SPL | 64.3% / 58.5% | Dual-system; RxR-CE 61.4 / 51.8 |
 | InternVLA-N1 (DualVLN) | VLN-PE R2R unseen (physical controller) | SR / SPL | 51.6% / 42.5% | vs. 63.6 / 56.5 with idealized "flash" controller |
 | StreamVLN | VLN-CE R2R val-unseen | SR / SPL | 56.4% / 50.2% | Updated checkpoint (Sept 2025); RxR-CE 54.4 / 45.4 |
 | NavDP | ClutteredEnv (visual navigation) | SR / SPL | 89.8% / 87.7% | Sim-only training; InternNav benchmark |
-| ACT | ALOHA tasks (avg) | Success | ~80-95% | Per-task; 50 human demos |
-| ALOHA Unleashed | Shoelace tying | Success | 78% | 500-1000 demos per task |
-| ALOHA Unleashed | Shirt hanging | Success | 85% | 500-1000 demos per task |
+| SuperNav-1.5 | HM3D-OVON val-unseen | SR | 80.0% | 1 m threshold; no navigation fine-tuning; SuperNav 73.3% on a 120-episode subset |
+| ACT | ALOHA, 4 of 6 real tasks | Success | 84–96% | 50 human demos per task; other two tasks 64% and 20% |
+| ALOHA Unleashed | Shoelace tying (easy / messy start) | Success | 70% / 40% | 5,133 demos |
+| ALOHA Unleashed | Shirt hanging (easy / messy start) | Success | 75% / 70% | 8,658 demos |
 | RynnBrain-Nav-8B | VLN-CE R2R | SR / SPL | 58.6% / 49.6% | Open-vocabulary embodied model |
 | Diffusion Policy [Chi2023] | CALVIN D→D | 5-task chain SR | not publicly reported | Reference baseline |
 
@@ -251,6 +286,7 @@ Since 2025, three developments have changed this picture:
 | Bimanual Imitation (ALOHA/ACT) | Low hardware cost; high sample efficiency (50 demos); handles contact-rich tasks | Does not generalize across objects/scenes; sensitive to demonstration quality; no task decomposition |
 | Foundation Navigation (ViNT/NoMaD) | Cross-embodiment transfer; minimal adaptation data; handles dynamic obstacles | Lower precision than metric SLAM; no map persistence; poor in structure-less environments |
 | Video-LLM Navigation VLAs (NaVILA, StreamVLN, NavFoM) | Language and multi-modal goals; cross-task and cross-embodiment; large sim-scale pretraining | Multi-billion-parameter inference (often off-board GPU); context/memory limits; performance drops under physical controllers (VLN-PE) |
+| Agentic Navigation (SuperNav) | No navigation training data; open-ended requests; persistent map memory (1.5) | Slow decisions; depends on a large, often proprietary model; few independent evaluations |
 | Classical SLAM Navigation | Reliable metric accuracy; interpretable maps; deterministic replanning | Brittle in dynamic scenes; requires map rebuild on layout changes; no semantic understanding |
 | Long-Horizon Mobile Manipulation | Enables household-scale tasks | Requires tight perception-action-planning integration; compounding errors across stages |
 
@@ -262,15 +298,15 @@ Since 2025, three developments have changed this picture:
 
 2. **Reactive Bimanual Coordination**: Current bimanual imitation learning methods (ALOHA, ACT) treat both arms as a single policy with doubled action dimension. They lack explicit communication between arms and cannot reactively coordinate when one arm's plan is perturbed—a key requirement for tasks like folding cloth or assembling IKEA furniture.
 
-3. **Zero-Shot Instruction Following in Manipulation**: VLN systems generalize to novel language instructions, but manipulation analogs (e.g., "hang the shirt on the left hook") still require per-task demonstrations. Connecting VLN-style language grounding to contact-rich skill execution is an open research problem.
+3. **Zero-Shot Instruction Following in Manipulation**: VLN systems generalize to novel language instructions, but manipulation analogs (e.g., "hang the shirt on the left hook") have mostly required per-task demonstrations. This is starting to change: GR00T 2 reports 40% zero-shot success on 50 tasks absent from the target robot's data, and agents built on general multimodal models lead tabletop benchmarks (see [Paradigms & Roadmaps](./07_pros_cons_roadmaps.md)). Contact-rich skills remain the weak point of both.
 
-4. **Graceful Failure and Recovery**: Long-horizon mobile manipulation chains failures—a missed grasp mid-sequence can invalidate subsequent steps. End-to-end policies lack recovery behaviors; hierarchical approaches [SayCan, Inner Monologue] improve this but depend on pre-specified skill libraries.
+4. **Graceful Failure and Recovery**: Long-horizon mobile manipulation chains failures—a missed grasp mid-sequence can invalidate subsequent steps. End-to-end policies lack recovery behaviors; hierarchical approaches [SayCan, Inner Monologue] improve this but depend on pre-specified skill libraries. In 2026 NVIDIA let a reasoning agent monitor GR00T 2 and trigger recovery skills, raising toy-assembly success from 71–84 to 97–98 out of 100.
 
-5. **Map-Free Persistent Navigation**: ViNT and NoMaD keep no persistent metric map, so returning to a previously visited place requires re-traversal. 2025–26 video-LLM navigators manage memory through token pruning, KV-cache windows (StreamVLN) or budgeted temporal sampling (NavFoM). These are *bounded-context* heuristics, however, not persistent spatial memory. Integrating topological or 3D scene-graph memory with foundation navigation models remains underexplored.
+5. **Map-Free Persistent Navigation**: ViNT and NoMaD keep no persistent metric map, so returning to a previously visited place requires re-traversal. 2025–26 video-LLM navigators manage memory through token pruning, KV-cache windows (StreamVLN) or budgeted temporal sampling (NavFoM). These are *bounded-context* heuristics, however, not persistent spatial memory. SuperNav-1.5's map-plus-notes memory is an early counter-example: it is reused across sessions and raises multi-object success from 34% to 52%. Its behavior in scenes that change over days or weeks is untested.
 
 6. **Deformable Object State Representation**: There is no agreed-upon compact state representation for cloth, cables, or dough that is simultaneously learnable, physically grounded, and observable from RGB-D. Current methods either overfit to specific textures or require privileged simulation access.
 
-7. **Sim-to-Real Transfer for Contact Dynamics**: Despite GPU-accelerated simulators (ManiSkill3, IsaacSim), the contact dynamics gap between simulation and reality remains a major obstacle for policies that require precise force control, soft-surface interaction, or fast regrasping.
+7. **Sim-to-Real Transfer for Contact Dynamics**: Despite GPU-accelerated simulators (ManiSkill3, IsaacSim), the contact dynamics gap between simulation and reality remains a major obstacle for policies that require precise force control, soft-surface interaction, or fast regrasping. Even Play2Perfect's 60% on 0.5 mm insertions is far from industrial reliability.
 
 8. **Physically Grounded Navigation Evaluation**: VLN-CE assumes idealized motion. Under physically simulated controllers (VLN-PE), success drops by ~12 points even for the strongest models. Benchmarks that combine language grounding, legged or wheeled dynamics, and dynamic obstacles or humans are needed so that progress reflects deployable capability.
 
@@ -293,6 +329,11 @@ Since 2025, three developments have changed this picture:
 - [X-NavDP: RL post-training for navigation diffusion policies (arXiv:2607.28560)](https://arxiv.org/abs/2607.28560)
 - [NavFoM: Embodied Navigation Foundation Model (arXiv:2509.12129)](https://arxiv.org/abs/2509.12129)
 - [OmniVLA (arXiv:2509.19480)](https://github.com/NHirose/OmniVLA)
+- [SuperNav (arXiv:2610.12126)](https://zju3dv.github.io/SuperNav/) and [SuperNav-1.5 (arXiv:2611.29912)](https://zju3dv.github.io/SuperNav-1.5/)
+- [Play2Perfect (arXiv:2606.26428)](https://play2perfect.github.io)
+- [CoStream (arXiv:2606.26423)](https://costream-simple.github.io)
+- [T-Rex (arXiv:2606.17055)](https://tactile-rex.github.io/)
+- [RoboTTT (arXiv:2607.15275)](https://research.nvidia.com/labs/gear/robottt/)
 - [ALOHA and ACT Project Page (Tony Zhao, Stanford)](https://tonyzhaozh.github.io/aloha/)
 - [Mobile ALOHA Paper (arXiv:2401.02117)](https://arxiv.org/abs/2401.02117)
 - [CALVIN Benchmark](http://calvin.cs.uni-freiburg.de/)

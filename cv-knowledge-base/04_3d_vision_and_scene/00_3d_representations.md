@@ -1,10 +1,15 @@
 # 3D Representations: Point Clouds, Voxels, Meshes, Implicit Surfaces, and Neural Fields
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [NeRF and Variants](./01_nerf_and_variants.md) · [Gaussian Splatting](./02_gaussian_splatting.md) · [SfM and SLAM](./03_sfm_and_slam.md) · [3D Generation](./04_3d_generation.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New section on two ways of storing a scene without storing its geometry: **posed views** (World Labs' Atlas) and **programs** ("3D as code").
+> - **HKTex** is now described with numbers from the paper (arXiv 2609.07557). It is compact (~97 KB per asset) but renders far slower than a UV texture, so its speed entry in the trade-off table was corrected.
+> - Pointmap section: VGGT-Ω drops the pointmap head altogether and keeps only cameras and depth.
+
+> **October 2026 update:**
 > - New section on **pointmaps and ray maps as a learned 3D representation**, the output format of feed-forward reconstructors such as VGGT (CVPR 2025 Best Paper), π³, MapAnything and Depth Anything 3.
 > - New section on **intrinsic surface textures**: Heat Kernel Textures (HKTex), the ECCV 2026 Best Paper, which replaces UV atlases with anisotropic heat kernels ("geodesic Gaussians") defined directly on the mesh.
 > - New section on **structured sparse-voxel latents** (TRELLIS SLAT and TRELLIS.2's O-Voxel, the CVPR 2026 Best Student Paper) as the representation now behind state-of-the-art 3D generation.
@@ -118,6 +123,7 @@ From 2025, a family of large feed-forward models made pointmaps (and their facto
 - **π³** [Wang2025b, ICLR 2026] removes the fixed reference view. A fully permutation-equivariant architecture predicts affine-invariant camera poses and scale-invariant *local* pointmaps.
 - **MapAnything** [Keetha2026, 3DV 2026] (Meta Reality Labs + CMU) factorizes geometry into per-view **depth maps, local ray maps (per-pixel ray directions), camera poses and a single metric scale factor**. It accepts optional intrinsics, poses or depth as extra inputs and covers 12+ reconstruction tasks with one model.
 - **Depth Anything 3** [Lin2026, ICLR 2026] (ByteDance Seed) argues for a minimal design: a plain DINO-style ViT backbone with a single **depth-ray** prediction target.
+- **VGGT-Ω** [Wang2026, CVPR 2026 Oral] (Oxford VGG + Meta AI) removes VGGT's separate pointmap output. Its authors conclude that camera parameters plus depth maps are sufficient and more compact targets, and unproject them when a pointmap is needed.
 
 ```
 # Factorized "depth + ray" representation (MapAnything / DA3 style)
@@ -148,7 +154,11 @@ k_t(x, y) = Σ_i exp(-λ_i t) φ_i(x) φ_i(y)      ← (Laplace–Beltrami eigen
 #   y_j ∈ M learnable kernel centres; anisotropy/scale t_j and appearance a_j learnable
 ```
 
-According to the authors, the method needs no UV unwrapping, fits textures either from an existing textured mesh or from multi-view images, plugs into differentiable and physically based renderers (e.g., Mitsuba), and runs on a single consumer GPU. Code is released under MIT. A follow-up preprint has already proposed accelerating HKTex without computing mesh eigensystems. HKTex marks a broader trend: ideas proven in 3DGS (explicit, adaptively densified, differentiable primitives) are being moved back onto classical surface representations.
+According to the authors, the method needs no UV unwrapping, fits textures either from an existing textured mesh or from multi-view images, plugs into differentiable and physically based renderers (e.g., Mitsuba), and runs on a single consumer GPU. Code is released under MIT.
+
+On 313 Objaverse meshes with about 4.8K kernels each, the paper reports 44.8 dB PSNR and 0.013 LPIPS in 97 KB, against 48.4 dB and 0.023 for a downsampled UV texture of 116 KB. When fitting from multi-view images, HKTex beats the vertex-colour and neural baselines on every image metric. The price is speed: about 785 ms per render in Mitsuba 3, versus 34 ms for the UV texture. Only albedo has been tested so far.
+
+ A follow-up preprint has already proposed accelerating HKTex without computing mesh eigensystems. HKTex marks a broader trend: ideas proven in 3DGS (explicit, adaptively densified, differentiable primitives) are being moved back onto classical surface representations.
 
 ---
 
@@ -160,6 +170,15 @@ According to the authors, the method needs no UV unwrapping, fits textures eithe
 - **O-Voxel** in TRELLIS.2 [Xiang2026, CVPR 2026 Best Student Paper, "Native and Compact Structured Latents for 3D Generation"] is a "field-free" sparse voxel structure that jointly encodes geometry and **PBR material** attributes. It handles open surfaces, non-manifold geometry and enclosed interior structures, which SDF/occupancy fields cannot represent. A sparse compression VAE turns it into a compact latent space for ~4B-parameter flow-matching transformers that generate assets at $512^3$ to $1536^3$.
 
 These latents are a hybrid in the taxonomy above. They are explicit (sparse voxels), but each voxel carries a learned code that a decoder turns into whichever downstream representation is required. See [04_3d_generation.md](./04_3d_generation.md).
+
+---
+
+## Posed Views and Programs: Representations Without Stored Geometry (Late 2026)
+
+Everything above stores geometry or a latent that decodes to it. Two alternatives gained ground in the second half of 2026.
+
+- **Posed views.** Atlas [AtlasTeam2026] (World Labs, 14B parameters) represents a world as a set of images, each tagged with a camera pose, a timestamp, or both, and generates new views autoregressively by diffusion. The representation adds little inductive bias and can be trained on ordinary image and video data. The costs are a large network in the render loop and no guarantee of exact consistency. See [01_nerf_and_variants.md](./01_nerf_and_variants.md).
+- **Programs.** Meshes, splats and latents store the *result* of modelling. A program stores its *construction*: parts, dimensions, attachments and repetition, which a host such as Blender or a CAD kernel executes into geometry. CAD feature trees are an old idea; what changed is that language models can now write such programs from images or text [He2026]. Programs are tiny, exactly editable and suited to engineering, but unwieldy for foliage, cloth and captured scenes. See [04_3d_generation.md](./04_3d_generation.md).
 
 ---
 
@@ -176,9 +195,11 @@ DeepSDF/OccNet | O(θ)       | Slow (query)    | Very High        | High        
 NeRF           | O(θ)       | Very Slow       | High             | High         | Low
 3DGS           | O(N_gauss) | Very Fast       | High             | Medium       | Medium
 Pointmap/Ray   | O(K·H·W)   | Fast (points)   | Medium-High      | Very High    | Low
-HKTex (on mesh)| O(V+F+N_k) | Fast (raster)   | High (mesh)      | Medium       | High
+HKTex (on mesh)| O(V+F+N_k) | Slow (~0.8 s)   | High (mesh)      | Medium       | High
 Sparse-voxel   | O(N_occ·C) | Decoder-dependent| High            | Very High    | Medium
   latent (SLAT/O-Voxel)
+Posed views    | O(K·H·W)   | Slow (diffusion)| Implicit         | Very High    | Low
+Program (code) | O(tokens)  | After execution | High (primitives)| High (LLM)   | Very High
 ```
 
 *K = number of views; N_k = number of heat kernels; C = latent channels per active voxel.*
@@ -203,6 +224,8 @@ Sparse-voxel   | O(N_occ·C) | Decoder-dependent| High            | Very High   
 | MapAnything: Universal Feed-Forward Metric 3D Reconstruction | Keetha et al. (Meta, CMU) | 2026 | 3DV | Factorized depth + ray map + pose + metric scale; 12+ tasks in one model |
 | Native and Compact Structured Latents for 3D Generation (TRELLIS.2) | Xiang et al. (Tsinghua, MSR, USTC, Microsoft AI) | 2026 | CVPR (Best Student Paper) | O-Voxel: field-free sparse voxels with PBR attributes; arbitrary topology |
 | Heat Kernel Textures: the Geodesic Gaussians That Do Not Splat | Foti, Korkmaz, Zafeiriou, Birdal | 2026 | ECCV (Best Paper) | UV-free intrinsic mesh textures from anisotropic surface heat kernels |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv 2612.12474 | Worlds as posed images; one autoregressive diffusion model for reconstruction and generation |
+| 3D Coding: Foundations, Representations, Methods, Benchmarks, and Applications | He, Ma, Xiao, Hu, Li, Yin et al. | 2026 | arXiv 2612.17181 | Survey and taxonomy of 3D content as executable programs; 50 datasets, 71 benchmarks |
 
 ---
 
@@ -220,6 +243,7 @@ Sparse-voxel   | O(N_occ·C) | Decoder-dependent| High            | Very High   
 | Mip-Splatting | Mip-NeRF 360 | PSNR | 27.92 dB | CVPR 2024 Best Student Paper |
 | VGGT (1B) | Co3D | Camera pose AUC@30 | ≈90 | Feed-forward pointmap/camera prediction; per official repo |
 | TRELLIS.2 (4B) | — | Generation time (H100) | ~3 s @512³, ~17 s @1024³, ~60 s @1536³ | O-Voxel latent; per official repo |
+| HKTex (~4.8K kernels) | 313 Objaverse meshes (UV-texture fitting) | PSNR / LPIPS / storage | 44.8 dB / 0.013 / 97 KB | Low-res UV texture: 48.4 dB / 0.023 / 116 KB; render 785 ms vs 34 ms |
 
 ---
 
@@ -231,8 +255,9 @@ Sparse-voxel   | O(N_occ·C) | Decoder-dependent| High            | Very High   
 | Implicit Neural (SDF/OccNet) | Unlimited resolution; smooth geometry; compact (MLP weights); analytically differentiable | Slow per-point queries; no direct rendering; meshing step loses continuity |
 | 3D Gaussian Splatting | Real-time rendering; fast optimization; high PSNR; easy densification/pruning | No surface normals by default; large memory per scene; floater artifacts; limited topology |
 | Pointmaps / Ray Maps | Directly predictable by feed-forward networks; unify pose, depth and matching; dense | Per-view redundancy; needs fusion into a consistent scene; scale/frame ambiguities unless metric heads are used |
-| Intrinsic textures (HKTex) | No UV seams or distortion; adaptive resolution on the surface; differentiable | Requires a good mesh first; kernel evaluation more costly than texel lookup; young ecosystem |
+| Intrinsic textures (HKTex) | No UV seams or distortion; adaptive resolution on the surface; differentiable | Requires a good mesh first; kernel evaluation ~20× slower than texel lookup in the paper; albedo only so far; young ecosystem |
 | Sparse-voxel latents (SLAT/O-Voxel) | Scalable for transformers; one latent decodes to multiple outputs; handles arbitrary topology (O-Voxel) | Requires large 3D datasets and a learned decoder; resolution capped by voxel grid |
+| Programs (3D as code) | Compact; exact parameters; editable and reusable; easy to pass to CAD and simulation | Weak on organic or captured geometry; output may fail to execute; benchmarks not yet comparable |
 
 ---
 
@@ -242,9 +267,9 @@ Sparse-voxel   | O(N_occ·C) | Decoder-dependent| High            | Very High   
 - **Scaling to city-scale:** Current methods (NeRF, 3DGS) scale poorly beyond bounded scenes. City-scale neural representations require hierarchical or streaming designs — an unsolved engineering and algorithmic challenge.
 - **Dynamic scene representation:** Extending static representations to 4D (space-time) without exponential memory growth remains open. Current 4D-GS [Wu2023] and SC-GS [Huang2024] work on short monocular clips but struggle with long-horizon, multi-object dynamics.
 - **Physics-aware representations:** Representations that jointly encode geometry and physical properties (material, deformability) for simulation are nascent. Neural SDFs can be coupled with elasticity solvers but the training pipeline is complex.
-- **Generalization across scenes:** Per-scene fitting methods (NeRF, 3DGS) do not generalize, so each scene needs a new optimization. Feed-forward models are closing the gap: LRM [Hong2023] and TripoSR [Tochilkin2024] for objects, and VGGT, π³, MapAnything and Depth Anything 3 (2025–2026) for scene geometry. Per-scene optimization still wins on final photometric fidelity. The open question is which representation a single network should output: pointmaps, Gaussians, or latents.
+- **Generalization across scenes:** Per-scene fitting methods (NeRF, 3DGS) do not generalize, so each scene needs a new optimization. Feed-forward models are closing the gap: LRM [Hong2023] and TripoSR [Tochilkin2024] for objects, and VGGT, π³, MapAnything and Depth Anything 3 (2025–2026) for scene geometry. Per-scene optimization now keeps only a narrow lead on photometric fidelity, and mainly with dense views: with all views of a Mip-NeRF 360 scene, Zip-NeRF still has lower LPIPS than Atlas (0.135 vs. 0.143), while Atlas leads in the sparser settings. The open question is which representation a single network should output: pointmaps, Gaussians, latents, posed views or code.
 - **Bridging surfaces and primitives:** HKTex (ECCV 2026 Best Paper) shows that 3DGS-style adaptive primitives can live *on* a mesh. Whether geometry, not only appearance, can be represented the same way, and how such intrinsic representations interact with deformation and remeshing, is open.
-- **Standardization and streaming:** With `KHR_gaussian_splatting` ratified, compression (beyond SH truncation), level-of-detail and streaming profiles for splats are the next standardization gaps.
+- **Standardization and streaming:** With `KHR_gaussian_splatting` ratified, compression (beyond SH truncation), level-of-detail and streaming profiles for splats are the next standardization gaps. As of December 2026, no splat-compression extension appears among the in-progress items in the Khronos glTF registry.
 - **Semantic and editable representations:** Adding semantic fields (LangSplat [Qin2023]) or edit-friendly structure (Scaffold-GS [Lu2023]) to neural representations without sacrificing rendering quality is an active area.
 - **Topology changes and non-rigid:** Implicit representations and Gaussians both struggle with large topological changes (e.g., a object being torn). Neural deformable representations that handle topology change are an open problem.
 
@@ -263,3 +288,5 @@ Sparse-voxel   | O(N_occ·C) | Decoder-dependent| High            | Very High   
 - [HKTex GitHub (Imperial College London)](https://github.com/circle-group/hktex) — Heat Kernel Textures, ECCV 2026 Best Paper (MIT)
 - [TRELLIS.2 GitHub (Microsoft)](https://github.com/microsoft/TRELLIS.2) — O-Voxel structured latents, CVPR 2026 Best Student Paper
 - [KHR_gaussian_splatting specification (Khronos)](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_gaussian_splatting) — ratified glTF extension for Gaussian splats
+- [HKTex paper (arXiv 2609.07557)](https://arxiv.org/abs/2609.07557) — full evaluation tables and implementation details
+- [Atlas technical report (World Labs)](https://www.worldlabs.ai/blog/atlas-paper) — worlds as posed images, RICE camera encoding

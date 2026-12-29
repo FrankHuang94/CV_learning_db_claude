@@ -2,11 +2,17 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/01_object_detection.md](../../cv-knowledge-base/02_core_tasks/01_object_detection.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级 → 高级
 > **相关章节：** [开放词汇检测](../05_multimodal_vision_language/03_open_vocabulary_detection.md) · [语义分割](./02_semantic_segmentation.md) · [CNN 架构](../03_architectures/00_cnn_architectures.md) · [视觉 Transformer](../03_architectures/01_vision_transformers.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **H2-DETR**（arXiv 2612.14489，2026年12月）成为 COCO 上新的实时检测领先者：61.0 box AP，13.9 ms（T4，Objects365 预训练），超过 RF-DETR-2XL（60.1），也是首个超过 50 mask AP 的实时模型。
+> - 新增 **DINOv3** 冻结骨干的检测结果（COCO 上 65.6 AP，测试时增强后 66.1），以及 **WeVisOne-VL**（腾讯，2026年10月）：一个统一了检测、分割与抠图的视觉语言模型。
+> - 已确认的发表会议：D-FINE（ICLR 2025 Spotlight）、YOLOv12（NeurIPS 2025）、SAM 3（ICLR 2026）、Rex-Omni（CVPR 2026）。SAM 3.1 与 YOLO26 仍是各自系列的最新版本；Ultralytics 已预告 YOLO27，但未给出日期。
+> - 更正了 YOLOv10-X 的延迟（T4 上 10.7 ms，而非 CPU 上 29 ms）。
+
+> **2026年10月更新：**
 > - 新增 **2024–2026 年实时检测器** 小节：D-FINE、DEIM（CVPR 2025）、DEIMv2（DINOv3 特征）、RT-DETRv4（ECCV 2026）、**RF-DETR**（ICLR 2026；首个在 COCO 上超过 60 AP 的实时模型），以及 YOLOv12 → YOLOv13 → **YOLO26** 系列（无 NMS、无 DFL）。
 > - 更正了此前关于 RF-DETR 的条目（它基于 LW-DETR，采用 DINOv2 骨干和权重共享神经架构搜索，而非 RT-DETR；最佳实时结果为 RF-DETR-2XL 在 T4 上 17.2 ms 下 60.1 AP）。
 > - 在开放词汇章节中新增 **SAM 3**（Meta，2025年11月）作为可提示的概念检测器，以及 YOLOE（ICCV 2025）和 Rex-Omni（基于多模态大模型的检测）。
@@ -22,7 +28,7 @@
 
 第三波 **开放词汇（open-vocabulary）** 与 **定位（grounded）** 检测 [Li2022, Liu2023] 将重点从封闭集识别转向语言引导的检测，使检测器能够定位由自由文本短语描述的任意物体。Grounding DINO [Liu2023] 在 COCO 零样本上取得 52.5 AP，同时解决指代表达理解问题，消除了检测与视觉-语言对齐之间的边界。
 
-2024 至 2026 年间又发生了两项转变。第一，**实时 DETR 在 COCO 精度-延迟帕累托前沿上超越了 YOLO 式 CNN**：D-FINE [Peng2024]、DEIM [Huang2025] 和 RF-DETR [Robinson2026] 在 T4 上约 10–17 ms 的延迟下达到 55–60 AP，主要得益于继承强大的预训练 ViT 特征（DINOv2、DINOv3），以及对边界框回归和一对一匹配的改进。YOLO 系列则以原生端到端设计作出回应（YOLOv10、YOLO26）。第二，可提示的 **概念检测** ——SAM 3 [Carion2025]——将开放词汇检测、实例分割与跟踪融合为一个模型，返回某个名词短语或示例所对应的 *全部* 实例。
+2024 至 2026 年间又发生了两项转变。第一，**实时 DETR 在 COCO 精度-延迟帕累托前沿上超越了 YOLO 式 CNN**：D-FINE [Peng2024]、DEIM [Huang2025] 和 RF-DETR [Robinson2026] 在 T4 上约 10–17 ms 的延迟下达到 55–60 AP（2026年12月的 H2-DETR [Liu2026] 达到 61 AP），主要得益于继承强大的预训练 ViT 特征（DINOv2、DINOv3），以及对边界框回归和一对一匹配的改进。YOLO 系列则以原生端到端设计作出回应（YOLOv10、YOLO26）。第二，可提示的 **概念检测** ——SAM 3 [Carion2025]——将开放词汇检测、实例分割与跟踪融合为一个模型，返回某个名词短语或示例所对应的 *全部* 实例。
 
 ---
 
@@ -56,11 +62,11 @@
 
 **YOLOv8**（Jocher，Ultralytics，2023）：无锚框检测头、C2f 瓶颈、解耦的分类与回归；YOLOv8x 在 COCO val 上取得 53.9 mAP@[0.50:0.95]。
 
-**YOLOv10** [Wang2024]（NeurIPS 2024）：双标签分配的无 NMS 训练；YOLOv10-X 以 CPU 上 29 ms 取得 54.4 mAP。
+**YOLOv10** [Wang2024]（NeurIPS 2024）：双标签分配的无 NMS 训练；YOLOv10-X 在 T4 上以 10.7 ms 取得 54.4 mAP（2,950 万参数）。
 
 **YOLO11**（Ultralytics，2024）：相比 YOLOv8m 参数减少 22 %，同时 mAP 提升 1.3 %；YOLO11x 在 COCO val 上 54.7 mAP。
 
-**YOLOv12** [Tian2025]（arXiv 2502.12524，2025年2月）：一种 *以注意力为中心* 的 YOLO，使用区域注意力（area attention）和残差高效层聚合（R-ELAN），同时保持 YOLO 级延迟；YOLOv12-X 达到 54.4 AP（5,910 万参数）。**YOLOv13**（arXiv 2506.17733，2025年6月）加入基于超图的自适应相关性增强以建模高阶特征相关；YOLOv13-X 报告 54.8 AP，参数量 6,400 万。
+**YOLOv12** [Tian2025]（NeurIPS 2025；arXiv 2502.12524）：一种 *以注意力为中心* 的 YOLO，使用区域注意力（area attention）和残差高效层聚合（R-ELAN），同时保持 YOLO 级延迟；YOLOv12-X 达到 54.4 AP（5,910 万参数）。**YOLOv13**（arXiv 2506.17733，2025年6月）加入基于超图的自适应相关性增强以建模高阶特征相关；YOLOv13-X 报告 54.8 AP，参数量 6,400 万。
 
 **YOLO26** [Jocher2026]（Ultralytics；技术报告 arXiv 2606.03748，2026年6月）：一个统一的模型家族，覆盖检测、实例/语义分割、姿态、分类和旋转框，围绕四项改动构建：(1) 通过可选的一对一检测头实现 **原生端到端无 NMS 推理**；(2) **移除分布焦点损失（Distribution Focal Loss, DFL）**，得到更轻、更便于导出的回归头；(3) 新训练方案，结合 **MuSGD**（来自大语言模型训练的 Muon 优化器与 SGD 的混合）、**渐进式损失（Progressive Loss）** 和 **STAL**（小目标感知标签分配）；(4) 任务特定的检测头（例如姿态任务使用 RLE）。YOLO26n–x 在 COCO val2017 上报告 **40.9–57.5 mAP**（无 NMS 端到端模式下为 40.1–56.9），在 T4 + TensorRT 上延迟为 **1.7–11.8 ms**，且 YOLO26n 的 CPU ONNX 推理比 YOLO11n 快最多 43 %。其开放词汇变体 YOLOE-26 支持文本与视觉提示。
 
@@ -117,13 +123,17 @@ flowchart LR
 
 ### 实时 DETR 超越 YOLO（2024–2026）
 
-**D-FINE** [Peng2024]（arXiv 2410.13842）将 DETR 的边界框回归重新定义为 **细粒度分布精修（Fine-grained Distribution Refinement, FDR）**：每个解码器层迭代地精修每条边的偏移量概率分布，而非直接回归坐标；**全局最优定位自蒸馏（Global Optimal Localization Self-Distillation, GO-LSD）** 将最后一层精修后的分布蒸馏到前面的层，且不增加推理开销。D-FINE-X 在仅用 COCO 训练时达到 55.8 AP，使用 Objects365 预训练时在 T4 上以 12.9 ms 达到 59.3 AP。
+**D-FINE** [Peng2024]（ICLR 2025 Spotlight；arXiv 2410.13842）将 DETR 的边界框回归重新定义为 **细粒度分布精修（Fine-grained Distribution Refinement, FDR）**：每个解码器层迭代地精修每条边的偏移量概率分布，而非直接回归坐标；**全局最优定位自蒸馏（Global Optimal Localization Self-Distillation, GO-LSD）** 将最后一层精修后的分布蒸馏到前面的层，且不增加推理开销。D-FINE-X 在仅用 COCO 训练时达到 55.8 AP，使用 Objects365 预训练时在 T4 上以 12.9 ms 达到 59.3 AP。
 
 **DEIM** [Huang2025]（CVPR 2025）通过 **Dense O2O**（借助类 mosaic 的拼接增加每张图像中的目标数量，使一对一匹配产生更多正样本）和一种可匹配性感知损失来应对一对一匹配收敛慢的问题；DEIM-D-FINE-X 在 COCO 上达到 56.5 AP（使用 Objects365 预训练时为 59.5 AP），且训练周期明显更短。**DEIMv2**（arXiv 2509.20787，2025年9月；"Real-Time Object Detection Meets DINOv3"）对 S–X 尺寸通过轻量的空间调优适配器（STA）将 DINOv3 派生的 ViT 特征接入 DEIM，对超轻量尺寸则使用 HGNetv2：DEIMv2-X 以 5,030 万参数达到 57.8 AP，DEIMv2-Atto 仅用 50 万参数即可在移动设备上达到 23.8 AP。
 
 **RT-DETRv4**（arXiv 2510.25257；已被 ECCV 2026 接收）在推理时保留轻量的 RT-DETR/D-FINE 检测器，但加入仅在训练时使用的蒸馏框架，将视觉基础模型的表征（DINOv3 ViT-B/16 教师）注入其中；RT-DETRv4-X 报告在 T4 上以 78 fps 达到 57.0 AP。
 
 **RF-DETR** [Robinson2026]（Roboflow；arXiv 2511.09554；ICLR 2026）将 LW-DETR 检测器与 **DINOv2 ViT 骨干**（最小尺寸使用 PE-Core-T）结合，并在分辨率、patch 大小、解码器深度和查询数量上进行 **权重共享神经架构搜索（NAS）**，使一次训练即可得到整个帕累托模型族。在 Roboflow 的可复现基准中（所有模型均在 COCO val2017 上用 pycocotools 测量；T4、TensorRT FP16、batch 1），**RF-DETR-2XL 是首个超过 60 AP 的实时检测器（17.2 ms 下 60.1 AP）**，RF-DETR-N 在 2.3 ms 下达到 48.4 AP，该模型族在 RF100-VL 迁移基准（100 个多样化真实世界数据集）上同样领先。分割头和（预览版）关键点头共享同一 API。
+
+**H2-DETR** [Liu2026]（Intellindust AI Lab、上海交通大学、华为诺亚方舟实验室；arXiv 2612.14489，2026年12月）针对基于 ViT 的实时 DETR 在小目标上的弱点。其 **层次化混合 ViT** 在高分辨率阶段使用卷积，仅在较粗的阶段使用全局自注意力；它由一个朴素 ViT 教师蒸馏而来，做法是把多个阶段的特征插值到同一分辨率并联合对齐。使用 Objects365 预训练时，S/M/L/X 分别以 5.2 / 7.7 / 10.3 / 13.9 ms（T4、TensorRT FP16）达到 **55.1 / 58.0 / 60.0 / 61.0 AP**。X 模型以 5,200 万参数（对方为 1.27 亿）超过 RF-DETR-2XL 0.9 AP，AP_S 比其前身 ECDet 高 2.1–3.0，并达到 51.1 mask AP。代码与权重均已公开。
+
+**冻结巨型骨干的上限。** 在另一端，DINOv3 [Simeoni2025] 完全冻结 7B ViT，只在 Objects365 和 COCO 上训练一个 1 亿参数的 Plain-DETR 解码器：**COCO val 上 65.6 AP（测试时增强后 66.1）**，在存在分布偏移的 COCO-O 上为 66.4 mAP。这在完全不微调骨干的情况下达到了最先进水平，但远非实时。
 
 ```mermaid
 flowchart LR
@@ -148,9 +158,9 @@ flowchart LR
 
 **Grounding DINO** [Liu2023]（arXiv 2303.05499）：将 DINO 检测器与来自 GLIP/CLIP 的定位预训练相结合。特征增强器在多个尺度上融合文本与图像特征；语言引导的查询选择从与文本相关的图像区域初始化目标查询；跨模态解码器进行紧密融合。Grounding DINO 取得 52.5 mAP（COCO 零样本，未使用 COCO 训练数据）和 63.0 mAP（COCO 微调）。作者：Shilong Liu、Zhaoyang Zeng、Tianhe Ren 等（2023）。
 
-**SAM 3** [Carion2025]（Meta，arXiv 2511.16719，2025年11月）提出 **可提示概念分割（Promptable Concept Segmentation, PCS）**：给定一个简短名词短语和/或图像示例，它会检测、分割并（在视频中）跟踪 *所有* 匹配实例。一个以文本、几何和示例为条件的 DETR 式检测器与一个 SAM 2 式跟踪器共享视觉编码器（总参数量 8.48 亿）；可学习的 **存在性 token（presence token）** 将"该概念是否存在？"与定位解耦，提升了对相近短语的区分能力。借助覆盖 400 多万个独特概念的数据引擎训练，SAM 3 报告在 LVIS 上 53.6 box AP、在 COCO 上 56.4 box AP（DINO-X 分别为 52.4 / 56.0），并在新的 SA-Co 基准（27 万个独特概念）上达到人类表现的 75–80 %。SAM 3.1（2026年3月）加入"Object Multiplex"共享内存多目标跟踪（在 H100 上跟踪 128 个目标时快约 7 倍）。
+**SAM 3** [Carion2025]（Meta，arXiv 2511.16719，2025年11月）提出 **可提示概念分割（Promptable Concept Segmentation, PCS）**：给定一个简短名词短语和/或图像示例，它会检测、分割并（在视频中）跟踪 *所有* 匹配实例。一个以文本、几何和示例为条件的 DETR 式检测器与一个 SAM 2 式跟踪器共享视觉编码器（总参数量 8.48 亿）；可学习的 **存在性 token（presence token）** 将"该概念是否存在？"与定位解耦，提升了对相近短语的区分能力。借助覆盖 400 多万个独特概念的数据引擎训练，SAM 3 报告在 LVIS 上 53.6 box AP、在 COCO 上 56.4 box AP（DINO-X 分别为 52.4 / 56.0），并在新的 SA-Co 基准（27 万个独特概念）上达到人类表现的 75–80 %。该论文发表于 ICLR 2026。SAM 3.1（2026年3月）加入"Object Multiplex"共享内存多目标跟踪（在 H100 上跟踪 128 个目标时快约 7 倍）。
 
-**YOLOE** [Wang2025]（ICCV 2025）以 YOLO 级速度实现文本提示、视觉提示和无提示的开放词汇检测与分割，训练成本低于 YOLO-Worldv2。**Rex-Omni**（IDEA Research，arXiv 2510.12798，2025年10月）则在一个基于 Qwen2.5-VL 的 30 亿参数多模态大模型（MLLM）中，将检测表述为下一个点/下一个 token 预测，体现了检测与多模态大模型的融合。
+**YOLOE** [Wang2025]（ICCV 2025）以 YOLO 级速度实现文本提示、视觉提示和无提示的开放词汇检测与分割，训练成本低于 YOLO-Worldv2。**Rex-Omni**（IDEA Research，CVPR 2026，arXiv 2510.12798）则在一个基于 Qwen2.5-VL 的 30 亿参数多模态大模型（MLLM）中，将检测表述为下一个点/下一个 token 预测，体现了检测与多模态大模型的融合。**WeVisOne-VL** [Liang2026]（腾讯微信视觉，arXiv 2610.31329，2026年10月；基于 Qwen3-VL 的 2B/4B 模型）更进一步：坐标是单个词表 token，一个 960 万参数的像素解码器将 `<OBJ>` token 转为掩码或 alpha 抠图，混合任务强化学习则教会模型对不存在的物体回答 "None"。作者报告零样本平均 F1 在 COCO 上为 57.1、在拥挤的 Dense200 上为 71.3，而 Rex-Omni-3B 为 52.9 和 58.3。这些是 F1 而非 AP，因为生成式检测器不输出经过校准的置信度。
 
 > *更正（2026年10月）：* 本文件早期版本称 RF-DETR 是采用 DINOv2 骨干的 RT-DETR，并以 25 fps 达到 60.5 AP。实际上它基于 LW-DETR 构建，其公开的最佳实时结果为 60.1 AP（RF-DETR-2XL，T4 上 17.2 ms）；详见上文"实时 DETR"小节。
 
@@ -172,15 +182,17 @@ flowchart LR
 | DINO (Detection Transformer) | Zhang et al. | 2022 | ICLR 2023 | DAB+DN+可变形；Swin-L 58.5 mAP |
 | RT-DETR | Zhao, Lv et al. | 2023 | CVPR 2024 | 实时 DETR；108 fps 下 53.1 mAP |
 | Grounding DINO | Liu, Zeng, Ren et al. | 2023 | arXiv | 开放集检测；COCO 零样本 52.5 mAP |
-| D-FINE | Peng, Li, Wu et al. | 2024 | arXiv | 细粒度分布精修 + GO-LSD 自蒸馏 |
+| D-FINE | Peng, Li, Wu et al. | 2024 | ICLR 2025 (Spotlight) | 细粒度分布精修 + GO-LSD 自蒸馏 |
 | DEIM: DETR with Improved Matching | Huang, Lu, Cun et al. | 2024 | CVPR 2025 | Dense O2O 匹配；实时 DETR 快速收敛 |
-| YOLOv12: Attention-Centric Real-Time Object Detectors | Tian, Ye, Doermann | 2025 | arXiv | 在 YOLO 级延迟下使用区域注意力 + R-ELAN |
+| YOLOv12: Attention-Centric Real-Time Object Detectors | Tian, Ye, Doermann | 2025 | NeurIPS | 在 YOLO 级延迟下使用区域注意力 + R-ELAN |
 | YOLOE: Real-Time Seeing Anything | Wang, Liu, Chen et al. | 2025 | ICCV | 文本/视觉/无提示的开放词汇 YOLO |
 | Real-Time Object Detection Meets DINOv3 (DEIMv2) | Huang, Hou, Liu et al. | 2025 | arXiv | 将 DINOv3 特征用于实时 DETR；50 万–5,000 万参数 |
 | RT-DETRv4 | Liao, Zhao, Shan et al. | 2025 | ECCV 2026 | 训练时将 DINOv3 蒸馏进轻量 DETR |
-| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | arXiv | 可提示的概念检测/分割/跟踪；SA-Co 基准 |
+| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | ICLR 2026 | 可提示的概念检测/分割/跟踪；SA-Co 基准 |
 | RF-DETR: Real-Time Detection Transformer | Robinson, Robicheaux, Popov, Ramanan, Peri | 2025 | ICLR 2026 | DINOv2 + LW-DETR + 权重共享 NAS；首个超过 60 AP 的实时模型 |
 | Ultralytics YOLO26 | Jocher, Qiu et al. | 2026 | arXiv | 无 NMS、无 DFL 的 YOLO；MuSGD；多任务模型族 |
+| WeVisOne-VL: Unified Visual Perception from Objects to Pixels | Liang, Pan, Li et al. (Tencent) | 2026 | arXiv 2610.31329 | 以视觉语言模型完成检测、指点、分割与抠图，并能拒绝不存在的物体 |
+| H2-DETR: Hierarchical Hybrid Vision Transformer for Real-Time Object Detection | Liu, Li, Feng et al. | 2026 | arXiv 2612.14489 | 层次化混合 ViT；实时 61.0 AP；小目标更强 |
 
 ---
 
@@ -209,6 +221,9 @@ flowchart LR
 | RT-DETRv4-X | HGNetv2 (+VFM distill.) | 57.0 | 74.6 | 78 | T4 |
 | YOLO26x | YOLO26 | 57.5 | — | ~85 | T4 11.8 ms；无 NMS 模式下 56.9 AP |
 | RF-DETR-2XL | DINOv2 ViT (NAS) | 60.1 | 78.5 | ~58 | T4 17.2 ms；Roboflow 内部协议 |
+| H2-DETR-L | Hierarchical hybrid ViT | 60.0 | 77.4 | ~97 | T4 10.3 ms；3,300 万参数；Objects365 预训练 |
+| H2-DETR-X | Hierarchical hybrid ViT | 61.0 | 78.4 | ~72 | T4 13.9 ms；5,200 万参数；Objects365 预训练（仅用 COCO 时 59.0 AP） |
+| DINOv3 + Plain-DETR | ViT-7B/16 (frozen) | 65.6 | — | — | TTA 后 66.1；1 亿可训练参数；2048 px 输入；非实时 |
 | SAM 3 | Shared ViT encoder | 56.4 | — | — | 概念提示（文本/示例）；8.48 亿参数；非实时 |
 
 ---
@@ -222,7 +237,7 @@ flowchart LR
 | 无锚框（FCOS/CenterNet） | 无锚框超参数；逐像素预测；易于迁移 | 重叠物体的中心度存在歧义；拥挤场景 AP 略低 |
 | Transformer（DETR/RT-DETR） | 完全端到端（无 NMS）；全局上下文；可扩展到开放词汇 | 收敛慢；内存占用高；基础 DETR 的注意力为 O(N²) |
 | 开放词汇（Grounding DINO） | 可检测任意文本描述的物体；零样本泛化 | 推理较慢；需要大规模定位预训练；文本精度受限 |
-| 基于基础模型骨干的实时 DETR（D-FINE/DEIMv2/RF-DETR） | 无 NMS；2025–26 年最佳精度-延迟帕累托前沿；微调迁移能力强（RF100-VL） | 依赖大型预训练 ViT（许可、内存）；延迟数据对 TensorRT 版本和测试协议敏感 |
+| 基于基础模型骨干的实时 DETR（D-FINE/DEIMv2/RF-DETR/H2-DETR） | 无 NMS；2025–26 年最佳精度-延迟帕累托前沿；微调迁移能力强（RF100-VL） | 依赖大型预训练 ViT（许可、内存）；延迟数据对 TensorRT 版本和测试协议敏感 |
 | 端到端 YOLO（YOLOv10/YOLO26） | CPU/边缘端延迟极低；导出简单；一个模型族覆盖多任务 | 无 NMS 模式比 NMS 模式低约 0.6–0.8 AP（YOLO26）；Ultralytics 模型采用 AGPL 许可 |
 | 概念提示的基础检测器（SAM 3） | 可穷尽检测任意名词短语；与分割和跟踪统一 | 约 8.5 亿参数；在边缘端远非实时；在 SA-Co 上仅达到人类表现的 75–80 % |
 
@@ -237,7 +252,7 @@ flowchart LR
 - **遮挡下的稠密预测：** 全景分割和实例分割解决了部分拥挤场景问题，但大规模的三维感知检测（考虑深度顺序和遮挡推理）仍缺乏稳健方案。
 - **时序目标检测：** 将单帧检测扩展到视频、并在外观变化、遮挡和运动模糊下保持一致的轨迹身份，仍依赖事后跟踪启发式方法，而非联合端到端学习。
 - **置信度分数的校准：** 高 AP 模型往往校准不佳——报告的置信度与真实精度不符；安全攸关的部署需要经过校准的不确定性估计。
-- **基准协议漂移：** 2025–26 年的实时检测器在不同预训练（仅 COCO 或 Objects365）、分辨率、TensorRT 版本以及端到端或 NMS 模式下报告 COCO AP；同一检查点在不同厂商表格中可相差数个 AP。需要标准化、可复现的延迟-精度评测协议（以及 RF100-VL 等迁移评测套件）。
+- **基准协议漂移：** 2025–26 年的实时检测器在不同预训练（仅 COCO 或 Objects365）、分辨率、TensorRT 版本以及端到端或 NMS 模式下报告 COCO AP；同一检查点在不同厂商表格中可相差数个 AP。延迟同样存在漂移：H2-DETR 作者在 T4 上测得 RF-DETR-2XL 为 23.4 ms，而 Roboflow 报告 17.2 ms；Ultralytics 的 README 如今也改为给出 YOLO26 在 RTX PRO 6000 上的延迟（0.45–1.86 ms），而非 T4。需要标准化、可复现的延迟-精度评测协议（以及 RF100-VL 等迁移评测套件）。
 - **COCO 饱和与真实世界迁移：** 随着实时模型达到约 60 AP，COCO 上的进一步提升很小，且可能部分反映了对标注特性的拟合；在小规模、特定领域数据集上的微调效率正成为更有意义的目标。
 - **概念级开放词汇检测：** SAM 3 表明穷尽式概念检测是可行的，但在细粒度或组合式短语（属性、关系、否定）上的表现仍远低于人类一致性水平，将其蒸馏进实时模型仍是开放问题。
 
@@ -256,4 +271,6 @@ flowchart LR
 - [RF-DETR: Real-Time Detection Transformer (Robinson et al., ICLR 2026)](https://arxiv.org/abs/2511.09554) · [代码与基准](https://github.com/roboflow/rf-detr)
 - [RT-DETRv4 (Liao et al., ECCV 2026)](https://arxiv.org/abs/2510.25257)
 - [Ultralytics YOLO26: Unified Real-Time End-to-End Vision Models (Jocher et al., 2026)](https://arxiv.org/abs/2606.03748)
+- [H2-DETR: Hierarchical Hybrid Vision Transformer for Real-Time Object Detection (Liu et al., 2026)](https://arxiv.org/abs/2612.14489)
+- [WeVisOne-VL: Unified Visual Perception from Objects to Pixels (Liang et al., 2026)](https://arxiv.org/abs/2610.31329)
 - [SAM 3: Segment Anything with Concepts (Carion et al., 2025)](https://arxiv.org/abs/2511.16719)

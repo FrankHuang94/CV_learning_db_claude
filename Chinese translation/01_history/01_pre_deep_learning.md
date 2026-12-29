@@ -2,11 +2,13 @@
 
 > **英文原文：** [cv-knowledge-base/01_history/01_pre_deep_learning.md](../../cv-knowledge-base/01_history/01_pre_deep_learning.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：** [时间线概览](./00_timeline_overview.md) | [特征工程](../00_foundations/03_feature_engineering.md) | [深度学习革命](./02_deep_learning_revolution.md) | [目标检测](../02_core_tasks/01_object_detection.md)
 
-> **🆕 2026年10月更新：** 经典历史部分无重大变化。新增一段说明：前馈式学习重建（VGGT，CVPR 2025 最佳论文；D4RT，CVPR 2026 最佳论文）正在挑战基于 SIFT 的运动恢复结构流水线，并在延伸阅读中加入 VGGT 参考文献。
+> **🆕 2026年12月更新：** 自 10 月以来，经典历史部分没有变化。SIFT 和增量式 SfM 仍是下文所述前馈式重建模型的参考基线。
+
+> **2026年10月更新：** 经典历史部分无重大变化。新增一段说明：前馈式学习重建（VGGT，CVPR 2025 最佳论文；D4RT，CVPR 2026 最佳论文）正在挑战基于 SIFT 的运动恢复结构流水线，并在延伸阅读中加入 VGGT 参考文献。
 
 ---
 

@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/10_generative_vision/00_gans_and_vaes.md](../../cv-knowledge-base/10_generative_vision/00_gans_and_vaes.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [扩散模型](./01_diffusion_models.md) | [3D 生成](./03_3d_generation.md) | [评估与安全](./04_evaluation_and_safety.md) | [视频生成](./02_video_generation.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 对照论文核实了具体数字：R3GAN（FFHQ-256 上 FID 2.75）、RAE（ImageNet-256 上无引导 1.51 / 有引导 1.13），以及后续工作 RAEv2（仅训练 80 个 epoch，有引导 FID 即达 1.06）。
+> - 像素空间的反向趋势已从 ImageNet 走向文本到图像：先是 DeCo 与 PixelDiT（CVPR 2026），随后是 AMD 的 Nitro-P（2026年11月）。
+> - 依据原论文更正了基准表中的若干错误条目（BigGAN-deep、VQGAN、CycleGAN 以及 StyleGAN2 的备注）。
+
+> **2026年10月更新：**
 > - 新增一节，介绍 GAN 与 VAE 在 2024–2026 年的"余生"：现代 GAN 基线（R3GAN），以及对抗蒸馏 / 对抗后训练（ADD、LADD、Seaweed-APT）——这些方法如今已用于 Seedream 4.0 等生产级少步生成器。
 > - 新增对"分词器复兴"（tokenizer renaissance）的介绍：高压缩率自编码器（DC-AE、Wan 2.2 VAE、开源的 FLUX.2 VAE）、表征对齐的潜空间（VA-VAE、REPA-E）与表征自编码器（Representation Autoencoders, RAE），以及像素空间的反向趋势（JiT）。
 > - 相应扩充了关键论文、基准、开放问题与延伸阅读；并更正了"混合 GAN-扩散方法尚未在大规模上探索"这一过时说法。
@@ -154,7 +159,7 @@ GAN 在推理速度（单次前向传播 vs. 扩散模型的 20–1000 次函数
 
 ### 现代 GAN 基线：R3GAN
 
-Huang 等人 [Huang2024R3GAN]（"The GAN is dead; long live the GAN!"，NeurIPS 2024）从第一性原理重新审视了 GAN 训练。他们推导出一个性质良好的**正则化相对论 GAN 损失**（RpGAN + 零中心梯度惩罚 R1 与 R2），具有局部收敛保证，从而不再需要自 DCGAN/StyleGAN 以来积累的大部分经验技巧。借助该损失，一个刻意保持简单的现代化 ResNet 风格骨干网络（分组卷积、倒置瓶颈、无归一化层）在 FFHQ、ImageNet、CIFAR-10 和 Stacked-MNIST 上可与 StyleGAN2 以及部分扩散基线相竞争，同时保持单步采样。
+Huang 等人 [Huang2024R3GAN]（"The GAN is dead; long live the GAN!"，NeurIPS 2024）从第一性原理重新审视了 GAN 训练。他们推导出一个性质良好的**正则化相对论 GAN 损失**（RpGAN + 零中心梯度惩罚 R1 与 R2），具有局部收敛保证，从而不再需要自 DCGAN/StyleGAN 以来积累的大部分经验技巧。借助该损失，一个刻意保持简单的现代化 ResNet 风格骨干网络（分组卷积、倒置瓶颈、无归一化层）在 FFHQ、ImageNet、CIFAR-10 和 Stacked-MNIST 上超过 StyleGAN2（相同网络容量下 FFHQ-256 的 FID 为 2.75 对 3.78），与部分扩散基线相比也不落下风，同时保持单步采样。
 
 ```
 带零中心惩罚的相对论配对损失（R3GAN）：
@@ -180,11 +185,11 @@ Huang 等人 [Huang2024R3GAN]（"The GAN is dead; long live the GAN!"，NeurIPS 
 
 | 方向 | 代表性工作 | 思路 |
 |-----------|--------------------|------|
-| 高空间压缩率 | DC-AE [Chen2025DCAE]；Wan 2.2 VAE（16×16×4 时空压缩） | 借助残差"空间到通道"捷径实现 32–64× 空间下采样；为高分辨率图像/视频 DiT 减少 token 数 |
+| 高空间压缩率 | DC-AE [Chen2025DCAE]；Wan 2.2 VAE（16×16×4 时空压缩） | 借助残差"空间到通道"捷径实现 32–64× 空间下采样；为高分辨率图像/视频 DiT 减少 token 数。GRACE [Kim2026GRACE] 在保持与已预训练 DiT 兼容的前提下，对现有视频自编码器做进一步压缩 |
 | 表征对齐的潜空间 | VA-VAE / LightningDiT [Yao2025VAVAE]；REPA-E [Leng2025REPAE] | 将 VAE 潜变量与冻结的视觉基础模型（Foundation Model，如 DINOv2）对齐，或将 VAE 与扩散模型端到端联合训练，从而化解高维潜空间中"重建 vs. 生成"的权衡 |
-| 表征自编码器 | RAE [Zheng2025RAE] | 用*冻结的*预训练表征编码器（如 DINOv2、SigLIP）加一个训练得到的解码器取代 VAE 编码器；在这种语义潜空间中训练的 DiT 收敛更快，并取得优秀的 ImageNet FID |
-| 开放、可复用的分词器 | FLUX.2 VAE（Apache-2.0）[BFL2025FLUX2] | 独立发布、采用宽松许可的自编码器，与（非商用的）生成器权重分开发布 |
-| 无分词器的像素空间 | JiT [LiHe2025JiT] | 使用大图块的朴素 Transformer 直接在像素空间中预测干净图像（x 预测），质疑学习式分词器是否必不可少 |
+| 表征自编码器 | RAE [Zheng2025RAE]；RAEv2 [Singh2026RAEv2] | 用*冻结的*预训练表征编码器（如 DINOv2、SigLIP）加一个训练得到的解码器取代 VAE 编码器；在这种语义潜空间中训练的 DiT 收敛更快，ImageNet-256 上 FID 无引导为 1.51、有引导为 1.13。RAEv2 对编码器最后 *k* 层求和，证明 RAE 与 REPA 互补，并报告训练 80 个 epoch 后有引导 FID 为 1.06 |
+| 开放、可复用的分词器 | FLUX.2 VAE（Apache-2.0）[BFL2025FLUX2] | 独立发布、采用宽松许可的自编码器，与（非商用的）生成器权重分开发布。跨厂商复用已很常见：Sand AI 的 MAGI-2（2026年12月）即使用 Wan 2.2 VAE 编码其参考输入 |
+| 无分词器的像素空间 | JiT [LiHe2025JiT]；DeCo [Ma2025DeCo]、PixelDiT [Yu2025PixelDiT]；Nitro-P（AMD） | 使用大图块的朴素 Transformer 直接在像素空间中预测干净图像（x 预测），质疑学习式分词器是否必不可少。后续工作将任务拆分为负责语义的粗粒度 DiT 与负责细节的轻量局部像素解码器，并扩展到文本到图像（参见[扩散模型](./01_diffusion_models.md)） |
 
 其共同主题是：过去 VAE 中"重建保真度 vs. 平滑、易于建模的潜空间"之间的权衡，如今被显式地工程化处理，而不再仅仅交由 KL 权重 $\beta$ 决定。
 
@@ -236,8 +241,9 @@ graph LR
 | Fast High-Resolution Image Synthesis with LADD | Sauer et al. | 2024 | SIGGRAPH Asia | 以教师扩散模型特征为判别器的潜空间对抗蒸馏（SD3-Turbo） |
 | Deep Compression Autoencoder (DC-AE) | Chen et al. | 2024 | ICLR 2025 | 32–128× 空间压缩自编码器，用于高效高分辨率潜在扩散 |
 | Reconstruction vs. Generation (VA-VAE / LightningDiT) | Yao et al. | 2025 | CVPR | 与视觉基础模型对齐的 VAE 潜空间；化解高维潜空间的优化困境 |
-| Diffusion Adversarial Post-Training (Seaweed-APT) | Lin et al. | 2025 | arXiv | 针对真实数据的对抗后训练，实现单步图像与视频生成 |
+| Diffusion Adversarial Post-Training (Seaweed-APT) | Lin et al. | 2025 | ICML | 针对真实数据的对抗后训练，实现单步图像与视频生成 |
 | Diffusion Transformers with Representation Autoencoders (RAE) | Zheng et al. | 2025 | arXiv | 以冻结表征编码器 + 训练所得解码器作为 DiT 的潜空间 |
+| Improved Baselines with Representation Autoencoders (RAEv2) | Singh et al. | 2026 | arXiv (2605.18324) | 多层编码器特征；RAE 与 REPA 互补；80 个 epoch 即在 ImageNet-256 上达到有引导 FID 1.06 |
 
 ---
 
@@ -245,15 +251,18 @@ graph LR
 
 | 模型 | 数据集 | 指标 | 分数 | 备注 |
 |-------|---------|--------|-------|-------|
-| StyleGAN2 | FFHQ 1024px | FID | 2.84 | 截断 ψ=0.5 |
+| StyleGAN2 | FFHQ 1024px | FID | 2.84 | Config F（大网络） |
 | StyleGAN3-T | FFHQ 1024px | FID | 2.79 | 平移等变 |
-| BigGAN-deep | ImageNet 512px | FID | 3.24 | 截断阈值 0.5 |
-| BigGAN-deep | ImageNet 128px | IS | 232.5 | 当时报告的最佳 IS |
+| R3GAN | FFHQ 256px | FID | 2.75 | 1 NFE；同等容量的 StyleGAN2 为 3.78 |
+| BigGAN-deep | ImageNet 512px | FID | 7.5 | 无截断；IS 152.8 |
+| BigGAN-deep | ImageNet 128px | IS | 166.5 | 截断至与真实数据 IS 相当；FID 7.4（256px 时 IS 232.5、FID 8.1） |
 | VQ-VAE-2 | ImageNet 256px | FID | 31.11 | 自回归先验 |
-| VQGAN | ImageNet 256px | FID | 7.94 | Transformer 先验（GPT 风格） |
-| CycleGAN | Horse→Zebra | AMT 欺骗率 | 25.5% | 人类感知评估 |
+| VQGAN | ImageNet 256px | FID | 15.78 | 类别条件 GPT 风格先验，无拒绝采样；经分类器只保留 5% 样本时为 5.20 |
+| CycleGAN | 地图→航拍照片 | AMT 欺骗率 | 26.8% | 人类感知评估；照片→地图为 23.2% |
 | DCGAN | CelebA 64px | FID | ~37 | 基线；不同现代实现结果有差异 |
 | LightningDiT + VA-VAE | ImageNet 256px | FID | 1.35 | 在与基础模型对齐的 VAE 潜空间上做扩散 [Yao2025VAVAE]；表明分词器设计起主导作用 |
+| DiT-DH-XL + RAE | ImageNet 256px | FID | 1.13 | 有引导；无引导为 1.51 [Zheng2025RAE] |
+| RAEv2 | ImageNet 256px | FID | 1.06 | 有引导，训练 80 个 epoch [Singh2026RAEv2] |
 
 ---
 
@@ -276,7 +285,7 @@ graph LR
 - **VAE 的锐利度**：在像素空间似然下 VAE 重建模糊的原因在理论上已被理解（均值寻求 vs. 模式寻求行为），但实际解决方案——感知损失、VQ 瓶颈、流式解码器——各自都引入了新的近似。
 - **码本利用率**：VQ-VAE 码本经常出现崩溃（大量码字未被使用）。熵约束码本学习、EMA 更新和残差量化是活跃的研究方向。
 - **混合 GAN-扩散**：对抗目标如今已在生产规模上用于少步蒸馏与后训练（ADD、LADD、DMD2、Seaweed-APT、Seedream 4.0）。仍然开放的是*理论*问题：对抗后训练何时能保持教师模型的多样性，何时又会悄然重新引入模式丢失；以及如何有原则地选择判别器特征空间（DINOv2、教师特征、视频编码器）。
-- **分词器应当优化什么？**：VA-VAE、REPA-E 和 RAE 表明，潜空间的*可学习性*与重建 PSNR/rFID 同等重要，而 JiT 则提示有时可以完全去掉分词器。目前尚不存在一个能根据自编码器性质预测下游生成 FID 的统一准则。
+- **分词器应当优化什么？**：VA-VAE、REPA-E 和 RAE 表明，潜空间的*可学习性*与重建 PSNR/rFID 同等重要，而 JiT、DeCo 与 Nitro-P 则提示有时可以完全去掉分词器，代价是单步计算量更高。目前尚不存在一个能根据自编码器性质预测下游生成 FID 的统一准则。
 - **反演质量**：GAN 反演（将真实图像投影到 $\mathcal{W}$ 或 $\mathcal{W+}$ 空间）在罕见人脸、复杂背景和配饰上仍有困难。没有任何反演方法能同时实现重建保真度与可编辑性。
 - **生成中的等变性**：StyleGAN3 的等变性结果提示需要重新思考卷积作为生成器核心算子的地位。等变架构能否推广到视频、3D 和多模态场景仍是开放问题。
 - **ELBO 紧致性的理论分析**：对于高维图像分布，VAE 中 ELBO 与真实对数似然之间的差距刻画不足；重要性加权下界能改进估计，但其对生成质量的实际影响尚未被充分理解。
@@ -297,4 +306,6 @@ graph LR
 - [Chen et al. (2024), "Deep Compression Autoencoder for Efficient High-Resolution Diffusion Models," ICLR 2025](https://arxiv.org/abs/2410.10733)
 - [Yao et al. (2025), "Reconstruction vs. Generation: Taming Optimization Dilemma with Visual Foundation Model Aligned Latent Diffusion Models," CVPR 2025](https://arxiv.org/abs/2501.01423)
 - [Zheng et al. (2025), "Diffusion Transformers with Representation Autoencoders"](https://arxiv.org/abs/2510.11690)
+- [Singh et al. (2026), "Improved Baselines with Representation Autoencoders"（RAEv2）](https://arxiv.org/abs/2605.18324)
+- [Kim et al. (2026), "GRACE: Generation-aware latent compression for efficient video generation"](https://arxiv.org/abs/2610.10524)
 - [Li & He (2025), "Back to Basics: Let Denoising Generative Models Denoise"（JiT）](https://arxiv.org/abs/2511.13720)

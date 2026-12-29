@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/11_datasets_and_benchmarks/00_core_datasets.md](../../cv-knowledge-base/11_datasets_and_benchmarks/00_core_datasets.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级 / 高级
 > **相关章节：** [图像分类](../02_core_tasks/00_image_classification.md) · [目标检测](../02_core_tasks/01_object_detection.md) · [语义分割](../02_core_tasks/02_semantic_segmentation.md) · [评估指标](./04_evaluation_metrics.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增**智能体时代的视觉基准**一节：MarrBench（54 项经典视觉任务，智能体必须自己画出输出；最佳模型 65.2/100）和 AutoCV-Bench（46 个问题，前沿模型必须*构建*视觉系统）。
+> - 依据论文确认了 DINOv3 冻结骨干网络的数字：使用训练过的解码器时为 66.1 COCO AP 和 63.0 ADE20K mIoU，使用线性头时为 55.9 mIoU。更正了关于 CHMv2 的说明：它使用的是卫星图像版 ViT-L，而非 7B 模型。
+> - 更正了 ILSVRC 测试集划分（每类 100 张图像，而非 50 张）。SA-Co 和 LVD-1689M 背后最新的模型仍是 SAM 3.1 和 DINOv3。
+
+> **2026年10月更新：**
 > - 新增 **SA-1B** 以及 Meta 的 **SA-Co**（Segment Anything with Concepts，2025年11月）。SA-Co 是由 SAM 3 数据引擎构建的开放词汇（open-vocabulary）概念分割基准，包含约 270K 个唯一概念。SAM 3 在 SA-Co/Gold 上达到 54.1 cgF1，人类参考水平为 72.8。
 > - 新增 DINOv3 所用的网络规模精选预训练语料 **LVD-1689M** 与 **SAT-493M**（2025年8月）。它们延续了从带标注的 ImageNet-21K 预训练转向精选、无标注图像池的趋势。
 > - 新增 **RF100-VL**（Roboflow + CMU，2025），这是一个由 100 个数据集组成的多领域检测基准，实时检测器如今会将其与 COCO 一并报告（例如 RF-DETR-2XL 报告以 17.2 ms 延迟达到 60.1 COCO AP）。
@@ -31,7 +36,7 @@
 **全称：** ImageNet Large Scale Visual Recognition Challenge（ILSVRC）
 **引用：** [Deng2009] Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K., & Fei-Fei, L. (2009). ImageNet: A large-scale hierarchical image database. *CVPR 2009*. [Russakovsky2015] Russakovsky, O. et al. (2015). ImageNet Large Scale Visual Recognition Challenge. *IJCV*.
 
-完整的 ImageNet 数据库包含超过 1400 万张图像，按 WordNet 名词层级组织，覆盖 20,000 多个同义词集。ILSVRC 基准使用精选的 1,000 类子集：128 万训练图像 / 5 万验证图像 / 10 万测试图像。每个训练类别约有 1,300 张图像；验证集和测试集每类各 50 张图像。
+完整的 ImageNet 数据库包含超过 1400 万张图像，按 WordNet 名词层级组织，覆盖 20,000 多个同义词集。ILSVRC 基准使用精选的 1,000 类子集：128 万训练图像 / 5 万验证图像 / 10 万测试图像。每个训练类别约有 1,300 张图像；验证集每类 50 张图像，测试集每类 100 张。
 
 **标注：** ILSVRC-CLS 中每张图像只有一个图像级标签；ILSVRC-DET 为 200 个物体类别增加了边界框。ImageNet-21K（完整超集）常用于预训练。
 
@@ -56,7 +61,7 @@ COCO 包含 32.8 万张图像，标注了 80 个物体类别、250 万个实例�
 
 **描述文本标注：** 32.8 万张图像中每张都有 5 条独立撰写的描述，共计约 150 万条参考描述，用于图像描述评估（CIDEr、BLEU-4、METEOR、SPICE）。
 
-**排行榜现状（2026）：** 闭集 COCO 检测已接近上限。Co-DETR 搭配 3.04 亿参数的 ViT-L 于 2023 年在 test-dev 上报告了 66.0 box AP，此后的系统只带来了边际提升。研究重心已转向两种设定。其一是 (i) **实时检测**，DETR 系列检测器如今已胜过 YOLO 系列检测器。例如 RF-DETR-2XL 报告以 17.2 ms 达到 60.1 AP<sub>50:95</sub>，RF-DETR-M 以 4.4 ms 达到 54.7 AP，所有数字均由 Roboflow 内部重新测量。其二是 (ii) **零样本 / 开放词汇迁移**，SAM 3 在以类别名称提示、未做 COCO 专门训练的情况下报告了 53.6 的 COCO box AP [Carion2025]。
+**排行榜现状（2026）：** 闭集 COCO 检测已接近上限。Co-DETR 搭配 3.04 亿参数的 ViT-L 于 2023 年在 test-dev 上报告了 66.0 box AP，此后的系统只带来了边际提升。DINOv3 在*冻结* 7B 骨干网络、仅训练一个 1 亿参数检测器的情况下达到了同等水平（在 val 上使用测试时增强为 66.1 AP）。研究重心已转向两种设定。其一是 (i) **实时检测**，DETR 系列检测器如今已胜过 YOLO 系列检测器。例如 RF-DETR-2XL 报告以 17.2 ms 达到 60.1 AP<sub>50:95</sub>，RF-DETR-M 以 4.4 ms 达到 54.7 AP，所有数字均由 Roboflow 内部重新测量。其二是 (ii) **零样本 / 开放词汇迁移**，SAM 3 在以类别名称提示、未做 COCO 专门训练的情况下报告了 53.6 的 COCO box AP [Carion2025]。
 
 ---
 
@@ -143,7 +148,7 @@ Places365-Standard：365 个场景类别，共 180 万张训练图像，另有�
 
 ## SA-1B 与 SA-Co（Segment Anything 数据引擎）
 
-**引用：** [Kirillov2023] Kirillov, A. et al. (2023). Segment Anything. *ICCV 2023*. [Carion2025] Carion, N., Gustafson, L., Hu, Y.-T., et al. (2025). SAM 3: Segment Anything with Concepts. Meta Superintelligence Labs.
+**引用：** [Kirillov2023] Kirillov, A. et al. (2023). Segment Anything. *ICCV 2023*. [Carion2025] Carion, N., Gustafson, L., Hu, Y.-T., et al. (2025). SAM 3: Segment Anything with Concepts. arXiv:2511.16719 (Meta Superintelligence Labs).
 
 **SA-1B**（2023）包含约 1100 万张经授权、做过隐私保护的图像和约 11 亿个类别无关（class-agnostic）掩码，由三阶段模型在环数据引擎（辅助人工 → 半自动 → 全自动）生成。它定义了*可提示分割（promptable segmentation）*任务，其掩码不带语义标签。
 
@@ -161,7 +166,7 @@ Places365-Standard：365 个场景类别，共 180 万张训练图像，另有�
 
 **引用：** [Simeoni2025] Siméoni, O., Vo, H. V., Seitzer, M., et al. (2025). DINOv3. arXiv:2508.10104 (Meta FAIR).
 
-DINOv3（2025年8月）在 **LVD-1689M**（约 17 亿张精选网络图像）上进行无标注训练，另一个变体则在 **SAT-493M**（约 4.93 亿张卫星图像）上训练。其 70 亿参数的 ViT 教师模型被蒸馏为 ViT-S/B/L/H+ 和 ConvNeXt 学生模型。这些数据集本身并未公开发布。它们的意义在于证明：*围绕种子分布进行检索/聚类式的精选*可以把无标注预训练扩展到 ImageNet-21K 之外。据报告，冻结的 DINOv3 特征无需微调即可在众多密集任务上超越专用的最先进模型。这使 ADE20K、COCO 和 NYUv2 越来越成为针对冻结骨干网络的*探测*基准。下游发布包括 COCO2017 检测头、ADE20K 分割头以及 Canopy Height Maps v2 模型（2026年3月），均构建在冻结的 7B 骨干网络之上。
+DINOv3（2025年8月）在 **LVD-1689M**（通过均衡聚类从约 170 亿张 Instagram 公开图像中精选出的约 17 亿张）上进行无标注训练，另一个变体则在 **SAT-493M**（约 4.93 亿张卫星图像）上训练。其 70 亿参数的 ViT 教师模型被蒸馏为 ViT-S/B/L/H+ 和 ConvNeXt 学生模型。这些数据集本身并未公开发布。它们的意义在于证明：*围绕种子分布进行检索/聚类式的精选*可以把无标注预训练扩展到 ImageNet-21K 之外。冻结的 DINOv3 特征在众多密集任务上达到或超过专用的最先进模型。在冻结 7B 骨干网络的情况下，论文报告了 **66.1 COCO AP**（Plain-DETR 头）和 **63.0 ADE20K mIoU**（Mask2Former 风格解码器），两者均使用测试时增强；不使用时分别为 65.6 和 62.6。仅用一个线性分类器，在 ADE20K 上就能达到 55.9 mIoU。这使 ADE20K、COCO 和 NYUv2 越来越成为针对冻结骨干网络的*探测*基准。下游发布包括面向 7B 骨干网络的 COCO2017 检测头和 ADE20K 分割头，以及使用卫星图像训练的 ViT-L 的 Canopy Height Maps v2 模型（2026年3月）。
 
 ---
 
@@ -170,6 +175,17 @@ DINOv3（2025年8月）在 **LVD-1689M**（约 17 亿张精选网络图像）上
 **引用：** [Robicheaux2025] Robicheaux, P., Popov, M., Madan, A., Robinson, I., Nelson, J., Ramanan, D., & Peri, N. (2025). Roboflow100-VL: A Multi-Domain Object Detection Benchmark for Vision-Language Models. Roboflow / CMU.
 
 RF100-VL 是托管在 Roboflow Universe 上、以 COCO-JSON 格式分发的 100 个真实世界检测数据集的精选集合，其中大多数领域在网络预训练数据中代表性不足。它有一个少样本变体（**RF100-VL-FSOD**）和一个 20 数据集子集（**RF20-VL**），因此既能评估常规微调检测器，也能评估 VLM 风格的零样本和少样本检测。它迅速成为实时检测器在 COCO 之外报告的*第二个维度*。例如 RF-DETR 同时报告 COCO AP 和 RF100-VL AP，因为 COCO 上的提升越来越难以迁移到分布外领域。
+
+---
+
+## 智能体时代的视觉基准（2026 年末）
+
+到 2026 年末，被测试的系统往往是通用智能体，而不是任务专用网络。2026 年 11 月至 12 月出现的两个基准对它们提出了不同的问题。
+
+- **MarrBench** [Tang2026]（arXiv 2611.38006）考察智能体自身能否精确地*看*。图像只进入模型的视觉编码器，随后模型必须编写一段程序来画出结果图（边缘、掩码、反射率、运动等），而该程序会在没有图像的情况下重新运行。这就堵住了调用分割或深度网络的常见捷径。在八大类共 54 项任务上，Gemini 4 Argon 以 65.2/100 领先十个模型。每个模型在粗粒度标准上的得分都比像素级标准高 14–36 分：识别远比精确描绘容易。
+- **AutoCV-Bench** [Rasheed2026]（arXiv 2612.29408）提出相反的问题：前沿模型能否充当*工程师*？它包含 46 个应用级问题，每个都配有人类专家参考和计算预算，模型必须训练并交付一套专用流水线。前沿模型平均达到了人类参考水平。困难的情形是隐藏的分布偏移、含噪标签，以及包含多个训练模型的流水线。
+
+两者共同表明了一种分工：通用模型还不能很好地直接取代密集视觉网络，但越来越善于构建这些网络。
 
 ---
 
@@ -187,9 +203,11 @@ RF100-VL 是托管在 Roboflow Universe 上、以 COCO-JSON 格式分发的 100 
 | Places365 | Zhou, Lapedriza et al. (MIT) | 2018 | TPAMI | 180 万张训练图像、365 个场景类别；最大的场景识别数据库 |
 | ImageNet-21K | Deng et al. / Ridnik et al. (2021) | 2009/2021 | CVPR/arXiv | 1420 万张图像、2.18 万个类别；ViT 类模型偏好的预训练集 |
 | SA-1B | Kirillov et al. (Meta AI) | 2023 | ICCV | 约 1100 万张图像、约 11 亿个类别无关掩码；模型在环数据引擎 |
-| SA-Co (SAM 3) | Carion, Gustafson, Hu et al. (Meta) | 2025 | Meta 技术报告 | 约 270K 概念的开放词汇分割基准（Gold/Silver/VEval）；400 万+ 自动标注概念；cgF1 指标 |
+| SA-Co (SAM 3) | Carion, Gustafson, Hu et al. (Meta) | 2025 | arXiv 2511.16719 | 约 270K 概念的开放词汇分割基准（Gold/Silver/VEval）；400 万+ 自动标注概念；cgF1 指标 |
 | LVD-1689M / SAT-493M (DINOv3) | Siméoni et al. (Meta FAIR) | 2025 | arXiv | 约 17 亿张精选网络图像 / 约 4.93 亿张卫星图像，用于无标注 7B ViT 预训练（未公开） |
 | RF100-VL | Robicheaux, Popov et al. (Roboflow/CMU) | 2025 | arXiv | 100 个多领域检测数据集 + 少样本（FSOD）变体；COCO 的分布外补充 |
+| MarrBench | Tang et al. | 2026 | arXiv 2611.38006 | 54 项经典视觉任务；智能体须凭自身感知画出输出，不可使用视觉工具 |
+| AutoCV-Bench | Rasheed et al. | 2026 | arXiv 2612.29408 | 46 个应用级问题；前沿模型在计算预算内构建视觉系统 |
 
 ---
 
@@ -208,6 +226,7 @@ RF100-VL 是托管在 Roboflow Universe 上、以 COCO-JSON 格式分发的 100 
 | SA-1B | ~11M | 无（类别无关） | 掩码 | 可提示分割 | mIoU（提示式） |
 | SA-Co/Gold | 仅评估 | ~270K 概念（完整基准） | 短语 → 全部实例掩码 + 负样本 | 概念分割 / 检测 | cgF1 (IL_MCC × pmF1) |
 | RF100-VL | 100 个数据集（各异） | 按数据集而定 | 边界框 | 多领域检测 | AP<sub>50:95</sub>（平均） |
+| MarrBench | 仅评估 | 54 项任务 | 按任务隐藏的真值 | 智能体完成经典视觉任务 | 加权检查点（0–100） |
 
 ---
 
@@ -230,6 +249,7 @@ RF100-VL 是托管在 Roboflow Universe 上、以 COCO-JSON 格式分发的 100 
 ## 开放问题与研究空白
 
 - **长尾与开放词汇评估：** LVIS 揭示了模型在 1,203 个类别上的失效，而真实世界系统面对的是数以百万计的类别。SA-Co（2025）把词表提升到约 270K 个概念并加入负提示。即便如此，最佳模型（SAM 3，在 SA-Co/Gold 上 54.1 cgF1）仍远低于人类一致性水平（72.8），通用 VLM 的得分则低得多（Gemini 2.5：13.0）。长指代表达、组合属性和关系仍在该基准的名词短语范围之外。
+- **通用模型的像素级精确感知：** MarrBench 显示，所有被测模型的粗粒度得分与像素级得分之间都有 14–36 分的差距。是规模能弥合这一差距，还是智能体将继续调用专用网络，仍是开放问题。
 - **机器标注的真值：** 随着数据引擎（SA-1B、SA-Co）取代人工标注，基准可能衡量的是与*上一代模型*的一致性。审计模型在环标签的协议（例如 SA-Co/Gold 中的三重人工标注和"在多位标注者中取最优"的评分）仍然是临时性的。
 - **数据集偏差与伪相关：** ImageNet 模型依赖纹理线索 [Geirhos2019]。测量与纠正分布偏移的系统性工具仍是开放领域，尤其是在合成数据越来越多地进入训练流程的情况下。
 - **标注噪声量化：** 众包数据集中的真值标签包含系统性错误（例如 COCO 实例边界）。用于衡量标注噪声对模型性能影响的基准尚不成熟。
@@ -252,5 +272,7 @@ RF100-VL 是托管在 Roboflow Universe 上、以 COCO-JSON 格式分发的 100 
 - [SAM 3 与 SA-Co 基准 — 官方仓库](https://github.com/facebookresearch/sam3)
 - [Kirillov et al. (2023) — Segment Anything (SA-1B) arXiv:2304.02643](https://arxiv.org/abs/2304.02643)
 - [DINOv3（LVD-1689M / SAT-493M）— arXiv:2508.10104 及代码](https://github.com/facebookresearch/dinov3)
+- [MarrBench (arXiv:2611.38006)](https://arxiv.org/abs/2611.38006) — 面向多模态智能体的经典视觉任务
+- [AutoCV-Bench (arXiv:2612.29408)](https://arxiv.org/abs/2612.29408) — 自主计算机视觉工程
 - [RF100-VL 基准仓库](https://github.com/roboflow/rf100-vl)
 - [RF-DETR — 在 COCO 与 RF100-VL 上评测的实时检测器](https://github.com/roboflow/rf-detr)

@@ -1,6 +1,6 @@
 # Self-Supervised Learning for Visual Representations
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:**
 > - [Vision Transformers](./01_vision_transformers.md)
@@ -8,7 +8,12 @@
 > - [World Models](../06_robotics_and_embodied_ai/02_world_models.md)
 > - [Large Vision-Language Models](../05_multimodal_vision_language/02_large_vision_language_models.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New subsection **Late-2026 JEPA work**: 360°-JEPA (panoramic adaptation in 1.5 GPU-hours), a theorem linking JEPAs to the Platonic Representation Hypothesis, and evidence that LeJEPA features are *not* isotropic in practice.
+> - Added DINOv3's headline numbers, now checked against the paper (88.4% linear ImageNet, 55.9 mIoU linear ADE20K, 66.1 mAP COCO with a frozen backbone).
+> - Corrected DINO's reported ViT-S/8 k-NN accuracy (78.3%). DINOv3 and V-JEPA 2.1 are still the newest releases of their lines.
+
+> **October 2026 update:**
 > - **DINOv3** (Meta, Aug 2025): 7B ViT trained on LVD-1689M with **Gram anchoring**, distilled into a ViT/ConvNeXt family, plus satellite (SAT-493M) models and 2026 follow-ups (CHMv2, metadata-guided adaptation).
 > - **Scaling language-free SSL**: Web-SSL / Web-DINO (0.3B→7B on 2B web images) matches CLIP-style encoders on VQA, including OCR and charts with text-rich data.
 > - New section **SSL at Scale and Beyond (2025–2026)**: Franca (fully open data), LeJEPA (heuristic-free SIGReg), V-JEPA 2 (Jun 2025) and V-JEPA 2.1 (Mar 2026), and generative AIMv2 as a competing pre-training route.
@@ -104,7 +109,7 @@ This decorrelation objective naturally avoids collapse. Achieves 73.2% top-1, co
 
 ### DINO
 
-[Caron2021] DINO (Self-DIstillation with NO labels) applies knowledge distillation where both teacher and student are the same architecture but the teacher's weights are an EMA of the student. A centering operation on teacher logits and sharpening on student logits prevent collapse. **Emergent property**: ViT self-attention heads trained with DINO spontaneously segment foreground objects without any segmentation supervision. Achieves 80.1% top-1 with ViT-S/8 under k-NN evaluation.
+[Caron2021] DINO (Self-DIstillation with NO labels) applies knowledge distillation where both teacher and student are the same architecture but the teacher's weights are an EMA of the student. A centering operation on teacher logits and sharpening on student logits prevent collapse. **Emergent property**: ViT self-attention heads trained with DINO spontaneously segment foreground objects without any segmentation supervision. Reaches 78.3% ImageNet top-1 with a small ViT under k-NN evaluation, and 80.1% with ViT-Base under linear evaluation.
 
 ### DINOv2
 
@@ -118,7 +123,7 @@ This decorrelation objective naturally avoids collapse. Achieves 73.2% top-1, co
 L_{\text{Gram}} = \left\| X_S X_S^{\top} - X_G X_G^{\top} \right\|_F^2
 ```
 
-Here $X_S, X_G \in \mathbb{R}^{P \times d}$ are the L2-normalized patch features of the student and the Gram teacher. Only the *second-order* structure (which patches are similar to which) is constrained, so global features remain free to improve. A short high-resolution adaptation phase follows, and the 7B teacher is then **distilled** into ViT-S/S+/B/L/H+ (21M–840M) and ConvNeXt-T/S/B/L students. The headline claim is that a **frozen** DINOv3 backbone with lightweight heads matches or exceeds specialized and weakly supervised encoders (DINOv2, SigLIP 2, Perception Encoder) on dense tasks such as segmentation, depth, 3D correspondence and video tracking. A separate ViT-7B and ViT-L are trained on **SAT-493M** satellite imagery. Follow-ups in the official repository include Canopy Height Maps v2 (Mar 2026) and metadata-guided adaptation recipes ("Who Needs Labels?", Jun 2026). DINOv3 backbones also serve as teachers for agglomerative models such as C-RADIOv4 (see [Hybrid Architectures](./02_hybrid_architectures.md)).
+Here $X_S, X_G \in \mathbb{R}^{P \times d}$ are the L2-normalized patch features of the student and the Gram teacher. Only the *second-order* structure (which patches are similar to which) is constrained, so global features remain free to improve. A short high-resolution adaptation phase follows, and the 7B teacher is then **distilled** into ViT-S/S+/B/L/H+ (21M–840M) and ConvNeXt-T/S/B/L students. The headline claim is that a **frozen** DINOv3 backbone with lightweight heads matches or exceeds specialized and weakly supervised encoders (DINOv2, SigLIP 2, Perception Encoder) on dense tasks such as segmentation, depth, 3D correspondence and video tracking. With a linear probe the 7B model scores 88.4% on ImageNet, 55.9 mIoU on ADE20K (DINOv2: 49.5; SigLIP 2: 42.7) and 0.309 RMSE on NYUv2 depth. With heavier heads on the same frozen backbone it reaches 66.1 mAP on COCO detection and 63.0 mIoU on ADE20K (both with test-time augmentation). A separate ViT-7B and ViT-L are trained on **SAT-493M** satellite imagery. Follow-ups in the official repository include Canopy Height Maps v2 (Mar 2026) and metadata-guided adaptation recipes ("Who Needs Labels?", Jun 2026). DINOv3 backbones also serve as teachers for agglomerative models such as C-RADIOv4 (see [Hybrid Architectures](./02_hybrid_architectures.md)).
 
 ---
 
@@ -183,6 +188,13 @@ Here $a_m$ are random unit directions and $T$ is a univariate goodness-of-fit st
 
 [Assran2025] **V-JEPA 2** (Meta, June 2025) scales latent-prediction pre-training on internet video to ViT-g (1B). It reports new best results on motion understanding (77.3% on Something-Something v2 with a frozen-backbone probe, vs. 69.7% for InternVideo2-1B) and action anticipation (39.7% on Epic-Kitchens-100, vs. 27.6% previous best). With a small amount of robot interaction data, the action-conditioned **V-JEPA 2-AC** performs zero-shot pick-and-place planning on a Franka arm (see [World Models](../06_robotics_and_embodied_ai/02_world_models.md)). **V-JEPA 2.1** (March 2026) targets the classic weakness of JEPA features for *dense* tasks with a Dense Predictive Loss and Deep Self-Supervision, releasing ViT-B to ViT-G (2B) models at 384².
 
+### Late-2026 JEPA Work: Geometry, Theory and Limits
+
+- **360°-JEPA** [Zhang2026] (arXiv, Dec 2026) adapts ordinary pretrained encoders to panoramas using latent prediction alone. Rotating the camera on a sphere hides nothing, so every viewing ray has an exact counterpart in the rotated view, and the student predicts the momentum teacher's features along matching rays. One pass over 85k unlabeled panoramas takes about 1.5 GPU-hours. It improved rotated segmentation in 15 of the 16 backbones tested and raised DINOv3-L depth accuracy by over 10 points. Most of the gain comes from predicting rays that are *already visible* across rotated frames, not from filling in masked regions.
+- **A theorem for the Platonic Representation Hypothesis** [Balestriero2026] (arXiv, Oct 2026). Balestriero and LeCun prove that JEPAs trained separately on different modalities learn the same representation up to a rotation, provided each positive pair is two observations of one scene. In this view next-token prediction is a JEPA with poor views. That would explain why language models align with vision models only at large scale.
+- **LeJEPA under scrutiny** [Das2026] (arXiv, Nov 2026). An independent analysis finds that SIGReg does not actually produce isotropic features, because the alignment term couples feature magnitude and direction. It argues that the isotropic target is itself too strict.
+- **"Pareidolia" in large SSL ViTs** [Lin2026] (arXiv, Nov 2026). DINOv2 and DINOv3 features form coherent spatial patterns even on white noise. The authors link this to the weaker unsupervised object discovery of these models compared with the original DINO, and give a training-free correction.
+
 ### Generative and Agglomerative Alternatives
 
 Two non-SSL routes now compete with SSL for the "general vision encoder" role. **AIMv2** [Fini2025] (Apple, CVPR 2025 Highlight) pre-trains a ViT with a *multimodal autoregressive* objective: a causal decoder reconstructs image patches and then generates the caption. AIMv2-3B reaches 89.5% ImageNet top-1 with a frozen trunk. **Agglomerative distillation** (RADIO; see [Hybrid Architectures](./02_hybrid_architectures.md)) treats SSL models like DINOv3 as one teacher among several. Meanwhile, Perception Encoder shows that contrastive image-text training alone can yield strong dense features in *intermediate* layers (see [Multimodal Architectures](./04_multimodal_architectures.md)).
@@ -243,7 +255,10 @@ DINOv2 partially resolves this by combining DINO + iBOT (a MIM-style objective a
 | Franca | Venkataramanan, Pariza, Salehi et al. | 2025 | arXiv | Fully open SSL; nested Matryoshka clustering, RASA |
 | DINOv3 | Siméoni, Vo, Seitzer et al. | 2025 | arXiv | 7B ViT on LVD-1689M; Gram anchoring; distilled family |
 | LeJEPA | Balestriero, LeCun | 2025 | arXiv | SIGReg isotropic-Gaussian regularization; no heuristics |
-| V-JEPA 2.1 | Meta FAIR | 2026 | arXiv | Dense predictive loss + deep self-supervision for video |
+| V-JEPA 2.1 | Mur-Labadia, Muckley, Bar et al. | 2026 | arXiv | Dense predictive loss + deep self-supervision for video |
+| Proving and Improving the Platonic Representation Hypothesis with JEPAs | Balestriero, LeCun | 2026 | arXiv | JEPAs on different modalities agree up to a rotation |
+| LeJEPA Features Are Not Isotropic, and Should Not Be | Das, Chaudhari | 2026 | arXiv | Shows SIGReg misses its own target |
+| 360°-JEPA | Zhang, Lian, Yu et al. | 2026 | arXiv | Ray-aligned latent prediction adapts encoders to panoramas |
 
 ---
 
@@ -265,6 +280,9 @@ DINOv2 partially resolves this by combining DINO + iBOT (a MIM-style objective a
 | I-JEPA (ViT-H/14) | ImageNet | Linear Top-1 | ~77% | 5× faster than MAE |
 | DINOv2 + registers (ViT-g/14) | ImageNet | Linear Top-1 | 87.1% | [Darcet2024] |
 | Franca (ViT-L/14, 518², RASA) | ImageNet | Linear Top-1 | 85.2% | Public data (LAION-600M) |
+| DINOv3 (ViT-7B/16) | ImageNet | Linear Top-1 | 88.4% | LVD-1689M pretrain [Simeoni2025] |
+| DINOv3 (ViT-7B/16) | ADE20K | Linear mIoU | 55.9 | DINOv2 49.5, SigLIP 2 42.7, same protocol |
+| DINOv3 (ViT-7B/16, frozen) | COCO detection | mAP | 66.1 | Plain-DETR head; test-time augmentation (65.6 without) |
 | AIMv2-3B (448²) | ImageNet | Frozen-trunk Top-1 | 89.5% | Autoregressive multimodal pre-training |
 | V-JEPA 2 (ViT-g) | Something-Something v2 | Probe Top-1 | 77.3% | Prev. best 69.7% (InternVideo2-1B) |
 | V-JEPA 2 (ViT-g) | Epic-Kitchens-100 | Action anticipation | 39.7% | Prev. best 27.6% |
@@ -304,7 +322,7 @@ DINOv2 partially resolves this by combining DINO + iBOT (a MIM-style objective a
 
 8. **Dense-feature degradation at scale**: DINOv3 documents that long SSL training at 7B scale improves global metrics while degrading patch-level features, and fixes it empirically with Gram anchoring. Why the degradation happens, and whether objectives exist that avoid it by construction, is open.
 
-9. **Theory-first SSL at scale**: LeJEPA gives a provable, heuristic-free objective, but its competitiveness at web scale and 7B parameters against heavily engineered recipes (DINOv3) is untested.
+9. **Theory-first SSL at scale**: LeJEPA gives a provable, heuristic-free objective, but its competitiveness at web scale and 7B parameters against heavily engineered recipes (DINOv3) is untested. Late-2026 analysis also questions whether its isotropic-Gaussian target is reached, or even desirable.
 
 10. **Dense video SSL**: V-JEPA 2 excels at motion understanding and planning but needed a dedicated follow-up (V-JEPA 2.1) to obtain dense, temporally consistent features. A single objective that yields both strong global video semantics and dense spatio-temporal features is still missing.
 
@@ -324,3 +342,7 @@ DINOv2 partially resolves this by combining DINO + iBOT (a MIM-style objective a
 - [Balestriero & LeCun, *LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics*, arXiv 2025 (2511.08544)](https://github.com/rbalestr-lab/lejepa)
 - [Assran et al., *V-JEPA 2*, arXiv 2025 (2506.09985), and V-JEPA 2.1 (2603.14482)](https://github.com/facebookresearch/vjepa2)
 - [Fini et al., *Multimodal Autoregressive Pre-training of Large Vision Encoders* (AIMv2), CVPR 2025](https://github.com/apple/ml-aim)
+- [Zhang et al., *360°-JEPA: Latent Prediction Is All You Need*, arXiv 2026](https://arxiv.org/abs/2612.22573)
+- [Balestriero & LeCun, *Proving and Improving the Platonic Representation Hypothesis with JEPAs*, arXiv 2026](https://arxiv.org/abs/2610.39302)
+- [Das & Chaudhari, *LeJEPA Features Are Not Isotropic, and Should Not Be*, arXiv 2026](https://arxiv.org/abs/2611.31216)
+- [Lin et al., *Modern Self-Supervised Vision Transformers Are Pareidolic*, arXiv 2026](https://arxiv.org/abs/2611.31238)

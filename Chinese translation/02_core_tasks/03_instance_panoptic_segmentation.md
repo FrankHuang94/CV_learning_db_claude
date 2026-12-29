@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/03_instance_panoptic_segmentation.md](../../cv-knowledge-base/02_core_tasks/03_instance_panoptic_segmentation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [语义分割](./02_semantic_segmentation.md) · [目标检测](./01_object_detection.md) · [视觉 Transformer](../03_architectures/01_vision_transformers.md) · [Any-Model 范式](../12_research_frontier_2024_2026/02_any_model_paradigm.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 实时实例分割在 COCO 上突破 50 mask AP：**H2-DETR-X**（arXiv 2612.14489，2026年12月）报告在 T4 上以 15.5 ms 达到 51.1 mask AP，高于 RF-DETR-Seg-2XL（49.9）。
+> - SAM 3 现已正式发表于 ICLR 2026，SAM 3.1 仍是最新的 SAM。两个内置掩码解码器的开源视觉语言模型（WeVisOne-VL、Molmo 3）见[语义分割](./02_semantic_segmentation.md)。
+> - 更正了 Mask2Former 的 ResNet-50 数值（COCO 43.7 mask AP，ADE20K 47.2 mIoU）。
+
+> **2026年10月更新：**
 > - 新增 **仅编码器的通用分割**（EoMT，CVPR 2025 Highlight；VidEoMT，CVPR 2026）：朴素 ViT 以数倍速度达到 Mask2Former 式精度；配合 DINOv3 时报告 58.9 PQ（COCO 全景）和 49.9 mask AP（COCO 实例）。
 > - 新增 **实时 DETR/YOLO 实例分割**：RF-DETR-Seg（ICLR 2026；在 T4 上 3.4–21.8 ms 下 40.3–49.9 mask AP）和 YOLO26-seg（33.9–47.0 mask AP，无 NMS）。
 > - 新增 **SAM 3**（2025年11月），可根据文本/示例提示进行开放词汇、穷尽式的实例分割（LVIS 上 48.5 mask AP；SA-Co 基准），以及 SAM 3.1 多目标跟踪。
@@ -22,7 +27,7 @@
 
 **全景质量（Panoptic Quality, PQ）** 指标 [Kirillov2019pan] 提供了一个统一分数，同时反映识别能力（类别预测是否正确？）和分割质量（掩码形状是否准确？）。其乘法分解为 **分割质量（Segmentation Quality, SQ）** 与 **识别质量（Recognition Quality, RQ）**，清晰地区分了掩码边界精度与检测召回率，使其在模型分析中既可解释又可操作。
 
-自 2025 年以来，该领域沿三个方向发展。(1) **简化：** EoMT [Kerssies2025] 等仅编码器模型表明，只要有强大的预训练 ViT（DINOv2/DINOv3），Mask2Former 的像素解码器和 Transformer 解码器在很大程度上是不必要的。(2) **实时部署：** DETR 式实时检测器加入了掩码头（RF-DETR-Seg [Robinson2026]），YOLO 系列实现了无 NMS（YOLO26），使 COCO mask AP 在 T4 上数十毫秒内接近 50。(3) **开放词汇：** SAM 3 [Carion2025] 可以在图像和视频中分割任意文本或示例概念的 *所有* 实例，使实例分割成为一种可提示的基础模型能力。
+自 2025 年以来，该领域沿三个方向发展。(1) **简化：** EoMT [Kerssies2025] 等仅编码器模型表明，只要有强大的预训练 ViT（DINOv2/DINOv3），Mask2Former 的像素解码器和 Transformer 解码器在很大程度上是不必要的。(2) **实时部署：** DETR 式实时检测器加入了掩码头（RF-DETR-Seg [Robinson2026]），YOLO 系列实现了无 NMS（YOLO26），使 COCO mask AP 在 T4 上以 15–25 ms 达到约 50（2026年12月的 H2-DETR 为 51.1）。(3) **开放词汇：** SAM 3 [Carion2025] 可以在图像和视频中分割任意文本或示例概念的 *所有* 实例，使实例分割成为一种可提示的基础模型能力。
 
 ---
 
@@ -102,7 +107,7 @@ X_l = \text{softmax}(\mathbf{M}_{l-1} + Q_l K_l^\top / \sqrt{d}) V_l + X_{l-1}
 % 这将每个查询的上下文限制在其预测的物体区域内
 ```
 
-使用 ResNet-50 的结果：COCO/ADE20K 上分别为全景 51.9 PQ、实例 44.2 AP、语义 57.7 mIoU。使用 Swin-L：COCO/ADE20K 上全景 57.8 PQ、实例 50.1 AP、语义 57.7 mIoU。
+使用 ResNet-50 的结果：COCO 上全景 51.9 PQ、实例 43.7 AP，ADE20K 上语义 47.2 mIoU。使用 Swin-L：COCO/ADE20K 上全景 57.8 PQ、实例 50.1 AP、语义 57.7 mIoU。
 
 **OneFormer** [Jain2023]（CVPR 2023）：训练单个 Mask2Former 式模型，使用任务条件 token（"the task is {semantic/instance/panoptic}"）同时调制文本查询和损失函数。推理时选择相应的任务 token 即可切换模型行为。以单套权重在三项任务上均达到 Mask2Former 级 SOTA，在某些设置下优于任务专用模型。作者：Jitesh Jain、Jiachen Li、MangTik Chiu 等。
 
@@ -128,11 +133,11 @@ flowchart TD
 
 ### 实时实例分割（2025–2026）
 
-**RF-DETR-Seg** [Robinson2026]（ICLR 2026）为经 NAS 搜索的 RF-DETR 模型族（DINOv2 骨干 + LW-DETR 解码器）加入掩码头。在 Roboflow 的可复现基准中（COCO val2017；T4、TensorRT FP16、batch 1），其范围从 **3.4 ms 下 40.3 mask AP（Nano）** 到 **21.8 ms 下 49.9 mask AP（2XL）**，而 YOLO11-seg 为 30.0–40.1。**YOLO26-seg**（Ultralytics，2026）在 YOLACT 式原型掩码基础上加入语义分割辅助损失和多尺度原型模块，并以无 NMS 端到端方式运行：在 T4 上 2.1–16.4 ms 下取得 33.9（n）至 47.0（x）mask AP。
+**RF-DETR-Seg** [Robinson2026]（ICLR 2026）为经 NAS 搜索的 RF-DETR 模型族（DINOv2 骨干 + LW-DETR 解码器）加入掩码头。在 Roboflow 的可复现基准中（COCO val2017；T4、TensorRT FP16、batch 1），其范围从 **3.4 ms 下 40.3 mask AP（Nano）** 到 **21.8 ms 下 49.9 mask AP（2XL）**，而 YOLO11-seg 为 30.0–40.1。**YOLO26-seg**（Ultralytics，2026）在 YOLACT 式原型掩码基础上加入语义分割辅助损失和多尺度原型模块，并以无 NMS 端到端方式运行：在 T4 上 2.1–16.4 ms 下取得 33.9（n）至 47.0（x）mask AP。**H2-DETR** [Liu2026]（arXiv 2612.14489，2026年12月）将层次化混合 ViT 骨干（高分辨率处用卷积，粗分辨率处用注意力）与逐实例掩码解码器结合。作者称其为首个超过 50 mask AP 的实时模型：使用 Objects365 检测预训练时，在 T4 上 **L 以 12.4 ms 达到 50.2，X 以 15.5 ms 达到 51.1**；X 仅用 COCO 数据时为 50.1。与 RF-DETR-Seg 和 YOLO26-seg 不同，它不使用 SAM 2 伪掩码。检测器部分见[目标检测](./01_object_detection.md)。
 
 ### 开放词汇实例分割：SAM 3
 
-**SAM 3** [Carion2025]（Meta，2025年11月）执行 **可提示概念分割（Promptable Concept Segmentation）**：对于一个名词短语或示例，它返回图像或视频中 *每一个* 匹配实例的掩码与身份。一个 DETR 式检测器（以存在性 token 将识别与定位分离）与一个 SAM 2 式跟踪器共享同一个视觉编码器（8.48 亿参数）。它报告 **LVIS 上 48.5 mask AP**，在 SA-Co/Gold 上 54.1 cgF1（人类：72.8）；其 SA-Co 基准（27 万个独特概念）使用 **cgF1**——一种分类门控的 F1，同时惩罚对不存在概念的预测——比 AP 更契合开放词汇的使用场景。SAM 3.1（2026年3月）使多目标视频跟踪在 128 个目标时快约 7 倍。
+**SAM 3** [Carion2025]（Meta，2025年11月；ICLR 2026）执行 **可提示概念分割（Promptable Concept Segmentation）**：对于一个名词短语或示例，它返回图像或视频中 *每一个* 匹配实例的掩码与身份。一个 DETR 式检测器（以存在性 token 将识别与定位分离）与一个 SAM 2 式跟踪器共享同一个视觉编码器（8.48 亿参数）。它报告 **LVIS 上 48.5 mask AP**，在 SA-Co/Gold 上 54.1 cgF1（人类：72.8）；其 SA-Co 基准（27 万个独特概念）使用 **cgF1**——一种分类门控的 F1，同时惩罚对不存在概念的预测——比 AP 更契合开放词汇的使用场景。SAM 3.1（2026年3月）使多目标视频跟踪在 128 个目标时快约 7 倍。
 
 ---
 
@@ -150,9 +155,10 @@ flowchart TD
 | Masked-Attention Mask Transformer (Mask2Former) | Cheng, Misra et al. | 2022 | CVPR | 掩码交叉注意力；COCO 57.8 PQ |
 | OneFormer | Jain, Li et al. | 2023 | CVPR | 单一多任务模型；任务条件化 |
 | Your ViT is Secretly an Image Segmentation Model (EoMT) | Kerssies, Cavagnero et al. | 2025 | CVPR (Highlight) | 仅编码器通用分割；ViT-7B 下 58.4 PQ |
-| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | arXiv | 开放词汇穷尽式实例分割 + 跟踪；SA-Co |
+| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | ICLR 2026 | 开放词汇穷尽式实例分割 + 跟踪；SA-Co |
 | RF-DETR (incl. RF-DETR-Seg) | Robinson, Robicheaux et al. | 2025 | ICLR 2026 | 实时 DETR 实例分割；21.8 ms（T4）下 49.9 mask AP |
 | VidEoMT | Norouzi, Zulfikar, Cavagnero et al. | 2026 | CVPR | 仅编码器视频分割 |
+| H2-DETR | Liu, Li, Feng et al. | 2026 | arXiv 2612.14489 | 层次化混合 ViT；首个超过 50 mask AP 的实时模型 |
 
 ---
 
@@ -166,11 +172,12 @@ flowchart TD
 | Mask R-CNN | ResNet-101-FPN | 36.1 | 16.4 | 38.8 | 53.1 | — |
 | YOLACT-550 | ResNet-101 | 29.8 | 8.6 | 30.8 | 50.0 | 实时 33 fps |
 | SOLOv2 | ResNet-101 | 39.7 | 17.3 | 42.9 | 57.4 | 动态卷积核 |
-| Mask2Former | ResNet-50 | 44.2 | 22.8 | 47.3 | 66.1 | 通用模型 |
-| Mask2Former | Swin-L | 50.1 | 29.9 | 53.7 | 72.1 | SOTA 单模型 |
+| Mask2Former | ResNet-50 | 43.7 | 23.4 | 47.2 | 64.8 | 通用模型 |
+| Mask2Former | Swin-L | 50.1 | 29.9 | 53.9 | 72.1 | 2022 年最佳单模型 |
 | OneFormer | Swin-L | 50.0 | — | — | — | 多任务训练 |
 | EoMT-L (1280²) | DINOv3 ViT-L | 49.9 | — | — | — | 仅编码器；H100 上 33 FPS |
 | RF-DETR-Seg-2XL | DINOv2 ViT (NAS) | 49.9 | — | — | — | 实时；T4 上 21.8 ms（Roboflow 协议） |
+| H2-DETR-X | Hierarchical hybrid ViT | 51.1 | 31.3 | 55.0 | 71.7 | 实时；T4 上 15.5 ms；5,100 万参数；Objects365 预训练 |
 | RF-DETR-Seg-N | DINOv2 ViT (NAS) | 40.3 | — | — | — | T4 上 3.4 ms |
 | YOLO26x-seg | YOLO26 | 47.0 | — | — | — | 无 NMS；T4 上 16.4 ms（Ultralytics 报告） |
 
@@ -201,7 +208,7 @@ flowchart TD
 | 基于原型（YOLACT） | 实时（33+ fps）；线性解码简单 | 掩码质量有限；难以处理小、细或被遮挡的物体 |
 | 全景质量指标（PQ） | 统一；SQ/RQ 分解可解释；标准化 | 对过分割敏感；困难物体的 PQ 主导整体分数 |
 | 仅编码器（EoMT） | 极简；在相同 PQ 下比 Mask2Former 快数倍；随更好的 ViT 扩展 | 需要大型预训练 ViT；小骨干下收益缩小 |
-| 实时 DETR/YOLO 实例分割（RF-DETR-Seg、YOLO26-seg） | 在 T4 实时延迟下约 40–50 mask AP；无 NMS；易于导出 | 无 stuff 类别（仅实例）；对细长结构掩码分辨率有限 |
+| 实时 DETR/YOLO 实例分割（RF-DETR-Seg、H2-DETR、YOLO26-seg） | 在 T4 实时延迟下约 40–50 mask AP；无 NMS；易于导出 | 无 stuff 类别（仅实例）；对细长结构掩码分辨率有限 |
 | 概念提示（SAM 3） | 任意文本/示例类别；穷尽式实例；视频跟踪 | 约 8.5 亿参数；非实时；在 stuff 和组合式短语上较弱 |
 
 ---
@@ -232,3 +239,4 @@ flowchart TD
 - [SAM 3: Segment Anything with Concepts (Carion et al., 2025)](https://arxiv.org/abs/2511.16719)
 - [RF-DETR: Real-Time Detection Transformer (Robinson et al., ICLR 2026)](https://arxiv.org/abs/2511.09554)
 - [Ultralytics YOLO26 技术报告（Jocher et al., 2026）](https://arxiv.org/abs/2606.03748)
+- [H2-DETR (Liu et al., 2026)](https://arxiv.org/abs/2612.14489)

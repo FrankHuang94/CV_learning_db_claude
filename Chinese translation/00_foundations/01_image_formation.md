@@ -2,11 +2,13 @@
 
 > **英文原文：** [cv-knowledge-base/00_foundations/01_image_formation.md](../../cv-knowledge-base/00_foundations/01_image_formation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：** [图像处理](./02_image_processing.md) · [经典几何](./04_classical_geometry.md) · [SfM 与 SLAM](../04_3d_vision_and_scene/03_sfm_and_slam.md) · [CV 概述](./00_overview.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：** 自 10 月以来，本主题没有变化。下文的标定工具链信息仍然有效：COLMAP 4.2.1（2026年9月29日）是修复错误的版本，未列出新的相机模型。
+
+> **2026年10月更新：**
 > - 图像形成的物理原理没有变化；主要进展在*求逆*一侧：与模型无关的单图像标定（AnyCalib，ICCV 2025），以及顺带预测内参/视场角的三维基础模型（VGGT、MoGe-2、Depth Anything 3）。新增一节对此进行总结。
 > - 相机模型表新增通用逐像素射线模型、EUCM 和等距柱状（360°）模型，反映了 COLMAP 4.x（2026）目前支持的模型。
 > - 更新了关于野外（in-the-wild）标定的开放问题，以反映上述进展。

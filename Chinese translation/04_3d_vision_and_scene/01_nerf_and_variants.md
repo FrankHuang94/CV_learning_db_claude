@@ -2,11 +2,15 @@
 
 > **英文原文：** [cv-knowledge-base/04_3d_vision_and_scene/01_nerf_and_variants.md](../../cv-knowledge-base/04_3d_vision_and_scene/01_nerf_and_variants.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [3D 表示](./00_3d_representations.md) · [高斯泼溅](./02_gaussian_splatting.md) · [SfM 与 SLAM](./03_sfm_and_slam.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **Atlas**（World Labs，arXiv 2612.12474，2026年12月）延伸了学习式渲染路线：一个 14B 自回归扩散模型覆盖从 2 个到 128 个以上输入视图的新视角合成，并在稠密一端追平最佳的逐场景优化方法。
+> - 会议信息已确认：**EVER** 为 ICCV 2025 Oral，**Radiant Foam** 为 ICCV 2025 Highlight。EVER 的“SOTA”标签改为其实际数字。
+
+> **2026年10月更新：**
 > - 纯 NeRF 研究已基本进入平台期。本次修订新增一节，介绍 **NeRF 思想在 2025–2026 年的去向**：通过光线追踪对显式基元进行精确体渲染（EVER、3DGRT/3DGUT、Radiant Foam），以及“无 3D 偏置”的视角合成（LVSM，ICLR 2025 Oral）。
 > - 前馈几何模型（VGGT，CVPR 2025 最佳论文；Depth Anything 3）如今在许多辐射场管线中取代 COLMAP 成为位姿前端。见 [SfM 与 SLAM](./03_sfm_and_slam.md)。
 > - 相应扩充了关键论文、基准性能、开放问题与延伸阅读。
@@ -175,15 +179,19 @@ NeRF 仍在以下方面保有优势：(1) 大场景的内存效率（MLP 权重�
 
 3DGS 通过对投影后的 2D 椭圆排序并进行 alpha 混合来近似体渲染。这会导致“跳变”（popping）和随视角变化的有效密度，且无法原生处理畸变相机或卷帘快门相机。若干工作在保留显式基元的同时，恢复了 NeRF 物理上正确的体积分：
 
-- **EVER: Exact Volumetric Ellipsoid Rendering** [Mai2024]（Mai, Hedman, Kopanas, Verbin, Futschik, Xu, Kuester, Barron, Zhang）对恒定密度椭球进行光线追踪，并*精确地*计算仅发射的体渲染积分。作者报告其在 RTX 4090 上 720p 约 30 FPS，无跳变，并支持散焦模糊和鱼眼相机。他们还报告在 Zip-NeRF 数据集上取得了实时方法中的最先进结果。
+- **EVER: Exact Volumetric Ellipsoid Rendering** [Mai2024, ICCV 2025 Oral]（Mai, Hedman, Kopanas, Verbin, Futschik, Xu, Kuester, Barron, Zhang）对恒定密度椭球进行光线追踪，并*精确地*计算仅发射的体渲染积分。作者报告其在 RTX 4090 上 720p 约 30 FPS，无跳变，并支持散焦模糊和鱼眼相机。在大型 Zip-NeRF 场景上，它是论文中最清晰的实时方法（LPIPS 0.308，3DGS 为 0.358；SSIM 0.845）。但其 PSNR 并非最高（26.58 dB，而蒸馏得到的 SMERF 为 27.28 dB，离线的 Zip-NeRF 为 27.37 dB）。
 - **3DGRT** [MoenneLoccoz2024, SIGGRAPH Asia 2024] 利用硬件 RT 核心对高斯粒子进行光线追踪，支持次级光线（反射、折射、阴影）。**3DGUT** [Wu2025, CVPR 2025 Oral] 使用无迹变换（unscented transform），在保持光栅化速度的同时支持任意畸变和时间相关（卷帘快门）的相机。两者均来自 NVIDIA，且 3DGUT 已集成到 `gsplat` 中。
-- **Radiant Foam** [Govindarajan2025]（Govindarajan, Rebain, Yi, Tagliasacchi）把体表示为带有逐单元密度和颜色的 Delaunay/Voronoi 单元网格，从而能对体场进行实时可微的*光线追踪*，而不需要泼溅中的近似。
+- **Radiant Foam** [Govindarajan2025, ICCV 2025 Highlight]（Govindarajan, Rebain, Yi, Tagliasacchi）把体表示为带有逐单元密度和颜色的 Delaunay/Voronoi 单元网格，从而能对体场进行实时可微的*光线追踪*，而不需要泼溅中的近似。它不依赖光线追踪硬件。论文报告其在 Mip-NeRF 360 场景上为 28.47 dB、200 FPS，3DGS 则为 28.69 dB、293 FPS。
 
 从这个意义上说，“NeRF 对 3DGS”的二元对立已让位于一个设计空间。其坐标轴包括：基元（MLP 场、高斯、椭球、单元）、渲染器（光线步进、光线追踪、光栅化）以及体积分的精确程度。
 
 ### 2. 最小 3D 归纳偏置的学习式渲染
 
 **LVSM: A Large View Synthesis Model with Minimal 3D Inductive Bias** [Jin2025, ICLR 2025 Oral]（Jin, Jiang, Tan, Zhang, Bi, Zhang, Luan, Snavely, Xu）完全舍弃了显式辐射场。一个 Transformer 把带位姿的输入视图和目标相机的 Plücker 光线直接映射为目标视图像素。在稀疏视图、可泛化的设置下，仅解码器变体在 RealEstate10K（256×256）上达到 29.67 dB PSNR。LVSM 及相关模型表明，只要数据足够，高质量新视角合成并不需要体渲染。代价是它们放弃了一个显式、可查询的 3D 场景。
+
+**Atlas: Autoregressive View Synthesis from Reconstruction to Generation** [AtlasTeam2026]（World Labs）把这条路线推进到基础模型的规模。它把稠密重建和开放式世界生成视为同一任务（视角合成）的两端，以此前的所有帧为条件，逐帧去噪。其相机编码 RICE 让每个图像块与自身视线对齐，并使注意力只依赖相对位姿，因此也能处理鱼眼和畸变相机。在少数像素处可选地加入深度 token，可确定度量尺度。
+
+在 Mip-NeRF 360 上，作者报告两个输入视图时 LPIPS 为 0.437，次优方法为 0.469；使用全部视图时，Zip-NeRF 仍更好（0.135 对 0.143）。他们以 LPIPS 为主要指标，因为视图稀疏时 PSNR 会偏好模糊的预测；若看 PSNR，稠密视图下仍是逐场景优化领先。World Labs 计划于 2027 年初发布代码和权重。
 
 ### 3. 无需位姿的前端
 
@@ -203,10 +211,11 @@ NeRF 仍在以下方面保有优势：(1) 大场景的内存效率（MLP 权重�
 | 3D Gaussian Splatting for Real-Time Radiance Field Rendering | Kerbl, Kopanas, Leimkühler, Drettakis | 2023 | SIGGRAPH | 用显式高斯取代 NeRF；1080p 下 100+ FPS 实时渲染 |
 | Block-NeRF: Scalable Large Scene Neural View Synthesis | Tancik et al. (Waymo) | 2022 | CVPR | 通过带外观条件的独立分块子网络实现城市尺度 NeRF |
 | Deformable Neural Radiance Fields (Nerfies) | Park et al. | 2021 | ICCV | 面向非刚性运动主体（自拍视频）的可变形模板 NeRF |
-| EVER: Exact Volumetric Ellipsoid Rendering for Real-time View Synthesis | Mai, Hedman, Kopanas, Verbin, Futschik, Xu, Kuester, Barron, Zhang | 2024 | arXiv | 光线追踪椭球并精确体渲染；无跳变；720p 约 30 FPS |
+| EVER: Exact Volumetric Ellipsoid Rendering for Real-time View Synthesis | Mai, Hedman, Kopanas, Verbin, Futschik, Xu, Kuester, Barron, Zhang | 2024 | ICCV 2025（Oral） | 光线追踪椭球并精确体渲染；无跳变；720p 约 30 FPS |
 | LVSM: A Large View Synthesis Model with Minimal 3D Inductive Bias | Jin, Jiang, Tan, Zhang, Bi, Zhang, Luan, Snavely, Xu | 2025 | ICLR（Oral） | 不依赖显式辐射场的 Transformer 新视角合成；仅解码器与编码器-解码器两种变体 |
 | 3DGUT: Enabling Distorted Cameras and Secondary Rays in Gaussian Splatting | Wu et al. (NVIDIA) | 2025 | CVPR（Oral） | 基于无迹变换的光栅化，支持畸变/卷帘快门相机 |
-| Radiant Foam: Real-Time Differentiable Ray Tracing | Govindarajan, Rebain, Yi, Tagliasacchi | 2025 | arXiv | 通过实时可微光线追踪渲染体单元网格场 |
+| Radiant Foam: Real-Time Differentiable Ray Tracing | Govindarajan, Rebain, Yi, Tagliasacchi | 2025 | ICCV（Highlight） | 通过实时可微光线追踪渲染体单元网格场 |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team (World Labs) | 2026 | arXiv 2612.12474 | 14B 自回归扩散模型，统一稀疏到稠密的视角合成与世界生成 |
 
 ---
 
@@ -222,7 +231,9 @@ NeRF 仍在以下方面保有优势：(1) 大场景的内存效率（MLP 权重�
 | 3DGS | Mip-NeRF 360 Dataset | PSNR | 27.21 dB | 质量相当，100+ FPS 对比约 1 FPS |
 | Mip-Splatting | Mip-NeRF 360 Dataset | PSNR | 27.92 dB | 抗混叠的 3DGS 变体 |
 | LVSM（仅解码器） | RealEstate10K (256×256) | PSNR | 29.67 dB | 可泛化的稀疏视图新视角合成；无显式 3D 场（与逐场景各行设置不同） |
-| EVER | Zip-NeRF Dataset | — | 实时方法中的 SOTA（作者声称） | RTX 4090 上 720p 约 30 FPS |
+| EVER | Zip-NeRF Dataset | PSNR / SSIM / LPIPS | 26.58 dB / 0.845 / 0.308 | 3DGS：25.84 / 0.817 / 0.358；RTX 4090 上 720p 约 30 FPS |
+| Radiant Foam | Mip-NeRF 360 Dataset | PSNR | 28.47 dB | 200 FPS；同表中 3DGS 为 28.69 dB，因此不能与上方 27.21 dB 一行直接比较 |
+| Atlas（14B，8 步） | Mip-NeRF 360 Dataset | LPIPS | 0.437（2 视图）/ 0.143（全部视图） | 2 视图时次优为 0.469；全部视图时 Zip-NeRF 为 0.135；作者自评 |
 
 ---
 
@@ -233,15 +244,15 @@ NeRF 仍在以下方面保有优势：(1) 大场景的内存效率（MLP 权重�
 | 原始 NeRF | 照片级真实；无需显式几何；仅靠图像监督 | 训练 12 小时以上；每帧渲染数秒；逐场景优化 |
 | 哈希网格 NeRF（Instant-NGP） | 训练快（约 5 分钟）；质量高；开源 CUDA 实现 | 渲染仍仅约 1–10 FPS；需要 GPU；逐场景 |
 | Mip-NeRF 家族 | 正确的多尺度抗混叠；能干净地处理缩放变化 | 实现复杂；提议网络带来开销；无法实时渲染 |
-| 光线追踪的显式体表示（EVER、3DGRT、Radiant Foam） | 精确的体积分；实时；支持畸变相机和次级效果 | 比泼溅慢；常需 RT 硬件；工具生态较小 |
-| 大型视角合成模型（LVSM） | 前馈、可泛化；稀疏视图质量强 | 无显式 3D 场景；需要大量训练数据和算力；外推能力有限 |
+| 光线追踪的显式体表示（EVER、3DGRT、Radiant Foam） | 精确的体积分；实时；支持畸变相机和次级效果 | 比泼溅慢；EVER 和 3DGRT 依赖 RT 硬件（Radiant Foam 不需要）；工具生态较小 |
+| 大型视角合成模型（LVSM、Atlas） | 可泛化；稀疏视图质量强；Atlas 还能外推并补全未见区域 | 无显式 3D 场景；需要大量训练数据和算力；每渲染一帧都要运行网络；补全的内容可能有误 |
 
 ---
 
 ## 开放问题与研究空白
 
 - **实时 NeRF：** 隐式 MLP 查询与实时渲染之间的根本冲突把该领域推向了 3DGS。把 NeRF 烘焙为网格（BakingNeRF）或体素（PlenOctrees）提供了部分解决方案，但失去了表示的紧凑性。
-- **可泛化 NeRF：** 逐场景优化不适合实际部署。前馈模型（pixelNeRF、MVSNeRF、LRM）需要在大规模 3D 数据集上训练，而这类数据仍然稀缺且获取成本高。截至 2025–2026 年，在大规模多视图视频语料上训练的 LVSM 式模型和前馈高斯预测器已在很大程度上取代了可泛化 NeRF。对于可泛化的新视角合成，是否还需要显式体表示，如今是一个活跃的研究问题。
+- **可泛化 NeRF：** 逐场景优化不适合实际部署。前馈模型（pixelNeRF、MVSNeRF、LRM）需要在大规模 3D 数据集上训练，而这类数据仍然稀缺且获取成本高。截至 2025–2026 年，在大规模多视图视频语料上训练的 LVSM 式模型和前馈高斯预测器已在很大程度上取代了可泛化 NeRF。Atlas（2026 年 12 月）更进一步，即使在稠密视图下也接近逐场景优化。对于可泛化的新视角合成，是否还需要显式体表示，如今是一个活跃的研究问题；目前支持显式表示的主要理由是渲染成本和严格一致性，而不是图像质量。
 - **精确性与速度：** 光线追踪的显式体表示（EVER、3DGRT、Radiant Foam）恢复了精确体渲染，但在普通硬件上的吞吐量仍落后于光栅化 3DGS。把精确渲染与泼溅级速度统一起来仍是开放问题。
 - **动态 NeRF：** 扩展到动态场景要么需要逐帧优化（代价高），要么需要学习时间一致性（困难）。可变形 NeRF 方法（Nerfies、D-NeRF、HyperNeRF）适用于短片段，但难以处理大幅运动。
 - **场景编辑：** NeRF 的隐式特性使语义编辑困难——修改一个物体需要全局修改 MLP 权重。组合式 NeRF 方法（ObjectNeRF、NSG）部分解决了这一问题。
@@ -263,3 +274,4 @@ NeRF 仍在以下方面保有优势：(1) 大场景的内存效率（MLP 权重�
 - [EVER 训练代码](https://github.com/half-potato/ever_training) — 精确的体椭球渲染
 - [Radiant Foam GitHub](https://github.com/theialab/radfoam) — 体单元网格的实时可微光线追踪
 - [3DGRUT GitHub（NVIDIA）](https://github.com/nv-tlabs/3dgrut) — 3DGRT / 3DGUT 参考实现
+- [Atlas 技术报告（World Labs）](https://www.worldlabs.ai/blog/atlas-paper) — 交互式摘要；论文见 [arXiv 2612.12474](https://arxiv.org/abs/2612.12474)

@@ -1,6 +1,6 @@
 # Scientific Imaging: Microscopy, Connectomics, Cryo-EM, Remote Sensing, and Beyond
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:**
 > - [Medical Imaging Modalities](./00_medical_imaging.md)
@@ -8,7 +8,12 @@
 > - [3D Vision and Scene Understanding](../04_3d_vision_and_scene/00_3d_representations.md)
 > - [Datasets and Benchmarks](../11_datasets_and_benchmarks/00_core_datasets.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - New section on **ecology and biodiversity monitoring**. A NeurIPS 2026 Best Paper, *Targeted Review for AI-Assisted Biodiversity Surveys*, shows how to choose which camera-trap and audio detections an expert should check.
+> - **nnInteractive v2** (December 2026) handles other species and microscopy with one promptable 3D segmenter.
+> - **Clay v1.5** finally has a technical report (arXiv 2611.35966). AION-1's venue is confirmed as NeurIPS 2025.
+
+> **October 2026 update:**
 > - **Microscopy**: Cellpose3 (Nature Methods 2025, image restoration), **Cellpose-SAM** (2025, SAM backbone, "superhuman" generalization), new DINOv3-based Cellpose models (June 2026), and **μSAM** (Segment Anything for Microscopy, Nature Methods 2025).
 > - **Connectomics**: the MICrONS cubic-millimeter dataset was formally published in Nature (April 2025) and the FlyWire whole adult fly brain connectome in Nature (2024).
 > - **Cryo-EM**: ModelAngelo (Nature 2024) for automated atomic model building, CryoDRGN-ET (2024) and **CryoDRGN-AI** (Nature Methods 2025), and AlphaFold 3 (Nature 2024).
@@ -50,7 +55,7 @@ Cellpose was trained on a curated dataset of 608 manually annotated images spann
 
 ### Segment Anything for Microscopy (μSAM) [Archit2025]
 
-**μSAM** (Nature Methods, March 2025) fine-tunes SAM into generalist models for **light and electron microscopy**. According to the Göttingen press release, it was retrained on more than 17,000 microscopy images with more than 2 million annotated structures. It is delivered as napari tools for interactive 2D and 3D segmentation (e.g., mitochondria in EM), automatic instance segmentation and interactive tracking. Together with nnInteractive (3D microscopy is part of its training data; see [Medical Imaging](./00_medical_imaging.md)), it made promptable segmentation a standard tool in bioimage analysis.
+**μSAM** (Nature Methods, March 2025) fine-tunes SAM into generalist models for **light and electron microscopy**. According to the Göttingen press release, it was retrained on more than 17,000 microscopy images with more than 2 million annotated structures. It is delivered as napari tools for interactive 2D and 3D segmentation (e.g., mitochondria in EM), automatic instance segmentation and interactive tracking. Together with nnInteractive (3D microscopy is part of its training data; see [Medical Imaging](./00_medical_imaging.md)), it made promptable segmentation a standard tool in bioimage analysis. The second version of nnInteractive (December 2026) was evaluated on 31 held-out datasets that include non-human species and microscopy, and has been used to measure structures for which no dedicated model exists.
 
 ### StarDist [Schmidt2018, Weigert2022]
 
@@ -144,7 +149,7 @@ flowchart LR
 - **Galileo** [Tseng2025] (NASA Harvest and collaborators, arXiv 2025) learns **global and local features** jointly across many remote-sensing inputs (multispectral, SAR, elevation, weather and other space–time channels) with a masked modeling scheme that uses distinct global and local objectives. Pretrained weights are released in several sizes, starting from a "nano" model.
 - **AlphaEarth Foundations** [Brown2025] (Google DeepMind, July 2025) is an **embedding field model**. It assimilates optical, radar, LiDAR, climate and geotagged-text sources into a 64-dimensional embedding for every 10 m × 10 m land pixel. Annual global layers are published as the **Satellite Embedding** dataset in Google Earth Engine (more than 1.4 trillion embedding footprints per year). DeepMind reports about 24% lower error than the next-best approaches on its evaluation suite, with about 16× less storage (press-reported figures).
 - **DINOv3** (Meta, August 2025) includes a **satellite-pretrained ViT-7B** (and a distilled ViT-L) trained on SAT-493M. Its first downstream product, **Canopy Height Maps v2** (CHMv2, March 2026), improves global canopy-height mapping over the 2024 release; see [Self-Supervised Learning](../03_architectures/03_self_supervised_learning.md).
-- **Clay** is an open (Apache-2.0 code and weights) MAE-based EO foundation model with tooling for wall-to-wall embedding generation.
+- **Clay** is an open (Apache-2.0 code and weights) MAE-based EO foundation model with tooling for wall-to-wall embedding generation. Clay v1.5 (311M-parameter ViT-L/8, released November 2024) received its technical report in November 2026. It was pretrained on 72.1M image chips from seven public collections and is conditioned on band wavelength and ground resolution. The report is candid about limits: across 43 benchmarks its median score is 94% of the best model, and multi-temporal Sentinel models beat it on crop and land-cover tasks.
 
 ```mermaid
 flowchart LR
@@ -168,6 +173,25 @@ flowchart LR
 | Object detection (ships, aircraft) | VHR optical | Small objects; orientation sensitivity |
 | Canopy height / biomass estimation | VHR optical + GEDI LiDAR | Monocular height regression; global consistency |
 | Embedding-based mapping from sparse labels | Precomputed embedding fields (AlphaEarth, Copernicus-Embed) | Few labels; transfer across years and regions |
+
+---
+
+## Ecology and Biodiversity Monitoring
+
+Camera traps and acoustic recorders collect far more data than ecologists can review by hand. Classifiers such as SpeciesNet (images) and Perch (audio) label them quickly, but their errors are not random: they grow with unfamiliar locations, changed imaging conditions and rare species, and scores are often poorly calibrated. If the labels are used as they are, the ecological conclusion can be biased even when classification accuracy looks good.
+
+The scientific target is usually not the label of each image but **occupancy**: the probability that a species is present at a site, given that it may be there and go undetected.
+
+```
+# Occupancy model with classifier scores (after the ACORN paper)
+z_i  ~ Bernoulli(ψ_i),        logit ψ_i  = β_0 + X_i^T β      ← is the species at site i?
+f_ij ~ Bernoulli(z_i · p_ij), logit p_ij = α_0 + W_ij^T α     ← is it detected in replicate j?
+s_ij | f_ij = k ~ N(μ_k, σ_k^2),  k ∈ {0,1}                   ← classifier score as noisy evidence
+Review next:  the replicate whose expert label is expected to reduce
+              uncertainty about (ψ, β, α) the most  (targeted information gain)
+```
+
+**Targeted Review for AI-Assisted Biodiversity Surveys** [Haucke2026] (Haucke, Harrell, Kay, Clapp, Beery; arXiv 2609.25657) received a **NeurIPS 2026 Best Paper Award**. Its method, **ACORN** (Active Continuous-Score Occupancy Modeling), has two parts. It uses classifier scores as graded evidence instead of thresholding them, and it sends to the expert only the detections that would most change the ecological estimate. The authors tested it on the iWildCam 2022 camera-trap dataset and on forest bird recordings. On camera traps, a median of 50 reviews per species brought occupancy estimates to 95% agreement with the fully labelled analysis. Reviewing the highest-scoring detections first needed 125, and random review without scores needed 825.
 
 ---
 
@@ -208,7 +232,8 @@ Scanning transmission electron microscopy (STEM) and atomic force microscopy (AF
 | TerraMind: Large-Scale Generative Multimodality for Earth Observation | Jakubik et al. | 2025 | ICCV | First any-to-any generative EO foundation model; Thinking-in-Modalities |
 | Towards a Unified Copernicus Foundation Model for Earth Vision (Copernicus-FM) | Wang et al. | 2025 | ICCV (oral) | Any-sensor hypernetwork FM; 18.7M-image Copernicus-Pretrain; Copernicus-Bench |
 | AlphaEarth Foundations: An Embedding Field Model for Accurate and Efficient Global Mapping from Sparse Label Data | Brown et al. | 2025 | arXiv | 64-D global 10 m embedding fields; Earth Engine Satellite Embedding dataset |
-| AION-1: Omnimodal Foundation Model for Astronomical Sciences | Polymathic AI | 2025 | arXiv | 39 astronomical data types tokenized; 4M-style multimodal masked modeling |
+| AION-1: Omnimodal Foundation Model for Astronomical Sciences | Parker, Lanusse, Shen, Liu, Hehir, Sarra et al. (Polymathic AI) | 2025 | NeurIPS | 39 astronomical data types tokenized; 4M-style multimodal masked modeling |
+| Targeted Review for AI-Assisted Biodiversity Surveys: Active Continuous-Score Occupancy Modeling (ACORN) | Haucke, Harrell, Kay, Clapp, Beery | 2026 | NeurIPS (Best Paper) | Sends to experts the detections that most reduce uncertainty in occupancy estimates |
 
 ---
 
@@ -224,6 +249,8 @@ Scanning transmission electron microscopy (STEM) and atomic force microscopy (AF
 | Zoobot | GalaxyZoo morphology | Agreement with volunteers | ~94% (not publicly reported as single metric) | Matches human volunteer accuracy |
 | Cellpose-SAM | Cellular segmentation generalization benchmark | Error vs. inter-human agreement | Below inter-annotator error; approaches consensus bound | Authors' preprint; no independent replication yet |
 | AlphaEarth Foundations | DeepMind mapping evaluation suite (sparse labels) | Error reduction | ~24% lower vs. next-best | Press-reported; ~16× less storage |
+| ACORN | iWildCam 2022 camera traps, 25 species | Median reviews per species to reach 95% occupancy agreement | 50 | Highest-score-first 125; random review without scores 825 |
+| Clay v1.5 | 43 EO benchmarks | Median share of best model's score | 94% | Authors' technical report |
 
 ---
 
@@ -249,7 +276,7 @@ Scanning transmission electron microscopy (STEM) and atomic force microscopy (AF
 - **Multi-temporal and multi-sensor fusion in remote sensing**: any-sensor models (Copernicus-FM, TerraMind, Galileo) and embedding fields (AlphaEarth) have made fusion practical, but physically consistent representations under missing modalities (cloud cover, sensor failures) and standardized cross-model benchmarks are still lacking.
 - **Sub-grid and physically constrained prediction**: satellite-based crop yield or biomass estimation requires integrating vegetation indices, climate time-series, and soil data; hybrid physics-informed neural networks for Earth observation are nascent.
 - **Annotation bottleneck in materials and astronomy**: for defect detection in materials and rare event detection in astronomy, labeled examples are inherently scarce; one-shot and self-supervised detection without task-specific labels remains largely unsolved at production quality, although omnimodal astronomy models (AION-1) offer a promising embedding-based route.
-- **Uncertainty-aware scientific inference**: predictions from CV models are fed into downstream scientific analyses; propagating model uncertainty through the scientific inference pipeline (e.g., uncertainty in synapse count → uncertainty in connectivity graph properties) requires new statistical frameworks.
+- **Uncertainty-aware scientific inference**: predictions from CV models are fed into downstream scientific analyses; propagating model uncertainty through the scientific inference pipeline (e.g., uncertainty in synapse count → uncertainty in connectivity graph properties) requires new statistical frameworks. ACORN (NeurIPS 2026 Best Paper) is a worked example for species occupancy: it spends expert review where it changes the conclusion, not where it raises classification accuracy.
 
 ---
 
@@ -269,7 +296,9 @@ Scanning transmission electron microscopy (STEM) and atomic force microscopy (AF
 - [Galileo (arXiv 2025)](https://arxiv.org/abs/2502.09356)
 - [AlphaEarth Foundations (arXiv 2025)](https://arxiv.org/abs/2507.22291)
 - [DINOv3 incl. SAT-493M models and CHMv2 (GitHub)](https://github.com/facebookresearch/dinov3)
-- [AION-1 (arXiv 2025)](https://arxiv.org/abs/2510.17960)
+- [AION-1 (NeurIPS 2025, arXiv)](https://arxiv.org/abs/2510.17960)
+- [ACORN: Targeted Review for AI-Assisted Biodiversity Surveys (NeurIPS 2026 Best Paper, arXiv)](https://arxiv.org/abs/2609.25657)
+- [Clay v1.5 technical report (arXiv 2026)](https://arxiv.org/abs/2611.35966)
 - [MICrONS Explorer](https://www.microns-explorer.org/cortical-mm3)
 - [SatMAE (NeurIPS 2022)](https://arxiv.org/abs/2207.08051)
 - [CryoSegNet / SAM-based cryo-EM picking (PMC 2024)](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11165428/)

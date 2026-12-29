@@ -1,10 +1,16 @@
 # 3D Gaussian Splatting: Real-Time Novel View Synthesis
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [NeRF and Variants](./01_nerf_and_variants.md) · [3D Representations](./00_3d_representations.md) · [4D and Dynamic Scenes](../12_research_frontier_2024_2026/05_4d_and_dynamic_scenes.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **SplatAnything** (arXiv 2611.08264, Nov 2026) traces the weak cross-scale generalization of feed-forward splatting to un-normalized Gaussian *spacing* and corrects it; its authors report the best DISTS on all seven of their benchmark datasets.
+> - **`gsplat`**: the 2026 features live on the unreleased 1.6.0 branch; PyPI still serves 1.5.3.
+> - World generators now emit splats directly: World Labs' **Atlas-3D** and **Martel** (Dec 2026).
+> - Author lists and venues completed for AnySplat, SHARP (ICLR 2026) and EVER (ICCV 2025 Oral).
+
+> **October 2026 update:**
 > - **Feed-forward 3DGS** matured: AnySplat (SIGGRAPH Asia 2025) predicts Gaussians and poses from unposed images. Depth Anything 3 and WorldMirror (ICML 2026) add Gaussian heads to universal geometry models. Apple's SHARP (Dec 2025) produces metric 3D Gaussians from a single photo in under a second.
 > - **Beyond splatting**: NVIDIA's 3DGRT (ray tracing) and 3DGUT (CVPR 2025 Oral) support distorted/rolling-shutter cameras and secondary rays. 3DGUT ships in `gsplat`, which by 2026 also offers MCMC densification (3DGS-MCMC, NeurIPS 2024 Spotlight), multi-GPU rendering and LiDAR rasterization.
 > - **Standardization**: the Khronos `KHR_gaussian_splatting` glTF extension was ratified, and web renderers such as World Labs' Spark support it.
@@ -180,17 +186,20 @@ Project:      y_j = π(x_j)              ← any distortion / rolling-shutter mo
 Refit:        μ' = Σ_j w_j y_j ;  Σ' = Σ_j w_j (y_j - μ')(y_j - μ')^T
 ```
 
-3DGUT was integrated into `gsplat` in April 2025. Through 2026, `gsplat` (Apache-2.0) added orthographic 3DGUT, multi-GPU dense rendering, sparse active-tile rasterization, LiDAR rasterization and new pinhole/fisheye/FTheta camera models. It has effectively become the reference training library for the field.
+3DGUT was integrated into `gsplat` in April 2025. `gsplat` (Apache-2.0) has effectively become the reference training library for the field. Its 2026 work covers sensors (LiDAR rasterization, pinhole/fisheye/FTheta models, orthographic 3DGUT), speed and scale (the tighter AccuTile test, sparse active-tile rasterization, multi-GPU dense rendering) and low-latency viewing (an experimental fp16 path based on NVIDIA's HiGS). These features are listed under v1.6.0, which as of late December 2026 exists only on the `main` branch and requires PyTorch 2.7+; `pip install gsplat` still installs 1.5.3 from 2025.
 
 ### Feed-Forward Gaussian Splatting
 
 Per-scene optimization (30–60 min) is increasingly replaced, or initialized, by networks that output Gaussians directly:
 
 - **AnySplat** [AnySplat2025, SIGGRAPH Asia 2025 / ACM TOG]: takes a set of *uncalibrated, unposed* images. A transformer geometry encoder with three heads predicts Gaussian parameters, depth and camera poses. A differentiable voxelization module merges pixel-aligned Gaussians into voxelized ones, and geometry is supervised with pseudo-labels from a pretrained VGGT. Earlier pose-free work includes NoPoSplat.
-- **Depth Anything 3** [Lin2026, ICLR 2026] (ByteDance Seed) and **WorldMirror** [WorldMirror2025, ICML 2026] (Tencent Hunyuan) add 3D-Gaussian outputs to universal any-view geometry models. Cameras, depth, normals and splats come out of one forward pass, and WorldMirror can additionally accept optional pose, intrinsics or depth priors.
-- **SHARP** [Apple, arXiv 2512.10685, "Sharp Monocular View Synthesis in Less Than a Second"] regresses a *metric* 3D Gaussian scene from a single photograph in one forward pass (<1 s on a standard GPU), renderable in real time for nearby viewpoints. The authors report 25–34% lower LPIPS and 21–43% lower DISTS than the best prior model, with zero-shot generalization across datasets.
+- **Depth Anything 3** [Lin2026, ICLR 2026] (ByteDance Seed) and **WorldMirror** [WorldMirror2025, ICML 2026] (Tencent Hunyuan) add 3D-Gaussian outputs to universal any-view geometry models. Cameras, depth, normals and splats come out of one forward pass, and WorldMirror can additionally accept optional pose, intrinsics or depth priors. WorldMirror 2.0 followed in April 2026 as part of the open HY-World 2.0 release.
+- **SHARP** [Mescheder2026, ICLR 2026] (Apple, arXiv 2512.10685, "Sharp Monocular View Synthesis in Less Than a Second") regresses a *metric* 3D Gaussian scene from a single photograph in one forward pass (<1 s on a standard GPU), renderable in real time for nearby viewpoints. The authors report 25–34% lower LPIPS and 21–43% lower DISTS than the best prior model, with zero-shot generalization across datasets.
+- **SplatAnything** [Yu2026] (Zhejiang University and Tencent, arXiv 2611.08264; also released as InfiniSplat v3) targets a specific failure: feed-forward models normalize the scene by its overall radius, yet the distance between neighbouring Gaussian centres still varies widely, so the "right" Gaussian scale is ambiguous during training. **Gaussian Spacing Normalization (GSNorm)** normalizes that spacing instead. Built on the WorldMirror 2.0 backbone, it has the best DISTS among pose-free methods on all seven datasets tested, from ScanNet rooms to Tanks & Temples and DTU objects, with 4–64 input views.
 
 This connects 3DGS directly to the feed-forward reconstruction wave described in [03_sfm_and_slam.md](./03_sfm_and_slam.md). VGGT-style backbones provide geometry, and light heads turn it into splats.
+
+**Splats as the output of world generators.** Two World Labs models from December 2026 go beyond observed content. **Atlas-3D** predicts depth and splats from input views plus views it generates itself; across 4–16 input views it reports the best LPIPS and DISTS among methods that predict splats from posed images. **Martel** (arXiv 2612.35454) generates a voxel layout first and then its appearance, as splats or as a mesh with PBR materials. The mesh option exists because splats bake in lighting. See [04_3d_generation.md](./04_3d_generation.md).
 
 ### Standardization and Deployment
 
@@ -227,8 +236,9 @@ The combination of 3DGS's real-time rendering with semantic features has opened 
 | 3D Gaussian Splatting as Markov Chain Monte Carlo | Kheradmand, Rebain, Sharma, Sun, Tseng, Isack, Kar, Tagliasacchi, Yi | 2024 | NeurIPS (Spotlight) | SGLD view of densification; relocation + Gaussian budget; robust to init |
 | 3D Gaussian Ray Tracing (3DGRT) | Moenne-Loccoz et al. (NVIDIA) | 2024 | SIGGRAPH Asia | Hardware ray tracing of Gaussian particles; secondary rays |
 | 3DGUT: Enabling Distorted Cameras and Secondary Rays in Gaussian Splatting | Wu et al. (NVIDIA) | 2025 | CVPR (Oral) | Unscented-transform projection; fisheye and rolling-shutter in rasterization |
-| AnySplat: Feed-forward 3D Gaussian Splatting from Unconstrained Views | InternRobotics group (authors per repo) | 2025 | SIGGRAPH Asia (TOG) | Pose-free feed-forward Gaussians + cameras from uncalibrated image sets |
-| Sharp Monocular View Synthesis in Less Than a Second (SHARP) | Apple | 2025 | arXiv | Single image → metric 3D Gaussians in <1 s; 25–34% lower LPIPS vs prior best |
+| AnySplat: Feed-forward 3D Gaussian Splatting from Unconstrained Views | Jiang, Mao, Xu, Lu, Ren, Jin et al. | 2025 | SIGGRAPH Asia (TOG) | Pose-free feed-forward Gaussians + cameras from uncalibrated image sets |
+| Sharp Monocular View Synthesis in Less Than a Second (SHARP) | Mescheder, Dong, Li, Bai, Santos, Hu et al. (Apple) | 2025 | ICLR 2026 | Single image → metric 3D Gaussians in <1 s; 25–34% lower LPIPS vs prior best |
+| SplatAnything: Gaussian Spacing Normalization for Feed-forward 3DGS across Arbitrary Scenes | Yu, Wang, Hu, Gong, Wu, Zhou et al. | 2026 | arXiv 2611.08264 | Normalizes Gaussian spacing instead of scene radius; robust across scene scales and viewpoints |
 | Heat Kernel Textures: the Geodesic Gaussians That Do Not Splat | Foti, Korkmaz, Zafeiriou, Birdal | 2026 | ECCV (Best Paper) | Intrinsic heat-kernel "Gaussians" on meshes; UV-free textures |
 
 ---
@@ -245,7 +255,8 @@ The combination of 3DGS's real-time rendering with semantic features has opened 
 | LangSplat | LERF Benchmark | Relevancy@1 | not publicly reported | Qualitative improvements over LERF |
 | 4D-GS (Wu et al.) | Neural 3D Video | PSNR | 31.97 dB | Dynamic; ~80 FPS |
 | SHARP | Multiple datasets (zero-shot) | LPIPS / DISTS | −25–34% / −21–43% vs best prior | Single image; <1 s; authors' claim |
-| EVER (ray-traced ellipsoids) | Zip-NeRF dataset | — | SOTA among real-time methods (authors' claim) | ~30 FPS at 720p, RTX 4090 |
+| EVER (ray-traced ellipsoids) | Zip-NeRF dataset | PSNR / LPIPS | 26.58 dB / 0.308 | 3DGS in the same table: 25.84 dB / 0.358; ~30 FPS at 720p, RTX 4090 |
+| SplatAnything (pose-free) | Mip-NeRF 360, 4–64 input views | DISTS / LPIPS | 0.233 / 0.463 | WorldMirror 2.0: 0.283 / 0.528; AnySplat: 0.538 / 0.787; authors' extrapolation benchmark |
 
 ---
 
@@ -256,7 +267,7 @@ The combination of 3DGS's real-time rendering with semantic features has opened 
 | Speed and Quality | Real-time 100+ FPS at 1080p; PSNR comparable to Mip-NeRF 360; fast 30–60 min training | Per-scene optimization; large memory (hundreds of MB to GB per scene) |
 | Geometry | Explicit primitives; editable; easy to integrate with physics; anchoring to surfaces possible | No explicit surface normals by default; floaters and needle Gaussians in textureless areas |
 | Extensibility | Rich ecosystem; easy to attach semantic/language features; dynamic extensions well-developed | Aliasing at different zoom levels (addressed by Mip-Splatting); limited topology handling |
-| Feed-forward 3DGS (AnySplat, DA3, SHARP) | Seconds or less; pose-free; scalable to casual capture | Lower fidelity than per-scene optimization; view extrapolation limited; pixel-aligned redundancy |
+| Feed-forward 3DGS (AnySplat, DA3, SHARP, SplatAnything) | Seconds or less; pose-free; scalable to casual capture | Lower fidelity than per-scene optimization; view extrapolation limited; pixel-aligned redundancy |
 | Interoperability (2026) | Ratified glTF extension; mature libraries (gsplat) and web renderers (Spark) | Compression/LOD/streaming not yet standardized; SH-heavy files remain large |
 
 ---
@@ -265,7 +276,7 @@ The combination of 3DGS's real-time rendering with semantic features has opened 
 
 - **Memory compression:** A typical 3DGS scene with 3M Gaussians stores ~60 bytes per Gaussian = ~180 MB uncompressed. For AR/VR streaming, this is prohibitive. Compact representations (vector quantization, pruning, neural compression) are active research.
 - **Surface quality:** While 2DGS improves surface reconstruction, the Gaussian primitive is fundamentally a density not a surface. Tight coupling of 3DGS to mesh topology (e.g., Gaussian Mesh Splatting) remains an open problem.
-- **Generalizable 3DGS:** Like NeRF, 3DGS requires per-scene optimization. Feed-forward 3DGS prediction (Splatter Image, pixelSplat, MVSplat) began as an emerging direction. By 2025–2026, pose-free and single-image variants (AnySplat, DA3, WorldMirror, SHARP) produce usable splats in seconds or less. Remaining gaps: matching per-scene optimized fidelity, handling large view extrapolation, and avoiding redundant pixel-aligned Gaussians.
+- **Generalizable 3DGS:** Like NeRF, 3DGS requires per-scene optimization. Feed-forward 3DGS prediction (Splatter Image, pixelSplat, MVSplat) began as an emerging direction. By 2025–2026, pose-free and single-image variants (AnySplat, DA3, WorldMirror, SHARP) produce usable splats in seconds or less. SplatAnything shows that part of the remaining cross-scene gap came from a normalization choice rather than from model capacity. Remaining gaps: matching per-scene optimized fidelity, handling large view extrapolation, and avoiding redundant pixel-aligned Gaussians.
 - **Camera-model generality:** 3DGUT/3DGRT handle distorted and rolling-shutter cameras. Jointly calibrating such models while training, and doing so in feed-forward predictors, is still open.
 - **Long-duration dynamic scenes:** Current dynamic 3DGS methods (4D-GS, SC-GS) work on short clips (seconds). Hours-long or streaming scene recording requires online/incremental Gaussian management.
 - **Semantic field integration:** LangSplat and related methods are beginning to answer open-vocabulary spatial queries, but combining semantics, physics, and real-time rendering in a single Gaussian field remains challenging.
@@ -282,11 +293,12 @@ The combination of 3DGS's real-time rendering with semantic features has opened 
 - [Mip-Splatting GitHub (Autonomous Vision)](https://github.com/autonomousvision/mip-splatting) — code and CVPR 2024 Best Student Paper materials
 - [LangSplat Project Page](https://langsplat.github.io/) — language-embedded Gaussian splatting
 - [4DGS Project Page (Wu et al.)](https://guanjunwu.github.io/4dgs/) — dynamic Gaussian splatting with videos
-- [gsplat (nerfstudio)](https://github.com/nerfstudio-project/gsplat) — reference CUDA library; 3DGUT, MCMC, multi-GPU
+- [gsplat (nerfstudio)](https://github.com/nerfstudio-project/gsplat) — reference CUDA library; 3DGUT, MCMC, multi-GPU (install from source for the 2026 features)
 - [3DGRUT GitHub (NVIDIA)](https://github.com/nv-tlabs/3dgrut) — 3DGRT and 3DGUT implementations
 - [3DGS-MCMC GitHub (UBC)](https://github.com/ubc-vision/3dgs-mcmc) — NeurIPS 2024 Spotlight code
 - [AnySplat GitHub](https://github.com/InternRobotics/AnySplat) — pose-free feed-forward Gaussians
 - [SHARP GitHub (Apple)](https://github.com/apple/ml-sharp) — single-image metric Gaussians in <1 s
+- [InfiniSplat / SplatAnything GitHub](https://github.com/zju3dv/InfiniSplat) — maintained home of SplatAnything (InfiniSplat v3)
 - [KHR_gaussian_splatting (Khronos glTF)](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_gaussian_splatting) — ratified interchange format
 - [Spark (World Labs)](https://github.com/sparkjsdev/spark) — THREE.js Gaussian splat renderer
 - [HKTex GitHub](https://github.com/circle-group/hktex) — ECCV 2026 Best Paper code

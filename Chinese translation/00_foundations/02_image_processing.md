@@ -2,11 +2,13 @@
 
 > **英文原文：** [cv-knowledge-base/00_foundations/02_image_processing.md](../../cv-knowledge-base/00_foundations/02_image_processing.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 基础
 > **相关章节：** [特征工程](./03_feature_engineering.md) · [图像形成](./01_image_formation.md) · [CV 概述](./00_overview.md) · [经典几何](./04_classical_geometry.md)
 
-> **🆕 2026年10月更新：** 经典图像处理内容无重大变化。修正了 BSD68 去噪表（其各列实际报告的是 σ = 15 和 σ = 25 的结果，且 BM3D 数值有误），并补充说明了 OpenCV 5.0.0（2026年6月）：这是实现本文各类算子的参考库的首个 5.x 稳定版本。
+> **🆕 2026年12月更新：** 理论部分没有变化。更新了库版本：OpenCV 5.1（2026年11月发布于 PyPI）和 Kornia 0.10（2026年12月）。
+
+> **2026年10月更新：** 经典图像处理内容无重大变化。修正了 BSD68 去噪表（其各列实际报告的是 σ = 15 和 σ = 25 的结果，且 BM3D 数值有误），并补充说明了 OpenCV 5.0.0（2026年6月）：这是实现本文各类算子的参考库的首个 5.x 稳定版本。
 
 ---
 
@@ -18,7 +20,7 @@
 
 除线性滤波外，该领域还包括非线性操作，如用于椒盐噪声的中值滤波、用于二值结构分析的形态学算子、用于全局强度归一化的直方图操作，以及多尺度表示（高斯金字塔与拉普拉斯金字塔、小波）。后者是现代深度架构中特征金字塔网络和多尺度注意力机制在概念上的前身。
 
-在实践中，下面几乎所有算子都通过 OpenCV（目前维护两条产品线：4.x 和 5.x，其中 5.0.0 于2026年6月发布）或 PyTorch/Kornia 等 GPU 张量库来使用，在这些库中，同样的卷积核以固定或可学习卷积的形式出现。
+在实践中，下面几乎所有算子都通过 OpenCV（目前维护两条产品线：4.x 和 5.x，其中 5.0.0 于2026年6月发布，5.1 于2026年11月发布；第 5 版要求 C++17，并移除了旧的 C API）或 PyTorch/Kornia 等 GPU 张量库来使用，在这些库中，同样的卷积核以固定或可学习卷积的形式出现。
 
 ---
 
@@ -353,4 +355,4 @@ PSNR = $10 \log_{10}(255^2 / \text{MSE})$。灰度加性高斯白噪声；数值
 - [Dabov, K. et al. (2007). Image Denoising by Sparse 3D Transform-Domain Collaborative Filtering. *IEEE TIP*, 16(8), 2080–2095.](https://doi.org/10.1109/TIP.2007.901238)：BM3D 算法。
 - [Szeliski, R. (2022). *Computer Vision: Algorithms and Applications*, Ch. 3.](https://szeliski.org/Book/)：现代 CV 背景下的滤波与金字塔。
 - [Zhang, K. et al. DnCNN 官方代码仓库。](https://github.com/cszn/DnCNN)：BM3D、WNNM、TNRD 和 DnCNN 在 σ = 15/25/50 下的 BSD68 参考结果。
-- [OpenCV 发布版本。](https://github.com/opencv/opencv/releases)：本文中滤波、形态学、金字塔和插值核的参考实现；5.0.0 于2026年6月发布，4.x 产品线仍在持续维护（4.14.0，2026年7月）。
+- [OpenCV 发布版本。](https://github.com/opencv/opencv/releases)：本文中滤波、形态学、金字塔和插值核的参考实现；5.0.0 于2026年6月发布，5.1.0 于2026年11月发布，4.x 产品线仍在持续维护（4.14.0，2026年7月）。

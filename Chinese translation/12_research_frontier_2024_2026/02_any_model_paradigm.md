@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/12_research_frontier_2024_2026/02_any_model_paradigm.md](../../cv-knowledge-base/12_research_frontier_2024_2026/02_any_model_paradigm.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 研究前沿
 > **相关章节：**
 > - [语义分割](../02_core_tasks/02_semantic_segmentation.md)
@@ -10,9 +10,15 @@
 > - [开放词汇检测](../05_multimodal_vision_language/03_open_vocabulary_detection.md)
 > - [概览：最新进展](./00_overview_latest.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 新增小节 **“该配方的两类挑战者（2026）”**：被调成感知模型的图像生成器（Vision Banana、Open Vision Banana）与自带像素解码器的 VLM（WeVisOne-VL、Molmo 3）。
+> - 新增 **Depth Pro 2**（边界锐利且视频一致的度量深度）、**VGGT-Ω** 细节以及 **Atlas**（以单一模型统一重建与生成）。
+> - 开放模型如今已支持文本提示的 3D 定位（Molmo 3、ArcheOne-3D）。
+> - 状态核查：SAM 3.1、DINOv3 与 Depth Anything 3 仍是各自系列的最新版本；未发现公开的 D4RT 权重。
+
+> **2026年10月更新：**
 > - **SAM 3**（2025 年 11 月，ICLR 2026）：从视觉提示走向*概念*提示——检测、分割并跟踪某个名词短语或示例的每一个实例；SA-Co 基准（27 万个概念）；**SAM 3.1** Object Multiplex（2026 年 3 月）。
-> - **SAM 3D Objects / SAM 3D Body**（2025 年 11 月；CVPR 2026 最佳论文荣誉提名）与 **Depth Anything 3**（2025 年 11 月）将该方法扩展到单图像 3D 与任意视角几何。
+> - **SAM 3D Objects**（2025 年 11 月；CVPR 2026 最佳论文荣誉提名）、与其配套的 **SAM 3D Body** 以及 **Depth Anything 3**（2025 年 11 月）将该方法扩展到单图像 3D 与任意视角几何。
 > - 新增关于 **前馈式几何 “anything” 模型** 的小节：VGGT（CVPR 2025 最佳论文）、MapAnything、D4RT（CVPR 2026 最佳论文）。
 > - 该方法正扩展到视觉之外（SAM Audio）并融入统一世界模型（Cosmos 3）；关键论文、基准与开放问题已更新。
 
@@ -24,7 +30,7 @@
 
 使一个模型真正“通用”而不仅仅是“大”的，是**任务通用性**与**基于提示的零样本迁移**的结合。SAM 不做分类；它分割*指向的任何东西*，将几何任务（找到掩码）与语义任务（为其命名）解耦。这种分离是该范式的概念核心，也是这些模型能与开放词汇语义良好组合的原因（Grounded-SAM = Grounding DINO + SAM）。本文剖析这一方法、梳理主要实例，并考察通用性的局限。
 
-2025–2026 年，该范式沿三个维度进入第二阶段。**语义维度**：SAM 3 [Carion2025] 接受*概念*提示，返回所有匹配实例及其在视频中的身份，在很大程度上弥合了“能分割却不能命名”的缺口。**几何维度**：“anything”的雄心从 2D 掩码扩展到 3D 与 4D——单图像物体和人体重建（SAM 3D）、任意视角深度与位姿（Depth Anything 3 [Lin2025]、VGGT [Wang2025]、MapAnything [Keetha2025]）以及动态场景重建（D4RT [Zhang2025]）。**模态维度**：该方法被应用到音频（SAM Audio），并被纳入兼具感知与生成能力的统一世界模型（NVIDIA Cosmos 3）。
+2025–2026 年，该范式沿三个维度进入第二阶段。**语义维度**：SAM 3 [Carion2025] 接受*概念*提示，返回所有匹配实例及其在视频中的身份，在很大程度上弥合了“能分割却不能命名”的缺口。**几何维度**：“anything”的雄心从 2D 掩码扩展到 3D 与 4D——单图像物体和人体重建（SAM 3D）、任意视角深度与位姿（Depth Anything 3 [Lin2025]、VGGT [Wang2025]、MapAnything [Keetha2025]）以及动态场景重建（D4RT [Zhang2025]）。**模态维度**：该方法被应用到音频（SAM Audio），并被纳入兼具感知与生成能力的统一世界模型（NVIDIA Cosmos 3）。2026 年末又出现了另一种压力：图像生成器与 VLM 这两类通用模型，开始在专用模型自己的任务上与之比肩（见下文 [两类挑战者](#该配方的两类挑战者2026)）。
 
 ---
 
@@ -70,17 +76,31 @@ graph TD
 
 **Depth Anything 3** [Lin2025]（字节跳动 Seed，2025 年 11 月）从单张图像推广到**任意数量的视角，相机位姿已知或未知均可**。它由两个刻意极简的选择定义：以单个朴素 Transformer（普通 DINO 编码器）作为主干，不使用任何 3D 专用架构；以单一的**深度-射线（depth-ray）**预测目标（逐像素深度加射线原点/方向）推导出相机与点云，避免多任务损失。DA3 仅在公开学术数据集上训练，据报道在单目深度上超越 DA2、在多视角深度与位姿上超越 VGGT；各版本参数从 0.08B 到 1.40B，并有度量版本和流式版本（DA3-Streaming，处理超长视频时 GPU 显存低于 12 GB）。
 
+**Depth Pro 2** [Hu2026]（Apple，2026 年 11 月）针对 Depth Anything 系列尚未解决的一项权衡：单帧模型边界锐利，多帧模型时间一致。它用一个网络在原生分辨率下同时处理图像与视频，作者报告其度量精度、锐度与一致性均优于以往工作。代码与权重均已公开。
+
 ### 前馈式几何 “Anything” 模型（2025–2026）
 
 另一条平行路线用单个可接受*任意*视角数量与输入的网络，取代了经典 SfM/MVS 与逐场景优化：
 
-- **VGGT** [Wang2025]（牛津 VGG + Meta；**CVPR 2025 最佳论文**）：一个 10 亿参数的 Transformer，可在数秒内从一个到数百个视角预测相机内外参、深度图、点图与 3D 点轨迹。2026 年 5 月发布了 VGGT-Omega。
+- **VGGT** [Wang2025]（牛津 VGG + Meta；**CVPR 2025 最佳论文**）：一个 10 亿参数的 Transformer，可在数秒内从一个到数百个视角预测相机内外参、深度图、点图与 3D 点轨迹。其后继 **VGGT-Ω**（2026 年 5 月；CVPR 2026 Oral）覆盖动态场景，训练显存约为 VGGT 的 30%，所用有监督数据为以往工作的 15 倍。
 - **MapAnything** [Keetha2025]（Meta/CMU；3DV 2026）：一个用于*度量* 3D 重建的 Transformer，可在图像之外可选地接收内参、深度或位姿，并在单一模型中支持 12 种以上任务（SfM、MVS、单目度量深度、配准、深度补全）；同时发布 Apache-2.0 与非商用检查点。
 - **D4RT** [Zhang2025]（Google DeepMind、UCL、牛津；**CVPR 2026 最佳论文**）：将视频一次性编码为全局场景表征；一个轻量解码器回答相互独立的查询：“第 *t* 帧中的像素 *p* 在时刻 *t′*、从相机 *c* 看去位于 3D 中何处？”。深度、点跟踪和相机位姿都成为同一查询的特例，据作者称，并行查询使推理速度比以往动态重建方法快多达 300 倍。这是将“可提示”思想移植到 4D：提示是一个时空查询，而不是一次点击。
+- **Atlas** [AtlasTeam2026]（World Labs，2026 年 12 月）：一个 14B 自回归扩散模型，将重建与生成视为同一任务，即输入视角或多或少的视角合成。作者报告其在几乎所有新视角合成设置上超越以往方法，并在深度数据上后训练后超越专用重建模型。权重承诺于 2027 年初发布。
 
 ### Recognize / Track / Grounded Anything
 
 **Recognize Anything（RAM、RAM++）** [Zhang2023] 提供强大的开放集图像打标签能力。**Track Anything** 将 SAM 与视频跟踪器结合，用于交互式视频目标分割。**Grounded-SAM** 将 **Grounding DINO**（开放词汇检测，参见 [开放词汇检测](../05_multimodal_vision_language/03_open_vocabulary_detection.md)）与 SAM 组合，实现文本提示的“检测并分割一切”，体现了该范式的可组合性。SAM 3 如今在单一模型中涵盖了 Grounded-SAM 流水线的大部分功能，但对于推理密集的查询，仍需与 MLLM 组合。
+
+### 该配方的两类挑战者（2026）
+
+两类挑战者都舍弃了配方中的第三个要素，即专门设计的可提示架构，而从通用模型出发完成类似任务。
+
+- **作为感知模型的图像生成器。** *Image Generators are Generalist Vision Learners* [Gabeur2026]（Google，2026 年 4 月）对 Nano Banana Pro 进行指令微调得到 **Vision Banana**，它通过绘制一张 RGB 图像来回答视觉任务。作者报告其在零样本条件下于分割上超过或媲美 SAM 3，于度量深度上超过或媲美 Depth Anything 系列。该模型是闭源的。**Open Vision Banana** [Jadon2026] 用开放的 4B 与 9B 生成器和 210 万–380 万公开训练样本对复现了这一思路：在 Cityscapes 上零样本 mIoU 达到 73.9，而 Vision Banana 报告为 69.9，但在实例分割上仍明显落后。
+- **自带像素解码器的 VLM。** 腾讯的 **WeVisOne-VL** [Liang2026]（2026 年 10 月；2B 与 4B，基于 Qwen3-VL）加入一个由特殊 token 触发的 960 万参数解码器，无需 SAM 即可覆盖检测、计数、OCR、分割与抠图。Ai2 的 **Molmo 3**（2026 年 12 月；4B 与 8B）则在一个开放 VLM 中加入掩码、点深度、表面法线、跨视角对应与 3D 框。
+
+Ai2 的评测显示了目前的分界线。SA-Co/Gold 使用的简短名词短语正是 SAM 3 的设计目标，SAM 3 以 92.2 对 84.0 mIoU 领先 Molmo 3 8B。而在查询更复杂的 PixMoPoints-Eval2 上，SAM 3 降至 53.5，Molmo 3 8B 为 68.7，闭源的 Gemini 4 Argon 为 69.5。专用模型在自身任务定义之内保有优势，一旦提示需要语言理解便会失去优势。
+
+不过，通用智能体仍然较为粗糙。**MarrBench** [Tang2026] 让十个前沿模型完成 54 项经典视觉任务，并要求输出图必须由模型编写的代码绘制。最好的模型（Gemini 4 Argon）得分为 65.2/100，且所有模型在粗粒度标准上的得分都比像素级标准高 14–36 分。
 
 ### 超越视觉，迈向统一模型
 
@@ -105,6 +125,13 @@ graph TD
 | Depth Anything 3: Recovering the Visual Space from Any Views | Lin, Chen, Liew, et al. | 2025 | arXiv 2511.10647 | 朴素 Transformer 深度-射线预测，用于任意视角深度与位姿 |
 | Efficiently Reconstructing Dynamic Scenes One D4RT at a Time | Zhang, Le Moing, Koppula, et al. | 2025 | CVPR 2026（最佳论文） | 基于查询的统一 4D 重建；快达 300 倍 |
 | SAM Audio | Meta | 2025 | arXiv 2512.18099 | 文本/视觉/时间区间提示的声音分离 |
+| Image Generators are Generalist Vision Learners (Vision Banana) | Gabeur, Long, Peng, et al. | 2026 | arXiv 2604.20329 | 经指令微调的图像生成器以 RGB 绘制输出，媲美 SAM 3 与 Depth Anything |
+| Open Vision Banana: A Fully Open Recipe for Generative Visual Perception | Jadon, Pariza, Ruthardt, et al. | 2026 | arXiv 2611.15844 | 用 4B/9B 生成器进行开放复现；Cityscapes 零样本 mIoU 73.9 |
+| WeVisOne-VL: Unified Visual Perception from Objects to Pixels | Liang, Pan, Li, et al. | 2026 | arXiv 2610.31329 | 带 960 万参数像素解码器的 VLM：检测、计数、OCR、分割、抠图 |
+| Depth Pro 2: Sharp and Temporally Consistent Metric Monocular Depth | Hu, Mihajlovic, Duong, et al. | 2026 | arXiv 2611.26603 | 单一网络处理图像与视频度量深度；开放权重 |
+| Atlas: Autoregressive View Synthesis from Reconstruction to Generation | Atlas Team, Park, Johnson, Mildenhall, et al. | 2026 | arXiv 2612.12474 | 覆盖从稠密重建到单图像生成的 14B 模型 |
+| ArcheOne-3D: Grounding Any 3D Object in the Wild | Liang, Tu, Zhao, et al. | 2026 | arXiv 2612.19038 | 由图像进行指令引导的 3D 框定位，可选深度输入 |
+| MarrBench: Can Multimodal Agents Solve Classic Vision Tasks? | Tang, Xu, Zhai, et al. | 2026 | arXiv 2611.38006 | 由智能体编写代码完成 54 项经典视觉任务；像素级精度落后 |
 
 ---
 
@@ -122,7 +149,11 @@ graph TD
 | SAM 3D Body (DINOv3-H+) | 人体网格恢复 | 3DPW / MPJPE；FreiHAND / PA-MPJPE | 54.8；5.5 | 对比 CameraHMR、NLF、HMR2.0b（定性地声称有改进） |
 | Depth Anything 3 (Nested-Giant-Large) | 位姿（射线头） | ScanNet++ / AUC3；HiRoom / AUC3 | 89.4；84.4 | 射线头在 5 个数据集中的 4 个上优于相机头 |
 | VGGT-1B-Commercial | 相机位姿 | Co3D / AUC@30 | 90.37 | 原始检查点为 89.98 |
-| D4RT | 动态 4D 重建 | 动态场景基准 | SOTA（据作者称）；快达 300 倍 | 截至撰写时权重未公开发布 |
+| D4RT | 动态 4D 重建 | 动态场景基准 | SOTA（据作者称）；快达 300 倍 | 截至 2026 年 12 月未发现公开权重 |
+| VGGT-Ω | 相机位姿（动态） | Sintel / 相机估计精度 | 比此前最佳高 77% | 据作者称；CVPR 2026 Oral |
+| Molmo 3 8B | 概念分割；复杂查询分割 | SA-Co/Gold；PixMoPoints-Eval2 / mIoU | 84.0；68.7 | SAM 3：92.2；53.5（Ai2 评测；为 mIoU 而非 cgF1） |
+| Molmo 3 8B | 点深度 | Depth-Eval / δ<1.25 | 83.0 | Gemini 4 Argon 62.0；基准由 Ai2 构建 |
+| Open Vision Banana | 语义分割（零样本） | Cityscapes / mIoU | 73.9 | Vision Banana 69.9（据其报告） |
 
 ---
 
@@ -137,19 +168,20 @@ graph TD
 | 概念提示（SAM 3） | 单一模型中实现带身份的详尽实例召回；开放词汇检测、分割与跟踪一体化 | 仅支持短名词短语；复杂指代表达需要 MLLM 智能体；在 SA-Co 上与人类有约 20–25% 的差距 |
 | 前馈式 3D/4D（VGGT、DA3、MapAnything、D4RT） | 以秒级替代数小时；统一输出（位姿、深度、轨迹）；为机器人/AR 提供强先验 | 度量尺度、超长序列和特殊光学条件仍有困难；许可证各异（商用与非商用检查点；部分权重未发布） |
 | 人在回路 3D 数据引擎（SAM 3D） | 在缺乏真值的真实图像上扩展 3D 监督 | 基于偏好的标签带有标注员审美偏向；被遮挡几何的物理准确性无法验证 |
+| 作为感知器的通用模型（Vision Banana、WeVisOne-VL、Molmo 3） | 理解复杂语言提示；一个模型覆盖多种任务；可回答“不存在” | 比专用模型更慢、更大；实例级与像素级精确输出较弱；最强的生成器版本为闭源 |
 
 ---
 
 ## 开放问题与研究空白
 
-- **语义通用性。** SAM 在几何上是通用的，但在语义上是空白的；真正通用的*识别*（以 SAM 的覆盖度进行开放世界命名）尚未解决。SAM 3 的概念提示和 SA-Co（27 万个概念）是一大步，但长尾、细粒度和组合式概念仍落后于人类表现。
+- **语义通用性。** SAM 在几何上是通用的，但在语义上是空白的；真正通用的*识别*（以 SAM 的覆盖度进行开放世界命名）尚未解决。SAM 3 的概念提示和 SA-Co（27 万个概念）是一大步，但长尾、细粒度和组合式概念仍落后于人类表现。带像素解码器的 VLM（WeVisOne-VL、Molmo 3）能更好地处理较长查询，但在简单查询上不如 SAM 3 详尽。
 - **效率。** ViT 编码器很重；将“Anything”模型蒸馏到边缘/实时预算（MobileSAM、EfficientSAM）是以精度换速度。蒸馏后的 DINOv3 学生模型与 SAM 3.1 的多路复用跟踪是近期的效率改进。
-- **3D 与 4D “Anything”。** 将该方法扩展到可提示的 3D/4D 场景理解（参见 [4D 与动态场景](./05_4d_and_dynamic_scenes.md)）在 2025–2026 年进展迅速（SAM 3D、DA3、VGGT、MapAnything、D4RT），但这些模型重建的是几何，而非对 3D/4D 场景进行*语义*分割与推理；支持概念提示的 “4D 版 SAM 3” 仍是开放问题。
+- **3D 与 4D “Anything”。** 将该方法扩展到可提示的 3D/4D 场景理解（参见 [4D 与动态场景](./05_4d_and_dynamic_scenes.md)）在 2025–2026 年进展迅速（SAM 3D、DA3、VGGT、MapAnything、D4RT），但这些模型重建的是几何，而非对 3D/4D 场景进行*语义*分割与推理；支持概念提示的 “4D 版 SAM 3” 仍是开放问题。Molmo 3 与 ArcheOne-3D 现已能针对单张图像上的文本查询返回 3D 框，覆盖了该目标中静态、物体级的部分。
 - **数据引擎偏差。** 自动标注继承并放大了教师模型的偏差与失效模式。
-- **度量定位。** Depth Anything 输出的是*相对*深度；通用*度量*深度仍更困难。MapAnything 与 DA3-Metric 缩小了部分差距，但在没有辅助输入时尺度歧义依然存在。
+- **度量定位。** Depth Anything 输出的是*相对*深度；通用*度量*深度仍更困难。MapAnything 与 DA3-Metric 缩小了部分差距，Depth Pro 2 又带来了时间一致性，但在没有辅助输入时尺度歧义依然存在。
 - **通用性的评估。** 尚无公认协议来衡量一个模型究竟有多“通用”，而非对基准分布过拟合。
 - **可组合性保证。** 像 Grounded-SAM 这样的流水线在模块串联时缺乏误差界。
-- **统一 vs. 专门化。** 目前尚不清楚各自独立的“anything”模型（分割、深度、3D、音频）会作为 MLLM 智能体调用的工具而长期存在，还是会被吸收进统一的感知-生成世界模型（Cosmos 3 式）。
+- **统一 vs. 专门化。** 目前尚不清楚各自独立的“anything”模型（分割、深度、3D、音频）会作为 MLLM 智能体调用的工具而长期存在，还是会被吸收进统一的感知-生成世界模型（Cosmos 3 式）。2026 年末的证据表明：语言密集的查询趋于被吸收，而在需要详尽召回、像素级精度或速度的场景中，专用模型仍会存在。
 
 ---
 
@@ -167,3 +199,8 @@ graph TD
 - [MapAnything（arXiv:2509.13414）](https://arxiv.org/abs/2509.13414) — 通用度量 3D 重建
 - [D4RT（arXiv:2512.08924）](https://arxiv.org/abs/2512.08924) — CVPR 2026 最佳论文
 - [SAM Audio（arXiv:2512.18099）](https://arxiv.org/abs/2512.18099) — 可提示的音频分离
+- [Vision Banana（arXiv:2604.20329）](https://arxiv.org/abs/2604.20329) 与 [Open Vision Banana（arXiv:2611.15844）](https://arxiv.org/abs/2611.15844) — 作为感知模型的图像生成器
+- [WeVisOne-VL](https://tencent.github.io/WeVisOne-VL/) — 单一 VLM 中的物体级与像素级感知
+- [Molmo 3](https://allenai.org/blog/molmo3) — 具备 3D 定位与分割能力的开放 VLM
+- [Depth Pro 2](https://apple-aiml-research.github.io/ml-depth-pro-2/) — 图像与视频度量深度
+- [Atlas](https://www.worldlabs.ai/blog/atlas-paper) — 以视角合成统一重建与生成

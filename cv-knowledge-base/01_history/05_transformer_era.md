@@ -1,6 +1,6 @@
 # The Transformer Era (2020–2023)
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Foundational
 > **Related Sections:**
 > - [Generative Era](./04_generative_era.md)
@@ -8,7 +8,9 @@
 > - [Self-Supervised Learning](../03_architectures/03_self_supervised_learning.md)
 > - [Foundation Model Era](./06_foundation_model_era.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:** Two late-2026 data points on this era's theses. **VGGT-Ω** (CVPR 2026 Oral) reports that feed-forward geometry improves predictably with model and data size, a scaling result of the ViT kind. **Qwen4-35B-A3B** (December 2026) shows pure attention giving ground: three of every four decoder layers use a linear recurrent mixer. DINOv3 has no successor yet.
+
+> **October 2026 update:**
 > - Added the 2025 continuation of the self-distillation line: **DINOv3** (Aug 2025) scales DINO to a 7B-parameter ViT and fixes dense-feature degradation with Gram anchoring.
 > - Noted that plain ViT backbones now underpin feed-forward 3D/4D reconstruction (VGGT, CVPR 2025 Best Paper; D4RT, CVPR 2026 Best Paper), extending the era's "one operator for everything" thesis to geometry.
 > - Updated the Mermaid lineage, Key Papers (DINOv3) and Further Reading.
@@ -39,7 +41,7 @@ The self-distillation line reached a new scale with **DINOv3** [Simeoni2025] (ar
 
 ## Legacy: The Transformer as Universal Vision Operator (2025–2026)
 
-The era's architectural-unification thesis extended to geometry in 2025–2026. **VGGT** [Wang2025] (CVPR 2025 Best Paper) uses a large transformer with alternating frame-wise and global attention to predict cameras, depth and point maps for many views in one feed-forward pass, and the CVPR 2026 Best Paper (*D4RT*, Google DeepMind, UCL, Oxford) extended feed-forward reconstruction to dynamic video. Combined with concept-promptable segmentation (SAM 3) and transformer-based VLA policies, essentially every major vision task in 2026 — recognition, segmentation, depth, multi-view geometry, generation and control — runs on the attention operator that ViT introduced to vision in 2020.
+The era's architectural-unification thesis extended to geometry in 2025–2026. **VGGT** [Wang2025] (CVPR 2025 Best Paper) uses a large transformer with alternating frame-wise and global attention to predict cameras, depth and point maps for many views in one feed-forward pass, and the CVPR 2026 Best Paper (*D4RT*, Google DeepMind, UCL, Oxford) extended feed-forward reconstruction to dynamic video. **VGGT-Ω** (arXiv 2605.15195; CVPR 2026 Oral) then found that reconstruction quality scales predictably with model and data size, the same behaviour that made ViT persuasive for recognition. Combined with concept-promptable segmentation (SAM 3) and transformer-based VLA policies, essentially every major vision task in 2026 — recognition, segmentation, depth, multi-view geometry, generation and control — runs on the attention operator that ViT introduced to vision in 2020. The operator is no longer always alone, however: the natively multimodal Qwen4-35B-A3B (December 2026) interleaves three Gated DeltaNet layers, which keep a fixed-size memory, with one sparse-attention layer to serve a 1M-token context.
 
 ```mermaid
 graph LR
@@ -80,7 +82,7 @@ graph LR
 
 ## Open Problems & Research Gaps (what this era left unsolved)
 
-- **Quadratic attention cost** at high resolution, motivating state-space models (see [State Space Models](../03_architectures/05_state_space_models.md)).
+- **Quadratic attention cost** at high resolution, motivating state-space models (see [State Space Models](../03_architectures/05_state_space_models.md)) and, by late 2026, hybrid decoders in open VLMs (Qwen4-35B-A3B).
 - **Spatial reasoning.** CLIP-grounded models inherit poor spatial/relational understanding (see [Spatial Intelligence](../12_research_frontier_2024_2026/06_spatial_intelligence.md)).
 - **Data efficiency.** ViTs need large pretraining; small-data regimes still favor hybrids/CNNs.
 - **Best SSL objective.** Contrastive vs. masked modeling trade-offs remain unsettled, although DINOv3 (2025) strengthened the case for self-distillation at scale for dense tasks.
@@ -98,3 +100,4 @@ graph LR
 - [Attention Is All You Need (arXiv:1706.03762)](https://arxiv.org/abs/1706.03762) — the Transformer
 - [DINOv3 (arXiv:2508.10104)](https://arxiv.org/abs/2508.10104) — self-distillation at 7B scale with Gram anchoring
 - [VGGT (arXiv:2503.11651)](https://arxiv.org/abs/2503.11651) — transformer for feed-forward multi-view geometry
+- [VGGT-Ω (arXiv:2605.15195)](https://arxiv.org/abs/2605.15195) — scaling behaviour of feed-forward reconstruction

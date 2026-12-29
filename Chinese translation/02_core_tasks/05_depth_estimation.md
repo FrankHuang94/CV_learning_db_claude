@@ -2,11 +2,17 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/05_depth_estimation.md](../../cv-knowledge-base/02_core_tasks/05_depth_estimation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：** [姿态估计](./04_pose_estimation.md) | [三维视觉与场景理解](../04_3d_vision_and_scene/00_3d_representations.md) | [三维重建](./09_3d_reconstruction.md) | [Any-Model 范式](../12_research_frontier_2024_2026/02_any_model_paradigm.md) | [面向机器人的感知](../06_robotics_and_embodied_ai/08_perception_for_robotics.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **Depth Pro 2**（Apple，arXiv 2611.26603，2026年11月）用一个网络同时处理图像与视频，在度量精度、边界锐利度和时间一致性上同时领先。
+> - **视觉语言模型开始直接读取深度：** Molmo 3（Ai2，2026年12月）可在查询点上预测度量深度和表面法向，并与专用法向估计器水平相当。
+> - 两项失效分析（2026年11–12月）表明，度量深度的剩余问题主要在于**尺度**而非结构，且数码变焦会使现有模型失效。
+> - 已确认的发表会议：Depth Anything 3（ICLR 2026 Oral）、MoGe-3（NeurIPS 2026）、Fast-FoundationStereo（CVPR 2026）。
+
+> **2026年10月更新：**
 > - 补充了本文此前缺失的 2024–2025 年一代深度基础模型：Marigold（基于扩散）、UniDepth/UniDepthV2 与 Depth Pro（无需内参的度量深度）、MoGe/MoGe-2（度量点图）、Video Depth Anything（长视频一致性）以及 FoundationStereo（零样本双目，CVPR 2025 最佳论文提名）。
 > - 新增 **Depth Anything 3**（ByteDance Seed，2025年11月）一节：用一个朴素的 DINO Transformer 和单一的深度-射线目标统一处理单目、多视图以及有/无位姿输入，并提供面向长视频的 DA3-Streaming。
 > - 2026 年发布：**MoGe-3**（2026年8月，稀疏体素细化以恢复精细细节）和 **Fast-FoundationStereo**（2025年12月，实时双目）。
@@ -109,9 +115,11 @@ Marigold [Ke2024]（CVPR 2024 Oral，最佳论文奖候选）将预训练的潜�
 
 **Depth Pro** [Bochkovskii2025]（Apple，ICLR 2025）的目标是*锐利*的零样本度量深度。一个多尺度 ViT 在多个尺度的重叠图像块上应用共享的块编码器，并将其融合为 1536×1536 的预测。一个独立的头仅凭图像本身估计焦距。作者报告在标准 GPU 上 0.3 秒即可生成一张 225 万像素的度量深度图，并在抠图和分割数据集上用新的基于边缘的指标衡量，取得了最先进的边界精度。
 
+**Depth Pro 2** [Hu2026]（Apple，arXiv 2611.26603，2026年11月）消除了锐利的单图像模型与稳定的视频模型之间由来已久的取舍。一个以 DINOv3 初始化的 Transformer 交替进行帧内与跨帧注意力，DPT 解码器在原生分辨率下预测逆深度；缺少 EXIF 数据时，由一个独立的小网络估计视场角。训练使用 1–32 帧的片段，混合图像、视频与多视图数据。在十一个零样本数据集上，最大的模型取得最佳的度量精度平均排名（使用真值内参时 2.4，使用预测内参时 2.7），在边界 F1 和沿点轨迹的抖动上同样排名第一。在流式使用中，最小的模型（2,400 万参数）处理 1080p 视频可达 53 fps，最大的（8.72 亿参数）为 8 fps（NVIDIA B200）。代码与权重以 Apple 的研究许可公开。
+
 ### 单目几何：MoGe、MoGe-2 与 MoGe-3（Microsoft，2025–2026）
 
-**MoGe** [Wang2025a]（CVPR 2025 Oral）将单目深度重新表述为**仿射不变点图**预测（每个像素一个三维点，最多相差一个全局尺度和一个 z 方向偏移）。一个稳健的最优对齐求解器恢复该偏移，相机视场角则由点图计算得出。**MoGe-2** [Wang2025b]（NeurIPS 2025）在不牺牲相对几何精度的前提下加入了**度量尺度**。它将预测分解为相对点图加一个全局尺度。一个数据精炼流程借助锐利的合成监督来过滤和补全含噪的真实标注，从而恢复精细细节。其变体从 ViT-S（35M）到 ViT-L（≈330M），并包含可选的法向头。在 A100 上每张图像推理约 60 毫秒。**MoGe-3**（arXiv 2607.17967，2026年8月发布）加入了**自引导稀疏体素细化**以获得细节丰富的点图，提供 ViT-L（370M）和 ViT-G（1.25B）检查点。
+**MoGe** [Wang2025a]（CVPR 2025 Oral）将单目深度重新表述为**仿射不变点图**预测（每个像素一个三维点，最多相差一个全局尺度和一个 z 方向偏移）。一个稳健的最优对齐求解器恢复该偏移，相机视场角则由点图计算得出。**MoGe-2** [Wang2025b]（NeurIPS 2025）在不牺牲相对几何精度的前提下加入了**度量尺度**。它将预测分解为相对点图加一个全局尺度。一个数据精炼流程借助锐利的合成监督来过滤和补全含噪的真实标注，从而恢复精细细节。其变体从 ViT-S（35M）到 ViT-L（≈330M），并包含可选的法向头。在 A100 上每张图像推理约 60 毫秒。**MoGe-3**（NeurIPS 2026；arXiv 2607.17967）加入了**自引导稀疏体素细化**以获得细节丰富的点图，提供 ViT-L（370M）和 ViT-G（1.25B）检查点。
 
 ```latex
 % 点图形式化（MoGe 系列）：逐像素三维点，最多相差尺度 s 和 z 方向偏移 t_z
@@ -121,7 +129,7 @@ Marigold [Ke2024]（CVPR 2024 Oral，最佳论文奖候选）将预训练的潜�
 
 ### Depth Anything 3（Lin 2025）
 
-Depth Anything 3 [Lin2025]（ByteDance Seed，arXiv 2511.10647，2025年11月）将 Depth Anything 系列从单张图像扩展到**任意数量的视图，无论相机位姿是否已知**。它做出了两个极简的设计选择：
+Depth Anything 3 [Lin2025]（ByteDance Seed，ICLR 2026 Oral，arXiv 2511.10647）将 Depth Anything 系列从单张图像扩展到**任意数量的视图，无论相机位姿是否已知**。它做出了两个极简的设计选择：
 
 1. **单个朴素 Transformer**（一个普通的 DINO 预训练 ViT）作为骨干网络。当输入多于一张图像时，*输入自适应的跨视图自注意力*会在视图之间重排 token，因此不需要专门的多视图架构。
 2. **单一的深度-射线预测目标**取代了多任务几何模型中分离的深度、点图和位姿头。每个像素得到一个深度和一条射线（原点和方向），三维点由二者组合而成：
@@ -153,7 +161,11 @@ graph LR
 
 ### 双目基础模型：FoundationStereo（Wen 2025）
 
-FoundationStereo [Wen2025]（NVIDIA，CVPR 2025 Oral，最佳论文提名）将基础模型的方案带到双目领域。它在一个约 100 万对的合成数据集上训练，并采用自动自筛选（self-curation）。一个**侧调（side-tuning）**适配器将来自冻结深度基础模型（Depth Anything V2）的单目先验注入特征骨干网络，长程上下文推理则用于过滤代价体。它在发布时位列 Middlebury 和 ETH3D 排行榜第一，并且无需针对每个领域微调即可零样本泛化。实时变体 **Fast-FoundationStereo** 于 2025 年 12 月推出。
+FoundationStereo [Wen2025]（NVIDIA，CVPR 2025 Oral，最佳论文提名）将基础模型的方案带到双目领域。它在一个约 100 万对的合成数据集上训练，并采用自动自筛选（self-curation）。一个**侧调（side-tuning）**适配器将来自冻结深度基础模型（Depth Anything V2）的单目先验注入特征骨干网络，长程上下文推理则用于过滤代价体。它在发布时位列 Middlebury 和 ETH3D 排行榜第一，并且无需针对每个领域微调即可零样本泛化。实时变体 **Fast-FoundationStereo** 于 2025 年 12 月推出（CVPR 2026）。**WAFT-Stereo**（ECCV 2026）则沿用了光流领域无需代价体的扭曲思路（参见[光流与跟踪](./06_optical_flow_tracking.md)）。
+
+### 来自视觉语言模型的深度与法向（2026）
+
+**Molmo 3**（Ai2，2026年12月3日；4B/8B，Apache 2.0）把几何视为另一种定位输出：针对某个点提问时，它返回度量深度、表面法向、另一视图中的对应点，或在答案无定义时返回"无答案"。在 Ai2 自建的 Depth-Eval（17 个数据集）上，8B 模型有 83.0% 的点落在真实深度的 1.25 倍范围内，而 Gemini 4 Argon 为 62.0%。在 Normal-Eval 上，它有 74.7% 的预测误差在 11.25° 以内，略高于专用模型 Metric3D v2（72.4%）。这些都是稀疏的点查询，且在开发者自己的基准上评分，因此需要完整深度图时，稠密深度网络仍是首选。面向边缘设备，Ultralytics 还新增了 **YOLO26-depth** 模型，单尺度下 NYU δ₁ 为 0.783–0.860（使用测试时增强和最小二乘对齐时为 0.882–0.933）。
 
 ---
 
@@ -202,8 +214,9 @@ FoundationStereo [Wen2025]（NVIDIA，CVPR 2025 Oral，最佳论文提名）将�
 | Video Depth Anything: Consistent Depth Estimation for Super-Long Videos | Chen, Guo, Zhu, Zhang, Huang, Feng, Kang | 2025 | CVPR (Highlight) | 在 DA-V2 上加入时空头；任意长视频的时间一致性 |
 | FoundationStereo: Zero-Shot Stereo Matching | Wen, Trepte, Aribido, Kautz, Gallo, Birchfield | 2025 | CVPR (Oral) | 双目基础模型；100 万合成图像对；侧调注入单目先验；最佳论文提名 |
 | MoGe-2: Accurate Monocular Geometry with Metric Scale and Sharp Details | Wang, Xu et al. (Microsoft) | 2025 | NeurIPS | 借助合成数据引导的标注精炼，得到度量尺度点图与锐利细节 |
-| Depth Anything 3: Recovering the Visual Space from Any Views | Lin, Chen, Liew, Chen, Li, Shi, Feng, Kang | 2025 | arXiv 2511.10647 | 朴素 DINO Transformer + 深度-射线目标；任意视图深度与位姿；超越 VGGT 和 DA-V2 |
-| Fine-Detail Monocular Geometry Estimation with Self-Guided Sparse Volumetric Refinement (MoGe-3) | Microsoft MoGe team | 2026 | arXiv 2607.17967 | 稀疏体素细化以获得细粒度点图几何；ViT-G 1.25B |
+| Depth Anything 3: Recovering the Visual Space from Any Views | Lin, Chen, Liew, Chen, Li, Shi, Feng, Kang | 2025 | ICLR 2026 (Oral) | 朴素 DINO Transformer + 深度-射线目标；任意视图深度与位姿；超越 VGGT 和 DA-V2 |
+| MoGe-3: Fine-Detail Monocular Geometry Estimation with Self-Guided Sparse Volumetric Refinement | Kong, Li, Wang, Xu et al. (Microsoft) | 2026 | NeurIPS | 稀疏体素细化以获得细粒度点图几何；ViT-G 1.25B |
+| Depth Pro 2: Sharp and Temporally Consistent Metric Monocular Depth | Hu, Mihajlovic, Duong, Lipson, Dong, Delaunoy, Richter, Koltun (Apple) | 2026 | arXiv 2611.26603 | 一个网络处理图像与视频；原生分辨率下锐利且稳定的度量深度 |
 
 ---
 
@@ -225,6 +238,9 @@ FoundationStereo [Wen2025]（NVIDIA，CVPR 2025 Oral，最佳论文提名）将�
 | FoundationStereo | Middlebury / ETH3D 排行榜 | 排名 | 第 1 | 发布时（2025年初）；零样本双目 |
 | Depth Pro | — | 运行时间 | 0.3 s / 2.25 MP | 在标准 GPU 上输出度量深度 + 焦距 |
 | Depth Anything 3 vs. VGGT | DA3 视觉几何基准 | 相对增益 ↑ | 位姿约 35–44%，几何约 24–25% | [Lin2025] 声称的平均相对提升；因 arXiv 版本而异 |
+| Depth Pro 2-H+ | ETH3D | δ₁ ↑ | 97.8 / 91.8 | 零样本度量；真值 / 预测内参（同表中 UniDepthV2-L：87.5 / 73.9） |
+| Depth Pro 2-H+ | KITTI | δ₁ ↑ | 98.2 / 87.9 | 同一协议；需自行预测内参时明显变弱 |
+| D4RT | Sintel（视频） | AbsRel ↓ | 0.171 | 尺度对齐的视频深度；同表中 π³ 为 0.241，VGGT 为 0.318 [Zhang2026] |
 
 *分数来自各自论文或官方仓库；部分数值取决于评估协议细节（截断深度、稀疏或稠密真值、尺度对齐）。直接比较需要相同的协议。自 2025 年起，深度模型越来越多地在多数据集零样本评测套件（如 MoGe 和 DA3 的评测套件）上比较，而不仅仅是 NYU/KITTI。*
 
@@ -247,13 +263,14 @@ FoundationStereo [Wen2025]（NVIDIA，CVPR 2025 Oral，最佳论文提名）将�
 
 ## 开放问题与研究空白
 
-- **未标定单目相机的度量深度：** Metric3D 和 ZoeDepth 需要近似内参。UniDepth、Depth Pro 和 MoGe-2 如今会联合估计相机，但 2026 年的一项后续工作（arXiv 2606.02379）报告称，即便是 MoGe-2 在无约束的开放域场景中也会出现*尺度塌缩*，需要有针对性的数据来修正。对于任意相机和不寻常的场景尺度（航拍、微距、极小或极大的物体），可靠的度量尺度仍未解决。
+- **未标定单目相机的度量深度：** Metric3D 和 ZoeDepth 需要近似内参。UniDepth、Depth Pro 和 MoGe-2 如今会联合估计相机，但 2026 年的一项后续工作（arXiv 2606.02379）报告称，即便是 MoGe-2 在无约束的开放域场景中也会出现*尺度塌缩*，需要有针对性的数据来修正。对于任意相机和不寻常的场景尺度（航拍、微距、极小或极大的物体），可靠的度量尺度仍未解决。2026年11月对 12 个模型的一项审查（arXiv 2611.20518）发现，即便是最好的模型也会在 7.7% 的日常图像上严重失败，而其中 79.3% 的失败结构正确、仅尺度错误。数码变焦并不改变真实距离，却会使 Depth Pro、MoGe 和 UniDepthV2 的深度误差最多增加 136%（arXiv 2612.32398）。
 - **自监督深度中的动态场景处理：** 光度损失对于运动物体违背了刚性世界假设；基于掩码和三维场景流的方法部分解决了这一问题，但增加了复杂性。
 - **夜间与恶劣天气下的深度：** 在白天数据上训练的深度基础模型在弱光、雨、雾或雪中存在显著的领域差距；需要专门的训练方案和传感器融合。
 - **透明与镜面表面的深度：** 玻璃、水、镜子和金属违背了光度损失背后的朗伯假设；双目、ToF 和结构光同样会失效；利用互补传感器进行深度补全是一个活跃的研究方向。
-- **无需视频训练的时间一致性：** 逐帧应用单图像模型会产生闪烁的深度图。Video Depth Anything 和多视图模型（DA3、π³）在离线情况下已基本解决这一问题。在边缘硬件上以低延迟实现*因果、流式*的一致性仍是开放问题。
+- **无需视频训练的时间一致性：** 逐帧应用单图像模型会产生闪烁的深度图。Video Depth Anything 和多视图模型（DA3、π³）在离线情况下已基本解决这一问题。Depth Pro 2 如今已能在数据中心 GPU 上以视频帧率实现因果、流式的一致性；在边缘硬件上做到这一点仍是开放问题。
 - **统一的单目 + 双目 + 多视图模型：** Depth Anything 3 和 MapAnything 在一个网络中统一了单目和多视图（有位姿或无位姿）几何。已知基线的校正双目仍使用单独的模型（FoundationStereo）。一个能从双目平滑退化到单目的单一模型，仍是开放的架构挑战。
-- **精细细节与全局精度的权衡：** 基于扩散和基于细化的模型（Marigold、MoGe-3）在锐利度上胜出。前馈回归模型在速度和全局一致性上胜出。以视频帧率同时兼得二者仍未解决。
+- **精细细节与全局精度的权衡：** 基于扩散和基于细化的模型（Marigold、MoGe-3）在锐利度上胜出。前馈回归模型在速度和全局一致性上胜出。Depth Pro 2 缩小了这一差距，但其最精确的模型在 1080p 下仍只有 8 fps。
+- **全景图像：** 在透视图像上训练的编码器在 360° 全景图的两极附近精度下降。**360°-JEPA**（arXiv 2612.22573，2026年12月）不改动编码器架构，仅在 85K 张无标注全景图上做一遍自监督适配（1.5 GPU 小时），即可使 DINOv3-L 的深度精度提高 10 个点以上；但有标注的 360° 几何基准仍然规模很小。
 - **许可与可复现性：** 若干最强的检查点（DA3-Giant/Large、UniDepth、π³）以非商用许可发布，而训练数据配比差异很大。这使得公平比较和部署都更加复杂。
 - **基准饱和与分布外泛化：** NYU 和 KITTI 基准已接近饱和；需要覆盖反光、细长和远距离物体的新评估协议，以暴露剩余的失效模式。
 
@@ -271,6 +288,7 @@ FoundationStereo [Wen2025]（NVIDIA，CVPR 2025 Oral，最佳论文提名）将�
 - [MoGe / MoGe-2 / MoGe-3 GitHub（microsoft）](https://github.com/microsoft/MoGe) — 单目度量点图 [Wang2025a, Wang2025b]
 - [Video Depth Anything GitHub](https://github.com/DepthAnything/Video-Depth-Anything) — CVPR 2025 Highlight [Chen2025]
 - [Depth Pro GitHub（apple）](https://github.com/apple/ml-depth-pro) — ICLR 2025 [Bochkovskii2025]
+- [Depth Pro 2 项目主页（Apple）](https://apple-aiml-research.github.io/ml-depth-pro-2/) — 论文、代码与权重 [Hu2026]
 - [UniDepth / UniDepthV2 GitHub](https://github.com/lpiccinelli-eth/UniDepth) — 以相机为条件的度量深度 [Piccinelli2024]
 - [Marigold GitHub（prs-eth）](https://github.com/prs-eth/Marigold) — 基于扩散的深度、法向与本征分解 [Ke2024]
 - [FoundationStereo GitHub（NVlabs）](https://github.com/NVlabs/FoundationStereo) — 零样本双目基础模型 [Wen2025]

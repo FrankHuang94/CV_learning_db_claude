@@ -2,7 +2,7 @@
 
 > **英文原文：** [cv-knowledge-base/09_efficiency_and_deployment/00_model_compression.md](../../cv-knowledge-base/09_efficiency_and_deployment/00_model_compression.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 高级
 > **相关章节：**
 > - [高效架构](./01_efficient_architectures.md)
@@ -10,7 +10,13 @@
 > - [边缘部署](./03_edge_deployment.md)
 > - [核心架构](../03_architectures/00_cnn_architectures.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - **2 比特权重在 MoE 模型上变得实用**：Nemotron 3.5 Bolt 74B 以原生 2 比特发布，仅需 24 GB；NVIDIA 还公布了 GLM-5.3-Flash 和 DeepSeek-V4-Flash 的 2 比特方案。
+> - 首次有大型 VLM 的 **NVFP4 与 BF16 对照结果**（Nemotron 3.5 Super VL）：文档、OCR 和视频分数的变化不到一个点。
+> - **视觉 token 削减**新增两种可学习选择器（VisionWeave、CausalViT 的 PatchSelector），并补充了面向 VLM 的推测解码说明（MMFlash）。
+> - 更正 DeiT-S：蒸馏后为 81.2%。此前引用的 79.8% 是*未蒸馏*模型的结果。
+
+> **2026年10月更新：**
 > - 新增**块缩放低精度格式**小节：FP8（E4M3/E5M2）、OCP **MXFP4** 和 NVIDIA **NVFP4**（E2M1 数值 + FP8 微块缩放因子），如今在 Blackwell 级 GPU 和 Jetson Thor 上获得原生支持，并配有 W4A4 NVFP4 + 量化感知蒸馏（quantization-aware distillation, QAD）方案。
 > - 新增**面向 VLM 的视觉 token 剪枝与合并**一节（FastV、SparseVLM/SparseVLM+、VisionZip、VisionThink、InternVL3.5 的视觉分辨率路由器），这是多模态模型特有的主要压缩手段。
 > - 补充了面向 LLM/VLM 骨干的“剪枝 + 蒸馏”流程（NVIDIA Model Optimizer 中的 Minitron、Puzzletron）以及 FP8 KV 缓存量化。
@@ -87,7 +93,7 @@ $$s = \frac{\beta - \alpha}{2^b - 1}, \quad z = \text{round}\!\left(-\frac{\alph
 | FP16 / BF16 | 2 字节 | 混合精度训练 |
 | INT8 | 1 字节 | 推理（CNN、ViT） |
 | INT4 | 0.5 字节 | LLM 推理（GPTQ、AWQ） |
-| INT2 | 0.25 字节 | 极限压缩；有精度损失 |
+| INT2 / IQ2（2 比特） | ≥0.25 字节 | 主要用于 MoE 专家权重；需要 QAT、QAD 或 GPTQ 初始化来保持精度 |
 | FP8 (E4M3 / E5M2) | 1 字节 | Hopper/Blackwell 上的推理与训练；FP8 KV 缓存 |
 | MXFP4 (OCP) | 约 0.53 字节 | E2M1 数值、32 元素块、2 的幂次（E8M0）缩放因子；例如 gpt-oss 的 MoE 权重 |
 | NVFP4 | 约 0.56 字节 | E2M1 数值、16 元素块、FP8（E4M3）缩放因子 + 逐张量 FP32 缩放因子；Blackwell / Jetson Thor |
@@ -143,7 +149,11 @@ NVFP4（NVIDIA，Blackwell Tensor Core）：
   x_hat_i = s_tensor * s_b * q_i,   q_i in E2M1
 ```
 
-更小的块和非 2 的幂次缩放因子，使 NVFP4 在相同位宽下明显比 MXFP4 更精确，代价是每个数值约 4.5 比特的存储开销。由于权重*和*激活都可以是 FP4，NVFP4 能在 Blackwell 数据中心 GPU、RTX 50 系列显卡以及 Jetson Thor（SM110）边缘模组上实现真正的 **W4A4** 推理（参见[硬件加速](./02_hardware_acceleration.md)）。NVIDIA Model Optimizer（2025年12月由 TensorRT Model Optimizer 更名而来）中的方案将 NVFP4 PTQ 与**量化感知蒸馏（QAD）**结合，即用 BF16 教师模型的输出训练 FP4 学生模型；2026年9月针对 Qwen3.6-35B-A3B 的教程报告，相比 BF16，vLLM 吞吐量最高提升 1.30×、检查点缩小 3.1×，同时恢复了 W4A4 带来的精度损失。模型提供方越来越多地直接*发布*低精度检查点：OpenAI 的 gpt-oss MoE 权重以 MXFP4 发布，Qwen3-VL 提供官方 FP8 检查点，NVIDIA 的 Nemotron 3 系列（包括 2026年10月的视觉-语言模型 Nemotron 3.5 Super VL）提供 NVFP4 版本。**FP8 KV 缓存**量化可将长多模态上下文的 KV 内存大致减半。
+更小的块和非 2 的幂次缩放因子，使 NVFP4 在相同位宽下明显比 MXFP4 更精确，代价是每个数值约 4.5 比特的存储开销。由于权重*和*激活都可以是 FP4，NVFP4 能在 Blackwell 数据中心 GPU、RTX 50 系列显卡以及 Jetson Thor（SM110）边缘模组上实现真正的 **W4A4** 推理（参见[硬件加速](./02_hardware_acceleration.md)）。NVIDIA Model Optimizer（2025年12月由 TensorRT Model Optimizer 更名而来）中的方案将 NVFP4 PTQ 与**量化感知蒸馏（QAD）**结合，即用 BF16 教师模型的输出训练 FP4 学生模型；2026年9月针对 Qwen3.6-35B-A3B 的教程报告，相比 BF16，vLLM 吞吐量最高提升 1.30×、检查点缩小 3.1×，同时恢复了 W4A4 带来的精度损失。模型提供方越来越多地直接*发布*低精度检查点：OpenAI 的 gpt-oss MoE 权重以 MXFP4 发布，Qwen3-VL 提供官方 FP8 检查点，NVIDIA 的 Nemotron 3 系列（包括 2026年10月的视觉-语言模型 Nemotron 3.5 Super VL）提供 NVFP4 版本。**FP8 KV 缓存**量化可将长多模态上下文的 KV 内存大致减半；2026 年末的服务方案（vLLM 上的 Qwen4、Muse Glimmer 1.5）更进一步，采用 NVFP4 KV 缓存。
+
+**视觉-语言模型上的证据。** NVIDIA 在 120B 的 Nemotron 3.5 Super VL 模型卡中给出了两种精度下的同一套评测。采用 QAD 的 NVFP4 在文档和 OCR 任务上与 BF16 持平（MMLongBench-Doc 均为 62.8；OCRBench v2 英文 68.1 → 68.3），在视频上也几乎持平（Video-MME v2 32.9 → 32.5）。多步网页智能体则不够稳定：WebVoyager 从 77.7 降至 66.3。对视觉编码器的量化通常比语言模型更为保守，例如 Muse Glimmer 1.5 在编码器中混用 NVFP4 权重与 8 比特层，并保留 16 比特激活。
+
+**低于 4 比特。** 在混合专家模型中，大部分权重位于很少被激活的专家中，因此能容忍更粗的格式。**Nemotron 3.5 Bolt 74B-A9B**（2026年10月）采用 2 比特的量化感知训练，将一个 74B 的视觉-语言模型装入 24 GB。对于 GLM-5.3-Flash，NVIDIA 只把专家权重降到 2 比特，其中较敏感的下投影层使用 NVFP4，以不到一半的体积追平了 FP8 检查点；视觉塔、路由器和注意力则保持 BF16。
 
 ---
 
@@ -169,7 +179,7 @@ $$\mathcal{L}_{KD} = (1-\alpha) \mathcal{L}_{CE}(y, \sigma(z_S)) + \alpha \tau^2
 | DeiT | 使用蒸馏 token 从 CNN 教师训练 ViT | Touvron2021 |
 | DIST | 用于保持关系的 Pearson 相关性损失 | Huang2022 |
 
-DeiT [Touvron2021] 表明，以 RegNetY-16GF 为教师进行蒸馏训练的 ViT-S/16 仅用 2200 万参数即可在 **ImageNet 上达到 79.8% 的 top-1**——说明在数据受限的情况下（仅用 ImageNet-1K，没有 JFT-300M），蒸馏对训练 ViT 不可或缺。
+DeiT [Touvron2021] 表明，以 RegNetY-16GF 为教师进行蒸馏训练的 ViT-S/16 仅用 2200 万参数即可在 **ImageNet 上达到 81.2% 的 top-1**，不使用蒸馏时为 79.8%。因此在数据受限的情况下（仅用 ImageNet-1K，没有 JFT-300M），蒸馏是 ViT 一种低成本而可靠的提升手段。
 
 **基础模型蒸馏（2025–2026）。** 蒸馏如今已成为视觉基础模型的*交付*方式：DINOv3 的 7B 自监督教师被蒸馏为 ViT-S/B/L/H+ 和 ConvNeXt 学生模型；MobileCLIP2（TMLR 2025）利用多模态强化训练（教师集成加合成描述），以约一半的参数达到 SigLIP-SO400M 级别的零样本精度（参见[高效架构](./01_efficient_architectures.md)）。对于 LLM/VLM 骨干，**结构化剪枝后再蒸馏**（NVIDIA 的 Minitron 方案，以及 Model Optimizer 中 2026 年面向 LLM 和 VLM 的异构剪枝/NAS 算法 *Puzzletron*）被用于从已训练的母模型派生出更小的模型，而不是从零开始训练。
 
@@ -212,8 +222,10 @@ $$W \approx G \times_1 U_1 \times_2 U_2$$
 | VisionThink (2025) | 输入分辨率 | 强化学习策略决定何时请求高分辨率图像 | 保留了固定剪枝会丢失的 OCR 密集型精度 |
 | InternVL3.5 中的 ViR | 逐 patch，LLM 之前 | 可学习路由器选择压缩率 | 通过视觉一致性学习训练；是所报告的最高 4.05× 加速的一部分 |
 | FastVLM / FastViTHD | 视觉编码器设计 | 混合编码器输出更少的 token | CVPR 2025；最小变体的首 token 时间（TTFT）比 LLaVA-OneVision-0.5B 快 85× |
+| VisionWeave [Feng2026] | VLM 内部，LLM 各层之前 | 经训练的路由器为每个区域选择一个粗 token 或四个细 token | 通过自蒸馏内置于 Qwen3.5-4B 和 Qwen3.8-27B；在 SGLang 上吞吐量提升 2.3×、TTFT 降低 54% |
+| CausalViT 中的 PatchSelector [Diao2026] | 因果视频编码器之后 | 基于已融合时间上下文的特征、与查询无关的选择器 | 丢弃 60–75% 的视频 token；256K 上下文下预填充快 2.23× |
 
-由此形成了两点经验：（1）LLM 内部的*文本引导*剪枝最能保持精度，但与前缀/KV 缓存以及不显式生成注意力图的融合注意力内核相冲突；（2）激进的固定比例剪枝会损害密集文本任务（OCR、图表、文档），因此在这些场景中更倾向于使用自适应方案（VisionThink、ViR）和紧凑型文档编码器（参见[文档与 OCR](../05_multimodal_vision_language/04_document_and_ocr.md)）。
+由此形成了三点经验：（1）LLM 内部的*文本引导*剪枝最能保持精度，但与前缀/KV 缓存以及不显式生成注意力图的融合注意力内核相冲突；（2）激进的固定比例剪枝会损害密集文本任务（OCR、图表、文档），因此在这些场景中更倾向于使用自适应方案（VisionThink、ViR）和紧凑型文档编码器（参见[文档与 OCR](../05_multimodal_vision_language/04_document_and_ocr.md)）；（3）减少提示中的 token 主要降低预填充和内存开销。单个请求的*解码*速度要靠推测解码，而它在视觉内容上效果较差：MMFlash [Feng2026b] 测得，随着输出 token 对图像的依赖增强，草稿接受率从 46% 降至 22%；它通过在训练中提高这些 token 的权重弥补了部分差距（无损加速最高 3.58×）。
 
 ---
 
@@ -227,12 +239,14 @@ $$W \approx G \times_1 U_1 \times_2 U_2$$
 | GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers | Frantar et al. | 2022 | ICLR 2023 | 基于 OBQ 的逐层 INT4 LLM PTQ；首个实用的 4 比特 LLM 推理 |
 | AWQ: Activation-Aware Weight Quantization for LLM Compression and Acceleration | Lin et al. | 2023 | arXiv/MLSys 2024 | 通过逐通道缩放保护显著权重；在学术基准上优于 GPTQ |
 | LoRA: Low-Rank Adaptation of Large Language Models | Hu et al. | 2022 | ICLR 2022 | 可训练参数不足 1% 的低秩微调；推理时可合并 |
-| Training Data-Efficient Image Transformers & Distillation (DeiT) | Touvron et al. | 2021 | ICML | 用于 ViT 的蒸馏 token；仅用 ImageNet-1K 达到 79.8% ImageNet top-1 |
+| Training Data-Efficient Image Transformers & Distillation (DeiT) | Touvron et al. | 2021 | ICML | 用于 ViT 的蒸馏 token；仅用 ImageNet-1K 时 DeiT-S 从 79.8% 提升到 81.2% |
 | An Image is Worth 1/2 Tokens After Layer 2 (FastV) | Chen et al. | 2024 | ECCV (oral) | LLM 内部的免训练视觉 token 剪枝 |
 | SparseVLM: Visual Token Sparsification for Efficient VLM Inference | Zhang et al. | 2025 | ICML | 文本引导、免训练的渐进式 token 稀疏化 |
 | VisionZip: Longer is Better but Not Necessary in VLMs | Yang et al. | 2025 | CVPR | 在 LLM 之前选择主导 + 上下文视觉 token |
 | OCP Microscaling (MX) Formats v1.0 | Open Compute Project | 2023 | 规范 | 块缩放的 FP8/FP6/FP4 格式（MXFP4） |
 | NVFP4 (Introducing NVFP4 for Efficient and Accurate Low-Precision Inference) | NVIDIA | 2025 | 技术博客 | 带 E4M3 缩放因子的 16 元素块；Blackwell 上的 W4A4 |
+| VisionWeave: Weaving Elastic Visual Representations | Feng, Yang, Chen, et al. | 2026 | arXiv | 由训练进 VLM 的路由器选择粗/细视觉 token |
+| MMFlash: Faster Speculative Decoding for VLMs | Feng, Chen, Wang, et al. | 2026 | arXiv | 考虑视觉依赖 token 的草稿生成 |
 
 ---
 
@@ -244,12 +258,14 @@ $$W \approx G \times_1 U_1 \times_2 U_2$$
 | AWQ (INT4) | LLaMA-2 7B | OpenLLM 平均 | 分数 | FP16 − 0.23 分 | 6 个任务的平均（0–100 分制） |
 | W8A8-INT | ResNet-50 | ImageNet top-1 | 准确率 | ~75.5% | 对比 FP32 基线 76.1%；损失约 0.6% |
 | 结构化剪枝（50%） | ResNet-50 | ImageNet top-1 | 准确率 | ~74.9% | 含微调；滤波器 L1 准则 |
-| DeiT-S + 蒸馏 | ViT-S/16 | ImageNet top-1 | 准确率 | 79.8% | 教师：RegNetY-16GF；2200 万参数 |
+| DeiT-S + 蒸馏 | ViT-S/16 | ImageNet top-1 | 准确率 | 81.2% | 无蒸馏时为 79.8%；教师为 RegNetY-16GF；2200 万参数 |
 | 知识蒸馏（ResNet-50→MobileNetV2） | MobileNetV2 | ImageNet top-1 | 准确率 | 72.0% | 无蒸馏时为 68.8% |
 | FastV（token 剪枝） | LLaVA-1.5 | 多模态基准 | 理论 FLOPs | −45% | 报告称无性能损失 [Chen2024] |
 | NVFP4 W4A4 + QAD | Qwen3.6-35B-A3B | vLLM 服务 | 吞吐量 / 体积 | 1.30× / 缩小 3.1× | 相对 BF16；NVIDIA Model Optimizer 教程（2026年9月） |
 | 剪枝 + 蒸馏 + FP8 | Nemotron-3-Nano-30B-A3B | vLLM 服务 | 吞吐量 / 内存 | 2.6× / 降低 2.6× | NVIDIA Model Optimizer 教程（2026年5月） |
 | FP8 KV 缓存 | LLM/VLM 解码器 | 上下文注意力 | KV 内存 | 约 −50% | TensorRT Edge-LLM 文档；Blackwell 上注意力快 9–17% |
+| NVFP4 + QAD | Nemotron 3.5 Super VL（120B） | OCRBench v2（英文） | 分数 | 68.3，BF16 为 68.1 | NVIDIA 模型卡；WebVoyager 从 77.7 降至 66.3 |
+| 2 比特专家，GPTQ + QAD | DeepSeek-V4-Flash | 检查点 | 张量存储 | 167 → 91 GB | 相对官方 MXFP4 版本；Model Optimizer 博客（2026年12月） |
 
 ---
 
@@ -273,8 +289,8 @@ $$W \approx G \times_1 U_1 \times_2 U_2$$
 - **对量化误差累积的理论理解**：逐层 PTQ 方法（GPTQ、AWQ）贪心地最小化每层重建损失，但跨层的联合误差累积并未被优化；端到端的 PTQ 目标仍是开放问题。
 - **自动化联合压缩**：在无需人工配置的情况下，同时搜索剪枝率、量化位宽和蒸馏教师架构（使用类 NAS 的多目标优化），在大规模上尚未解决。
 - **稀疏训练 vs. 事后剪枝**：彩票假说推动了从零开始训练稀疏网络；近期工作（Sparse Transformers、RigL）表明动态稀疏训练在 80% 以上稀疏度时可达到稠密训练的精度，但适用于 ViT 和大模型的可靠方案仍在形成中。
-- **激活量化（W4A4）**：W4A8（4 比特权重、8 比特激活）已被充分研究，但 W4A4 由于激活离群值会导致严重精度下降；基于旋转的量化（QuaRot、SpinQuant）部分缓解了这一问题，但并不通用。块缩放的 NVFP4 配合 QAD 在 Blackwell 硬件上缩小了差距，但其在视觉编码器和小型边缘模型上的表现远不如在 LLM 上那样有充分记录。
-- **依查询而定的视觉 token 预算**：token 剪枝比例大多由人工固定；如何在不破坏缓存的前提下，针对每幅图像和每个问题决定需要多少视觉 token（以及何种分辨率），仍是开放问题。
+- **激活量化（W4A4）**：W4A8（4 比特权重、8 比特激活）已被充分研究，但 W4A4 由于激活离群值会导致严重精度下降；基于旋转的量化（QuaRot、SpinQuant）部分缓解了这一问题，但并不通用。块缩放的 NVFP4 配合 QAD 在 Blackwell 硬件上缩小了差距。目前已有一个大型 VLM 的公开结果（Nemotron 3.5 Super VL），但其在视觉编码器、稠密预测头和小型边缘模型上的表现仍远不如在 LLM 上那样有充分记录。
+- **依查询而定的视觉 token 预算**：token 剪枝比例大多由人工固定；如何在不破坏缓存的前提下，针对每幅图像和每个问题决定需要多少视觉 token（以及何种分辨率），仍是开放问题。VisionWeave 可按区域学习这一选择，但尚不能按问题调整。
 - **压缩与定位**：对 VLM 的剪枝或低比特量化主要以问答精度评估；其对定位、OCR 精确性和幻觉率的影响鲜有报告。
 - **分布偏移下的压缩**：在分布内校准数据上压缩的模型，在领域偏移下可能比其全精度版本失效得更严重；压缩的鲁棒性研究不足。
 - **跨任务蒸馏**：将专精于单一任务的教师蒸馏到处理多任务的学生（多任务蒸馏），同时避免负迁移或容量瓶颈，是一个开放的设计挑战。
@@ -296,3 +312,6 @@ $$W \approx G \times_1 U_1 \times_2 U_2$$
 - [FastV (arXiv:2403.06764)](https://arxiv.org/abs/2403.06764) — LLM 内部的视觉 token 剪枝
 - [SparseVLM (arXiv:2410.04417)](https://arxiv.org/abs/2410.04417) — 文本引导的视觉 token 稀疏化
 - [VisionZip (arXiv:2412.04467)](https://arxiv.org/abs/2412.04467) — LLM 之前的视觉 token 选择与合并
+- [VisionWeave (arXiv:2610.07987)](https://arxiv.org/abs/2610.07987) — 可学习的粗/细视觉 token
+- [MMFlash (arXiv:2611.18482)](https://arxiv.org/abs/2611.18482) — 面向视觉-语言模型的推测解码
+- [GLM-5.3-Flash 的 2–3 比特专家权重（NVIDIA Model Optimizer 博客）](https://nvidia.github.io/Model-Optimizer/announcements/20261028-glm53-flash-iq2.html) — 低于 4 比特的 PTQ 与 QAD 方案

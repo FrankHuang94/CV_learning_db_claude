@@ -1,10 +1,16 @@
 # 3D Vision, Autonomous Driving, and Robotics Datasets
 
-> **Last Updated:** October 2026
+> **Last Updated:** December 2026
 > **Level:** Advanced
 > **Related Sections:** [Robot Data and Teleoperation](../06_robotics_and_embodied_ai/09_robot_data_and_teleoperation.md) · [Simulation and Data](../07_autonomous_driving/04_simulation_and_data.md) · [Core Datasets](./00_core_datasets.md) · [Evaluation Metrics](./04_evaluation_metrics.md)
 
-> **🆕 October 2026 update:**
+> **🆕 December 2026 update:**
+> - **Human egocentric data jumped by two orders of magnitude in the open**: NVIDIA released 100,000 h of its Human-1M set (Nov 2026) and pretrained GR00T 2 on 402,730 h. Figure's closed Index shows the same scaling trend.
+> - Added the **new policy benchmarks** that replaced LIBERO: RoboCasa365, RoboLab-120, RoboDojo, MolmoSpaces, and the blinded real-world RoboColosseum.
+> - **General-purpose LLM agents now top several robot leaderboards.** On RoboCasa365 an agent on GPT-6.3 Astra scores 93.2 while the best trained policy scores 69.2. Many agent entries rely on task-specific programs, so leaderboards now rank them separately.
+> - Added **HABIT** (NeurIPS 2026 E&D runner-up), robot demonstrations recorded with people in the workspace. WOD-E2E now has a paper (4,021 segments), and the Alpamayo entry covers versions 1.5 and 2.
+
+> **October 2026 update:**
 > - Added **industrial-scale robot data**: AgiBot World (1M+ trajectories from 100 robots, IROS 2025) and the Galaxea Open-World Dataset (500+ h of mobile manipulation, Sep 2025).
 > - Added **human egocentric manipulation data**: EgoDex (Apple, 829 h of Vision Pro video with 3D hand pose). Also added the trend of pretraining VLAs on large human-video corpora (e.g. GR00T N1.7 with 20K h of EgoScale).
 > - Added **end-to-end driving benchmarks**: the Waymo Open **End-to-End Driving** dataset with its Rater Feedback Score (2025), **NAVSIM v2** pseudo-simulation (CoRL 2025), and NVIDIA's Physical AI AV dataset that accompanies Alpamayo.
@@ -21,7 +27,7 @@ The landscape divides into three use-case clusters. First, **indoor 3D scene und
 
 A more recent and increasingly important cluster is **robot learning datasets**—teleoperated manipulation demonstrations collected across diverse robot platforms, environments, and tasks (Open X-Embodiment, DROID, Ego-Exo4D). These datasets are the training corpora for vision-language-action (VLA) models. Their defining challenge is *embodiment heterogeneity*: data collected on a Franka arm does not transfer trivially to a UR5 or a mobile manipulator. Datasets like Open X-Embodiment provide RLDS-standardized trajectories across 22 robot platforms to directly address this problem.
 
-Between mid-2025 and 2026 the robot-data landscape shifted in three ways. First, **single-organisation industrial collection** overtook academic pooling in scale. AgiBot World alone matches OXE's trajectory count on a uniform, sensor-rich hardware fleet, and companies such as Galaxea release hundreds of hours of single-embodiment mobile-manipulation data. Second, **human egocentric video with 3D hand pose** became a first-class pretraining source. Examples are EgoDex, captured on Apple Vision Pro, and the 20K-hour EgoScale corpus used to pretrain NVIDIA's GR00T N1.7. A shared relative end-effector action space lets human and robot data be mixed. Third, **evaluation moved toward distributed real-world arenas and robustness suites** (RoboArena, LIBERO-Plus), because the standard simulated benchmarks saturated. In autonomous driving, the analogous shift is from 3D-box perception benchmarks to **end-to-end planning benchmarks** with human-preference or pseudo-closed-loop metrics (WOD-E2E, NAVSIM v2).
+Between mid-2025 and 2026 the robot-data landscape shifted in three ways. First, **single-organisation industrial collection** overtook academic pooling in scale. AgiBot World alone matches OXE's trajectory count on a uniform, sensor-rich hardware fleet, and companies such as Galaxea release hundreds of hours of single-embodiment mobile-manipulation data. Second, **human egocentric video with 3D hand pose** became a first-class pretraining source. Examples are EgoDex, captured on Apple Vision Pro, the 20K-hour EgoScale corpus used to pretrain NVIDIA's GR00T N1.7, and the 402,730 hours behind GR00T 2 (November 2026). A shared relative end-effector action space lets human and robot data be mixed. Third, **evaluation moved toward distributed real-world arenas and robustness suites** (RoboArena, RoboColosseum, LIBERO-Plus), because the standard simulated benchmarks saturated. In autonomous driving, the analogous shift is from 3D-box perception benchmarks to **end-to-end planning benchmarks** with human-preference or pseudo-closed-loop metrics (WOD-E2E, NAVSIM v2).
 
 ---
 
@@ -94,7 +100,7 @@ The Waymo Open Dataset contains 1,150 twenty-second driving segments captured by
 
 **Extensions:** Waymo Open Dataset v2 (2023) adds camera-LiDAR correspondence annotations; the Waymo Open Motion Dataset provides future trajectory annotations for motion prediction.
 
-**End-to-End Driving dataset (WOD-E2E, 2025):** This third Waymo dataset targets camera-only, vision-based end-to-end planning in long-tail scenarios. It pairs multi-camera images with high-level routing commands. As of the April 2025 release it has 2,037 training runs, a 479-run validation set with rater-feedback labels and scenario tags, and a 1,505-run test set. Instead of displacement error to a single logged trajectory, it introduces the **Rater Feedback Score (RFS)**. For rated frames, human raters score up to three candidate future trajectories on a 0–10 scale. A predicted trajectory is then scored by how it matches these rated alternatives, so multiple acceptable behaviours are rewarded rather than only the logged one. The scoring code is released (see [Evaluation Metrics](./04_evaluation_metrics.md)).
+**End-to-End Driving dataset (WOD-E2E, 2025)** [Xu2025] (arXiv 2510.26125): This third Waymo dataset targets camera-only, vision-based end-to-end planning in long-tail scenarios. It pairs multi-camera images with high-level routing commands. Its 4,021 segments (about 12 hours) were selected for situations that occur less than 0.03% of the time. The release has 2,037 training runs, a 479-run validation set with rater-feedback labels and scenario tags, and a 1,505-run test set. Instead of displacement error to a single logged trajectory, it introduces the **Rater Feedback Score (RFS)**. For rated frames, human raters score up to three candidate future trajectories on a 0–10 scale. A predicted trajectory is then scored by how it matches these rated alternatives, so multiple acceptable behaviours are rewarded rather than only the logged one. The paper shows why this matters: models with a better average displacement error often do *not* get a better RFS. The scoring code is released (see [Evaluation Metrics](./04_evaluation_metrics.md)).
 
 ---
 
@@ -104,7 +110,7 @@ The Waymo Open Dataset contains 1,150 twenty-second driving segments captured by
 
 **NAVSIM** built on OpenScene/nuPlan logs to sit between brittle open-loop L2 metrics and expensive closed-loop simulation. **NAVSIM v2** introduced *pseudo-simulation*. Real logs are augmented with synthetic observations near the planned trajectory, and a two-stage aggregation then approximates closed-loop behaviour. The authors report strong correlation with closed-loop simulation at about 6× less compute. v2 also introduced the **Extended PDM Score (EPDMS)**, the hard **navhard** split, and the official 2025 challenge (AGC 2025).
 
-**NVIDIA Physical AI Autonomous Vehicles dataset (2025–2026):** NVIDIA released a large multi-camera driving dataset on Hugging Face with a developer kit (`physical_ai_av`). It is the training and evaluation corpus for the open **Alpamayo** reasoning VLA family. Alpamayo-R1 was released in 2025 and renamed Alpamayo 1 at CES 2026, followed by Alpamayo 1.5 in March 2026. It marks a shift toward open, industry-scale end-to-end driving data with reasoning annotations. See [Simulation and Data](../07_autonomous_driving/04_simulation_and_data.md).
+**NVIDIA Physical AI Autonomous Vehicles dataset (2025–2026):** NVIDIA released a large driving dataset on Hugging Face with a developer kit (`physical_ai_av`): 1,700+ hours in 306K clips from 25 countries, with 7 cameras, LiDAR and radar. It supports training and evaluation for the open **Alpamayo** reasoning VLA family. Alpamayo-R1 was renamed Alpamayo 1 at CES 2026, followed by Alpamayo 1.5 (March 2026), Alpamayo 2 Super (34B, August 2026) and Alpamayo 2 Edge (~2B, November 2026). Those models were trained on far more data than is public: about 115,000 hours for the Alpamayo 2 pair. It marks a shift toward open, industry-scale end-to-end driving data with reasoning annotations. See [Simulation and Data](../07_autonomous_driving/04_simulation_and_data.md).
 
 ---
 
@@ -193,15 +199,42 @@ EgoDex contains **829 hours** of 30 Hz, 1080p egocentric video recorded with ARK
 
 ---
 
+## Human-1M-100K, Index and HABIT (2026)
+
+**Human-1M-100K** (NVIDIA, November 2026) is the open part of a one-million-hour collection of people at work: 100,000 h, 3.4M episodes, 21 keypoints per hand, 6-DoF head pose and timed action text, in LeRobot format under CC BY 4.0. It is about 120 times larger than EgoDex. NVIDIA used 402,730 h from the same collection to pretrain GR00T 2, together with 10,184 h of handheld-gripper (UMI) data and 23,500 h of teleoperation. Its ablation is the clearest public scaling evidence so far. With 0%, 1%, 10% and 100% of the human video, real-robot task progress rose from 50% to 70%. For dataset details see [Video Datasets](./01_video_datasets.md).
+
+**Index** (Figure, August 2026; closed) points the same way. Figure reports that pretraining on it, with everything else fixed, raised zero-shot success from 9% to 56% in 30 unseen homes, and that robot action-prediction loss fell predictably with each doubling of data.
+
+**HABIT** [Song2026] (NeurIPS 2026 Evaluations & Datasets, runner-up; arXiv 2606.31682) fills a different gap. Almost all robot data is recorded with nobody else in the scene, so policies learn to ignore people. HABIT contains 10,563 bimanual episodes (164 h, 60 tasks) in which a human is a *collaborator*, a *coworker* or a *supervisor*. Training on it produces behaviour that robot-only data does not: waiting for a cue, yielding, and following a pointing gesture.
+
+---
+
 ## Robot Policy Benchmarks and Saturation (2025–2026)
 
-Simulated benchmarks remain the cheapest way to compare VLAs, but the most popular one is now saturated.
+Simulated benchmarks remain the cheapest way to compare VLAs. The most popular one, LIBERO, is saturated, and a harder generation replaced it during 2026.
 
 - **LIBERO** (2023): four suites (Spatial, Object, Goal, Long). Fine-tuned VLAs are at ceiling. For example, π0.5 fine-tuned in openpi reports 98.8 / 98.2 / 98.0 / 92.4 (**96.85% average**).
 - **LIBERO-Plus** [Fei2025] (Oct 2025) re-tests LIBERO policies with 10,030 tasks along seven perturbation dimensions: object layout, camera viewpoint, robot initial state, language rewrites, lighting, background texture and sensor noise. Success rates fall **from ~95% to below 30%** under modest camera or initial-state shifts, and models largely *ignore the language instruction*. This is strong evidence that LIBERO scores measure memorisation rather than generalisation.
 - **RoboTwin 2.0** (ICML 2026): a scalable dual-arm simulation benchmark and data generator with strong domain randomisation. It hosted the CVPR 2025 MEIS challenge and was extended by RMBench, a memory-dependent manipulation suite, in Mar 2026.
 - **BEHAVIOR-1K** [Li2024]: 1,000 everyday household activities, chosen from time-use surveys, in the OmniGibson simulator. It is used as a long-horizon mobile-manipulation challenge benchmark (2025 BEHAVIOR Challenge).
 - **RoboArena** (2025): a *distributed real-world* evaluation in which policies are served remotely and evaluated on the DROID platform at multiple institutions. It is a response to the irreproducibility of single-lab real-robot results.
+- **RoboCasa365** [Nasiriany2026] (ICLR 2026): 365 household tasks in 2,500 kitchens, with 600+ h of human and 1,600+ h of synthetic demonstrations. The leaderboard uses 50 tasks and separates seen from unseen compositions.
+- **RoboLab-120** (NVIDIA, arXiv 2604.09860): 120 language-sensitive tabletop tasks in high-fidelity simulation. Entries must declare whether they trained on simulation data.
+- **RoboDojo** (arXiv 2607.04434): 42 simulated and 18 real tasks covering generalisation, memory, precision, long horizons and open-vocabulary instructions. It reports both a progress Score and a full-success rate.
+- **MolmoSpaces** (Ai2, arXiv 2602.11337): an open ecosystem of 230K+ indoor environments and 130K objects that runs in MuJoCo, Isaac and ManiSkill.
+- **RoboColosseum** [Nguyen2026] (arXiv 2611.02497): blinded pairwise trials of competing policies on real robots at 124 sites, plus a fine-tuning track. In 5,699 comparisons, policy rankings agree only weakly across robots (Kendall's W = 0.24), and zero-shot rank says little about rank after fine-tuning. On the G1 humanoid no policy completed any of the five tasks.
+
+### Agents Overtake Trained Policies in Simulation (Late 2026)
+
+In September 2026 a study [Zhang2026] used GPT-6 Astra zero-shot *as the policy*, with no robot fine-tuning. It ranked first on RoboDojo-Sim against 40 public policies from the 10 September leaderboard, with 22.5% average success and a Score of 29.0. The same study stopped its real-robot test after the model repeatedly commanded unsafe motions. By late December much stronger entries had passed it, led by agents that write code, call perception tools and often use a learned policy as a sub-skill.
+
+| Leaderboard (late Dec 2026) | Best agentic system | Best learned policy (VLA / WAM) | GR00T N1.7 / π0.5 |
+|---|---|---|---|
+| RoboCasa365 (overall) | TermiAgent-RSI on GPT-6.3 Astra: 93.2 | Xiaomi-Robotics-2: 69.2 (44.8% on unseen compositions) | 29.8 / 16.9 |
+| RoboLab-120 (success) | silos-0: 89.2% | CamUVA-Cosmos3-Nano: 66.8%; among released open-weight models, Praxis-1 46.2%, then FLUX 3 Action 42.9% | — / 28.0% |
+| RoboDojo-Sim (Score / success) | Galbot-RUA: 96.7 / 95.7%, without the open-vocabulary split | PhysBrain-1.5-VLA-3B: 50.5 / 45.8% | 2.9 / 11.4 (Score) |
+
+Read these numbers with care. Entries are self-submitted. Agents take seconds per decision while the simulator waits, against a few hundred milliseconds for a learned policy. Most importantly, many agent entries are not general. RoboDojo's maintainers mark them with an asterisk after code review, which found task-specific programs selected by task name, scoring rules pasted into the prompt, and tuning on the evaluation layouts. RoboLab (7 December) and RoboDojo now rank agents in separate tracks. In the blinded real-world trials of RoboColosseum, agents and VLAs were roughly level.
 
 ---
 
@@ -220,7 +253,7 @@ Simulated benchmarks remain the cheapest way to compare VLAs, but the most popul
 | DROID | Khazatsky et al. (Stanford/Berkeley) | 2024 | RSS | 76K trajectories, 18 labs, 564 scenes, 86 tasks, in-the-wild |
 | Ego-Exo4D | Grauman et al. (Meta AI) | 2024 | CVPR | 1,422h ego+exo, skilled activities, ego-exo correspondence task |
 | NAVSIM v2 (pseudo-simulation) | Cao, Hallgarten, …, Geiger (Tübingen/NVIDIA/Bosch/OpenDriveLab) | 2025 | CoRL | Pseudo-closed-loop AV evaluation; EPDMS; navhard split; ~6× cheaper than closed-loop |
-| Waymo Open E2E Driving (WOD-E2E) | Waymo | 2025 | dataset release | 2,037 train / 479 val / 1,505 test runs; camera + routing command; Rater Feedback Score |
+| Waymo Open E2E Driving (WOD-E2E) | Xu et al. (Waymo) | 2025 | arXiv 2510.26125 | 2,037 train / 479 val / 1,505 test runs; camera + routing command; Rater Feedback Score |
 | uCO3D | Liu et al. (Meta) | 2025 | arXiv | ~170K 360° object videos, ~1K LVIS categories, per-video 3DGS + captions |
 | SAM 3D / SA-3DAO | SAM 3D Team (Meta) | 2025/2026 | Meta tech report | Single-image 3D with human-feedback data engine; artist-object 3D benchmark + leaderboard |
 | AgiBot World | Bu et al. (AgiBot / OpenDriveLab) | 2025 | IROS | 1M+ trajectories, 100 robots, 100+ replicated scenes; GO-1 policy |
@@ -228,6 +261,13 @@ Simulated benchmarks remain the cheapest way to compare VLAs, but the most popul
 | EgoDex | Hoque et al. (Apple) | 2025 | arXiv | 829h Vision Pro egocentric video, 3D head/body/hand pose, 194 tasks |
 | LIBERO-Plus | Fei et al. (Fudan et al.) | 2025 | arXiv | 10,030 perturbed LIBERO tasks, 7 dimensions; exposes VLA fragility |
 | RoboTwin 2.0 | RoboTwin Platform team | 2026 | ICML | Dual-arm sim benchmark + data generator with domain randomisation |
+| Human-1M-100K | NVIDIA | 2026 | dataset release (CC BY 4.0) | 100,000 h egocentric human work with hand/head pose; open slice of Human-1M |
+| HABIT | Song et al. | 2026 | NeurIPS E&D (runner-up) | 10,563 episodes, 164 h, 60 tasks with a human in the robot's workspace |
+| RoboCasa365 | Nasiriany et al. | 2026 | ICLR | 365 kitchen tasks, 2,500 scenes, 2,200+ h demonstrations |
+| RoboLab | Yang et al. (NVIDIA) | 2026 | arXiv 2604.09860 | High-fidelity sim benchmark; RoboLab-120 task set |
+| RoboDojo | Chen et al. | 2026 | arXiv 2607.04434 | Unified sim (42 tasks) and real (18 tasks) benchmark |
+| MolmoSpaces | Kim et al. (Ai2) | 2026 | arXiv 2602.11337 | 230K+ environments, simulator-agnostic |
+| RoboColosseum | Nguyen et al. | 2026 | arXiv 2611.02497 | 5,699 blinded real-world comparisons at 124 sites |
 
 ---
 
@@ -248,6 +288,10 @@ Simulated benchmarks remain the cheapest way to compare VLAs, but the most popul
 | LIBERO | Sim, single arm | 4 suites × 10 tasks | Success rate | Saturated (~97–99% per suite) |
 | LIBERO-Plus | Sim, perturbed LIBERO | 10,030 tasks | Success rate under perturbation | Large drops (<30% under camera/init shifts) |
 | RoboArena | Real DROID platform, distributed | Multi-institution | Aggregated real-world evaluations of remotely served policies | Active |
+| RoboCasa365 | Sim, household mobile manipulation | 50 evaluation tasks | Average success (seen / unseen compositions) | Active; agents 93, learned policies 69 |
+| RoboLab-120 | Sim, tabletop | 120 tasks | Success rate | Active; separate tracks since Dec 2026 |
+| RoboDojo | Sim + real | 42 + 18 tasks | Score and success rate | Active; agent track near ceiling in sim |
+| RoboColosseum | Real robots, 4 embodiments | 124 sites | Blinded pairwise preference; fine-tune success | Active; no saturation |
 
 ---
 
@@ -266,6 +310,9 @@ Simulated benchmarks remain the cheapest way to compare VLAs, but the most popul
 | EgoDex | Native 3D hand pose at scale; cheap to scale (no robot) | Human-to-robot embodiment gap; tabletop only; requires retargeting |
 | WOD-E2E | Long-tail scenarios; human-preference metric tolerates multimodal futures | Rated subset is small; camera-only; rater subjectivity |
 | NAVSIM v2 | Closed-loop-correlated scores at open-loop cost | Synthetic observations may carry rendering artefacts; non-reactive agents |
+| Human-1M-100K | Very large, permissively licensed, with hand pose and timed language | No robot actions; retargeting needed; vendor-defined tasks |
+| HABIT | Large set built around people sharing the robot's workspace | One bimanual setup; 60 tasks |
+| RoboCasa365 / RoboLab / RoboDojo | Wider skill coverage; public, frequently updated leaderboards | Agents exploit slow simulated time; self-submitted entries; simulation only (except RoboDojo's real track) |
 | LIBERO | Cheap, reproducible VLA comparisons | Saturated; LIBERO-Plus shows scores reflect memorisation of fixed viewpoints/initial states |
 
 ---
@@ -274,13 +321,14 @@ Simulated benchmarks remain the cheapest way to compare VLAs, but the most popul
 
 - **Closing the sim-to-real gap in 3D:** ShapeNet and Objaverse provide synthetic 3D data; ScanNet provides real scans; but the domain gap between synthetic renders and real RGB-D data remains a major bottleneck for 3D detection and reconstruction.
 - **Multi-embodiment robot learning:** DROID and OXE show cross-embodiment benefits, but bridging fundamentally different kinematic structures (arms, mobile bases, dexterous hands) remains unsolved without explicit embodiment-conditional representations.
-- **Standardized robot dataset evaluation:** Unlike vision benchmarks, robot manipulation datasets lack consensus evaluation protocols. Each paper uses different environments, objects, and success criteria, making comparison nearly impossible. The 2025–2026 responses each solve only part of the problem. Distributed real-world arenas (RoboArena) improve reproducibility but are slow and costly. Robustness suites (LIBERO-Plus) expose fragility, but only in simulation. Saturated sim benchmarks such as LIBERO (~97%) should no longer be used as headline evidence.
-- **Human-to-robot data transfer:** Human egocentric corpora (EgoDex 829 h; EgoScale 20K h in GR00T N1.7) are now one to two orders of magnitude larger than open teleoperation data. How much of this transfers, and through which action representation (relative end-effector, keypoints, latent actions), is not yet established by controlled scaling studies.
+- **Standardized robot dataset evaluation:** Unlike vision benchmarks, robot manipulation datasets lack consensus evaluation protocols. Each paper uses different environments, objects, and success criteria, making comparison nearly impossible. The 2025–2026 responses each solve only part of the problem. Distributed real-world arenas (RoboArena) improve reproducibility but are slow and costly. Robustness suites (LIBERO-Plus) expose fragility, but only in simulation. Saturated sim benchmarks such as LIBERO (~97%) should no longer be used as headline evidence. RoboColosseum adds a warning: rankings from one robot or one protocol transfer poorly to another.
+- **Human-to-robot data transfer:** Human egocentric corpora have reached 100,000 h in the open and over 400,000 h inside NVIDIA, far beyond open teleoperation data. The first controlled scaling studies (EgoScale, GR00T 2, Figure Index) all find steady gains, but each comes from the company that owns the data. Which action representation transfers best (relative end-effector, keypoints, latent actions, or video prediction itself) is still open.
+- **What a robot benchmark measures when agents can play:** An LLM agent that plans for 12 seconds per step in paused simulation tests reasoning, not control. Benchmarks need wall-clock limits, separate tracks and real-robot confirmation before their numbers say anything about deployment.
 - **Human-preference metrics for planning:** WOD-E2E's rater-feedback labels and NAVSIM's pseudo-simulation both try to escape the single-logged-trajectory assumption. Their agreement with each other, and with true closed-loop safety, is unknown.
 - **Outdoor 3D scene understanding at scale:** Waymo Open is large by AV standards but tiny compared to vision datasets. Scaling to millions of driving scenes with full annotation is a major data collection challenge.
 - **Temporal 4D understanding:** Most 3D datasets are static (ScanNet, ShapeNet) or provide short sequences. Understanding how scenes change over time—object state changes, human motion, deformable objects—is severely underexplored.
 - **Long-horizon manipulation datasets:** DROID and OXE contain short task demonstrations (typically <2 minutes). Datasets capturing multi-step, multi-day household tasks are essentially non-existent at scale.
-- **World model pretraining data:** Video prediction and world model research (Genie, UniSim) requires large-scale diverse video with rich 3D structure; no dataset is purpose-built for this at adequate scale. Interactive world models such as Genie 3 (Google DeepMind, Aug 2025) are trained on proprietary corpora. Open action-labelled video at comparable scale does not exist, and the community instead stitches together driving logs (WOD-E2E, Physical AI AV), robot data (OXE, AgiBot World) and human egocentric video.
+- **World model pretraining data:** Video prediction and world model research (Genie, UniSim) requires large-scale diverse video with rich 3D structure; no dataset is purpose-built for this at adequate scale. Interactive world models such as Genie 3 and Genie 4 (Google DeepMind, Aug 2025 and Oct 2026) are trained on proprietary corpora. Open action-labelled video at comparable scale does not exist, and the community instead stitches together driving logs (WOD-E2E, Physical AI AV), robot data (OXE, AgiBot World) and human egocentric video.
 
 ---
 
@@ -298,6 +346,11 @@ Simulated benchmarks remain the cheapest way to compare VLAs, but the most popul
 - [AgiBot World Colosseo (arXiv:2503.06669)](https://github.com/OpenDriveLab/AgiBot-World)
 - [Galaxea Open-World Dataset and G0/G0.5 VLA](https://github.com/OpenGalaxea/GalaxeaVLA)
 - [EgoDex (arXiv:2505.11709)](https://github.com/apple/ml-egodex)
+- [Human-1M-100K](https://huggingface.co/datasets/nvidia/PhysicalAI-Human-1M-100K) · [EgoScale (arXiv:2602.16710)](https://arxiv.org/abs/2602.16710) · [Helix 2.5 and Index (Figure)](https://www.figure.ai/news/introducing-index)
+- [HABIT (arXiv:2606.31682)](https://arxiv.org/abs/2606.31682)
+- [RoboCasa365 leaderboard](https://robocasa.ai/leaderboard.html) · [RoboLab leaderboard](https://research.nvidia.com/labs/srl/projects/robolab/leaderboard.html) · [RoboDojo leaderboard](https://robodojo-benchmark.com/leaderboard) · [MolmoSpaces](https://molmospaces.allen.ai/leaderboard)
+- [RoboColosseum (arXiv:2611.02497)](https://robocolosseum.ai/) · [GPT-6 Astra on RoboDojo (arXiv:2609.24170)](https://arxiv.org/abs/2609.24170)
+- [WOD-E2E (arXiv:2510.26125)](https://arxiv.org/abs/2510.26125)
 - [uCO3D (arXiv:2501.07574)](https://github.com/facebookresearch/uco3d)
 - [SAM 3D Objects and SA-3DAO](https://github.com/facebookresearch/sam-3d-objects)
 - [LIBERO-Plus (arXiv:2510.13626)](https://github.com/sylvestf/LIBERO-plus) · [RoboTwin 2.0 (arXiv:2506.18088)](https://github.com/RoboTwin-Platform/RoboTwin) · [RoboArena](https://github.com/robo-arena/roboarena) · [BEHAVIOR-1K](https://github.com/StanfordVL/BEHAVIOR-1K)

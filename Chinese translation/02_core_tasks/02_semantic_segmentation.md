@@ -2,11 +2,16 @@
 
 > **英文原文：** [cv-knowledge-base/02_core_tasks/02_semantic_segmentation.md](../../cv-knowledge-base/02_core_tasks/02_semantic_segmentation.md)（本中文版供参考，内容以英文原文为准）
 
-> **最后更新：** 2026年10月
+> **最后更新：** 2026年12月
 > **难度级别：** 中级 → 高级
 > **相关章节：** [实例与全景分割](./03_instance_panoptic_segmentation.md) · [Any-Model 范式（SAM/SAM2）](../12_research_frontier_2024_2026/02_any_model_paradigm.md) · [视觉 Transformer](../03_architectures/01_vision_transformers.md) · [CNN 架构](../03_architectures/00_cnn_architectures.md)
 
-> **🆕 2026年10月更新：**
+> **🆕 2026年12月更新：**
+> - 已对照论文核实 DINOv3 的分割结果：冻结的 7B 骨干配合 ViT-Adapter + Mask2Former 解码器在 ADE20K 上达到 62.6 mIoU（测试时增强后 63.0），与最佳的微调系统持平。DINOv3 发表于 TMLR，SAM 3 发表于 ICLR 2026。
+> - 新增 **自带掩码解码器的视觉语言模型**（WeVisOne-VL，2026年10月；Molmo 3，2026年12月），用于指代分割。在穷尽式概念分割上 SAM 3 仍然领先。
+> - 更正了 Mask2Former 的 Cityscapes 成绩（Swin-L 为 83.3 mIoU）。
+
+> **2026年10月更新：**
 > - 新增 **SAM 3**（Meta，2025年11月）：文本/示例形式的 *概念* 提示将可提示分割转变为开放词汇（open-vocabulary）语义标注；SAM 3.1（2026年3月）将视频多目标跟踪提速约 7 倍。
 > - 新增 **基于冻结基础模型特征的分割**：DINOv3（在冻结的 7B 骨干上仅用 *线性* 头即在 ADE20K 上达到 55.9 mIoU）与 **EoMT**（CVPR 2025 Highlight；仅编码器的朴素 ViT 分割器，使用 DINOv3-L 在 ADE20K 上以 137 FPS 达到 59.5 mIoU），以及其面向视频/冻结编码器的后续工作 VidEoMT（CVPR 2026）和 PMT。
 > - 新增实时的 YOLO26-sem（Cityscapes 78.3–83.6 mIoU）以及新的基准/关键论文条目；修正了 SAM 的 arXiv 链接；更新了开放问题和延伸阅读。
@@ -75,13 +80,13 @@
 
 **SegFormer** [Xie2021]（NeurIPS 2021）：层次化的 Mix Transformer（MiT）编码器在不使用位置编码的情况下生成多尺度特征（避免了不同测试分辨率下的插值伪影）；轻量的全 MLP 解码器在不使用自注意力的情况下聚合所有编码器阶段的特征。SegFormer-B5 以 8,470 万参数取得 **Cityscapes val 84.0 mIoU** 和 **ADE20K 51.8 mIoU**。作者：Enze Xie、Wenhai Wang、Zhiding Yu、Anima Anandkumar、Jose M. Alvarez、Ping Luo。
 
-**Mask2Former** [Cheng2022]（CVPR 2022）：适用于语义、实例和全景分割的通用架构。使用 **掩码交叉注意力（masked cross-attention）**——解码器查询只在其预测的前景掩码区域内进行注意力计算，避免背景像素带来的噪声。Transformer 解码器为 L=9 层；像素解码器使用多尺度可变形注意力。采用 Swin-L 骨干的 Mask2Former 在语义分割上取得 **ADE20K 57.7 mIoU** 和 **Cityscapes val 80.3 mIoU**。作者：Bowen Cheng、Ishan Misra、Alexander G. Schwing、Alexander Kirillov、Rohit Girdhar。
+**Mask2Former** [Cheng2022]（CVPR 2022）：适用于语义、实例和全景分割的通用架构。使用 **掩码交叉注意力（masked cross-attention）**——解码器查询只在其预测的前景掩码区域内进行注意力计算，避免背景像素带来的噪声。Transformer 解码器为 L=9 层；像素解码器使用多尺度可变形注意力。采用 Swin-L 骨干的 Mask2Former 在语义分割上取得 **ADE20K 57.7 mIoU**（多尺度测试，FaPN 变体）和 **Cityscapes val 83.3 mIoU**。作者：Bowen Cheng、Ishan Misra、Alexander G. Schwing、Alexander Kirillov、Rohit Girdhar。
 
 **OneFormer** [Jain2023]（CVPR 2023）：以任务 token（"semantic"、"instance"、"panoptic"）作为条件并前置于文本查询，联合在语义、实例和全景目标上训练单个模型。在三项任务上同时取得 SOTA，优于各任务的专用模型。
 
 **EoMT——仅编码器掩码 Transformer（Encoder-only Mask Transformer）** [Kerssies2025]（CVPR 2025 Highlight；"Your ViT is Secretly an Image Segmentation Model"）：完全去除了适配器、像素解码器和 Transformer 解码器。可学习的查询 token 在 ViT 的最后若干块中与 patch token 拼接，使朴素 ViT 本身联合编码 patch 与查询；掩码由查询-patch 点积预测，而 **掩码退火（mask annealing）** 调度使掩码注意力只在训练中使用、在推理时去除。借助大型预训练 ViT（DINOv2/DINOv3），其精度可达到 Mask2Former 水平，而使用 ViT-L 时速度最多快约 4 倍。采用 DINOv3 ViT-L 骨干时，EoMT 报告 **在 ADE20K 512×512 上 59.5 mIoU（H100 上 137 FPS）**。后续工作将该思想扩展到视频（**VidEoMT**，CVPR 2026，比同类视频分割器最多快约 10 倍）以及 *冻结的* 基础编码器（**PMT**，Plain Mask Transformer，arXiv 2603.25398，2026），后者加入一个模仿 EoMT 最后几层的小型解码器，使骨干可以与其他任务共享。
 
-**冻结的基础模型特征。** DINOv3 [Simeoni2025] 报告在冻结的 ViT-7B 上 **仅用线性头即在 ADE20K 上达到 55.9 mIoU**（蒸馏得到的 ViT-L 为 54.9），其作者还报告，当冻结的 7B 骨干与 Mask2Former 式解码器配合时可达约 63 mIoU——在不微调骨干的情况下达到最先进水平。这使设计问题从"选择哪种分割架构"转变为"选择哪个冻结编码器、配多轻的头"。
+**冻结的基础模型特征。** DINOv3 [Simeoni2025] 报告在冻结的 ViT-7B 上 **仅用线性头即在 ADE20K 上达到 55.9 mIoU**（蒸馏得到的 ViT-L 为 54.9），当冻结的 7B 骨干与 ViT-Adapter + Mask2Former 解码器（9.27 亿可训练参数）配合时可达 **62.6 mIoU（测试时增强后 63.0）**。这与最佳的完全微调系统 ONE-PEACE 持平，而骨干完全未动。这使设计问题从"选择哪种分割架构"转变为"选择哪个冻结编码器、配多轻的头"。
 
 **实时语义分割。** Ultralytics 的 **YOLO26-sem** 变体（160 万–4,010 万参数）在 Cityscapes 上以 1024×2048 训练，报告 **78.3–83.6 mIoU（val）**，在 RTX 3090（PyTorch）上延迟为 4.4–48.9 ms，将接近 SegFormer-B5 的 Cityscapes 精度带入 YOLO 式部署栈。
 
@@ -117,7 +122,11 @@ flowchart TD
 
 **SAM 3** [Carion2025]（Meta Superintelligence Labs，arXiv 2511.16719，2025年11月）定义了 **可提示概念分割（Promptable Concept Segmentation, PCS）**：提示可以是一个简短名词短语（"yellow school bus"）、一个或多个图像示例，或两者兼有，模型必须分割图像或视频中该概念的 *每一个* 实例（对不存在的概念则不输出任何结果）。架构：一个以文本、几何和示例为条件的 DETR 式检测器，与一个 SAM 2 式基于记忆的跟踪器共享同一个视觉编码器（总参数量 8.48 亿）；**存在性 token（presence token）** 预测该概念是否出现，将识别与定位解耦。人机协同的数据引擎标注了 **超过 400 万个独特概念**，新的 **SA-Co** 基准包含 27 万个独特概念（是以往开放词汇基准的 50 倍以上）。SAM 3 在 SA-Co 上达到人类表现的 75–80 %（例如在 SA-Co/Gold 实例分割上为 54.1 cgF1，人类为 72.8），在 LVIS 上取得 48.5 mask AP。SAM/SAM 2 的经典几何提示（点、框、掩码）和交互式精修得以保留。**SAM 3.1**（2026年3月27日）加入 *Object Multiplex*，在共享内存的分桶中联合处理被跟踪的物体（在单块 H100 上跟踪 128 个物体时快约 7 倍），并在 7 个 VOS 基准中的 6 个上提升了结果。
 
-对语义分割而言，SAM 3 意味着可以为每个类别发出一个文本提示并解决重叠，从而得到封闭集标签图——这把下文"SAM 的标签高效适配"问题转化为提示校准与 stuff 类覆盖的问题。
+对语义分割而言，SAM 3 意味着可以为每个类别发出一个文本提示并解决重叠，从而得到封闭集标签图——这把下文"SAM 的标签高效适配"问题转化为提示校准与 stuff 类覆盖的问题。截至 2026年12月，SAM 3.1 仍是最新的 SAM 版本。
+
+### 视觉语言模型内部的分割（2026 年末）
+
+SAM 3 接受的是简短名词短语，而非自由形式的句子。两个开源视觉语言模型以自带的小型掩码解码器（而非调用外部 SAM）填补了这一空白。**WeVisOne-VL** [Liang2026]（腾讯，2026年10月；2B/4B）在 VLM 自身的 ViT 特征上使用 960 万参数的像素解码器，报告在 RefCOCO / RefCOCO+ / RefCOCOg val 上为 81.4 / 76.5 / 77.7 cIoU。在 Ref-ZOM 上，它能拒绝 86 % 的目标不存在的查询，而所对比的早期模型最高仅为 42 %。**Molmo 3**（Ai2，2026年12月；4B/8B，Apache 2.0）在其指点头上增加了掩码 token 和边界精修步骤。在 Ai2 的自然语言基准 PixMoPoints-Eval2 上，8B 模型得 68.7 mIoU，SAM 3 为 53.5；但在短语式的 SA-Co/Gold 上 SAM 3 仍领先（Ai2 的评测中为 92.2 对 84.0 mIoU）。
 
 ---
 
@@ -136,9 +145,10 @@ flowchart TD
 | Segment Anything (SAM) | Kirillov, Mintun et al. | 2023 | ICCV | 可提示基础模型；SA-1B 含 10 亿掩码 |
 | SAM 2 | Ravi, Gabeur et al. | 2024 | arXiv | 视频分割；流式记忆 |
 | Your ViT is Secretly an Image Segmentation Model (EoMT) | Kerssies, Cavagnero et al. | 2025 | CVPR (Highlight) | 仅编码器的朴素 ViT 分割；掩码退火；最多快 4 倍 |
-| DINOv3 | Siméoni, Vo et al. | 2025 | arXiv | 冻结的 7B 自监督骨干；线性头在 ADE20K 上 55.9 mIoU |
-| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | arXiv | 可提示概念分割；存在性 token；SA-Co 基准 |
+| DINOv3 | Siméoni, Vo et al. | 2025 | TMLR | 冻结的 7B 自监督骨干；线性头在 ADE20K 上 55.9 mIoU |
+| SAM 3: Segment Anything with Concepts | Carion, Gustafson et al. | 2025 | ICLR 2026 | 可提示概念分割；存在性 token；SA-Co 基准 |
 | VidEoMT: Your ViT is Secretly Also a Video Segmentation Model | Norouzi, Zulfikar, Cavagnero et al. | 2026 | CVPR | 仅编码器视频分割；最多快约 10 倍 |
+| WeVisOne-VL: Unified Visual Perception from Objects to Pixels | Liang, Pan, Li et al. (Tencent) | 2026 | arXiv 2610.31329 | 带 960 万参数像素解码器的 VLM；指代分割、抠图、拒绝不存在的目标 |
 
 ---
 
@@ -153,8 +163,8 @@ flowchart TD
 | DeepLabv3+ | Xception-65 | 82.1 | ASPP + 解码器 |
 | SegFormer-B5 | MiT-B5 | 84.0 | Cityscapes val；无额外数据 |
 | Swin-L UperNet | Swin-L | 83.1 | 标准 512² 训练 |
-| Mask2Former | Swin-L | 83.3 | 通用模型；160k 次迭代 |
-| Mask2Former | Swin-L (512²) | 80.3 | 标准 Cityscapes 训练 |
+| Mask2Former | Swin-L | 83.3 | 通用模型；90k 次迭代；多尺度 84.3 |
+| Mask2Former | ResNet-101 | 80.1 | 通用模型；90k 次迭代 |
 | YOLO26n-sem | YOLO26 | 78.3 | 160 万参数；RTX 3090 上 4.4 ms（Ultralytics 报告） |
 | YOLO26x-sem | YOLO26 | 83.6 | 4,010 万参数；RTX 3090 上 48.9 ms（Ultralytics 报告） |
 
@@ -168,13 +178,13 @@ flowchart TD
 | SETR-PUP | ViT-L | 50.3 | 308 M | ViT 编码器 |
 | SegFormer-B4 | MiT-B4 | 50.3 | 64 M | 比 SETR 小 5 倍 |
 | SegFormer-B5 | MiT-B5 | 51.8 | 85 M | — |
-| Mask2Former | Swin-L | 57.7 | 216 M | 通用模型 |
+| Mask2Former | Swin-L (FaPN) | 57.7 | 216 M | 通用模型；多尺度测试（单尺度 56.4） |
 | OneFormer | Swin-L | 57.0 | 219 M | 多任务条件化 |
 | SegNeXt-L | MSCAN-L | 51.0 | 49 M | 高效；优于 Mask2Former-Swin-T |
 | DINOv3 (linear head) | ViT-L/16 (frozen) | 54.9 | 300 M | 从 7B 蒸馏；骨干未微调 |
 | DINOv3 (linear head) | ViT-7B/16 (frozen) | 55.9 | 6.7 B | 仅线性探测 |
 | EoMT-L | DINOv3 ViT-L | 59.5 | ~300 M | 仅编码器；H100 上 137 FPS（512²） |
-| DINOv3 + M2F-style decoder | ViT-7B/16 (frozen) | ~63 | >6.7 B | 据 DINOv3 作者报告 |
+| DINOv3 + ViT-Adapter + M2F | ViT-7B/16 (frozen) | 62.6 | 6.7 B + 0.9 B | TTA 后 63.0；896 px；骨干未微调 |
 
 ---
 
@@ -217,3 +227,4 @@ flowchart TD
 - [SAM 3: Segment Anything with Concepts (Carion et al., 2025)](https://arxiv.org/abs/2511.16719) · [代码与 SAM 3.1 发布说明](https://github.com/facebookresearch/sam3)
 - [Your ViT is Secretly an Image Segmentation Model — EoMT (Kerssies et al., CVPR 2025)](https://arxiv.org/abs/2503.19108) · [VidEoMT（CVPR 2026）](https://arxiv.org/abs/2602.17807) · [PMT（2026）](https://arxiv.org/abs/2603.25398)
 - [DINOv3 (Siméoni et al., 2025)](https://arxiv.org/abs/2508.10104)
+- [WeVisOne-VL (Liang et al., 2026)](https://arxiv.org/abs/2610.31329) · [Molmo 3 发布公告（Ai2，2026）](https://allenai.org/blog/molmo3)
