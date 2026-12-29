@@ -5,6 +5,8 @@
 > **Last Updated:** December 2026
 >
 > **中文版 (Simplified Chinese):** a full reference translation mirroring this folder lives in [`../Chinese translation/`](../Chinese%20translation/INDEX.md).
+>
+> **Executive overview (Chinese PDF, 55 pages):** [CV知识库_高管速览_2026-12.pdf](../Chinese%20translation/CV%E7%9F%A5%E8%AF%86%E5%BA%93_%E9%AB%98%E7%AE%A1%E9%80%9F%E8%A7%88_2026-12.pdf) — the whole database condensed for a fast read, one topic per page, with links back to the source modules.
 
 Each Markdown file is a self-contained, deeply researched reference module: architecture descriptions, mathematical formulations, real benchmark numbers, key-paper tables, pros/cons analysis, open problems, and curated further reading. Files cross-link via relative Markdown links.
 
