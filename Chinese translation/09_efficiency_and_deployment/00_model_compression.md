@@ -255,11 +255,11 @@ $$W \approx G \times_1 U_1 \times_2 U_2$$
 | 方法 | 模型 | 任务 | 指标 | 分数 | 备注 |
 |--------|-------|------|--------|-------|-------|
 | GPTQ (INT4) | LLaMA-2 7B | 困惑度（WikiText-2） | PPL | ~5.8 | FP16 基线约 5.5；困惑度上升约 0.3 |
-| AWQ (INT4) | LLaMA-2 7B | OpenLLM 平均 | 分数 | FP16 − 0.23 分 | 6 个任务的平均（0–100 分制） |
+| AWQ vs. GPTQ (INT4) | Llama 3.1 系列 | 学术基准平均 | 分数 | AWQ 高 0.23 分 | 0–100 分制；在真实任务上 GPTQ 高 2.9 分 |
 | W8A8-INT | ResNet-50 | ImageNet top-1 | 准确率 | ~75.5% | 对比 FP32 基线 76.1%；损失约 0.6% |
 | 结构化剪枝（50%） | ResNet-50 | ImageNet top-1 | 准确率 | ~74.9% | 含微调；滤波器 L1 准则 |
 | DeiT-S + 蒸馏 | ViT-S/16 | ImageNet top-1 | 准确率 | 81.2% | 无蒸馏时为 79.8%；教师为 RegNetY-16GF；2200 万参数 |
-| 知识蒸馏（ResNet-50→MobileNetV2） | MobileNetV2 | ImageNet top-1 | 准确率 | 72.0% | 无蒸馏时为 68.8% |
+| 知识蒸馏（ResNet-50→MobileNetV1，DKD） | MobileNetV1 | ImageNet top-1 | 准确率 | 72.05% | 无蒸馏时为 68.87% |
 | FastV（token 剪枝） | LLaVA-1.5 | 多模态基准 | 理论 FLOPs | −45% | 报告称无性能损失 [Chen2024] |
 | NVFP4 W4A4 + QAD | Qwen3.6-35B-A3B | vLLM 服务 | 吞吐量 / 体积 | 1.30× / 缩小 3.1× | 相对 BF16；NVIDIA Model Optimizer 教程（2026年9月） |
 | 剪枝 + 蒸馏 + FP8 | Nemotron-3-Nano-30B-A3B | vLLM 服务 | 吞吐量 / 内存 | 2.6× / 降低 2.6× | NVIDIA Model Optimizer 教程（2026年5月） |

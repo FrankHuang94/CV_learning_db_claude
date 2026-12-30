@@ -221,7 +221,7 @@ s_ij | f_ij = k ~ N(μ_k, σ_k^2),  k ∈ {0,1}                   ← 以分类�
 | Highly Accurate Protein Structure Prediction with AlphaFold2 | Jumper et al. | 2021 | Nature | CASP14 冠军；GDT_TS 92.4；Evoformer + IPA 模块 |
 | SatMAE: Pre-training Transformers for Temporal and Multi-Spectral Satellite Imagery | Cong et al. | 2022 | NeurIPS | 针对多光谱时序卫星数据改造的 MAE |
 | Prithvi-EO-1.0: A Geospatial Foundation Model | Jakubik et al. | 2023 | arXiv/HuggingFace | 基于 HLS 的 1 亿参数 ViT MAE；洪水/作物 SOTA；NASA-IBM 合作 |
-| MICrONS: Large-Scale Cortical Connectomics Dataset | MICrONS Consortium | 2021 | Zenodo / bioRxiv | 1.4mm³ 小鼠视觉皮层；5.23 亿+ 突触；最大的公开连接组 |
+| MICrONS: Large-Scale Cortical Connectomics Dataset | MICrONS Consortium | 2021 | Zenodo / bioRxiv | 约 1 mm³（1.4 × 0.87 × 0.84 mm）小鼠视觉皮层；5.23 亿+ 突触；最大的公开连接组 |
 | Accurate Structure Prediction of Biomolecular Interactions with AlphaFold 3 | Abramson et al. | 2024 | Nature | 针对蛋白质、核酸、配体、离子的基于扩散的结构生成 |
 | Automated Model Building and Protein Identification in Cryo-EM Maps (ModelAngelo) | Jamali et al. | 2024 | Nature | GNN + 蛋白质语言模型直接在冷冻电镜密度图中构建原子模型 |
 | CryoDRGN-ET: Deep Reconstructing Generative Networks for Visualizing Dynamic Biomolecules Inside Cells | Rangan et al. | 2024 | Nature Methods | 面向原位冷冻电子断层成像的异质性亚断层图重建 |
@@ -245,7 +245,7 @@ s_ij | f_ij = k ~ N(μ_k, σ_k^2),  k ∈ {0,1}                   ← 以分类�
 |-------|---------|--------|-------|-------|
 | Cellpose（调优） | 多细胞基准（80% 训练数据） | Dice | 0.76 ± 0.03 | 对比 StarDist（调优）0.72 ± 0.07 |
 | StarDist（调优） | 多细胞基准（10% 训练数据） | Dice | 0.69 ± 0.02 | 低数据量下比 Cellpose（0.32 ± 0.4）更鲁棒 |
-| AlphaFold2 | CASP14 | GDT_TS | 92.4 | 自由建模目标的中位数；此前最佳约 76 |
+| AlphaFold2 | CASP14 | GDT_TS | 92.4 | 全部目标的中位数；此前最佳约 76 |
 | Prithvi-EO-1.0 | 洪水制图（未见区域） | mIoU | 比 SatMAE 高约 4% | Prithvi 训练用时 93.3 GPU 小时，SatMAE 为 768 GPU 小时 |
 | SatMAE | fMoW-Sentinel（土地利用） | Top-1 准确率 | 未以单一数值公开报告 | 提交时优于 ImageNet 预训练的 ViT |
 | Zoobot | GalaxyZoo 形态 | 与志愿者一致率 | 约 94%（未以单一指标公开报告） | 达到人类志愿者精度 |

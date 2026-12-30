@@ -59,7 +59,7 @@ PASCAL 视觉目标类别（VOC）基准 [Everingham2010] 从 2005 年持续到 
 
 2012 年 9 月 30 日，Alex Krizhevsky、Ilya Sutskever 和 Geoffrey Hinton 向 ILSVRC 图像分类挑战赛提交了一个方案，取得了 15.3% 的 top-5 错误率，而第二名为 26.2% [Krizhevsky2012]。这一差距在竞争性机器学习基准中前所未有，立即标志着一次相变。AlexNet——这一架构后来的名称——结合了在 GPU 上并行训练的八层网络（五个卷积层、三个全连接层）、用于避免梯度消失的 ReLU 激活、dropout 正则化以及数据增强。该论文被 NeurIPS 2012 接收，并已成为计算机科学史上被引用最多的论文之一。
 
-2013–2014 年见证了架构的快速改进。Karen Simonyan 和 Andrew Zisserman 的 VGGNet [Simonyan2014] 以 arXiv:1409.1556 提交并在 ICLR 2015 上发表，表明用 3×3 卷积的堆叠替代大尺寸滤波器，可以在减少参数的同时将深度增加到 16–19 层。GoogLeNet [Szegedy2015] 是 ILSVRC 2014 的冠军，top-5 错误率为 6.67%，它引入了 Inception 模块——包含 1×1、3×3 和 5×5 卷积的并行分支——并证明可以通过架构重新设计而非简单堆叠层来高效地增加深度。
+2013–2014 年见证了架构的快速改进。Karen Simonyan 和 Andrew Zisserman 的 VGGNet [Simonyan2014] 以 arXiv:1409.1556 提交并在 ICLR 2015 上发表，表明用 3×3 卷积的堆叠替代大尺寸滤波器，可以将深度增加到 16–19 层，且参数少于它们所替代的大尺寸滤波器（整个网络仍有约 1.38 亿参数）。GoogLeNet [Szegedy2015] 是 ILSVRC 2014 的冠军，top-5 错误率为 6.67%，它引入了 Inception 模块——包含 1×1、3×3 和 5×5 卷积的并行分支——并证明可以通过架构重新设计而非简单堆叠层来高效地增加深度。
 
 ---
 

@@ -46,7 +46,7 @@ cost_pw = C_in · C_out · H · W
 
 ### Compound Scaling and NAS
 
-**EfficientNet** [Tan2019] (ICML 2019) used **compound scaling**—jointly scaling depth, width, and resolution by a single coefficient `φ`—atop a NAS-found baseline (EfficientNet-B0), reaching strong accuracy/FLOP trade-offs (B7: 84.4% top-1). Neural architecture search (DARTS, MnasNet, Once-for-All) automated the discovery of efficient topologies under latency constraints.
+**EfficientNet** [Tan2019] (ICML 2019) used **compound scaling**—jointly scaling depth, width, and resolution by a single coefficient `φ`—atop a NAS-found baseline (EfficientNet-B0), reaching strong accuracy/FLOP trade-offs (B7: 84.3% top-1). Neural architecture search (DARTS, MnasNet, Once-for-All) automated the discovery of efficient topologies under latency constraints.
 
 ### Efficient Vision Transformers
 
@@ -106,7 +106,7 @@ For vision-language models the bottleneck is the **number of visual tokens** and
 | MobileNetV2 | 3.4M | 300M | 72.0% | Inverted residuals |
 | MobileNetV3-Large | 5.4M | 219M | ~75.2% | NAS + SE |
 | EfficientNet-B0 | 5.3M | 390M | 77.1% | NAS baseline |
-| EfficientNet-B7 | 66M | 37G | 84.4% | Compound scaling |
+| EfficientNet-B7 | 66M | 37G | 84.3% | Compound scaling |
 | MobileViT-S | 5.6M | 1.1G | 78.4% | Beats MobileNetV3-L |
 
 **Real-time detection (COCO val2017, official repositories; latency on NVIDIA T4 with TensorRT, vendor-measured):**

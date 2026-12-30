@@ -52,7 +52,7 @@ OpenVLA [Kim2024], a 7B-parameter open-source VLA trained on 970,000 trajectorie
 
 ### Web Pre-Training as a Force Multiplier
 
-The key claim is that internet-scale pre-training gives robots commonsense physics, object semantics, and linguistic grounding that would be impossible to encode from robot data alone. π₀ [Black2024] from Physical Intelligence used a PaliGemma-2B backbone pre-trained on web data, combined with flow matching action generation, and trained on over 10,000 hours of in-house demonstration data across 68 tasks and 7 robot configurations. The resulting model demonstrated significantly better generalization to novel household tasks compared to models trained only on robot data.
+The key claim is that internet-scale pre-training gives robots commonsense physics, object semantics, and linguistic grounding that would be impossible to encode from robot data alone. π₀ [Black2024] from Physical Intelligence used a PaliGemma (3B) backbone pre-trained on web data, combined with flow matching action generation, and trained on over 10,000 hours of in-house demonstration data across 68 tasks and 7 robot configurations. The resulting model demonstrated significantly better generalization to novel household tasks compared to models trained only on robot data.
 
 ### New Generalist Evidence (2025–2026)
 

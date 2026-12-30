@@ -19,7 +19,7 @@
 
 Neural Radiance Fields (NeRF), introduced by Mildenhall, Srinivasan, Tancik, Barron, Ramamoorthi, and Ng at ECCV 2020, constitute one of the most transformative ideas in 3D computer vision of the 2020s. The core insight — that a continuous 5D function from position and viewing direction to color and density, encoded in an MLP and optimized via differentiable volume rendering from posed 2D images, can reconstruct photorealistic 3D scenes — opened an entirely new research paradigm. Within three years the original paper had generated hundreds of follow-up works addressing its key limitations: slow training and rendering, aliasing artifacts at different scales, poor performance on unbounded outdoor scenes, and inability to generalize across scenes.
 
-The NeRF lineage follows a clear progression. The original NeRF (2020) demonstrated proof-of-concept photorealistic synthesis but required 1–5 days of training and seconds per rendered frame on a high-end GPU. Mip-NeRF (Barron et al., ICCV 2021) addressed aliasing by casting anti-aliased conical frustums instead of infinitesimally thin rays, halving error rates. Mip-NeRF 360 (Barron et al., CVPR 2022) extended this to unbounded outdoor scenes via scene contraction and a proposal-based sampler. Instant-NGP (Müller et al., SIGGRAPH 2022) achieved the critical engineering breakthrough of reducing training to ~5 minutes by replacing the MLP bottleneck with a multiresolution hash grid. Zip-NeRF (Barron et al., ICCV 2023) then combined the anti-aliasing of Mip-NeRF 360 with the speed of Instant-NGP.
+The NeRF lineage follows a clear progression. The original NeRF (2020) demonstrated proof-of-concept photorealistic synthesis but required about 1–2 days of training on one GPU and seconds per rendered frame on a high-end GPU. Mip-NeRF (Barron et al., ICCV 2021) addressed aliasing by casting anti-aliased conical frustums instead of infinitesimally thin rays, halving error rates. Mip-NeRF 360 (Barron et al., CVPR 2022) extended this to unbounded outdoor scenes via scene contraction and a proposal-based sampler. Instant-NGP (Müller et al., SIGGRAPH 2022) achieved the critical engineering breakthrough of reducing training to ~5 minutes by replacing the MLP bottleneck with a multiresolution hash grid. Zip-NeRF (Barron et al., ICCV 2023) then combined the anti-aliasing of Mip-NeRF 360 with the speed of Instant-NGP.
 
 Despite this rapid progress, the NeRF paradigm has been substantially superseded for real-time novel-view synthesis by 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023), which achieves comparable or better quality at 100+ FPS versus NeRF's ~1 FPS. However, NeRF remains important for: (1) scenes requiring analytically smooth geometry (SDF-based NeRFs); (2) generative 3D models (DreamFusion, LRM); and (3) as a theoretical foundation for understanding neural scene representation.
 
@@ -117,7 +117,7 @@ This produces a single-MLP model (removing the coarse/fine hierarchy) that is 7%
 Barron, Mildenhall, Verbin, Srinivasan, and Hedman (Google Research) extended anti-aliased NeRF to **unbounded outdoor scenes** at CVPR 2022. The key challenges for 360° scenes are: (a) content at vastly different distances (nearby foreground to infinity); (b) the camera can look in any direction; (c) sky and background with no clear depth.
 
 Their solution combines three ingredients:
-1. **Non-linear scene contraction**: map unbounded world coordinates to a bounded ball $\{x : ||x|| \leq 2\}$ using $\text{contract}(x) = x / ||x||$ for $||x|| > 1$
+1. **Non-linear scene contraction**: map unbounded world coordinates to a bounded ball $\{x : ||x|| \leq 2\}$ using $\text{contract}(x) = (2 - 1/||x||)\,(x / ||x||)$ for $||x|| > 1$ (points with $||x|| \leq 1$ are unchanged)
 2. **Proposal-based sampling**: a small MLP produces a probability distribution over depth used to guide sampling, trained with a histogram loss rather than through volume rendering
 3. **Distortion-based regularizer**: penalizes weight distributions that are spread over large intervals, discouraging the "floater" artifacts common in unbounded scenes
 
@@ -145,7 +145,7 @@ colliding entries average their features, which works because
 nearby spatial positions collide with similar features.
 ```
 
-The result: NeRF training converges in **~5 minutes** (vs. ~12 hours for original NeRF) on a single NVIDIA RTX 3090. PSNR on NeRF-Synthetic improves from 31.01 to 33.18 dB. The system also handles signed distance functions, neural images, and neural volumes under a unified "Neural Graphics Primitives" framework.
+The result: NeRF training converges in **~5 minutes** (vs. 12 hours or more for the original NeRF) on a single NVIDIA RTX 3090. PSNR on NeRF-Synthetic improves from 31.01 to 33.18 dB. The system also handles signed distance functions, neural images, and neural volumes under a unified "Neural Graphics Primitives" framework.
 
 ---
 
@@ -221,7 +221,7 @@ Radiance-field pipelines traditionally began with COLMAP SfM. Since VGGT [Wang20
 
 | Model | Dataset | Metric | Score | Notes |
 |-------|---------|--------|-------|-------|
-| NeRF | NeRF-Synthetic (Blender) | PSNR | 31.01 dB | Original, ~100k iterations, ~1 day training |
+| NeRF | NeRF-Synthetic (Blender) | PSNR | 31.01 dB | Original, 100–300k iterations, about 1–2 days on one V100 |
 | Instant-NGP | NeRF-Synthetic | PSNR | 33.18 dB | ~5 min training; hash grid encoding |
 | Mip-NeRF | NeRF-Synthetic | PSNR | 33.09 dB | Single MLP; anti-aliased frustums |
 | Mip-NeRF 360 | Mip-NeRF 360 Dataset | PSNR | 27.69 dB | Unbounded indoor+outdoor scenes |

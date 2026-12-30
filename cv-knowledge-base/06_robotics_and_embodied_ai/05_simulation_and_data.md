@@ -246,7 +246,7 @@ graph LR
 
 LIBERO [Liu2023] focuses on lifelong robot learning, with 130 tasks across four knowledge domains (spatial, object, goal, long-horizon). Tasks are designed to measure forward transfer and catastrophic forgetting.
 
-By 2025, LIBERO had become the default VLA benchmark, and top models report average success in the mid-to-high 90s. **LIBERO-Plus** [Fei2025] (arXiv:2510.13626) audits this saturation by perturbing seven factors: object layout, camera viewpoint, robot initial state, language instruction, lighting, background texture and sensor noise. VLAs prove *highly sensitive to camera viewpoint and robot initial state*: success falls from ~95% to below 30% under modest shifts. On its leaderboard, OpenVLA scores 0.8 under camera perturbation (15.6 overall), and OpenVLA-OFT scores 56.4 (69.6 overall).
+By 2025, LIBERO had become the default VLA benchmark, and top models report average success in the mid-to-high 90s. **LIBERO-Plus** [Fei2025] (arXiv:2510.13626) audits this saturation by perturbing seven factors: object layout, camera viewpoint, robot initial state, language instruction, lighting, background texture and sensor noise. VLAs prove *highly sensitive to camera viewpoint and robot initial state*: success falls from ~95% to below 30% under modest shifts for the most affected models. On its leaderboard, OpenVLA scores 0.8 under camera perturbation (15.6 overall), and OpenVLA-OFT scores 56.4 (69.6 overall).
 
 ### ManiSkill2 / ManiSkill3
 

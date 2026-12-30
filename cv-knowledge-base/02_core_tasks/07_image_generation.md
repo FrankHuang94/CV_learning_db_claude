@@ -22,7 +22,7 @@
 
 Image generation — producing photorealistic or stylistically controlled images from noise, text, or partial observations — has undergone three major paradigm shifts since 2014. The first was the **Generative Adversarial Network (GAN)** era: adversarial training between a generator and discriminator produced the first sharp, diverse images, culminating in the StyleGAN family [Karras2019, Karras2020] which achieved unprecedented realism and disentanglement for high-resolution faces. In parallel, **Variational Autoencoders (VAEs)** [Kingma2014] offered tractable likelihoods and smooth latent spaces but historically produced blurrier outputs than GANs. A hybrid turning point was VQGAN+Transformer [Esser2021], which learned discrete visual codebooks with VQ-VAEs and then modeled their distribution autoregressively with transformers, enabling high-resolution synthesis from text or layout conditions.
 
-The second paradigm shift came with **Denoising Diffusion Probabilistic Models (DDPM)** [Ho2020] and subsequent work, which reframed generation as iterative denoising of Gaussian noise. Diffusion models surpassed GANs on FID within two years. The key efficiency breakthrough was **Latent Diffusion Models (LDM)** [Rombach2022], which moved the diffusion process into the compressed latent space of a pretrained VAE encoder, reducing the computational cost by 2–4 orders of magnitude and enabling text-conditioned synthesis at scale. Stable Diffusion (based on LDM) democratized image generation. SDXL [Podell2023] further improved quality with a 3× larger UNet and multi-encoder text conditioning.
+The second paradigm shift came with **Denoising Diffusion Probabilistic Models (DDPM)** [Ho2020] and subsequent work, which reframed generation as iterative denoising of Gaussian noise. Diffusion models surpassed GANs on FID within two years. The key efficiency breakthrough was **Latent Diffusion Models (LDM)** [Rombach2022], which moved the diffusion process into the compressed latent space of a pretrained VAE encoder, which cuts the number of values to denoise about 48-fold for a 512×512 image and enables text-conditioned synthesis at scale. Stable Diffusion (based on LDM) democratized image generation. SDXL [Podell2023] further improved quality with a 3× larger UNet and multi-encoder text conditioning.
 
 The third paradigm is **flow-matching foundation models** (FLUX.1 [Black Forest Labs 2024]) and integrated text-image architectures. FLUX uses rectified flow matching — a simpler, straighter ODE trajectory from noise to data — with a hybrid multimodal transformer (MM-DiT) processing text and image tokens jointly at 12B parameters. These models set a new quality bar for photorealism and prompt adherence. Controllable generation through adapters (ControlNet [Zhang2023], IP-Adapter [Ye2023]) has transformed generation from an open-ended creative tool to a precise design instrument.
 
@@ -105,7 +105,7 @@ LDM [Rombach2022] (CVPR 2022) operates in the latent space z = E(x) of a pre-tra
 \text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}}\right) V, \quad Q = z_t W_Q,\; K = \tau_\theta(c) W_K,\; V = \tau_\theta(c) W_V
 ```
 
-where τ_θ is a domain-specific encoder (CLIP text encoder for text-to-image). LDM achieves competitive FID with pixel-space DDPM while training 2–4× faster.
+where τ_θ is a domain-specific encoder (CLIP text encoder for text-to-image). LDM achieves competitive FID with pixel-space DDPM while training at least 2.7× faster (measured on inpainting).
 
 ```mermaid
 graph LR
@@ -291,7 +291,7 @@ Higher CLIPScore → better text-image alignment. Limitations: CLIP has known bi
 | A Style-Based Generator Architecture for GANs (StyleGAN) | Karras, Laine, Aila | 2019 | CVPR | Mapping network; AdaIN; disentangled 𝒲 space; stochastic noise |
 | Taming Transformers for High-Resolution Image Synthesis (VQGAN) | Esser, Rombach, Ommer | 2021 | CVPR (Oral) | VQ codebook + adversarial training + autoregressive transformer |
 | Denoising Diffusion Probabilistic Models (DDPM) | Ho, Jain, Abbeel | 2020 | NeurIPS | Markovian diffusion forward process; noise-prediction U-Net; surpassed GANs |
-| High-Resolution Image Synthesis with Latent Diffusion Models (LDM/SD) | Rombach, Blattmann, Lorenz, Esser, Ommer | 2022 | CVPR | Diffusion in VAE latent space; cross-attention conditioning; 100× compute reduction |
+| High-Resolution Image Synthesis with Latent Diffusion Models (LDM/SD) | Rombach, Blattmann, Lorenz, Esser, Ommer | 2022 | CVPR | Diffusion in VAE latent space; cross-attention conditioning; at least 2.7× training speed-up over pixel space |
 | SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis | Podell, English, Lacey et al. | 2023 | arXiv | 3× larger U-Net; dual text encoders; refiner stage |
 | Adding Conditional Control to Text-to-Image Diffusion Models (ControlNet) | Zhang, Rao, Agrawala | 2023 | ICCV | Zero-convolution spatial conditioning adapters for frozen diffusion models |
 | IP-Adapter: Text Compatible Image Prompt Adapter | Ye, Zhang, Liu, Han, Yang | 2023 | arXiv | Decoupled cross-attention for image prompt conditioning; 22M parameters |

@@ -69,12 +69,12 @@ Tesla's Occupancy Network was publicly described at AI Day 2022 and constitutes 
 - **BEV/voxel lifting**: Camera features are lifted to a 3D voxel grid via a learned view transformation (analogous to LSS but with proprietary modifications).
 - **Temporal fusion**: Recurrent BEV propagation using ego-motion-compensated alignment across frames.
 - **Output volume**: A dense 3D occupancy grid at multiple resolutions; Tesla refers to a "vector space" representation that also encodes object motion.
-- **Training data**: 1.4 billion frames from Tesla's global fleet; auto-labeled using multi-sweep LiDAR reconstruction during internal data collection phases, then trained camera-only at inference.
+- **Training data**: 1.4 billion frames from Tesla's global fleet; auto-labeled offline by reconstructing each scene from many camera trips through the same place ("multi-trip reconstruction"); inference is camera-only.
 - **Training infrastructure**: Initially trained partly on Dojo, Tesla's custom AI supercomputer (operational from July 2023). In August 2025 Tesla reportedly disbanded the Dojo team, and training now relies on large NVIDIA GPU clusters (Cortex) while in-house effort shifts to the AI5/AI6 inference chips.
 
 **Post-2024 status.** Since FSD v12 the occupancy network is no longer a stand-alone production module feeding a hand-written planner. Occupancy-like volumetric features persist *inside* the end-to-end network (and in the on-screen visualisation), but control is produced directly by the learned policy. Tesla has not published how occupancy supervision is weighted in v13/v14 training.
 
-The critical design choice is **camera-only inference with LiDAR-supervised training**: Tesla collects LiDAR data internally for label generation but does not install LiDAR on production vehicles. This allows dense geometric supervision without production LiDAR cost. The training pipeline uses multi-view stereo reconstruction plus fleet-scale weak supervision from physics-consistent re-observation.
+The critical design choice is **camera-only inference with offline 3D supervision**: labels come from reconstructions that pool many fleet trips, which no single car could compute in real time. This allows dense geometric supervision without LiDAR on production vehicles. Tesla does buy LiDAR sensors (it was [Luminar's largest LiDAR customer in Q1 2024](https://www.sec.gov/Archives/edgar/data/1758057/000162828024021073/a2024-05x07xq1_24shareho.htm)), reportedly to test and validate its vision system; it has not said that they supervise the occupancy network. The training pipeline uses multi-view stereo reconstruction plus fleet-scale weak supervision from physics-consistent re-observation.
 
 ---
 
@@ -155,13 +155,13 @@ flowchart LR
 
 | Paper | Authors | Year | Venue | Key Contribution |
 |-------|---------|------|-------|-----------------|
-| Tesla Occupancy Network | (AI Day presentation, no formal paper) | 2022 | AI Day | Production camera-only 3D occupancy; LiDAR-supervised training |
+| Tesla Occupancy Network | (AI Day presentation, no formal paper) | 2022 | AI Day | Production camera-only 3D occupancy; labels from multi-trip camera reconstruction |
 | Occ3D | Tian et al. | 2023 | NeurIPS | Occ3D-nuScenes/Waymo benchmark; 0.4 m resolution 18-class labeling |
 | TPVFormer | Huang et al. | 2023 | CVPR | Tri-perspective view; memory-efficient alternative to dense voxels; 27.8 mIoU on Occ3D-nuScenes |
 | SurroundOcc | Wei et al. | 2023 | ICCV | Coarse-to-fine 3D deformable attention; 20.3 mIoU camera-only on its own dense labels |
 | OccNet | Tong et al. | 2023 | ICCV | Occupancy as unified scene representation for E2E planning |
 | MonoScene | Cao & de Charette | 2022 | CVPR | First camera-only semantic scene completion; 6.06 mIoU baseline |
-| UniAD | Hu et al. | 2023 | CVPR (Best Paper) | Occupancy flow integrated into E2E planning; reduces collision rate 28% |
+| UniAD | Hu et al. | 2023 | CVPR (Best Paper) | Occupancy flow integrated into E2E planning; average collision rate 56.3% lower than ST-P3 |
 | SparseOcc | Liu et al. | 2024 | ECCV | Fully sparse occupancy with mask queries; introduces RayIoU metric |
 | GaussianFormer | Huang et al. | 2024 | ECCV | 3D semantic Gaussians as sparse occupancy representation |
 | GaussianFormer-2 | Huang et al. | 2025 | CVPR | Probabilistic Gaussian superposition; more efficient Gaussian occupancy |

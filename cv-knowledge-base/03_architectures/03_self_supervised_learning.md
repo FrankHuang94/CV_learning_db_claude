@@ -135,7 +135,7 @@ Here $X_S, X_G \in \mathbb{R}^{P \times d}$ are the L2-normalized patch features
 
 ### MAE
 
-[He2022] Masked Autoencoders use an **asymmetric encoder-decoder**: a heavy ViT encoder processes only visible patches (typically 25% of tokens), and a lightweight decoder reconstructs raw pixel values of masked patches. The asymmetry makes training efficient despite a high masking ratio (75%). Achieves 68.0% linear probing / **87.8% fine-tuning** with ViT-H. MAE fundamentally challenges the belief that pixel-level targets are uninformative.
+[He2022] Masked Autoencoders use an **asymmetric encoder-decoder**: a heavy ViT encoder processes only visible patches (typically 25% of tokens), and a lightweight decoder reconstructs raw pixel values of masked patches. The asymmetry makes training efficient despite a high masking ratio (75%). With ViT-H it achieves 76.6% linear probing and **86.9% fine-tuning** (87.8% at 448 px). MAE fundamentally challenges the belief that pixel-level targets are uninformative.
 
 ```mermaid
 flowchart LR
@@ -156,7 +156,7 @@ flowchart LR
 L_{\text{I-JEPA}} = \sum_{b} \|\hat{s}_b - \text{sg}(s_b)\|_2^2
 ```
 
-I-JEPA outperforms MAE in linear probing and few-shot settings while training 5× faster on ViT-H. Published at CVPR 2023.
+I-JEPA outperforms MAE in linear probing and few-shot settings while converging in roughly 5× fewer iterations; pretraining ViT-H/14 is over 10× cheaper than with MAE. Published at CVPR 2023.
 
 ---
 
@@ -218,8 +218,8 @@ The tension between contrastive/self-distillation methods and MIM centres on the
 
 | Property | Contrastive (DINO, SimCLR) | MIM (MAE, BEiT) |
 |---|---|---|
-| Linear probing | Strong (80%+) | Weak (56-68%) |
-| Fine-tuning ceiling | Good | Excellent (87.8%) |
+| Linear probing | Strong (69% for SimCLR RN-50, 80% for DINO ViT-B/8) | Weaker (57% for BEiT ViT-B, 68–77% for MAE ViT-B to ViT-H) |
+| Fine-tuning ceiling | Good | Excellent (87.8% for MAE ViT-H at 448 px) |
 | Dense prediction (seg, depth) | Good (DINO attention maps) | Very good |
 | Training efficiency | Moderate (large batch or EMA) | High (sparse encoder) |
 | Pretext task | View invariance | Local pixel/token reconstruction |
@@ -275,9 +275,9 @@ DINOv2 partially resolves this by combining DINO + iBOT (a MIM-style objective a
 | VICReg (RN-50) | ImageNet | Linear Top-1 | 73.2% | ICLR 2022 |
 | DINO (ViT-S/8) | ImageNet | k-NN Top-1 | 78.3% | No linear head |
 | BEiT (ViT-B/16) | ImageNet | Linear Top-1 | 56.7% | Fine-tune: 83.2% |
-| MAE (ViT-H/14) | ImageNet | Linear Top-1 | 68.0% | Fine-tune: 87.8% |
+| MAE (ViT-H/14) | ImageNet | Linear Top-1 | 76.6% | Fine-tune: 86.9% (87.8% at 448 px) |
 | DINOv2 (ViT-g/14) | ImageNet | Linear Top-1 | 86.5% | LVD-142M pretrain |
-| I-JEPA (ViT-H/14) | ImageNet | Linear Top-1 | ~77% | 5× faster than MAE |
+| I-JEPA (ViT-H/14) | ImageNet | Linear Top-1 | 79.3% | Over 10× less pretraining compute than MAE ViT-H/14 |
 | DINOv2 + registers (ViT-g/14) | ImageNet | Linear Top-1 | 87.1% | [Darcet2024] |
 | Franca (ViT-L/14, 518², RASA) | ImageNet | Linear Top-1 | 85.2% | Public data (LAION-600M) |
 | DINOv3 (ViT-7B/16) | ImageNet | Linear Top-1 | 88.4% | LVD-1689M pretrain [Simeoni2025] |
@@ -308,7 +308,7 @@ DINOv2 partially resolves this by combining DINO + iBOT (a MIM-style objective a
 
 1. **Collapse theory for non-contrastive methods**: Formal proofs of why stop-gradient + predictor prevents collapse in SimSiam remain incomplete; empirical instabilities occur with ViTs at large scale [Chen2021SimSiam].
 
-2. **Linear probing vs. fine-tuning discrepancy in MIM**: MAE shows a ~20 percentage-point gap between linear probing (68%) and fine-tuning (87.8%), suggesting the representations are non-linearly separable. Understanding this geometric structure theoretically is an open problem.
+2. **Linear probing vs. fine-tuning discrepancy in MIM**: MAE shows a gap of about 10 percentage points for ViT-H (76.6% linear probing vs. 86.9% fine-tuning) and about 16 for ViT-B (68.0% vs. 83.6%), suggesting the representations are non-linearly separable. Understanding this geometric structure theoretically is an open problem.
 
 3. **Optimal masking strategy**: MAE uses random masking; structured masking (e.g., block masking in BEiT, semantic masking) may better capture compositional structure. Principled selection of mask patterns remains unsolved.
 

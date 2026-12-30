@@ -59,7 +59,7 @@ graph LR
 
 ### InternVL
 
-**InternVL** [Chen2024c] (CVPR 2024) scaled the *vision* side, pairing a 6B-parameter **InternViT-6B** with an LLM via a progressive alignment strategy. **InternVL 1.5 / 2 / 2.5** became the leading open-source LMMs, with InternVL2.5 matching or surpassing some proprietary models on MMMU and MMBench—the clearest evidence that the open–closed gap had largely closed by 2025.
+**InternVL** [Chen2024c] (CVPR 2024) scaled the *vision* side, pairing a 6B-parameter **InternViT-6B** with an LLM via a progressive alignment strategy. **InternVL 1.5 / 2 / 2.5** became the leading open-source LMMs, with InternVL2.5 matching or surpassing some proprietary models on MMMU and MMBench—the clearest evidence that the open–closed gap on those benchmarks had largely closed by 2025. On the harder MMMU-Pro it was still about six points in December 2026.
 
 ### Proprietary Frontier
 
@@ -167,7 +167,7 @@ graph LR
 | InternVL2.5-78B | ~88 | ~70 | ~72 | ~95 | Open-source frontier (approx.) |
 | Qwen2-VL-72B | ~86 | ~64 | ~70 | ~96 | Strong document understanding |
 | GPT-4o | ~83 | ~69 | ~63 | ~92 | Native multimodal, real-time |
-| Gemini 1.5 Pro | ~80 | ~62 | ~63 | ~93 | 1M-token video context |
+| Gemini 1.5 Pro (original, 2024) | ~80 | ~62 | ~63 | ~93 | 1M-token video context |
 
 *Scores are approximate, vary by eval protocol/version, and move quickly—treat as indicative and consult current leaderboards. RefCOCO (referring grounding) is reported separately for grounding-capable variants.*
 

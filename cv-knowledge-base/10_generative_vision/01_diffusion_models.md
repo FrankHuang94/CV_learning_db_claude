@@ -128,7 +128,7 @@ graph TD
     end
 ```
 
-The latent space compresses $512 \times 512 \times 3$ images to $64 \times 64 \times 4$ features (8× spatial downscaling, with a small regularization KL penalty or VQ). The diffusion U-Net operates on these latents, using cross-attention to inject text conditioning at multiple resolution levels. The result is that training and inference run at 1/64th the pixel-space cost while maintaining full perceptual quality after decoding.
+The latent space compresses $512 \times 512 \times 3$ images to $64 \times 64 \times 4$ features (8× spatial downscaling, with a small regularization KL penalty or VQ). The diffusion U-Net operates on these latents, using cross-attention to inject text conditioning at multiple resolution levels. The network therefore processes 64× fewer spatial positions than in pixel space. The LDM paper measured a training speed-up of at least 2.7× (on inpainting), with little perceptual loss after decoding.
 
 **Stable Diffusion 1.5** (Runway / CompVis, 2022): 860M U-Net, CLIP ViT-L/14 text encoder, trained on LAION-5B.
 

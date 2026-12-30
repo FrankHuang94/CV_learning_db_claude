@@ -27,7 +27,7 @@
 
 扩散策略（Diffusion Policy）[Chi2023] 将机器人模仿学习重新表述为一个条件去噪问题：策略网络不是回归单个"最佳"动作，也不是在离散化动作上计算类别分布，而是以当前视觉观测为条件，将一段高斯噪声序列迭代去噪为连贯的动作轨迹。其底层生成机制是去噪扩散概率模型（Denoising Diffusion Probabilistic Model, DDPM）[Ho2020]，由 U-Net 或 Transformer 主干学习反转一个固定的前向加噪过程。推理时，模型从动作空间中的纯噪声出发，在观测嵌入的引导下执行 $K$ 步去噪，生成一个滚动时域（receding-horizon）的动作块，在下一个规划周期开始前以开环方式执行一个较短的时域。
 
-其关键的行为优势在于处理 **多模态动作分布**。在日常操作的示范中，人可能根据细微的上下文从左侧或右侧去拿物体；标准行为克隆的 MSE 损失会对两种模式取平均，产生一条犹豫的中间轨迹。扩散策略基于能量的隐式分数匹配目标可以自然地表示这类分布而不发生模式坍缩，在接触丰富和高精度任务上带来显著更高的任务成功率。[Chi2023] 在 15 个仿真与真实任务上，相对此前最先进的行为克隆基线（IBC、BET）平均提升 46.9%。
+其关键的行为优势在于处理 **多模态动作分布**。在日常操作的示范中，人可能根据细微的上下文从左侧或右侧去拿物体；标准行为克隆的 MSE 损失会对两种模式取平均，产生一条犹豫的中间轨迹。扩散策略基于能量的隐式分数匹配目标可以自然地表示这类分布而不发生模式坍缩，在接触丰富和高精度任务上带来显著更高的任务成功率。[Chi2023] 在 15 个仿真与真实任务上，相对此前最先进的行为克隆基线（LSTM-GMM、IBC、BET）平均提升 46.9%。
 
 该工作还提出了两种架构变体：一种是 **基于 CNN** 的策略，通过 ResNet-18 特征金字塔编码空间观测；另一种是 **基于 Transformer** 的策略（DiT 风格），在每个去噪步对观测 token 进行交叉注意力以实现条件化。Transformer 变体在长时程任务上泛化更好，但计算代价更高。2024–2026 年的后续工作将这一范式扩展到三维点云条件化（DP3）、流匹配加速（pi-zero）和大规模预训练，使基于扩散的动作生成成为视觉运动模仿学习的事实标准。
 
@@ -209,7 +209,7 @@ Physical Intelligence 的 pi-zero [Black2024] 在 PaliGemma 3B VLM 主干之上�
 
 | 论文 | 作者 | 年份 | 发表载体 | 主要贡献 |
 |-------|---------|------|-------|-----------------|
-| Diffusion Policy: Visuomotor Policy Learning via Action Diffusion | Chi et al. | 2023 | RSS 2023 / IJRR 2024 | 在动作轨迹上进行 DDPM；滚动时域控制；相对 SOTA BC 平均提升 46.9% |
+| Diffusion Policy: Visuomotor Policy Learning via Action Diffusion | Chi et al. | 2023 | RSS 2023 / IJRR 2025 | 在动作轨迹上进行 DDPM；滚动时域控制；相对 SOTA BC 平均提升 46.9% |
 | Denoising Diffusion Probabilistic Models | Ho et al. | 2020 | NeurIPS 2020 | 作为生成主干的原始 DDPM 框架 |
 | Denoising Diffusion Implicit Models | Song et al. | 2021 | ICLR 2021 | DDIM 加速推理（10–16 步 vs. 100 步）；使机器人频率部署成为可能 |
 | Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ACT) | Zhao et al. | 2023 | RSS 2023 | 在 ALOHA 上的动作分块 + CVAE-Transformer；DP 的关键基线/替代方案 |
@@ -245,7 +245,7 @@ Physical Intelligence 的 pi-zero [Black2024] 在 PaliGemma 3B VLM 主干之上�
 | ACT | ALOHA 仿真双臂插入 | 成功率 | 32% / 20% | 脚本示范 / 人类示范，各 50 次；方块传递为 86% / 50% |
 | ACT | ALOHA 真实电池插槽 | 成功率 | 96% | 接触丰富的精细任务；50 次示范 |
 | pi-zero | 叠衣服（真实） | 任务完成度 | 未公开报告 | 预训练后零样本 |
-| Diffusion Policy (DP-C) vs IBC | 11 个任务平均 | 成功率 | 相对提升 46.9% | 原论文对比 |
+| Diffusion Policy vs 此前最佳（LSTM-GMM、IBC、BET） | 15 个任务平均 | 成功率 | 相对提升 46.9% | 原论文对比 |
 | GR00T N1.6（流 DiT 头） | LIBERO 4 套件平均 | 成功率 | ≈97.0% | 代码仓库报告 |
 | π0.5（流专家） | LIBERO 4 套件平均 | 成功率 | 96.85% | openpi 报告 |
 | π0 + πRL (Flow-Noise) | MetaWorld MT50 | 成功率 | 50.8% → 85.8% | 少样本 SFT 后进行强化学习 |

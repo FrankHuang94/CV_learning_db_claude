@@ -131,7 +131,7 @@ At the scale of whole environments, generative 4D now overlaps with **interactiv
 
 **Reconstruction and generation are converging.** World Labs (part of AMD since late 2026) published **Atlas** (arXiv:2612.12474, December 2026), a 14B autoregressive diffusion model that represents a world as posed, timestamped images and predicts new views in space and time. On dynamic scenes it beats explicit 4D methods even where most target pixels were observed: LPIPS 0.189 on Cam×Time against 0.256 for MoVieS, and 0.236 on NVDynScene against 0.406 for Shape of Motion. The authors still report drift on long rollouts, and Atlas needs camera poses as input. **Martel** (arXiv:2612.35454) fine-tunes Atlas to generate geometry directly on a voxel grid, so one image becomes a persistent *static* 3D world (splats or PBR meshes). Code and weights for Atlas are planned for early 2027.
 
-The emerging consensus (2025–2026) is that **video diffusion models are the preferred 4D prior**: they are trained on far more diverse real-world dynamics than any 3D-specific model and naturally encode physics and temporal coherence.
+The emerging consensus (2025–2026) is that **video diffusion models are the preferred 4D prior**: they are trained on far more diverse real-world dynamics than any 3D-specific model and capture motion and temporal coherence well. Looking real is only weakly tied to being physically correct, though (see [Evaluation & Safety](../10_generative_vision/04_evaluation_and_safety.md)).
 
 ---
 

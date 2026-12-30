@@ -31,7 +31,7 @@
 
 本文综述了对空间缺陷的诊断、2024–2026 年提出的数据层面与架构层面的补救方法（SpatialVLM、SpatialBot、3D-LLM、SpatialRGPT）、量化该缺陷的基准，以及为何解决这一问题是实用家用机器人的前提。
 
-从 2025 年中到 2026 年末，这一领域在四个方面发生了性质变化。(1) **评测从单张图像转向视频与多视角**：VSI-Bench、MMSI-Bench、MindCube 和 VSI-SUPER 考察模型能否随时间、跨视角构建并维持空间表征。(2) **空间数据规模扩大了一个数量级**：Cambrian-S（VSI-590K）与 SenseNova-SI（800 万样本）表明，在精选空间数据上训练的 7–8B 开源模型，在多个空间基准上 *超过* 了 GPT-5 和 Gemini 2.5 Pro。到 2026 年末，更强的通用模型已在很大程度上弥合了这一差距（见下文 S-Mind）。(3) **三维几何进入了多模态大语言模型**：来自前馈重建模型（VGGT、CUT3R）的编码器被融合进 VLM，VGGT-Ω 更主张重建本身就是空间理解的一个可扩展代理任务。(4) **空间推理成为机器人的产品层**：具身推理模型（Gemini Robotics-ER 1.5 → ER 2、Molmo2-ER、Cosmos Reason）作为 VLA 控制器之上的"空间大脑"运行。
+从 2025 年中到 2026 年末，这一领域在四个方面发生了性质变化。(1) **评测从单张图像转向视频与多视角**：VSI-Bench、MMSI-Bench、MindCube 和 VSI-SUPER 考察模型能否随时间、跨视角构建并维持空间表征。(2) **空间数据规模扩大了一个数量级**：Cambrian-S（VSI-590K）与 SenseNova-SI（800 万样本）表明，在精选空间数据上训练的 7–8B 开源模型，在 VSI-Bench 上 *超过* 了 GPT-5 和 Gemini 2.5 Pro，其中 SenseNova-SI 在另外几套基准上也做到了这一点。到 2026 年末，更强的通用模型已在很大程度上弥合了这一差距（见下文 S-Mind）。(3) **三维几何进入了多模态大语言模型**：来自前馈重建模型（VGGT、CUT3R）的编码器被融合进 VLM，VGGT-Ω 更主张重建本身就是空间理解的一个可扩展代理任务。(4) **空间推理成为机器人的产品层**：具身推理模型（Gemini Robotics-ER 1.5 → ER 2、Molmo2-ER、Cosmos Reason）作为 VLA 控制器之上的"空间大脑"运行。
 
 ---
 
@@ -127,7 +127,7 @@ graph LR
 | 3D-LLM | Hong, Zhen, Chen, et al. | 2023 | NeurIPS | 将三维点云注入 LLM，用于三维-语言任务 |
 | BLINK | Fu, Hu, Li, et al. | 2024 | ECCV | 揭示 VLM 感知/空间盲点的基准 |
 | Thinking in Space (VSI-Bench) | Yang, Yang, Gupta, Han, Fei-Fei, Xie | 2025 | CVPR (Oral) | 视频空间智能基准；认知地图分析 |
-| MMSI-Bench | Xu et al. | 2025 | arXiv:2505.23764 | 多图像空间智能基准 |
+| MMSI-Bench | Yang, Xu et al. | 2025 | arXiv:2505.23764 | 多图像空间智能基准 |
 | Spatial Mental Modeling from Limited Views (MindCube) | (MindCube team) | 2025 | arXiv:2506.21458 | 测试从少量视角构建空间心理模型的能力 |
 | Spatial-MLLM | (Spatial-MLLM team) | 2025 | NeurIPS | 为多模态大语言模型配备二维编码器 + VGGT 初始化的空间编码器 |
 | SpatialLM | Manycore Research | 2025 | NeurIPS | 从点云生成结构化布局的三维 LLM |
@@ -152,7 +152,7 @@ graph LR
 | EmbodiedScan | 三维定位 | 面向具身智能的多模态三维感知基准 |
 | SpatialVLM 评测 | 距离/关系问答 | 合成数据微调带来大幅提升 |
 | VSI-Bench | 视频构型 / 测量 / 时空 | 经空间数据微调的 7–8B 模型（约 67–69）超过 GPT-5（55.0）；Uspace-4B 报告 74.2（自行评测，32 帧） |
-| MMSI-Bench | 多图像空间推理 | 仍然困难：最佳模型约 40–43 |
+| MMSI-Bench | 多图像空间推理 | 仍然困难：本库所录最高分为 Gemini 3 Pro 的 49.2，人类为 97.2 |
 | MindCube | 从有限视角进行心理建模 | 对针对性数据非常敏感（经空间 SFT 后从约 30–57 升至约 90） |
 | VSI-SUPER | 长时程空间回忆 + 计数 | 其设计使得仅靠更长上下文无法解决 |
 | SpatialScout | VLM 智能体的主动度量建图 | 最佳智能体平均重叠得分 41.7%（Claude Opus 5.5） |

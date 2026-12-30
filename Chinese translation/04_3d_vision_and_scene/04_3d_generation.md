@@ -98,9 +98,9 @@ Chen-Hsuan Lin、Jun Gao、Luming Tang、Towaki Takikawa、Xiaohui Zeng、Xun Hu
 
 ```mermaid
 flowchart LR
-    A["文本提示"] --> B["阶段 1：粗 NeRF<br/>Instant-NGP + 低分辨率扩散<br/>64×64 分辨率<br/>约 20 分钟"]
+    A["文本提示"] --> B["阶段 1：粗 NeRF<br/>Instant-NGP + 低分辨率扩散<br/>64×64 分辨率<br/>约 15 分钟"]
     B --> C["DMTet 网格提取<br/>从密度得到可微网格"]
-    C --> D["阶段 2：精细网格优化<br/>高分辨率扩散 512×512<br/>优化顶点位置 + 纹理<br/>总计约 20 分钟"]
+    C --> D["阶段 2：精细网格优化<br/>高分辨率扩散 512×512<br/>优化顶点位置 + 纹理<br/>约 25 分钟"]
     D --> E["高质量 3D 网格<br/>分辨率比 DreamFusion 高 8 倍"]
 ```
 
@@ -143,7 +143,7 @@ Yicong Hong、Kai Zhang、Jiuxiang Gu、Sai Bi、Yang Zhou、Difan Liu、Feng Li
 1. 图像编码器：DINOv2 ViT-L（冻结）→ 图像 token [cls, patch_1,...,patch_N]
 2. 交叉注意力：图像 token → 3D 三平面 token
    - 三平面：三个正交的 2D 特征平面（XY、XZ、YZ）
-   - 每个平面：192 × 192 × C 分辨率
+   - 每个平面：64 × 64 × 80
 3. NeRF 解码器：在查询点处插值三平面特征 → MLP → (密度, 颜色)
 4. 体渲染 → 预测视图，用于光度损失
 
@@ -174,7 +174,7 @@ Jiaxiang Tang 等人发表了 DreamGaussian（ICLR 2024 Oral），在基于 SDS 
 1. **渐进式致密化**：对于生成任务，高斯的分裂/克隆比 NeRF 的占用剪枝收敛更快
 2. **网格提取 + UV 细化**：高斯优化完成后，通过对高斯不透明度运行 Marching Cubes 提取带纹理网格，再利用 2D 扩散先验在 UV 空间中细化纹理
 
-结果：约 2 分钟完成生成，而 DreamFusion/Magic3D 需要 1.5 小时以上。速度提升来自 3DGS 更快的渲染，以及显式基元带来的更直接的优化地形。
+结果：从图像生成约 2 分钟，从文本生成约 5 分钟；相比之下 DreamFusion 约需 1.5 小时，Magic3D 约需 40 分钟。速度提升来自 3DGS 更快的渲染，以及显式基元带来的更直接的优化地形。
 
 ---
 
@@ -350,10 +350,10 @@ flowchart TD
 
 | 模型 | 数据集 | 指标 | 得分 | 备注 |
 |-------|---------|--------|-------|-------|
-| LRM | GSO (Google Scanned Objects) | PSNR（新视角） | 未公开报告 | 论文中为定性比较 |
+| LRM | GSO (Google Scanned Objects) | PSNR（新视角） | 19.60 dB | 100 个物体，20 个参考视角 |
 | TripoSR | GSO | PSNR | 未公开报告 | 声称优于开源 LRM 变体 |
-| Zero-1-to-3 | GSO | PSNR（新视角） | 20.13 dB | 单张图像，留出的测试视图 |
-| DreamGaussian | — | CLIP 相似度 | 0.287 | 文本到 3D；2 分钟 vs. DreamFusion 1.5 小时 |
+| Zero-1-to-3 | GSO | PSNR（新视角） | 18.38 dB | 单张图像，留出的测试视图 |
+| DreamGaussian | 图像到 3D 测试集（自建） | CLIP 相似度 | 0.738 | 每个物体 2 分钟 |
 | MeshGPT | ShapeNet | FID（网格质量） | 提升 30 个点 | 相对此前的网格生成方法 |
 | DreamFusion | — | CLIP R-Precision | ~0.75 | 文本对齐；可见 Janus 问题 |
 | Shap-E | ShapeNet Eval | FID | 未公开报告 | 生成更快但质量较低 |

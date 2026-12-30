@@ -253,11 +253,11 @@ Three lessons have emerged: (1) *text-guided* pruning inside the LLM preserves a
 | Method | Model | Task | Metric | Score | Notes |
 |--------|-------|------|--------|-------|-------|
 | GPTQ (INT4) | LLaMA-2 7B | Perplexity (WikiText-2) | PPL | ~5.8 | FP16 baseline ~5.5; ~0.3 PPL degradation |
-| AWQ (INT4) | LLaMA-2 7B | OpenLLM avg | Score | FP16 − 0.23 pts | Avg over 6 tasks (0–100 scale) |
+| AWQ vs. GPTQ (INT4) | Llama 3.1 family | Academic benchmarks, avg | Score | AWQ +0.23 pts | 0–100 scale; GPTQ leads by 2.9 on real-world tasks |
 | W8A8-INT | ResNet-50 | ImageNet top-1 | Accuracy | ~75.5% | vs. FP32 baseline 76.1%; ~0.6% loss |
 | Structured pruning (50%) | ResNet-50 | ImageNet top-1 | Accuracy | ~74.9% | With fine-tuning; filter L1 criterion |
 | DeiT-S + distillation | ViT-S/16 | ImageNet top-1 | Accuracy | 81.2% | 79.8% without distillation; teacher RegNetY-16GF; 22M params |
-| Knowledge distillation (ResNet-50→MobileNetV2) | MobileNetV2 | ImageNet top-1 | Accuracy | 72.0% | vs. 68.8% without distillation |
+| Knowledge distillation (ResNet-50→MobileNetV1, DKD) | MobileNetV1 | ImageNet top-1 | Accuracy | 72.05% | vs. 68.87% without distillation |
 | FastV (token pruning) | LLaVA-1.5 | Multimodal benchmarks | Theoretical FLOPs | −45% | Reported without performance loss [Chen2024] |
 | NVFP4 W4A4 + QAD | Qwen3.6-35B-A3B | vLLM serving | Throughput / size | 1.30× / 3.1× smaller | vs. BF16; NVIDIA Model Optimizer tutorial (Sept 2026) |
 | Pruning + distillation + FP8 | Nemotron-3-Nano-30B-A3B | vLLM serving | Throughput / memory | 2.6× / 2.6× lower | NVIDIA Model Optimizer tutorial (May 2026) |

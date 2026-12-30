@@ -219,7 +219,7 @@ Scanning transmission electron microscopy (STEM) and atomic force microscopy (AF
 | Highly Accurate Protein Structure Prediction with AlphaFold2 | Jumper et al. | 2021 | Nature | CASP14 winner; GDT_TS 92.4; Evoformer + IPA modules |
 | SatMAE: Pre-training Transformers for Temporal and Multi-Spectral Satellite Imagery | Cong et al. | 2022 | NeurIPS | MAE adapted for multi-spectral temporal satellite data |
 | Prithvi-EO-1.0: A Geospatial Foundation Model | Jakubik et al. | 2023 | arXiv/HuggingFace | 100M ViT MAE on HLS; flood/crop SOTA; NASA-IBM collaboration |
-| MICrONS: Large-Scale Cortical Connectomics Dataset | MICrONS Consortium | 2021 | Zenodo / bioRxiv | 1.4mm³ mouse visual cortex; 523M+ synapses; largest public connectome |
+| MICrONS: Large-Scale Cortical Connectomics Dataset | MICrONS Consortium | 2021 | Zenodo / bioRxiv | ~1 mm³ (1.4 × 0.87 × 0.84 mm) of mouse visual cortex; 523M+ synapses; largest public connectome |
 | Accurate Structure Prediction of Biomolecular Interactions with AlphaFold 3 | Abramson et al. | 2024 | Nature | Diffusion-based structure generation for proteins, nucleic acids, ligands, ions |
 | Automated Model Building and Protein Identification in Cryo-EM Maps (ModelAngelo) | Jamali et al. | 2024 | Nature | GNN + protein language model builds atomic models directly into cryo-EM maps |
 | CryoDRGN-ET: Deep Reconstructing Generative Networks for Visualizing Dynamic Biomolecules Inside Cells | Rangan et al. | 2024 | Nature Methods | Heterogeneous subtomogram reconstruction for in-situ cryo-ET |
@@ -243,7 +243,7 @@ Scanning transmission electron microscopy (STEM) and atomic force microscopy (AF
 |-------|---------|--------|-------|-------|
 | Cellpose (tuned) | Multi-cell benchmark (80% train) | Dice | 0.76 ± 0.03 | Vs. StarDist (tuned) 0.72 ± 0.07 |
 | StarDist (tuned) | Multi-cell benchmark (10% train) | Dice | 0.69 ± 0.02 | More robust under low-data than Cellpose (0.32 ± 0.4) |
-| AlphaFold2 | CASP14 | GDT_TS | 92.4 | Median across free modelling targets; prior best ~76 |
+| AlphaFold2 | CASP14 | GDT_TS | 92.4 | Median across all targets; prior best ~76 |
 | Prithvi-EO-1.0 | Flood mapping (unseen regions) | mIoU | ~4% better than SatMAE | Prithvi trained in 93.3 GPU-h vs. SatMAE 768 GPU-h |
 | SatMAE | fMoW-Sentinel (land use) | Top-1 Accuracy | Not publicly reported as single number | Outperforms ImageNet-pretrained ViT at submission |
 | Zoobot | GalaxyZoo morphology | Agreement with volunteers | ~94% (not publicly reported as single metric) | Matches human volunteer accuracy |

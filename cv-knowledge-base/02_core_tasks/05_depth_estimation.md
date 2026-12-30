@@ -254,7 +254,7 @@ For relative depth evaluation (scale-ambiguous models), standard practice is to 
 | Stereo depth (RAFT-Stereo) | Metric scale from geometry; very accurate on textured surfaces | Requires hardware stereo rig; fails on low-texture/transparent regions; calibration sensitivity |
 | Diffusion-based depth (Marigold) | Exceptionally sharp details; strong prior from image generators; small synthetic training sets suffice | Multi-step sampling is slow without distillation; affine-invariant only; can hallucinate texture as geometry |
 | Intrinsics-free metric / point-map models (UniDepth, Depth Pro, MoGe-2) | Metric 3D from one image with no calibration; FoV / focal estimated jointly | Scale can still collapse in unusual open-domain scenes; best checkpoints often non-commercial (CC BY-NC) |
-| Any-view geometry models (Depth Anything 3) | One model for mono, video and multi-view; outputs depth, rays/poses and optional 3D Gaussians | Large models (up to 1.4B) for best quality; giant checkpoints non-commercial; global attention memory grows with views |
+| Any-view geometry models (Depth Anything 3) | One model for mono, video and multi-view; outputs depth, rays/poses and optional 3D Gaussians | Large models for best quality (1.15B Giant; 1.4B for the nested model that adds metric scale); giant checkpoints non-commercial; global attention memory grows with views |
 | Stereo foundation models (FoundationStereo) | Zero-shot cross-domain stereo; leaderboard-level accuracy | Heavier than classic stereo nets (real-time requires Fast-FoundationStereo / TensorRT) |
 
 ---

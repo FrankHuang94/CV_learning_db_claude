@@ -208,7 +208,7 @@ L(p) = \sum_{i \in \mathcal{N}} \ell_i \alpha_i \prod_{j < i}(1 - \alpha_j)
 
 - **8.48 亿参数。** 以文本、几何和范例为条件的 DETR 式检测器与 SAM 2 式跟踪器共享视觉编码器；检测器与跟踪器解耦的设计减少了任务间干扰。
 - **存在性 token**（presence token）将"该概念是否存在？"与"它在哪里？"分开，提升了对相近提示的区分能力。
-- **SA-Co** 基准包含 27 万个不同概念（为以往基准的 50 倍以上），数据引擎标注了超过 400 万个不同概念。SAM 3 在 SA-Co/Gold 图像上达到 cgF1 55.7（人类为 74.0），约为人类水平的 75–80%。
+- **SA-Co** 基准包含 27 万个不同概念（为以往基准的 50 倍以上），数据引擎标注了超过 400 万个不同概念。SAM 3 在 SA-Co/Gold 图像上的掩码 cgF1 为 54.1（人类为 72.8），约为人类水平的四分之三。
 - **SAM 3 Agent** 将 SAM 3 与多模态大语言模型配对，以处理复杂的指代表达。**SAM 3.1 Object Multiplex**（2026 年 3 月 27 日）加入了共享记忆的多目标跟踪，速度显著提升。
 
 对机器人而言，SAM 3 用单个模型取代了 2023–24 年"开放词汇检测器 + SAM"的级联方案（例如 Grounding-DINO + SAM）。它提供的实例掩码可供下游的位姿估计器、抓取生成器和 3D 特征场使用。
@@ -343,7 +343,7 @@ NVIDIA Jetson AGX Orin（275 TOPS INT8）是标准边缘平台。更新的 **Jet
 | AnyGrasp | GraspNet-1Billion 未见测试集 | AP | SOTA（2023） | 实测料箱拣选成功率 93.3% |
 | Transporter Networks | CLIPort 抓放 | 任务成功率 | 已见任务 >90% | 样本效率为行为克隆的 100 倍 |
 | LangSplat | 3D 语义定位 | 准确率 | 未公开报告 | 相比基于 NeRF 的方法可实时运行 |
-| SAM 3 | SA-Co/Gold（图像概念分割） | cgF1 | 55.7 | 人类 74.0；约为人类水平的 75–80% |
+| SAM 3 | SA-Co/Gold（图像概念分割） | 掩码 cgF1 | 54.1 | 人类 72.8；约为人类水平的四分之三 |
 | SAM 3 | SA-V test（视频概念分割） | cgF1 / pHOTA | 30.3 / 58.0 | 人类 cgF1 53.1 |
 | FoundationStereo | Middlebury、ETH3D 排行榜 | 排名 | 第一（发布时，2025 年初） | 侧重零样本泛化 |
 | Fast-FoundationStereo | 640×480 立体，RTX 3090 | 延迟 | 约 14–23 ms（TensorRT） | 比 FoundationStereo 快 10 倍以上 |

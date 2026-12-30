@@ -94,7 +94,7 @@ The VLP objective menu did not die with the move to LLM-based VLMs; it was folde
 | VinVL | ~76.6 | ~83.1 | SOTA (2021) | Better region features [Zhang2021] |
 | ALBEF | ~75.8 | ~83.1 | strong | Detector-free [Li2021] |
 | BLIP | ~78.3 | ~82.2 | SOTA retrieval | CapFilt bootstrapping [Li2022] |
-| CoCa | ~82.3 | — | SOTA | Also 91.0% ImageNet (frozen) [Yu2022] |
+| CoCa | ~82.3 | — | SOTA | ImageNet 90.6% with a frozen encoder, 91.0% fine-tuned [Yu2022] |
 
 *Scores approximate and protocol-dependent.*
 

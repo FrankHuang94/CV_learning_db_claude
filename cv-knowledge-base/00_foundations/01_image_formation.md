@@ -95,7 +95,7 @@ This matrix has 11 degrees of freedom (5 intrinsic + 6 extrinsic), though in pra
 
 Real lenses deviate from the ideal pinhole model due to manufacturing imperfections and the physics of refraction. The dominant terms are:
 
-**Radial distortion** — the most significant in practice, caused by the lens bending light more at its edges than at its centre. Positive (barrel) distortion bows edges outward; negative (pincushion) bows inward:
+**Radial distortion** — the most significant in practice, caused by the lens bending light more at its edges than at its centre. With the model below, a negative $k_1$ gives barrel distortion (edges bow outward) and a positive $k_1$ gives pincushion distortion (edges bow inward):
 
 ```latex
 x_d = x(1 + k_1 r^2 + k_2 r^4 + k_3 r^6), \quad

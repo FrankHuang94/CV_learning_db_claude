@@ -137,7 +137,7 @@ L_{\text{Gram}} = \left\| X_S X_S^{\top} - X_G X_G^{\top} \right\|_F^2
 
 ### MAE
 
-[He2022] 掩码自编码器（Masked Autoencoders）使用**非对称编码器-解码器**：重量级 ViT 编码器只处理可见 patch（通常为 25% 的 token），轻量级解码器重建被掩盖 patch 的原始像素值。尽管掩码率很高（75%），这种不对称性仍使训练很高效。用 ViT-H 达到 68.0% 线性探测 / **87.8% 微调**精度。MAE 从根本上挑战了"像素级目标缺乏信息量"的观点。
+[He2022] 掩码自编码器（Masked Autoencoders）使用**非对称编码器-解码器**：重量级 ViT 编码器只处理可见 patch（通常为 25% 的 token），轻量级解码器重建被掩盖 patch 的原始像素值。尽管掩码率很高（75%），这种不对称性仍使训练很高效。用 ViT-H 达到 76.6% 的线性探测精度和 **86.9% 的微调**精度（448 像素下为 87.8%）。MAE 从根本上挑战了"像素级目标缺乏信息量"的观点。
 
 ```mermaid
 flowchart LR
@@ -158,7 +158,7 @@ flowchart LR
 L_{\text{I-JEPA}} = \sum_{b} \|\hat{s}_b - \text{sg}(s_b)\|_2^2
 ```
 
-I-JEPA 在线性探测和少样本设置下优于 MAE，同时在 ViT-H 上训练速度快 5 倍。发表于 CVPR 2023。
+I-JEPA 在线性探测和少样本设置下优于 MAE，同时收敛所需迭代约少 5 倍；预训练 ViT-H/14 的成本比 MAE 低 10 倍以上。发表于 CVPR 2023。
 
 ---
 
@@ -220,8 +220,8 @@ flowchart LR
 
 | 性质 | 对比式（DINO、SimCLR） | MIM（MAE、BEiT） |
 |---|---|---|
-| 线性探测 | 强（80%+） | 弱（56-68%） |
-| 微调上限 | 良好 | 优秀（87.8%） |
+| 线性探测 | 强（SimCLR RN-50 为 69%，DINO ViT-B/8 为 80%） | 较弱（BEiT ViT-B 为 57%，MAE 从 ViT-B 到 ViT-H 为 68–77%） |
+| 微调上限 | 良好 | 优秀（MAE ViT-H 在 448 像素下为 87.8%） |
 | 密集预测（分割、深度） | 良好（DINO 注意力图） | 很好 |
 | 训练效率 | 中等（大批量或 EMA） | 高（稀疏编码器） |
 | 前置任务 | 视图不变性 | 局部像素/token 重建 |
@@ -277,9 +277,9 @@ DINOv2 通过结合 DINO + iBOT（逐 token 施加的 MIM 式目标）部分解�
 | VICReg (RN-50) | ImageNet | 线性 Top-1 | 73.2% | ICLR 2022 |
 | DINO (ViT-S/8) | ImageNet | k-NN Top-1 | 78.3% | 无线性头 |
 | BEiT (ViT-B/16) | ImageNet | 线性 Top-1 | 56.7% | 微调：83.2% |
-| MAE (ViT-H/14) | ImageNet | 线性 Top-1 | 68.0% | 微调：87.8% |
+| MAE (ViT-H/14) | ImageNet | 线性 Top-1 | 76.6% | 微调：86.9%（448 像素下为 87.8%） |
 | DINOv2 (ViT-g/14) | ImageNet | 线性 Top-1 | 86.5% | LVD-142M 预训练 |
-| I-JEPA (ViT-H/14) | ImageNet | 线性 Top-1 | ~77% | 比 MAE 快 5 倍 |
+| I-JEPA (ViT-H/14) | ImageNet | 线性 Top-1 | 79.3% | 预训练算力比 MAE ViT-H/14 少 10 倍以上 |
 | DINOv2 + 寄存器 (ViT-g/14) | ImageNet | 线性 Top-1 | 87.1% | [Darcet2024] |
 | Franca (ViT-L/14, 518², RASA) | ImageNet | 线性 Top-1 | 85.2% | 公开数据（LAION-600M） |
 | DINOv3 (ViT-7B/16) | ImageNet | 线性 Top-1 | 88.4% | LVD-1689M 预训练 [Simeoni2025] |
@@ -310,7 +310,7 @@ DINOv2 通过结合 DINO + iBOT（逐 token 施加的 MIM 式目标）部分解�
 
 1. **非对比方法的坍塌理论**：关于停止梯度 + 预测器为何能在 SimSiam 中防止坍塌的形式化证明仍不完整；在大规模 ViT 上会出现经验性的不稳定 [Chen2021SimSiam]。
 
-2. **MIM 中线性探测与微调的差异**：MAE 的线性探测（68%）与微调（87.8%）之间存在约 20 个百分点的差距，表明其表征是非线性可分的。从理论上理解这种几何结构是一个开放问题。
+2. **MIM 中线性探测与微调的差异**：MAE ViT-H 的线性探测（76.6%）与微调（86.9%）之间相差约 10 个百分点，ViT-B 相差约 16 个百分点（68.0% 对 83.6%），表明其表征是非线性可分的。从理论上理解这种几何结构是一个开放问题。
 
 3. **最优掩码策略**：MAE 使用随机掩码；结构化掩码（如 BEiT 中的块掩码、语义掩码）可能更好地捕获组合结构。有原则地选择掩码模式仍未解决。
 

@@ -236,7 +236,7 @@ HKTex（网格上）| O(V+F+N_k) | 慢（约 0.8 s）  | 高（网格）       |
 | 模型 | 数据集 | 指标 | 得分 | 备注 |
 |-------|---------|--------|-------|-------|
 | PointNet++ (MSG) | ModelNet40 | 分类准确率 | 91.9% | 优于 PointNet（89.2%） |
-| MinkowskiNet | SemanticKITTI | mIoU | 65.4% | 稀疏 3D 卷积，21 类 |
+| MinkowskiNet | SemanticKITTI | mIoU | 65.4% | 稀疏 3D 卷积，19 类 |
 | DeepSDF | ShapeNet Cars | Chamfer-L1 | — | 插值效果优于 AtlasNet |
 | OccNet | ShapeNet | IoU (3D) | 0.761 | 体素基线约为 0.66 |
 | NeRF | NeRF-Synthetic | PSNR | 31.01 dB | 8 个场景，每个场景训练数小时 |

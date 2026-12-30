@@ -142,7 +142,7 @@ Dalal & Triggs (CVPR, 2005) introduced HOG for pedestrian detection, achieving s
 7. Concatenate all block descriptors into the final HOG vector
 ```
 
-For a $64 \times 128$ pedestrian window with 8×8 cells and 2×2 block overlap with 9 bins: $(7 \times 15) \times 4 \times 9 = 3780$-dimensional descriptor. SVM classifier over this descriptor achieved 89% detection rate at 10⁻⁴ FPPI on INRIA (2005), far above prior methods.
+For a $64 \times 128$ pedestrian window with 8×8 cells and 2×2 block overlap with 9 bins: $(7 \times 15) \times 4 \times 9 = 3780$-dimensional descriptor. SVM classifier over this descriptor achieved 89% detection rate at 10⁻⁴ FPPW (false positives per window) on INRIA (2005), far above prior methods.
 
 ### Why HOG Works
 

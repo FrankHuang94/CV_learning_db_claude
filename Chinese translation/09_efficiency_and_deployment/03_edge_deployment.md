@@ -71,7 +71,7 @@ graph LR
 从 2025 年年中到 2026 年 12 月，局面发生了显著变化：
 
 - **专门打造的小型多模态模型。** Google 的 **Gemma 4**（2026年4月，Apache 2.0）包含面向手机和笔记本电脑、支持图像和音频输入的 E2B/E4B 变体；阿里巴巴的 **Qwen3.5** 系列新增了原生多模态的 0.8B/2B/4B/9B 稠密模型（2026年3月）；Apple 的 **FastVLM**（CVPR 2025）展示了一个可在 iPhone 上运行、其高分辨率编码器只输出少量 token 的 VLM；**SmolVLM** 和 **Moondream**（0.5B/2B）面向 CPU 和低功耗边缘 SoC。**LFM3-VL-2B**（Liquid AI，2026年10月）新增视频输入；其语言骨干通过在 14 种设备与后端组合（从手机到 Raspberry Pi 5）上搜索设计而成。**EmbeddingGemma 2**（Google，2026年10月，740M）只需约 567 MB 内存，即可在手机上实现文本、图像、音频和视频的联合检索。
-- **个人硬件上的“大”模型。** 2 比特和 4 比特检查点在 2026 年末抬高了上限。**Nemotron 3.5 Bolt 74B-A9B**（NVIDIA）以 2 比特将一个视觉-语言 MoE 装入 24 GB；**Muse Glimmer 1.5**（Meta，30B 稠密）可在单张消费级 GPU 上处理图像和视频输入。**Qwen4-35B-A3B** 每个 token 只需读取约 3.8B 参数，适合 DGX Spark 这类带宽受限的设备。
+- **个人硬件上的“大”模型。** 2 比特和 4 比特检查点在 2026 年末抬高了上限。**Nemotron 3.5 Bolt 74B-A9B**（NVIDIA）以 2 比特将一个视觉-语言 MoE 装入 24 GB；**Muse Glimmer 1.5**（Meta，30B 稠密）可在单张消费级 GPU 上处理图像和视频输入。**Qwen4-35B-A3B** 每个 token 只需读取约 3B 参数，适合 DGX Spark 这类带宽受限的设备。
 - **厂商发布的低精度检查点。** 越来越多的厂商直接发布 FP8 / NVFP4 / AWQ 检查点（Qwen3-VL FP8、olmOCR-2 FP8、Rex-Omni AWQ、NVIDIA Nemotron NVFP4、LFM3 与 Muse Glimmer 1.5 的 NVFP4），而不再由用户自行量化，这将上述部署流水线缩短为“下载 → 编译 → 运行”。
 - **Jetson Thor 作为机器人本体上的 VLA 计算机。** 凭借最高约 2,070 稀疏 FP4 TFLOPS 和 128 GB 内存，Thor 可以在一个模组上同时承载数十亿参数的 VLM “系统 2” 和快速动作“系统 1”；TensorRT Edge-LLM 在 2026 年增加了对 π0.5 的实验性支持。Thor 专用的 NVFP4 内核和 FP8 KV 缓存（KV 内存减少约 50%）是主要手段。NVIDIA 公布的测量结果如下：
 

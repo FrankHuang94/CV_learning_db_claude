@@ -202,7 +202,7 @@ Human video dwarfs robot data, but lacks action labels and has a large morpholog
 
 **How much does human video help?** Two late-2026 ablations hold everything else fixed. Figure reports that Index pretraining raised Helix 2.5's zero-shot success across 30 unseen homes from 9% to 56% (Sept 2026), with loss falling predictably over an 8× range of data. NVIDIA pretrained GR00T 2 with 0%, 1%, 10% and 100% of its human video, and real-robot task progress on 72 tasks rose at every step, from 50% to 70%. Both are company-reported.
 
-In parallel, companies report very large proprietary *robot* corpora: Generalist AI's GEN-0 (Nov 2025) was trained on a very large corpus of real-world manipulation data across multiple embodiments and reported predictable scaling behaviour, with GEN-1 following in April 2026; DROID (76k trajectories, 564 scenes) remains the most widely used open single-embodiment "in-the-wild" dataset and the basis of the RoboArena evaluation.
+In parallel, companies report very large proprietary manipulation corpora, recorded mostly with human-worn devices: Generalist AI's GEN-0 (Nov 2025) was trained on a very large corpus of real-world manipulation data across multiple embodiments and reported predictable scaling behaviour, with GEN-1 following in April 2026; DROID (76k trajectories, 564 scenes) remains the most widely used open single-embodiment "in-the-wild" dataset and the basis of the RoboArena evaluation.
 
 ---
 

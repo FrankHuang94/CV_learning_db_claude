@@ -62,11 +62,11 @@ def residual_block(x, F):
     return F(x) + x    # 恒等捷径
 ```
 
-ResNet-50/101/152 树立了新标准；ResNet-152 在 ILSVRC 2015 上取得了 19.38 % 的 top-5 错误率。
+ResNet-50/101/152 树立了新标准；ResNet-152 单模型的验证集错误率为 top-1 19.38 %、top-5 4.49 %，ResNet 集成模型以 3.57 % 的 top-5 错误率赢得 ILSVRC 2015。
 
 **DenseNet** [Huang2017] 将跳跃连接扩展为稠密连接：每一层都接收所有前序层的特征图，促进特征复用和梯度流动。
 
-**EfficientNet** [Tan2019] 引入复合缩放：在固定计算预算下，以神经架构搜索得到的基础网络（EfficientNet-B0）为起点，联合缩放宽度、深度和输入分辨率。EfficientNet-B7 以 6,600 万参数在 ImageNet 上取得 84.3 % top-1。EfficientNetV2 [Tan2021] 在浅层用 Fused-MBConv 替换深度可分离卷积，在 ImageNet-21k 预训练下取得 87.3 % top-1。
+**EfficientNet** [Tan2019] 引入复合缩放：在固定计算预算下，以神经架构搜索得到的基础网络（EfficientNet-B0）为起点，联合缩放宽度、深度和输入分辨率。EfficientNet-B7 以 6,600 万参数在 ImageNet 上取得 84.3 % top-1。EfficientNetV2 [Tan2021] 在浅层用 Fused-MBConv 替换深度可分离卷积，在 ImageNet-21k 预训练下取得 87.3 % top-1（XL 型号）。
 
 **ConvNeXt** [Liu2022a] 按照 ViT 训练方案重新设计 ResNet-50——patch 化 stem、深度卷积、倒置瓶颈、GELU、LayerNorm——在不使用注意力的情况下缩小了与 Swin Transformer 的差距。ConvNeXt-XL 达到 87.8 % top-1。
 
@@ -193,10 +193,10 @@ CLIP [Radford2021] 在来自网络的 4 亿图文对上，用对比损失训练�
 | VGG-16 | 2014 | 138 M | 74.4 | 91.9 | 单尺度、单裁剪 |
 | GoogLeNet / Inception-v1 | 2014 | 6.8 M | 74.8 | 92.2 | top-5 错误率 6.7 %；ILSVRC 冠军 |
 | ResNet-50 | 2016 | 25 M | 75.3 | 92.2 | 单裁剪 224² |
-| ResNet-152 | 2016 | 60 M | 77.0 | 93.3 | ILSVRC 2015 冠军（top-5 3.57 %） |
+| ResNet-152 | 2016 | 60 M | 77.0 | 93.3 | ILSVRC 2015 冠军（集成模型 top-5 错误率 3.57 %） |
 | DenseNet-264 | 2017 | 33 M | 77.9 | 93.9 | 稠密连接 |
 | EfficientNet-B7 | 2019 | 66 M | 84.3 | 97.0 | NAS + 复合缩放 |
-| EfficientNetV2-L (+ImageNet-21k) | 2021 | 120 M | 87.3 | 98.5 | Fused-MBConv；21k 预训练 |
+| EfficientNetV2-XL (+ImageNet-21k) | 2021 | 208 M | 87.3 | — | Fused-MBConv；21k 预训练 |
 | ViT-H/14 (+JFT-300M) | 2020 | 632 M | 88.6 | — | 纯 Transformer；大规模预训练 |
 | Swin-L (+ImageNet-22k) | 2021 | 197 M | 87.3 | 98.2 | 移位窗口层次结构 |
 | ConvNeXt-XL (+ImageNet-22k) | 2022 | 350 M | 87.8 | 98.8 | 卷积网络复兴 |

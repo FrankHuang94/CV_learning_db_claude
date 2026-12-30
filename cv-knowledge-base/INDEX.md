@@ -152,6 +152,7 @@ Every module was reviewed against developments from mid-October to 29 December 2
 - **Multimodal LLMs:** Gemini 4, GPT-6.x, Claude 5.x, Qwen4 and Molmo 3; MMMU-Pro is close to saturated. → [Multimodal LLMs](12_research_frontier_2024_2026/03_multimodal_llm_2025_2026.md)
 - **Generation and policy:** Sora is discontinued; EU AI Act marking duties now apply to existing systems too. → [Video Generation](10_generative_vision/02_video_generation.md), [Evaluation & Safety](10_generative_vision/04_evaluation_and_safety.md)
 - **Awards:** ECCV 2026 (Heat Kernel Textures), CoRL 2026 (SuperMimic, RoboTTT) and NeurIPS 2026. → [Key Venues](13_resources_and_meta/01_key_venues.md)
+- **Consistency pass (30 Dec 2026):** figures that disagreed between files were reconciled, mostly against the original papers and official pages. Examples: SAM 3's mask and box scores are now labelled separately, SEA-RAFT's two Spring metrics are no longer swapped, MAE and GoogLeNet accuracies are corrected, and Tesla's occupancy labels are described as camera-derived.
 
 Folder names (e.g. `12_research_frontier_2024_2026/`) are kept unchanged so that all cross-links remain valid. A complete Simplified Chinese reference translation, with identical folder structure and per-file links back to the English originals, is in [`Chinese translation/`](../Chinese%20translation/INDEX.md).
 

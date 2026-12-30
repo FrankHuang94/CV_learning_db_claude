@@ -285,7 +285,7 @@ Read these numbers with care. Entries are self-submitted. Agents take seconds pe
 |---|---|---|---|---|
 | NAVSIM v2 (navhard) | Multi-cam + LiDAR logs (OpenScene/nuPlan) | Curated hard scenarios | EPDMS (pseudo-closed-loop) | Active (AGC 2025 challenge) |
 | WOD-E2E | Multi-camera + routing command | ~4K runs (train/val/test) | Rater Feedback Score (0–10 rated trajectories) | Active (Waymo challenge) |
-| LIBERO | Sim, single arm | 4 suites × 10 tasks | Success rate | Saturated (~97–99% per suite) |
+| LIBERO | Sim, single arm | 4 suites × 10 tasks | Success rate | Saturated (about 97% on average; 92–99% per suite) |
 | LIBERO-Plus | Sim, perturbed LIBERO | 10,030 tasks | Success rate under perturbation | Large drops (<30% under camera/init shifts) |
 | RoboArena | Real DROID platform, distributed | Multi-institution | Aggregated real-world evaluations of remotely served policies | Active |
 | RoboCasa365 | Sim, household mobile manipulation | 50 evaluation tasks | Average success (seen / unseen compositions) | Active; agents 93, learned policies 69 |

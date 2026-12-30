@@ -25,7 +25,7 @@
 
 The 3DGS paper won immediate acclaim in the computer vision community and spawned an extraordinarily rapid ecosystem. Within a year of publication, hundreds of papers extended it to dynamic scenes (4D-GS, SC-GS), semantic understanding (LangSplat), surface reconstruction (2DGS), anti-aliasing (Mip-Splatting), robotics grasping, medical imaging, and autonomous driving. The speed advantage over NeRF (~100× faster at inference) makes it the de-facto standard for interactive 3D scene representations as of 2024–2026.
 
-The core trade-off relative to NeRF is: 3DGS trades memory efficiency (millions of Gaussians × ~60 bytes each = hundreds of MB per scene) for rendering speed, and trades surface quality (Gaussians do not explicitly model surfaces) for perceptual image quality. These trade-offs motivate the active variant literature: 2DGS for better surfaces, Mip-Splatting for anti-aliasing, Scaffold-GS for structured representation.
+The core trade-off relative to NeRF is: 3DGS trades memory efficiency (millions of Gaussians × 59 floats, ~236 bytes each = hundreds of MB per scene) for rendering speed, and trades surface quality (Gaussians do not explicitly model surfaces) for perceptual image quality. These trade-offs motivate the active variant literature: 2DGS for better surfaces, Mip-Splatting for anti-aliasing, Scaffold-GS for structured representation.
 
 ---
 
@@ -253,7 +253,7 @@ The combination of 3DGS's real-time rendering with semantic features has opened 
 | Scaffold-GS | Mip-NeRF 360 | PSNR | 27.70 dB | Better on texture-less regions |
 | 2DGS | DTU | Chamfer Distance | 0.48 mm | Surface reconstruction; better than NeRF-based methods |
 | LangSplat | LERF Benchmark | Relevancy@1 | not publicly reported | Qualitative improvements over LERF |
-| 4D-GS (Wu et al.) | Neural 3D Video | PSNR | 31.97 dB | Dynamic; ~80 FPS |
+| 4D-GS (Wu et al.) | Neural 3D Video | PSNR | 31.15 dB | Dynamic; 30 FPS at 1352×1014 (82 FPS on D-NeRF at 800×800) |
 | SHARP | Multiple datasets (zero-shot) | LPIPS / DISTS | −25–34% / −21–43% vs best prior | Single image; <1 s; authors' claim |
 | EVER (ray-traced ellipsoids) | Zip-NeRF dataset | PSNR / LPIPS | 26.58 dB / 0.308 | 3DGS in the same table: 25.84 dB / 0.358; ~30 FPS at 720p, RTX 4090 |
 | SplatAnything (pose-free) | Mip-NeRF 360, 4–64 input views | DISTS / LPIPS | 0.233 / 0.463 | WorldMirror 2.0: 0.283 / 0.528; AnySplat: 0.538 / 0.787; authors' extrapolation benchmark |
@@ -274,7 +274,7 @@ The combination of 3DGS's real-time rendering with semantic features has opened 
 
 ## Open Problems & Research Gaps
 
-- **Memory compression:** A typical 3DGS scene with 3M Gaussians stores ~60 bytes per Gaussian = ~180 MB uncompressed. For AR/VR streaming, this is prohibitive. Compact representations (vector quantization, pruning, neural compression) are active research.
+- **Memory compression:** A typical 3DGS scene with 3M Gaussians stores 59 floats (~236 bytes) per Gaussian = ~700 MB uncompressed. For AR/VR streaming, this is prohibitive. Compact representations (vector quantization, pruning, neural compression) are active research.
 - **Surface quality:** While 2DGS improves surface reconstruction, the Gaussian primitive is fundamentally a density not a surface. Tight coupling of 3DGS to mesh topology (e.g., Gaussian Mesh Splatting) remains an open problem.
 - **Generalizable 3DGS:** Like NeRF, 3DGS requires per-scene optimization. Feed-forward 3DGS prediction (Splatter Image, pixelSplat, MVSplat) began as an emerging direction. By 2025–2026, pose-free and single-image variants (AnySplat, DA3, WorldMirror, SHARP) produce usable splats in seconds or less. SplatAnything shows that part of the remaining cross-scene gap came from a normalization choice rather than from model capacity. Remaining gaps: matching per-scene optimized fidelity, handling large view extrapolation, and avoiding redundant pixel-aligned Gaussians.
 - **Camera-model generality:** 3DGUT/3DGRT handle distorted and rolling-shutter cameras. Jointly calibrating such models while training, and doing so in feed-forward predictors, is still open.

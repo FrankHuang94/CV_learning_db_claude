@@ -16,7 +16,7 @@
 > - Corrected: the *Data Scaling Laws* result is a power law in the number of environments and objects, measured with 15,000+ real rollouts. It is not a law in the demonstration count.
 
 > **October 2026 update:**
-> - Added the 2025–26 generation of large real-robot corpora: **AgiBot World Colosseo** (1,003,672 trajectories, 100 robots), the **Galaxea Open-World Dataset** (500+ h, single embodiment), and Generalist AI's proprietary **GEN-0** corpus (~270k h, +10k h/week).
+> - Added the 2025–26 generation of large real-robot corpora: **AgiBot World Colosseo** (1,003,672 trajectories, 100 robots), the **Galaxea Open-World Dataset** (500+ h, single embodiment). Also added Generalist AI's proprietary **GEN-0** corpus (~270k h, +10k h/week), recorded with human-worn devices.
 > - New subsection on **egocentric human video with 3D hand pose as "actions"**: EgoDex (829 h, ICLR 2026), NVIDIA EgoScale (~20.8k h, log-linear scaling), Physical Intelligence's *emergent* human-to-robot transfer in π0.5, Figure's Project Go-Big, and GR00T N1.7's human-video pre-training. The action-label gap is narrowing rather than closed.
 > - Added **DexUMI** (UMI-style exoskeleton for dexterous hands, CoRL 2025 Best Paper finalist) and the rise of industrial "data operations" as a business model.
 > - Updated scaling-law evidence (GEN-0 power law and 7B "ossification" threshold; EgoScale) and real-world **distributed evaluation** on the DROID platform (RoboArena, CoRL 2025).
@@ -115,7 +115,7 @@ The **Galaxea Open-World Dataset** [Galaxea2025] (arXiv:2509.00576, Sept 2025) t
 
 ### Human Video as a Data Source
 
-**Ego4D** [Grauman2022] (CVPR 2022, 3,670 hours, 931 participants, 74 locations) and **EPIC-KITCHENS-100** [Damen2022] (IJCV 2022, 97 verbs × 300 nouns) are not robot datasets but are increasingly used to pre-train visual encoders for manipulation. Encoders pre-trained on Ego4D hand-object interaction segments reportedly transfer to manipulation **20–40% better than ImageNet-pretrained encoders** on downstream success rate, motivating their use in VLA pre-training pipelines. The catch is the **action-label gap**: human video contains rich physical priors (contact, affordance, object dynamics) but no robot action labels, so it can pre-train *representations* but not directly supervise *control*. Bridging this gap—via latent action models (Genie-style, see [World Models](./02_world_models.md)), inverse dynamics, or human-to-robot retargeting—is one of the most active research directions of 2025–2026.
+**Ego4D** [Grauman2022] (CVPR 2022, 3,670 hours, 931 participants in the paper (923 on the project site), 74 locations) and **EPIC-KITCHENS-100** [Damen2022] (IJCV 2022, 97 verbs × 300 nouns) are not robot datasets but are increasingly used to pre-train visual encoders for manipulation. Encoders pre-trained on Ego4D hand-object interaction segments reportedly transfer to manipulation **20–40% better than ImageNet-pretrained encoders** on downstream success rate, motivating their use in VLA pre-training pipelines. The catch is the **action-label gap**: human video contains rich physical priors (contact, affordance, object dynamics) but no robot action labels, so it can pre-train *representations* but not directly supervise *control*. Bridging this gap—via latent action models (Genie-style, see [World Models](./02_world_models.md)), inverse dynamics, or human-to-robot retargeting—is one of the most active research directions of 2025–2026.
 
 ### Egocentric Human Video with Hand Pose as Action (2025–2026)
 

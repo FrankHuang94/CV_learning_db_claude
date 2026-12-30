@@ -154,6 +154,7 @@ Chinese translation/                  # 与 cv-knowledge-base/ 结构完全一�
 - **多模态大语言模型：** Gemini 4、GPT-6.x、Claude 5.x、Qwen4 与 Molmo 3；MMMU-Pro 已接近饱和。→ [多模态大语言模型](12_research_frontier_2024_2026/03_multimodal_llm_2025_2026.md)
 - **生成与政策：** Sora 已停止服务；欧盟《人工智能法案》的标识义务现已同样适用于既有系统。→ [视频生成](10_generative_vision/02_video_generation.md)、[评估与安全](10_generative_vision/04_evaluation_and_safety.md)
 - **奖项：** ECCV 2026（Heat Kernel Textures）、CoRL 2026（SuperMimic、RoboTTT）与 NeurIPS 2026。→ [重要会议](13_resources_and_meta/01_key_venues.md)
+- **一致性校对（2026年12月30日）：** 对各文件之间相互矛盾的数字进行了统一，多数以原论文和官方页面为准。例如：SAM 3 的掩码与框得分现已分开标注；SEA-RAFT 的两项 Spring 指标不再写反；更正了 MAE 与 GoogLeNet 的精度；Tesla 占用网络的标签改述为来自相机重建。
 
 文件夹名称（如 `12_research_frontier_2024_2026/`）保持不变，以确保所有交叉链接继续有效。本中文文件夹即为整个知识库的完整简体中文参考译本，目录结构与英文版一致，且每个文件均链接回对应的英文原文。
 

@@ -234,7 +234,7 @@ Program (code) | O(tokens)  | After execution | High (primitives)| High (LLM)   
 | Model | Dataset | Metric | Score | Notes |
 |-------|---------|--------|-------|-------|
 | PointNet++ (MSG) | ModelNet40 | Classification Acc. | 91.9% | Outperforms PointNet (89.2%) |
-| MinkowskiNet | SemanticKITTI | mIoU | 65.4% | Sparse 3D conv, 21 classes |
+| MinkowskiNet | SemanticKITTI | mIoU | 65.4% | Sparse 3D conv, 19 classes |
 | DeepSDF | ShapeNet Cars | Chamfer-L1 | — | Better interpolation than AtlasNet |
 | OccNet | ShapeNet | IoU (3D) | 0.761 | vs voxel baselines ~0.66 |
 | NeRF | NeRF-Synthetic | PSNR | 31.01 dB | 8 scenes, hours training per scene |

@@ -230,7 +230,7 @@ The co-fine-tuning objective is standard next-token prediction over both text an
 
 ### Open X-Embodiment / RT-X (Open X-Embodiment Collaboration, 2023, ICRA 2024 — Best Paper)
 
-RT-X is not a single model but a collaborative dataset and model family assembled from 22 different robot embodiments across 21 institutions, covering 527 distinct skills and 160,266 task episodes. The central hypothesis is that cross-embodiment data provides a form of regularisation and coverage that single-embodiment datasets cannot, and that policies trained on this mixture exhibit "positive transfer" — better performance on any single embodiment than a model trained only on that embodiment's data.
+RT-X is not a single model but a collaborative dataset and model family assembled from 22 different robot embodiments across 21 institutions, covering 527 distinct skills and 160,266 tasks in more than 1M real-robot trajectories. The central hypothesis is that cross-embodiment data provides a form of regularisation and coverage that single-embodiment datasets cannot, and that policies trained on this mixture exhibit "positive transfer" — better performance on any single embodiment than a model trained only on that embodiment's data.
 
 Two model variants are released (RT-1-X and RT-2-X), both trained on the full Open X-Embodiment mixture. OpenVLA later demonstrated that a 7B open-weight model trained on the same mixture matches the performance of RT-2-X on several benchmarks [Kim2024].
 
@@ -264,7 +264,7 @@ The model is trained on the full Open X-Embodiment dataset (970k trajectories), 
 
 **Results:**
 - Google Robot tasks: 85.0 ± 4.6% mean success (vs. RT-2-X: 78.3 ± 5.4%)
-- BridgeV2 (zero-shot): 56–65% success on unseen tasks
+- BridgeData V2 (WidowX): 70.6% average success vs. 50.6% for RT-2-X
 - Both OpenVLA and RT-2-X significantly outperform RT-1-X and Octo on these benchmarks
 
 **Key limitation:** Discrete action tokenisation limits dexterity; 7B parameter backbone requires a GPU with ≥20 GB VRAM for inference; operates at single-step predictions rather than action chunks.
@@ -273,7 +273,7 @@ The model is trained on the full Open X-Embodiment dataset (970k trajectories), 
 
 ### GR00T N1 (NVIDIA, March 2025, arXiv)
 
-GR00T N1 introduces a dual-system architecture explicitly inspired by the System 1 / System 2 distinction in cognitive science. System 2 (slow, deliberate) is the Eagle-2 VLM (SigLIP-2 vision encoder + SmolLM2 language backbone; 1.34B parameters in the released GR00T-N1-2B model), running at ~10 Hz to interpret multi-view RGB observations and natural language instructions and produce a high-level context vector. System 1 (fast, automatic) is a Diffusion Transformer (DiT) motor controller running at 50+ Hz that generates fluid, continuous joint-position trajectories conditioned on the System 2 context vector and the current proprioceptive state.
+GR00T N1 introduces a dual-system architecture explicitly inspired by the System 1 / System 2 distinction in cognitive science. System 2 (slow, deliberate) is the Eagle-2 VLM (SigLIP-2 vision encoder + SmolLM2 language backbone; 1.34B parameters in the released GR00T-N1-2B model), running at ~10 Hz to interpret multi-view RGB observations and natural language instructions and produce a high-level context vector. System 1 (fast, automatic) is a Diffusion Transformer (DiT) motor controller running at 120 Hz that generates fluid, continuous joint-position trajectories conditioned on the System 2 context vector and the current proprioceptive state.
 
 The DiT action decoder uses adaptive layer normalisation to condition on both the diffusion timestep and the System 2 context, allowing it to generate embodiment-specific actions via a learned linear projection head (the "Action Decoder") that maps latent trajectories to joint-position commands for variable-DoF humanoids (10-DoF bimanual arms to 50+ DoF full-body systems).
 
@@ -531,7 +531,7 @@ The open **RLinf** framework (RLinf-VLA, RSS 2026; OSDI 2026 systems paper) supp
 |-------|----------|-------------|------------|-------------|--------------|--------------|
 | RT-1 | FiLM-EfficientNet + custom Transformer (35M) | Discrete 256-bin tokens, 11-dim | 130k episodes, 13 robots, 17 months | No | High success on known tasks (97%); efficient inference at 3 Hz | No web pretraining; brittle to novel objects/scenes |
 | RT-2 | PaLI-X 55B or PaLM-E 12B | Discrete action tokens (VLM vocab) | Robot data + Internet VLM data | No | Emergent chain-of-thought; 2× improvement on unseen objects vs. RT-1 | 55B inference cost; discrete actions; proprietary weights |
-| OpenVLA | Prismatic-7B (Llama-2 + DINOv2 + SigLIP) | Discrete 256-bin per-dimension tokens | 970k episodes (Open X-Embodiment) | Yes (weights + code) | First open-weight VLA matching RT-2; strong benchmark performance | Discrete action head; no action chunking; 7B inference memory |
+| OpenVLA | Prismatic-7B (Llama-2 + DINOv2 + SigLIP) | Discrete 256-bin per-dimension tokens | 970k episodes (Open X-Embodiment) | Yes (weights + code) | First open-weight VLA to beat RT-2-X; strong benchmark performance | Discrete action head; no action chunking; 7B inference memory |
 | π₀ | PaliGemma 3B | Flow matching action expert (~300M params), H=50 chunk | 10,000+ hrs proprietary multi-robot data | Yes (weights in openpi, Feb 2025; training data closed) | Dexterous high-frequency manipulation; multimodal action distribution; 50 Hz | Proprietary data; 73 ms inference latency; limited open-world generalisation |
 | GR00T N1 | Eagle-2 (2.2B total, 1.34B VLM) | Diffusion Transformer (DiT) + embodiment-specific Action Decoder | 50k trajectories + 3M egocentric videos + Isaac Sim synthetic | Yes (2.2B on HuggingFace) | Humanoid whole-body control; strong sim-to-real pipeline; variable-DoF support | Benchmark numbers limited to internal evaluation at release |
 | π0.5 | PaliGemma-based (~3B class) | Flow-matching expert (+ FAST tokens with KI) | Heterogeneous: robot, mobile manipulation, web, verbal instructions | Yes (openpi, Sept 2025) | Open-world generalisation to unseen homes; hierarchical sub-task prediction | Training data proprietary; long-horizon reliability still limited |

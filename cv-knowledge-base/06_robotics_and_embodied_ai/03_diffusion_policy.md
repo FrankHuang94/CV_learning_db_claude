@@ -25,7 +25,7 @@
 
 Diffusion Policy [Chi2023] reframes robot imitation learning as a conditional denoising problem: rather than regressing a single "best" action or computing a categorical distribution over discretized actions, a policy network iteratively denoises a sequence of Gaussian noise into a coherent action trajectory conditioned on the current visual observation. The underlying generative mechanism is a Denoising Diffusion Probabilistic Model (DDPM) [Ho2020], where a U-Net or transformer backbone learns to reverse a fixed forward noising process. At inference time the model starts from pure noise in action space and takes $K$ denoising steps guided by the observation embedding, producing a receding-horizon action chunk that is executed open-loop for a short horizon before the next planning cycle begins.
 
-The key behavioral advantage is the handling of **multimodal action distributions**. In demonstrations of everyday manipulation, a human may reach for an object from the left or from the right depending on subtle context; a standard behavior-cloning MSE loss averages both modes and produces a hesitant middle trajectory. Diffusion Policy's energy-based implicit score-matching objective naturally represents such distributions without mode collapse, yielding significantly higher task success on contact-rich and precision tasks. [Chi2023] demonstrated an average 46.9% improvement over prior state-of-the-art behavioral cloning baselines (IBC, BET) across 15 simulated and real tasks.
+The key behavioral advantage is the handling of **multimodal action distributions**. In demonstrations of everyday manipulation, a human may reach for an object from the left or from the right depending on subtle context; a standard behavior-cloning MSE loss averages both modes and produces a hesitant middle trajectory. Diffusion Policy's energy-based implicit score-matching objective naturally represents such distributions without mode collapse, yielding significantly higher task success on contact-rich and precision tasks. [Chi2023] demonstrated an average 46.9% improvement over prior state-of-the-art behavioral cloning baselines (LSTM-GMM, IBC, BET) across 15 simulated and real tasks.
 
 The work also introduced two architecture variants: a **CNN-based** policy encoding spatial observations via a ResNet-18 feature pyramid, and a **Transformer-based** policy (DiT-style) that cross-attends over observation tokens to condition each denoising step. The transformer variant shows superior generalization on long-horizon tasks but incurs higher computational cost. Subsequent work in 2024-2026 has extended the paradigm to 3D point cloud conditioning (DP3), flow-matching accelerators (pi-zero), and large-scale pretraining, making diffusion-based action generation the de facto standard for visuomotor imitation learning.
 
@@ -203,7 +203,7 @@ These blur the boundary between Diffusion Policy and world models; see [World Mo
 
 | Paper | Authors | Year | Venue | Key Contribution |
 |-------|---------|------|-------|-----------------|
-| Diffusion Policy: Visuomotor Policy Learning via Action Diffusion | Chi et al. | 2023 | RSS 2023 / IJRR 2024 | DDPM over action trajectories; receding-horizon control; 46.9% avg improvement over SOTA BC |
+| Diffusion Policy: Visuomotor Policy Learning via Action Diffusion | Chi et al. | 2023 | RSS 2023 / IJRR 2025 | DDPM over action trajectories; receding-horizon control; 46.9% avg improvement over SOTA BC |
 | Denoising Diffusion Probabilistic Models | Ho et al. | 2020 | NeurIPS 2020 | Original DDPM framework used as the generative backbone |
 | Denoising Diffusion Implicit Models | Song et al. | 2021 | ICLR 2021 | DDIM accelerated inference (10-16 steps vs. 100); enables robot-frequency deployment |
 | Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ACT) | Zhao et al. | 2023 | RSS 2023 | Action chunking + CVAE-Transformer on ALOHA; key baseline/alternative to DP |
@@ -239,7 +239,7 @@ These blur the boundary between Diffusion Policy and world models; see [World Mo
 | ACT | ALOHA sim bimanual insertion | Success Rate | 32% / 20% | Scripted / human demonstrations, 50 each; cube transfer 86% / 50% |
 | ACT | ALOHA real battery slot | Success Rate | 96% | Contact-rich fine-grained; 50 demos |
 | pi-zero | Laundry folding (real) | Task Completion | not publicly reported | Zero-shot after pretraining |
-| Diffusion Policy (DP-C) vs IBC | 11 tasks average | Success Rate | +46.9% relative | Original paper comparison |
+| Diffusion Policy vs prior best (LSTM-GMM, IBC, BET) | 15 tasks average | Success Rate | +46.9% relative | Original paper comparison |
 | GR00T N1.6 (flow DiT head) | LIBERO 4-suite avg | Success Rate | ≈97.0% | Repo-reported |
 | π0.5 (flow expert) | LIBERO 4-suite avg | Success Rate | 96.85% | openpi-reported |
 | π0 + πRL (Flow-Noise) | MetaWorld MT50 | Success Rate | 50.8% → 85.8% | RL after few-shot SFT |

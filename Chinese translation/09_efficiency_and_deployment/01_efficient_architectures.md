@@ -48,7 +48,7 @@ cost_pw = C_in · C_out · H · W
 
 ### 复合缩放与 NAS
 
-**EfficientNet** [Tan2019]（ICML 2019）在 NAS 找到的基线（EfficientNet-B0）之上使用**复合缩放（compound scaling）**——用单一系数 `φ` 联合缩放深度、宽度和分辨率——取得了优秀的精度/FLOP 权衡（B7：84.4% top-1）。神经架构搜索（DARTS、MnasNet、Once-for-All）在延迟约束下实现了高效拓扑的自动发现。
+**EfficientNet** [Tan2019]（ICML 2019）在 NAS 找到的基线（EfficientNet-B0）之上使用**复合缩放（compound scaling）**——用单一系数 `φ` 联合缩放深度、宽度和分辨率——取得了优秀的精度/FLOP 权衡（B7：84.3% top-1）。神经架构搜索（DARTS、MnasNet、Once-for-All）在延迟约束下实现了高效拓扑的自动发现。
 
 ### 高效视觉 Transformer
 
@@ -108,7 +108,7 @@ graph LR
 | MobileNetV2 | 3.4M | 300M | 72.0% | 倒残差 |
 | MobileNetV3-Large | 5.4M | 219M | ~75.2% | NAS + SE |
 | EfficientNet-B0 | 5.3M | 390M | 77.1% | NAS 基线 |
-| EfficientNet-B7 | 66M | 37G | 84.4% | 复合缩放 |
+| EfficientNet-B7 | 66M | 37G | 84.3% | 复合缩放 |
 | MobileViT-S | 5.6M | 1.1G | 78.4% | 超越 MobileNetV3-L |
 
 **实时检测（COCO val2017，官方仓库；延迟在 NVIDIA T4 + TensorRT 上测得，厂商测量）：**

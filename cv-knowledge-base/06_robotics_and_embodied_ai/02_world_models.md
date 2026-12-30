@@ -117,7 +117,7 @@ DreamerV3 [Hafner et al. 2023, arXiv 2301.04104] is the most comprehensive demon
 **Key results:**
 
 - First algorithm to collect diamonds in Minecraft (item requiring ~20-minute causal action chain) **from scratch without human data or curriculum** — though collection frequency is low (roughly 1 in ~10 episodes at the reported horizon) due to RSSM's bounded horizon
-- Atari 100k mean HNS ≈ 112% (normed mean), normed median ≈ 49%
+- Atari 100k human-normalised score: mean 125%, median 49% in the current paper (the first preprint gave a mean of 112%; DIAMOND's comparison table lists 1.097)
 - Consistently reaches or exceeds specialist baselines on DMControl continuous control tasks
 - Trains on a single GPU without environment-specific hyperparameter search
 
@@ -146,7 +146,7 @@ Masking strategy:
 
 **Benchmark results (ViT-H/14, ImageNet-1K, reported in paper):**
 
-- Linear probing top-1: **77.5%** — outperforms MAE ViT-H (77.2%) on the same architecture while training **10× faster** (under 1,200 GPU-hours vs ~12,000 for MAE ViT-H)
+- Linear probing top-1 (ViT-H/14): **79.3%** — outperforms MAE ViT-H/14 (77.2%) with **over 10× less** pretraining compute (under 1,200 GPU-hours)
 - Training throughput advantage: **2.5× faster** than iBOT ViT-S/16; **>10× faster** than MAE ViT-H/14
 - Object counting (CLEVR/Count): outperforms DINO and iBOT by large margins, indicating richer structural representations
 - Depth prediction (CLEVR/Dist): similarly strong, suggesting latent prediction captures 3D geometry better than view-invariance methods
@@ -400,12 +400,12 @@ The debate crystallises around two incompatible prior beliefs about what world m
 
 | Model | Dataset / Task | Metric | Score | Notes |
 |---|---|---|---|---|
-| DreamerV3 | Atari 100k (26 games) | Mean HNS | ~112% (normed mean) | Fixed hyperparams, single GPU |
+| DreamerV3 | Atari 100k (26 games) | Mean HNS | 125% (112% in the first preprint) | Fixed hyperparams, single GPU |
 | DreamerV3 | Minecraft (diamond) | Task completion | ~1 in 10 episodes | First algorithm to achieve without human data |
 | DIAMOND | Atari 100k (26 games) | Mean HNS | **1.46** | NeurIPS 2024 SOTA among WM-trained agents; IQM 0.64 |
 | DIAMOND | Atari 100k (26 games) | Superhuman games | 11 / 26 | |
 | STORM | Atari 100k | Mean HNS | 1.266 | Previous SOTA |
-| I-JEPA (ViT-H/14) | ImageNet-1K | Linear probe top-1 | 77.5% | 10× faster than MAE ViT-H |
+| I-JEPA (ViT-H/14) | ImageNet-1K | Linear probe top-1 | 79.3% | Over 10× less pretraining compute than MAE ViT-H/14 |
 | V-JEPA (ViT-H/16) | Kinetics-400 | Top-1 Acc. | 81.9% | Video-only pretraining |
 | V-JEPA (ViT-H/16) | Something-Something v2 | Top-1 Acc. | 72.2% | +10 pts over prior video models |
 | V-JEPA (ViT-H/16) | ImageNet-1K (no img FT) | Top-1 Acc. | 77.9% | +6 pts over prior video models |
@@ -415,7 +415,7 @@ The debate crystallises around two incompatible prior beliefs about what world m
 | V-JEPA 2 | Diving48 (probe) | Top-1 Acc. | 90.2% | vs. 86.4% InternVideo2-1B (repo-reported) |
 | Dreamer 4 | Minecraft (diamond) | Task completion | Achieved from offline data only | First reported offline-only diamond agent |
 | Genie 3 | Interactive generation | Resolution / frame rate | 720p @ 24 fps, minutes of consistency | No public quantitative benchmark |
-| DreamZero-DROID | RoboArena / MolmoSpaces | Leaderboard rank | #1 / #1 (Feb 2026) | Trained from scratch on DROID only |
+| DreamZero-DROID | RoboArena / MolmoSpaces | Leaderboard rank | #1 / #1 (Feb 2026) | Robot data from DROID only, on a pretrained Wan2.1-14B video backbone |
 | Best WAM / Praxis-1 / FLUX 3 Action / DreamZero | RoboLab-120 (sim) | Success rate | 66.8% / 46.2% / 42.9% / 25.7% | Late Dec 2026 (best WAM: CamUVA-Cosmos3-Nano); best VLA 61.0% |
 | GR00T 2 + RL in DreamDojo | Four real manipulation tasks | Mean success rate | 43% → 72% | RL inside a learned world model; NVIDIA-reported |
 | Cosmos3-Nano-Sim-Bimanual | Interactive robot simulation, 480p | Speed / latency | 48.1 FPS / 166 ms | Single GB300 GPU; NVIDIA-reported |

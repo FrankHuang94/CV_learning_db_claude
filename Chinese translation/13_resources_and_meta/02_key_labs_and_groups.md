@@ -56,7 +56,7 @@
 - **Figure AI** — Figure 02 和 Figure 03（2025年10月）人形机器人；Helix 系列 VLA（自 2025年2月与 OpenAI 合作结束后自研），最新为 **Helix 2.5**（2026年9月）：在 Index 人类行为数据集上预训练后，30 个未见过的家庭中的零样本成功率从 9% 提升到 56%（公司自评）。Figure 03 在 BMW 部署；**The Loop**（2026年12月）是一支由 400 台机器人组成的机队，以洗碗任务开展真实世界强化学习，尚未公布成功率。
 - **1X Technologies** — NEO 人形机器人；获 OpenAI 投资；面向消费者的家用机器人。NEO 于 2025年10月开放预订；公司在加州 Hayward 设有工厂，拥有腱驱动的 25 自由度灵巧手，并设立了内部的世界模型实验室（2026）。截至 2026年12月下旬，我们未找到其大规模向客户交付的确认信息。
 - **World Labs（自 2026年11月16日起隶属 AMD）** — 李飞飞、Justin Johnson、Ben Mildenhall 和 Christoph Lassner；空间智能与三维世界模型。**Marble**（2025年11月）可根据文本、图像或视频生成持久、可导出的三维世界；**Atlas**（2026年9月）在一个自回归扩散模型中统一了生成与重建；**Martel**（2026年12月）把单张图像转换为以高斯泼溅（Gaussian Splatting）或带纹理网格表示的三维世界。据报道 AMD 以约 82 亿美元股票完成收购，并表示该团队将继续开展基础模型研究，同时参与塑造其硬件。
-- **AMI Labs（Advanced Machine Intelligence）** — 总部位于巴黎；由 Yann LeCun（执行董事长）在离开 Meta 后于 2025年12月创立，Alexandre LeBrun 任 CEO，谢赛宁（Saining Xie；NYU；ConvNeXt、DiT）任首席科学官。公司于 2026年3月10日宣布完成 **10.3 亿美元种子轮**，据报道估值为 35 亿美元。它追求 JEPA 式的预测性世界模型，而非生成式 LLM 的规模扩展。预计它将与 Meta、Google DeepMind 和 NVIDIA 争夺同一批自监督视频与世界模型人才（参见[世界模型](../06_robotics_and_embodied_ai/02_world_models.md)）。
+- **AMI Labs（Advanced Machine Intelligence）** — 总部位于巴黎；由 Yann LeCun（执行董事长）在离开 Meta 后于 2025年12月创立，Alexandre LeBrun 任 CEO，谢赛宁（Saining Xie；NYU；ConvNeXt、DiT）任首席科学官。公司于 2026年3月10日宣布完成 **10.3 亿美元种子轮**，据报道投前估值为 35 亿美元。它追求 JEPA 式的预测性世界模型，而非生成式 LLM 的规模扩展。预计它将与 Meta、Google DeepMind 和 NVIDIA 争夺同一批自监督视频与世界模型人才（参见[世界模型](../06_robotics_and_embodied_ai/02_world_models.md)）。
 - **Skild AI、Covariant（Pieter Abbeel）、Wayve** — 操作基础模型（Skild Brain，2025）、自动驾驶端到端（end-to-end）驾驶（Wayve 的 GAIA-4 世界模型；2026 年与梅赛德斯-奔驰签订量产协议）。Covariant 的创始人（Abbeel、Peter Chen、Rocky Duan）于 2024 年通过一项授权协议加入 Amazon，这是机器人学习初创公司以“收购式招聘”（acqui-hire）方式并入大型科技公司的一个例子。
 
 ---

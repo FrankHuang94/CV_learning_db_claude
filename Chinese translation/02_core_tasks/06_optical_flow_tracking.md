@@ -132,7 +132,7 @@ SEA-RAFT [Wang2024]（ECCV 2024 Oral，最佳论文奖候选）是对 RAFT 的"�
 p(f) = \alpha \frac{1}{2b_1} e^{-|f-\mu|/b_1} + (1-\alpha)\frac{1}{2b_2} e^{-|f-\mu|/b_2}, \qquad \mathcal{L} = -\log p(f_{gt})
 ```
 
-在 Spring 基准上，SEA-RAFT 报告 EPE 为 3.69、1 像素离群率为 0.36，分别比此前已发表的最佳结果低 22.9% 和 17.8%。在精度相近的方法中，它至少快 2.3 倍。
+在 Spring 基准上，SEA-RAFT 报告 EPE 为 0.36、1 像素离群率为 3.69%，分别比此前已发表的最佳结果低 22.9% 和 17.8%（论文摘要把两个指标的名称写反了，结果表是正确的）。在精度相近的方法中，它至少快 2.3 倍。
 
 ### WAFT：仅靠变形的场变换（Wang & Deng 2025）
 
@@ -293,7 +293,7 @@ HOTA 在多个定位阈值（α ∈ [0.05, 0.95]）上取平均，被认为是�
 | CoTracker: It is Better to Track Together | Karaev, Rocco, Graham, Neverova, Vedaldi, Rupprecht | 2023 | arXiv / ECCV 2024 | 联合 Transformer 跟踪 7 万+ 点；感知相关性的协同跟踪 |
 | TAPIR: Tracking Any Point with per-frame Initialization and temporal Refinement | Doersch, Yang, Vecerik et al. | 2023 | ICCV | 两阶段 TAP 模型；TAP-Vid DAVIS 上 AJ 提升约 20% |
 | SAM 2: Segment Anything in Images and Videos | Ravi et al. | 2024 | arXiv / ICLR 2025 | 用于视频分割和目标跟踪的流式记忆；Meta AI |
-| SEA-RAFT: Simple, Efficient, Accurate RAFT for Optical Flow | Wang, Lipson, Deng | 2024 | ECCV (Oral) | 拉普拉斯混合损失；回归初始光流；Spring 上 EPE 3.69；最佳论文候选 |
+| SEA-RAFT: Simple, Efficient, Accurate RAFT for Optical Flow | Wang, Lipson, Deng | 2024 | ECCV (Oral) | 拉普拉斯混合损失；回归初始光流；Spring 上 EPE 0.36；最佳论文候选 |
 | CoTracker3: Simpler and Better Point Tracking by Pseudo-Labelling Real Videos | Karaev, Makarov, Wang, Neverova, Vedaldi, Rupprecht | 2024 | ICCV 2025 | 在真实视频上用教师集成生成伪标签；数据量约少 1000 倍；在线/离线 |
 | BootsTAP: Bootstrapped Training for Tracking-Any-Point | Doersch et al. (Google DeepMind) | 2024 | ACCV | 在无标注真实视频上对 TAPIR 进行自监督自举训练 |
 | TAPVid-3D: A Benchmark for Tracking Any Point in 3D | Koppula et al. (Google DeepMind) | 2024 | NeurIPS D&B | 4000+ 段真实视频，100 万+ 条三维轨迹 |
@@ -314,7 +314,7 @@ HOTA 在多个定位阈值（α ∈ [0.05, 0.95]）上取平均，被认为是�
 
 | 模型 | 数据集 | 指标 | 分数 | 备注 |
 |---|---|---|---|---|
-| RAFT | MPI Sintel Final | EPE ↓ | 2.855 | 泛化评估；32 次迭代 |
+| RAFT | MPI Sintel Final (test) | EPE ↓ | 2.855 | 微调后、热启动；训练集划分上的零样本结果为 2.71 |
 | RAFT | KITTI 2015 | F1-all ↓ | 5.10% | 在 KITTI 上微调；32 次迭代 |
 | PWC-Net | MPI Sintel Final | EPE ↓ | 5.04 | 无测试时增强 |
 | FlowNet2 | MPI Sintel Final | EPE ↓ | 6.02 | 堆叠 CNN；8 fps |
@@ -323,7 +323,7 @@ HOTA 在多个定位阈值（α ∈ [0.05, 0.95]）上取平均，被认为是�
 | DeepSORT | MOT16 test | MOTA ↑ | 61.4 | DPM 检测器；2017 年基线 |
 | TAPIR | TAP-Vid DAVIS | AJ ↑ | 61.3 | 见 [Doersch2023] |
 | CoTracker | TAP-Vid DAVIS | AJ ↑ | 60.6 | 7 万个联合点；[Karaev2023] |
-| SEA-RAFT | Spring (test) | EPE ↓ / 1px ↓ | 3.69 / 0.36 | 比此前最佳低 22.9% / 17.8% [Wang2024] |
+| SEA-RAFT | Spring (test) | EPE ↓ / 1px ↓ | 0.36 / 3.69% | 比此前最佳低 22.9% / 17.8% [Wang2024] |
 | BootsTAPIR | TAP-Vid DAVIS (first) | AJ ↑ | 62.4 | 官方 tapnet 仓库 |
 | BootsTAPNext | TAP-Vid DAVIS (first) | AJ ↑ | 65.25 | 官方 tapnet 仓库 [Zholus2025] |
 | TAPNext++ (512×512) | TAP-Vid DAVIS (first) | AJ ↑ | 67.0 | 官方 tapnet 仓库 |

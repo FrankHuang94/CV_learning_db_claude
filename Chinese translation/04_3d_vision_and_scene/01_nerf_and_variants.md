@@ -21,7 +21,7 @@
 
 神经辐射场（Neural Radiance Fields, NeRF）由 Mildenhall、Srinivasan、Tancik、Barron、Ramamoorthi 和 Ng 在 ECCV 2020 提出，是 2020 年代 3D 计算机视觉中最具变革性的思想之一。其核心洞见是：一个从位置和视角方向映射到颜色和密度的连续 5D 函数，用 MLP 编码，并通过对带位姿 2D 图像进行可微体渲染来优化，就能重建照片级真实的 3D 场景。这开启了一个全新的研究范式。原始论文发表后三年内便催生了数百篇后续工作，针对其主要局限：训练与渲染缓慢、不同尺度下的混叠伪影、在无界室外场景中表现不佳，以及无法跨场景泛化。
 
-NeRF 的发展脉络清晰。原始 NeRF（2020）证明了照片级合成的可行性，但在高端 GPU 上需要 1–5 天训练，每帧渲染需数秒。Mip-NeRF（Barron et al., ICCV 2021）通过投射抗混叠的圆锥截体（conical frustum）而非无限细的光线来解决混叠问题，使误差减半。Mip-NeRF 360（Barron et al., CVPR 2022）借助场景收缩和基于提议网络的采样器，将其扩展到无界室外场景。Instant-NGP（Müller et al., SIGGRAPH 2022）实现了关键的工程突破：用多分辨率哈希网格替代 MLP 瓶颈，把训练时间缩短到约 5 分钟。随后，Zip-NeRF（Barron et al., ICCV 2023）结合了 Mip-NeRF 360 的抗混叠能力与 Instant-NGP 的速度。
+NeRF 的发展脉络清晰。原始 NeRF（2020）证明了照片级合成的可行性，但在单块高端 GPU 上需要约 1–2 天训练，每帧渲染需数秒。Mip-NeRF（Barron et al., ICCV 2021）通过投射抗混叠的圆锥截体（conical frustum）而非无限细的光线来解决混叠问题，使误差减半。Mip-NeRF 360（Barron et al., CVPR 2022）借助场景收缩和基于提议网络的采样器，将其扩展到无界室外场景。Instant-NGP（Müller et al., SIGGRAPH 2022）实现了关键的工程突破：用多分辨率哈希网格替代 MLP 瓶颈，把训练时间缩短到约 5 分钟。随后，Zip-NeRF（Barron et al., ICCV 2023）结合了 Mip-NeRF 360 的抗混叠能力与 Instant-NGP 的速度。
 
 尽管进展迅速，在实时新视角合成方面，NeRF 范式已在很大程度上被 3D 高斯泼溅（Kerbl et al., SIGGRAPH 2023）取代。后者以 100+ FPS 达到与 NeRF 相当或更好的质量，而 NeRF 约为 1 FPS。不过，NeRF 在以下方面依然重要：(1) 需要解析平滑几何的场景（基于 SDF 的 NeRF）；(2) 生成式 3D 模型（DreamFusion、LRM）；(3) 作为理解神经场景表示的理论基础。
 
@@ -119,7 +119,7 @@ E[γ(x)] for x ~ N(μ, Σ)
 Barron、Mildenhall、Verbin、Srinivasan 和 Hedman（Google Research）在 CVPR 2022 将抗混叠 NeRF 扩展到**无界室外场景**。360° 场景的主要挑战在于：(a) 内容距离差异巨大（从近处前景到无穷远）；(b) 相机可以朝向任意方向；(c) 天空和背景没有清晰的深度。
 
 他们的方案结合了三个要素：
-1. **非线性场景收缩**：对 $||x|| > 1$ 的点使用 $\text{contract}(x) = x / ||x||$，把无界世界坐标映射到有界球 $\{x : ||x|| \leq 2\}$ 内
+1. **非线性场景收缩**：对 $||x|| > 1$ 的点使用 $\text{contract}(x) = (2 - 1/||x||)\,(x / ||x||)$（$||x|| \leq 1$ 的点保持不变），把无界世界坐标映射到有界球 $\{x : ||x|| \leq 2\}$ 内
 2. **基于提议的采样**：一个小型 MLP 产生深度上的概率分布来引导采样，它通过直方图损失训练，而非通过体渲染训练
 3. **基于失真的正则化器**：惩罚分布在大区间上的权重分布，抑制无界场景中常见的“漂浮物”（floater）伪影
 
@@ -147,7 +147,7 @@ Thomas Müller、Alex Evans、Christoph Schied 和 Alexander Keller（NVIDIA）�
 空间上邻近的位置发生冲突时具有相似的特征。
 ```
 
-结果：在单张 NVIDIA RTX 3090 上，NeRF 训练在**约 5 分钟**内收敛（原始 NeRF 约需 12 小时）。NeRF-Synthetic 上的 PSNR 从 31.01 dB 提升到 33.18 dB。该系统还在统一的“神经图形基元”框架下处理有符号距离函数、神经图像和神经体。
+结果：在单张 NVIDIA RTX 3090 上，NeRF 训练在**约 5 分钟**内收敛（原始 NeRF 需要 12 小时以上）。NeRF-Synthetic 上的 PSNR 从 31.01 dB 提升到 33.18 dB。该系统还在统一的“神经图形基元”框架下处理有符号距离函数、神经图像和神经体。
 
 ---
 
@@ -223,7 +223,7 @@ NeRF 仍在以下方面保有优势：(1) 大场景的内存效率（MLP 权重�
 
 | 模型 | 数据集 | 指标 | 得分 | 备注 |
 |-------|---------|--------|-------|-------|
-| NeRF | NeRF-Synthetic (Blender) | PSNR | 31.01 dB | 原始版本，约 10 万次迭代，约 1 天训练 |
+| NeRF | NeRF-Synthetic (Blender) | PSNR | 31.01 dB | 原始版本，10–30 万次迭代，单块 V100 约 1–2 天 |
 | Instant-NGP | NeRF-Synthetic | PSNR | 33.18 dB | 约 5 分钟训练；哈希网格编码 |
 | Mip-NeRF | NeRF-Synthetic | PSNR | 33.09 dB | 单 MLP；抗混叠截体 |
 | Mip-NeRF 360 | Mip-NeRF 360 Dataset | PSNR | 27.69 dB | 无界室内+室外场景 |

@@ -69,7 +69,7 @@ A worked example shows why bandwidth, not TFLOPS, sets decoding speed at the edg
 Jetson AGX Thor:            273 GB/s ÷ 15 GB ≈ 18 passes/s, i.e. ~18 tokens/s at one token per pass
 Measured (MLPerf v6.1):     52 tokens/s for Qwen3.6-27B, because speculative decoding accepts
                             several tokens per pass
-35B-A3B sparse MoE:         only ~3.8B weights per pass ≈ 2 GB, so the same memory allows ~125 passes/s
+35B-A3B sparse MoE:         only ~3B weights per pass ≈ 1.7 GB, so the same memory allows ~160 passes/s
 ```
 
 ## The Software Stack

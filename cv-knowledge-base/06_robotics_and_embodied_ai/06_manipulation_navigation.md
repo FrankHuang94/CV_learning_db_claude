@@ -79,7 +79,7 @@ ALOHA (A Low-cost Open-source Hardware System for Bimanual Teleoperation) is a s
 \pi_\theta(a_{t:t+k} \mid o_t) = \text{Transformer}(o_t)
 ```
 
-A CVAE prior is used to model multi-modal action distributions during training; at inference the latent is set to zero. ACT trained with 50 demonstrations achieves task success rates of 80–95% on several fine-manipulation tasks, substantially outperforming single-step BC and LSTM baselines.
+A CVAE prior is used to model multi-modal action distributions during training; at inference the latent is set to zero. ACT trained with 50 demonstrations achieves 84–96% success on four of six real fine-manipulation tasks (64% and 20% on the two hardest), substantially outperforming single-step BC and LSTM baselines.
 
 **Mobile ALOHA** [Fu2024] extends the platform with a whole-body mobile base, enabling tasks requiring locomotion and manipulation simultaneously: cooking shrimp on a stove, loading a dishwasher, pressing an elevator button. Co-training Mobile ALOHA policies with static ALOHA data provides substantial data efficiency gains through transfer.
 

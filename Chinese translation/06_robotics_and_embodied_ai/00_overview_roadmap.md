@@ -207,11 +207,11 @@ VLA 是在预训练的视觉-语言模型上加一个动作头。较新的配方
 
 ### 数据效率与示范瓶颈
 
-大语言模型受益于一种本质上被动的数据源——互联网上的文本。机器人领域没有对应物。精心整理的机器人轨迹代价高昂：收集训练 RT-1 所用的 13 万条示范，动用了 13 台机器人、耗时 17 个月 [Brohan2022]。弥合机器人数据与 LLM 预训练数据之间约 12 万倍的差距，是最大的单一瓶颈。当前策略包括：(a) 借助物理仿真器（Isaac Sim、MuJoCo）与域随机化进行仿真到真实迁移；(b) 人类视频预训练（GR00T N1 使用了 300 万段第一人称视频片段；GR00T N1.7 使用了 2 万小时 EgoScale 视频，GR00T 2 的用量是其二十倍）；(c) 跨具身数据共享（Open X-Embodiment [OpenXEmbodiment2023]）；(d) **视频世界模型数据引擎**（DreamGen、Cosmos-Transfer2.5）；(e) 通过强化学习 **从自主经验中学习**（π\*0.6）。有公司报告拥有 10⁵ 小时量级的专有操作数据集（Generalist GEN-0），这表明对资金雄厚的参与者而言差距开始缩小。Human-1M 开放 100,000 小时数据，缓解了学术界的数据问题，但没有解决算力问题：GR00T 2 的预训练使用了 1,024 块 GB300 GPU。
+大语言模型受益于一种本质上被动的数据源——互联网上的文本。机器人领域没有对应物。精心整理的机器人轨迹代价高昂：收集训练 RT-1 所用的 13 万条示范，动用了 13 台机器人、耗时 17 个月 [Brohan2022]。弥合机器人数据与 LLM 预训练数据之间几个数量级的差距，是最大的单一瓶颈。当前策略包括：(a) 借助物理仿真器（Isaac Sim、MuJoCo）与域随机化进行仿真到真实迁移；(b) 人类视频预训练（GR00T N1 使用了 300 万段第一人称视频片段；GR00T N1.7 使用了 2 万小时 EgoScale 视频，GR00T 2 的用量是其二十倍）；(c) 跨具身数据共享（Open X-Embodiment [OpenXEmbodiment2023]）；(d) **视频世界模型数据引擎**（DreamGen、Cosmos-Transfer2.5）；(e) 通过强化学习 **从自主经验中学习**（π\*0.6）。有公司报告拥有 10⁵ 小时量级的专有操作数据集（Generalist GEN-0），这表明对资金雄厚的参与者而言差距开始缩小。Human-1M 开放 100,000 小时数据，缓解了学术界的数据问题，但没有解决算力问题：GR00T 2 的预训练使用了 1,024 块 GB300 GPU。
 
 ### 对新物体与新场景的泛化
 
-最先进的 VLA 在分布外物体上仍表现出陡峭的性能断崖。π₀ 在分布内与新物体设置之间下降约 14 个百分点（相对下降约 19%）；ACT 下降约 42 个百分点（相对下降约 88%）[benchmarkpaper2024]。要获得与人类相当的分布偏移鲁棒性（人类只需观察几秒钟就能操作新物体），需要更丰富的场景理解，甚至可能需要物理常识先验。基于 LIBERO 构建的扰动套件（如 LIBERO-Plus、LIBERO-PRO）表明，在标准 LIBERO 上得分约 97% 的模型，在相机、光照或布局变化下性能可能急剧下降。2026 年末由公司报告的零样本成功率既体现了进展，也显示出尚存的差距：GR00T 2 在 50 项对该机器人而言全新的任务上为 40%，Helix 2.5 在未见家庭中为 56%。
+最先进的 VLA 在分布外物体上仍表现出陡峭的性能断崖。π₀ 在分布内与新物体设置之间下降约 13 个百分点（相对下降约 18%）；ACT 下降约 42 个百分点（相对下降约 88%）[benchmarkpaper2024]。要获得与人类相当的分布偏移鲁棒性（人类只需观察几秒钟就能操作新物体），需要更丰富的场景理解，甚至可能需要物理常识先验。基于 LIBERO 构建的扰动套件（如 LIBERO-Plus、LIBERO-PRO）表明，在标准 LIBERO 上得分约 97% 的模型，在相机、光照或布局变化下性能可能急剧下降。2026 年末由公司报告的零样本成功率既体现了进展，也显示出尚存的差距：GR00T 2 在 50 项对该机器人而言全新的任务上为 40%，Helix 2.5 在未见家庭中为 56%。
 
 ### 长时程任务完成
 
@@ -248,9 +248,9 @@ VLA 是在预训练的视觉-语言模型上加一个动作头。较新的配方
 | RT-1: Robotics Transformer for Real-World Control at Scale | Brohan et al. | 2022 | RSS 2023 | 在 13 万示范数据集上使用 TokenLearner + Transformer；700+ 任务上成功率 97% |
 | Do As I Can, Not As I Say: Grounding Language in Robotic Affordances (SayCan) | Ahn et al. | 2022 | CoRL | 以可供性价值函数落地的 LLM 规划器 |
 | RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control | Brohan et al. (Zitkovich et al.) | 2023 | CoRL | 在机器人数据上协同微调 VLM；机器人策略中涌现出思维链 |
-| Open X-Embodiment: Robotic Learning Datasets and RT-X Models | Open X-Embodiment Collaboration | 2023 | ICRA 2024 (Best Paper) | 包含 22 种具身、527 项技能、16 万条回合的跨具身数据集及 RT-X |
+| Open X-Embodiment: Robotic Learning Datasets and RT-X Models | Open X-Embodiment Collaboration | 2023 | ICRA 2024 (Best Paper) | 包含 22 种具身、527 项技能的跨具身数据集（100 万+ 条轨迹）及 RT-X |
 | π₀: A Vision-Language-Action Flow Model for General Robot Control | Black et al. | 2024 | arXiv (Physical Intelligence) | 基于 PaliGemma 的流匹配动作头；50 Hz 灵巧操作 |
-| OpenVLA: An Open-Source Vision-Language-Action Model | Kim et al. | 2024 | CoRL | 在 Open X-Embodiment 上训练的 7B 开放权重 VLA；在 BridgeV2 上与 RT-2 持平 |
+| OpenVLA: An Open-Source Vision-Language-Action Model | Kim et al. | 2024 | CoRL | 在 Open X-Embodiment 上训练的 7B 开放权重 VLA；在 29 项任务上比 550 亿参数的 RT-2-X 高 16.5 个百分点 |
 | GR00T N1: An Open Foundation Model for Generalist Humanoid Robots | NVIDIA (Bjorck et al.) | 2025 | arXiv 2503.14734 | 带扩散 Transformer 动作解码器的双系统人形基础模型（发布版 2.2B） |
 | Gemini Robotics: Bringing AI into the Physical World | Google DeepMind | 2025 | arXiv | 基于 Gemini 2.0 的灵巧操作 VLA；多具身迁移 |
 | π₀.₅: a Vision-Language-Action Model with Open-World Generalization | Physical Intelligence | 2025 | arXiv 2504.16054 | 在异构任务 + 网络数据上协同训练，实现对新环境的泛化 |

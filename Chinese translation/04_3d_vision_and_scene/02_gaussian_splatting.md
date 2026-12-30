@@ -27,7 +27,7 @@
 
 3DGS 论文一经发表便在计算机视觉界赢得广泛赞誉，并催生了一个发展极快的生态。发表后一年内，数百篇论文把它扩展到动态场景（4D-GS、SC-GS）、语义理解（LangSplat）、曲面重建（2DGS）、抗混叠（Mip-Splatting）、机器人抓取、医学成像和自动驾驶等方向。相对 NeRF 的速度优势（推理快约 100 倍）使其成为 2024–2026 年交互式 3D 场景表示的事实标准。
 
-与 NeRF 相比，核心权衡在于：3DGS 以内存效率（数百万个高斯 × 每个约 60 字节 = 每个场景数百 MB）换取渲染速度，以曲面质量（高斯并不显式建模曲面）换取感知图像质量。这些权衡推动了活跃的变体研究：2DGS 改善曲面，Mip-Splatting 解决抗混叠，Scaffold-GS 提供结构化表示。
+与 NeRF 相比，核心权衡在于：3DGS 以内存效率（数百万个高斯 × 每个 59 个浮点数、约 236 字节 = 每个场景数百 MB）换取渲染速度，以曲面质量（高斯并不显式建模曲面）换取感知图像质量。这些权衡推动了活跃的变体研究：2DGS 改善曲面，Mip-Splatting 解决抗混叠，Scaffold-GS 提供结构化表示。
 
 ---
 
@@ -255,7 +255,7 @@ CVPR 2026 最佳论文 **“Efficiently Reconstructing Dynamic Scenes One D4RT a
 | Scaffold-GS | Mip-NeRF 360 | PSNR | 27.70 dB | 在无纹理区域表现更好 |
 | 2DGS | DTU | Chamfer Distance | 0.48 mm | 曲面重建；优于基于 NeRF 的方法 |
 | LangSplat | LERF Benchmark | Relevancy@1 | 未公开报告 | 相对 LERF 有定性改进 |
-| 4D-GS (Wu et al.) | Neural 3D Video | PSNR | 31.97 dB | 动态；约 80 FPS |
+| 4D-GS (Wu et al.) | Neural 3D Video | PSNR | 31.15 dB | 动态；1352×1014 下 30 FPS（D-NeRF 800×800 下 82 FPS） |
 | SHARP | 多个数据集（零样本） | LPIPS / DISTS | 比此前最佳低 25–34% / 21–43% | 单张图像；<1 s；作者声称 |
 | EVER（光线追踪椭球） | Zip-NeRF dataset | PSNR / LPIPS | 26.58 dB / 0.308 | 同表中 3DGS：25.84 dB / 0.358；RTX 4090 上 720p 约 30 FPS |
 | SplatAnything（无位姿） | Mip-NeRF 360，4–64 个输入视图 | DISTS / LPIPS | 0.233 / 0.463 | WorldMirror 2.0：0.283 / 0.528；AnySplat：0.538 / 0.787；作者自建的外推基准 |
@@ -276,7 +276,7 @@ CVPR 2026 最佳论文 **“Efficiently Reconstructing Dynamic Scenes One D4RT a
 
 ## 开放问题与研究空白
 
-- **内存压缩：** 一个包含 300 万个高斯的典型 3DGS 场景，每个高斯约 60 字节，未压缩约 180 MB。对于 AR/VR 流式传输而言，这难以承受。紧凑表示（向量量化、剪枝、神经压缩）是活跃的研究方向。
+- **内存压缩：** 一个包含 300 万个高斯的典型 3DGS 场景，每个高斯含 59 个浮点数（约 236 字节），未压缩约 700 MB。对于 AR/VR 流式传输而言，这难以承受。紧凑表示（向量量化、剪枝、神经压缩）是活跃的研究方向。
 - **曲面质量：** 虽然 2DGS 改善了曲面重建，但高斯基元本质上是密度而非曲面。将 3DGS 与网格拓扑紧密耦合（例如 Gaussian Mesh Splatting）仍是开放问题。
 - **可泛化 3DGS：** 与 NeRF 一样，3DGS 需要逐场景优化。前馈 3DGS 预测（Splatter Image、pixelSplat、MVSplat）最初是一个新兴方向。到 2025–2026 年，无位姿和单图像变体（AnySplat、DA3、WorldMirror、SHARP）已能在数秒甚至更短时间内产出可用的泼溅高斯。SplatAnything 表明，剩余的跨场景差距有一部分来自归一化方式的选择，而不是模型容量。剩余差距包括：达到逐场景优化的保真度、处理大幅视角外推，以及避免冗余的像素对齐高斯。
 - **相机模型的通用性：** 3DGUT/3DGRT 能处理畸变和卷帘快门相机。在训练中联合标定这类模型，以及在前馈预测器中做到这一点，仍是开放问题。

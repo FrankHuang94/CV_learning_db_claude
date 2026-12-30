@@ -92,7 +92,7 @@ nnU-Net 的自配置流程包括：
 
 ### Attention U-Net 与 Swin-UNETR
 
-注意力门控 [Oktay2018] 引入软空间注意力图以抑制无关的背景激活。Swin-UNETR [Tang2022] 用层次化 Swin Transformer 取代 CNN 编码器，在多个分辨率上实现全局自注意力，并在 BraTS 2021 挑战赛中取得最佳性能。
+注意力门控 [Oktay2018] 引入软空间注意力图以抑制无关的背景激活。Swin-UNETR [Tang2022] 用层次化 Swin Transformer 取代 CNN 编码器，在多个分辨率上实现全局自注意力，并在 BraTS 2021 验证阶段名列前茅。
 
 ---
 
@@ -171,7 +171,7 @@ $$\phi^* = \arg\min_\phi \mathcal{L}_{sim}(I_F, I_M \circ \phi) + \lambda \mathc
 | V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation | Milletari, Navab, Ahmadi | 2016 | 3DV | 3D 体分割；Dice 损失表述 |
 | Attention U-Net: Learning Where to Look for the Pancreas | Oktay et al. | 2018 | MIDL | 跳跃连接中的软注意力门控；胰腺分割 |
 | VoxelMorph: A Learning Framework for Deformable Medical Image Registration | Balakrishnan et al. | 2019 | IEEE TMI | 学习式可变形配准；比经典方法快约 100 倍 |
-| Swin-UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors | Tang et al. | 2022 | arXiv/MICCAI | U-Net 中采用 Swin Transformer 编码器；BraTS 2021 最先进水平 |
+| Swin-UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors | Tang et al. | 2022 | arXiv/MICCAI | U-Net 中采用 Swin Transformer 编码器；BraTS 2021 验证阶段名列前茅 |
 | CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays | Rajpurkar et al. | 2017 | arXiv | DenseNet-121 的 F1 超过放射科医生平均水平；多标签胸部 X 光 |
 | nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation | Isensee et al. | 2024 | MICCAI | 重新评测 Transformer/Mamba 分割器；残差编码器 CNN U-Net 仍为 SOTA |
 | TotalSegmentator MRI: Robust Sequence-independent Segmentation of Multiple Anatomic Structures in MRI | D'Antonoli et al. | 2025 | Radiology | 全身 MR 解剖分割；开放模型与 616 例受试者 MR 数据集 |

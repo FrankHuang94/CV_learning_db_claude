@@ -412,7 +412,7 @@ Mitigations:
 | **FID/IS** | Widely used; enables cross-paper comparisons; captures quality+diversity together | Biased by Inception pretraining; sensitive to reference set; does not measure text alignment; easily gamed by low-diversity models |
 | **CLIPScore** | Reference-free; directly measures prompt alignment; fast to compute | Saturates at high quality; blind to counting, spatial, fine-grained attributes |
 | **GenEval/T2I-CompBench** | Compositional; measures specific failure modes; reproducible | Evaluation model (detector/VQA) itself can fail; distribution gap from real use |
-| **SynthID/watermarking** | Invisible; robust to common transforms; traceable | Requires model cooperation; can be removed by strong adversarial attacks; model-specific |
+| **SynthID/watermarking** | Invisible; robust to common transforms; traceable | The model's provider must apply it; can be removed by strong adversarial attacks; detectors are proprietary, and some schemes (e.g. Stable Signature) are tied to one model |
 | **C2PA** | Open standard; cryptographically secure; hardware camera support | Opt-in; doesn't detect unsigned synthetic media; metadata can be stripped |
 | **Human-preference arenas** | Track real user preferences; hard to overfit with fixed prompts; cover editing and video | Volunteer prompt distribution; style confounders; opaque vendor pre-release testing; not reproducible offline |
 | **Regulatory labelling (EU Art. 50, China Measures)** | Creates a uniform baseline and market incentive for provenance | Technical feasibility for open-weight models unclear; fragmentation across jurisdictions; enforcement powers active only since Aug 2026 |

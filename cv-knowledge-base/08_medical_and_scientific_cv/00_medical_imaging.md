@@ -90,7 +90,7 @@ On the Medical Segmentation Decathlon, nnU-Net won first place in the original M
 
 ### Attention U-Net and Swin-UNETR
 
-Attention-gating [Oktay2018] introduces soft spatial attention maps to suppress irrelevant background activations. Swin-UNETR [Tang2022] replaces the CNN encoder with a hierarchical Swin Transformer, enabling global self-attention at multiple resolutions and achieving top performance on the BraTS 2021 challenge.
+Attention-gating [Oktay2018] introduces soft spatial attention maps to suppress irrelevant background activations. Swin-UNETR [Tang2022] replaces the CNN encoder with a hierarchical Swin Transformer, enabling global self-attention at multiple resolutions and ranking among the top entries in the BraTS 2021 validation phase.
 
 ---
 
@@ -169,7 +169,7 @@ Scanner manufacturer, magnetic field strength (1.5T vs 3T), acquisition protocol
 | V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation | Milletari, Navab, Ahmadi | 2016 | 3DV | 3D volumetric segmentation; Dice loss formulation |
 | Attention U-Net: Learning Where to Look for the Pancreas | Oktay et al. | 2018 | MIDL | Soft attention gating in skip connections; pancreas segmentation |
 | VoxelMorph: A Learning Framework for Deformable Medical Image Registration | Balakrishnan et al. | 2019 | IEEE TMI | Learned deformable registration; ~100× faster than classical methods |
-| Swin-UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors | Tang et al. | 2022 | arXiv/MICCAI | Swin Transformer encoder in U-Net; state-of-art BraTS 2021 |
+| Swin-UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors | Tang et al. | 2022 | arXiv/MICCAI | Swin Transformer encoder in U-Net; among the top BraTS 2021 validation entries |
 | CheXNet: Radiologist-Level Pneumonia Detection on Chest X-Rays | Rajpurkar et al. | 2017 | arXiv | DenseNet-121 outperforms mean radiologist F1; multi-label chest X-ray |
 | nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation | Isensee et al. | 2024 | MICCAI | Re-benchmarks transformer/Mamba segmenters; residual-encoder CNN U-Nets remain SOTA |
 | TotalSegmentator MRI: Robust Sequence-independent Segmentation of Multiple Anatomic Structures in MRI | D'Antonoli et al. | 2025 | Radiology | Whole-body MR anatomy segmentation; open model and 616-subject MR dataset |

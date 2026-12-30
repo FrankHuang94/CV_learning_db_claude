@@ -59,7 +59,7 @@ Modern general VLMs now lead document benchmarks by treating reading as a specia
 
 ## The 2025–2026 Wave: Compact End-to-End Document Parsers
 
-The prediction that general VLMs would absorb document AI proved only half true. From mid-2025 a cluster of **small (0.5B–7B), document-specialised VLMs** appeared that read a whole page and emit structured Markdown/HTML/JSON (text, tables, formulas, reading order) in one pass, and that outperform much larger general VLMs on page-level parsing benchmarks while being cheap enough to process millions of PDFs (e.g. to build LLM pre-training corpora).
+The prediction that general VLMs would absorb document AI proved only half true. From mid-2025 a cluster of **small (0.5B–7B), document-specialised VLMs** appeared that read a whole page and emit structured Markdown/HTML/JSON (text, tables, formulas, reading order) (most in one pass, some with a separate layout stage), and that outperform much larger general VLMs on page-level parsing benchmarks while being cheap enough to process millions of PDFs (e.g. to build LLM pre-training corpora).
 
 - **DeepSeek-OCR** [Wei2025] (DeepSeek-AI, Oct 2025). A *DeepEncoder* (window attention for high-resolution local perception → 16× convolutional token compressor → global attention) feeds a DeepSeek3B-MoE-A570M decoder. Framed as "contexts optical compression": ~97% OCR precision when text tokens are within 10× the vision tokens and ~60% at 20×. On OmniDocBench it outperforms GOT-OCR2.0 and MinerU2.0 while using fewer than 800 vision tokens per page. **DeepSeek-OCR 2** ("Visual Causal Flow", Jan 2026) revisits the encoder toward a more human-like ordering of visual tokens.
 - **PaddleOCR-VL** [Cui2025] (Baidu, Oct 2025). A 0.9B VLM pairing a NaViT-style dynamic-resolution encoder with the ERNIE-4.5-0.3B language model, supporting 109 languages and text, tables, formulas and charts; a separate layout stage feeds element-level recognition. **PaddleOCR-VL-1.5** (Jan 2026) reports 94.5% on OmniDocBench v1.5, and **PaddleOCR-VL-1.6** (May 2026) reports 96.3% on OmniDocBench v1.6 with the same architecture. **PaddleOCR-VL-1.8** [Cui2026] (Dec 2026) reports 97.4% with the same 0.9B recogniser. Its gains come from a new layout model that predicts quadrilateral boxes and corrects page warping, and from training data for rare characters and eight ethnic-minority scripts of China.
@@ -132,6 +132,7 @@ graph LR
 
 | System | Size | Overall | Text edit dist. | Formula CDM | Table TEDS |
 |--------|------|---------|-----------------|-------------|------------|
+| Lingee-OCR | 1.3B | 97.61 | 0.024 | 98.3 | 97.0 |
 | Uzhi-OCR Luma 3.1 | 0.85B | 97.52 | 0.023 | 98.8 | 96.1 |
 | PaddleOCR-VL-1.8 | 0.9B | 97.43 | 0.026 | 98.3 | 96.6 |
 | PaddleOCR-VL-1.6 | 0.9B | 96.34 | 0.033 | 97.5 | 94.8 |

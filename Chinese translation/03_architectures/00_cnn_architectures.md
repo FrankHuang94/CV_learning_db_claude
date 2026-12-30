@@ -101,7 +101,7 @@ subject to: alpha * beta^2 * gamma^2 ≈ 2
 系统性研究表明，仅用 $3\times3$ 卷积堆叠深度即可获得有竞争力的精度。VGG-16 与 VGG-19 在 ImageNet 上达到 71.5% 的 top-1。关键洞见：两个堆叠的 $3\times3$ 卷积与一个 $5\times5$ 卷积的感受野相同，但参数更少，且多了一个非线性。尽管参数量约为 138M，VGG 统一的设计使其在数年间成为迁移学习的首选骨干网络。
 
 ### GoogLeNet / Inception-v1（Szegedy et al., 2015）
-提出了 Inception 模块：$1\times1$、$3\times3$、$5\times5$ 卷积与 $3\times3$ 最大池化的并行分支，沿通道维拼接。$1\times1$ 卷积被用作较宽卷积之前的降维瓶颈。仅用约 6.8M 参数（对比 AlexNet 的 60M）就在 ImageNet 上达到 74.8% 的 top-1 和 6.67% 的 top-5 错误率。Inception 家族随后发展出 v2（Batch Norm）、v3（分解卷积）以及 Inception-ResNet 等变体。
+提出了 Inception 模块：$1\times1$、$3\times3$、$5\times5$ 卷积与 $3\times3$ 最大池化的并行分支，沿通道维拼接。$1\times1$ 卷积被用作较宽卷积之前的降维瓶颈。7 个模型的集成以 6.67% 的 top-5 错误率赢得 ILSVRC 2014；每个网络仅约 6.8M 参数（对比 AlexNet 的 60M）（论文未给出 top-1 数字）。Inception 家族随后发展出 v2（Batch Norm）、v3（分解卷积）以及 Inception-ResNet 等变体。
 
 ### ResNet（He et al., CVPR 2016）
 引入恒等捷径连接，使 1000 层以上网络的训练成为可能。ResNet-152 以 3.57% 的 top-5 错误率（集成）、78.57% 的 top-1（单模型）赢得 ILSVRC 2015。ResNet-50 约达到 77.15% 的 top-1。瓶颈设计（1×1→3×3→1×1 卷积）降低了更深变体的计算量。它可以说是影响最大的 CNN 架构，至今仍被广泛用作检测、分割和自监督学习中的骨干网络。
@@ -122,7 +122,7 @@ y = sum_{i=1}^{C} T_i(x) + x
 压缩-激励（Squeeze-and-Excitation, SE）模块通过两步过程引入通道注意力：(1) **压缩（squeeze）**：全局平均池化生成通道描述子；(2) **激励（excitation）**：两个带 sigmoid 的全连接层生成逐通道的缩放权重。SE-ResNet-154 在 ImageNet 上达到 81.32% 的 top-1。SE 模块赢得了 ILSVRC 2017 第一名，将 top-5 错误率降至 2.251%。SE 机制开销极小（额外参数 <1%），被现代架构广泛嵌入。
 
 ### EfficientNet（Tan & Le, ICML 2019）
-提出用神经架构搜索（NAS）找到基础架构（EfficientNet-B0），再进行复合缩放。EfficientNet-B7 在 ImageNet 上达到 **84.4% top-1 / 97.1% top-5**，同时比当时最好的卷积网络（GPipe）小 8.4 倍、快 6.1 倍。复合系数的形式使单个模型家族即可覆盖从移动端到服务器端的完整谱系（B0–B7）。EfficientNetV2 [Tan2021] 进一步引入 Fused-MBConv 模块和渐进式训练，达到 87.3% top-1。
+提出用神经架构搜索（NAS）找到基础架构（EfficientNet-B0），再进行复合缩放。EfficientNet-B7 在 ImageNet 上达到 **84.3% top-1**，同时比当时最好的卷积网络（GPipe）小 8.4 倍、快 6.1 倍。复合系数的形式使单个模型家族即可覆盖从移动端到服务器端的完整谱系（B0–B7）。EfficientNetV2 [Tan2021] 进一步引入 Fused-MBConv 模块和渐进式训练，达到 87.3% top-1（EfficientNetV2-XL，使用 ImageNet-21K 预训练）。
 
 ### ConvNeXt（Liu et al., CVPR 2022）
 "A ConvNet for the 2020s" 通过采用 Swin Transformer 的训练配方和架构微观决策，逐步现代化 ResNet-50：(1) patchify 主干（4×4 不重叠卷积），(2) 深度 7×7 卷积，(3) 倒置瓶颈，(4) GELU 激活，(5) 用 Layer Norm 取代 Batch Norm，(6) 更少的归一化层，(7) 分离的下采样层。ConvNeXt-XL 在 ImageNet 上达到 **87.8% top-1**（使用 ImageNet-22K 预训练），与 Swin-L 持平或更优，同时保留了卷积网络的简洁性。这一结果表明，2021 年 CNN 与 Transformer 之间的性能差距在很大程度上是训练配方造成的假象。
@@ -186,11 +186,11 @@ timeline
     1998 : LeNet-5 (MNIST ~99.2%)
     2012 : AlexNet (57.2%)
     2014 : VGG-16 (71.5%)
-    2015 : GoogLeNet (74.8%)
+    2015 : GoogLeNet（集成 top-5 错误率 6.67%）
     2016 : ResNet-152 (78.6%)
     2017 : DenseNet / SENet (81.3%)
     2017 : ResNeXt-101 (80.9%)
-    2019 : EfficientNet-B7 (84.4%)
+    2019 : EfficientNet-B7 (84.3%)
     2022 : ConvNeXt-XL (87.8%)
     2023 : ConvNeXt V2-H (88.9%, IN-22K, 512²)
     2024 : UniRepLKNet-XL (88.0%, IN-22K, 384²)
@@ -210,7 +210,7 @@ timeline
 | Densely Connected Convolutional Networks (DenseNet) | Huang, Liu, van der Maaten, Weinberger | 2017 | CVPR | 用于特征复用的密集连接；CVPR 2017 最佳论文 |
 | Aggregated Residual Transformations (ResNeXt) | Xie, Girshick, Dollár, Tu, He | 2017 | CVPR | 将基数作为新的缩放维度；分组卷积 |
 | Squeeze-and-Excitation Networks (SENet) | Hu, Shen, Sun | 2018 | CVPR | 通过压缩-激励实现通道注意力；ILSVRC 2017 冠军 |
-| EfficientNet: Rethinking Model Scaling | Tan, Le | 2019 | ICML | 深度/宽度/分辨率的复合缩放；B7：84.4% top-1 |
+| EfficientNet: Rethinking Model Scaling | Tan, Le | 2019 | ICML | 深度/宽度/分辨率的复合缩放；B7：84.3% top-1 |
 | A ConvNet for the 2020s (ConvNeXt) | Liu, Mao, Wu, Feichtenhofer, Darrell, Xie | 2022 | CVPR | 现代化 ResNet 追平 Swin Transformer；87.8% top-1 |
 | ConvNeXt V2: Co-designing and Scaling ConvNets with Masked Autoencoders | Woo, Debnath, Hu, Chen, Liu, Kweon, Xie | 2023 | CVPR | FCMAE 自监督预训练 + GRN；V2-H 88.9% top-1 |
 | ConvNets Match Vision Transformers at Scale | Smith, Brock, Berrada, De | 2023 | arXiv | 在 JFT-4B 上 NFNet 的缩放规律与 ViT 相当；微调后约 90.4% top-1 |
@@ -228,13 +228,13 @@ timeline
 |-------|---------|--------|-------|-------|
 | AlexNet | ImageNet-1K | Top-1 精度 | 57.2% | 从头训练，单模型 |
 | VGG-16 | ImageNet-1K | Top-1 精度 | 71.5% | 中心裁剪评估 |
-| GoogLeNet / Inception-v1 | ImageNet-1K | Top-1 精度 | 74.8% | 约 6.8M 参数 |
+| GoogLeNet / Inception-v1 | ImageNet-1K | Top-5 错误率 | 6.67% | 7 模型集成（ILSVRC 2014）；每个约 6.8M 参数 |
 | ResNet-50 | ImageNet-1K | Top-1 精度 | 77.15% | 标准训练配方 |
 | ResNet-152 | ImageNet-1K | Top-5 错误率 | 3.57% | 集成；ILSVRC 2015 冠军 |
 | SENet-154 | ImageNet-1K | Top-1 精度 | 81.32% | 224×224 中心裁剪 |
 | ResNeXt-101 (32×4d) | ImageNet-1K | Top-1 精度 | 80.9% | 分组卷积，基数=32 |
-| EfficientNet-B7 | ImageNet-1K | Top-1 精度 | 84.4% | NAS 基础架构 + 复合缩放 |
-| EfficientNetV2-L | ImageNet-1K | Top-1 精度 | 85.7% | 使用 ImageNet-21K 预训练 |
+| EfficientNet-B7 | ImageNet-1K | Top-1 精度 | 84.3% | NAS 基础架构 + 复合缩放 |
+| EfficientNetV2-L | ImageNet-1K | Top-1 精度 | 85.7% | 仅用 ImageNet-1K；使用 ImageNet-21K 预训练时为 86.8% |
 | ConvNeXt-XL | ImageNet-1K | Top-1 精度 | 87.8% | ImageNet-22K 预训练 + 微调 |
 | ConvNeXt V2-H | ImageNet-1K | Top-1 精度 | 86.3% | FCMAE 预训练，仅 IN-1K，224² |
 | ConvNeXt V2-H | ImageNet-1K | Top-1 精度 | 88.9% | FCMAE + IN-22K 微调，512² |
@@ -251,7 +251,7 @@ timeline
 |--------|------|------|
 | 归纳偏置 | 强局部性与平移等变性；在小数据集上表现出色 | 固定的局部感受野限制了全局上下文建模；感受野增长缓慢，需要堆叠大量层 |
 | 计算效率 | 高度优化的 CUDA 内核；硬件利用率高；结构化稀疏 | 大模型（VGG、ResNet-152）参数量大；深度卷积可能受限于显存带宽 |
-| 可扩展性 | 复合缩放（EfficientNet）提供了有原则的 FLOPs/精度权衡 | 即使使用 IN-22K 预训练，公开的 ImageNet 结果也停滞在 88–89% 左右（ConvNeXt V2-H 88.9%）；十亿参数级的基础模型领域由 ViT 主导，CNN 主要作为蒸馏学生模型使用 |
+| 可扩展性 | 复合缩放（EfficientNet）提供了有原则的 FLOPs/精度权衡 | 在公开数据上，即使使用 IN-22K 预训练，ImageNet 结果也停滞在 88–89% 左右（ConvNeXt V2-H 88.9%）；NFNet 借助谷歌私有的 JFT-4B 可达约 90.4%，但十亿参数级的基础模型领域由 ViT 主导，CNN 主要作为蒸馏学生模型使用 |
 | 训练稳定性 | Batch Norm + 残差连接使优化简单直接；超参数规律已被充分理解 | Batch Norm 需要足够大的批量；批量很小时性能下降 |
 | 迁移学习 | 丰富、通用的特征；框架支持广泛 | 在需要长程上下文的任务上，预训练 CNN 特征的泛化可能不如 ViT |
 

@@ -107,7 +107,7 @@ Key benchmarks used to track frontier progress:
 
 ```
 Benchmark difficulty (approximate human ceiling):
-MMMU: ~83%  |  MathVista: ~60%  |  MMBench: ~89%  |  DocVQA: ~98%
+MMMU: 76–89% (median expert 82.6%)  |  MathVista: ~60%  |  MMBench: ~89%  |  DocVQA: ~98%
 ```
 
 Note that MMMU test-set answers were released publicly in February 2026, so locally computed MMMU-test numbers after that date should be treated with extra care regarding contamination.
@@ -148,7 +148,7 @@ Unified system routing between a fast model and a deeper "thinking" model. OpenA
 GPT-6 Astra (3 Sep) was followed by GPT-6.2 Astra (17 Nov) and GPT-6.3 Astra (11 Dec). MMMU-Pro at max effort on Artificial Analysis: 86.9, 89.5 and 88.5. GPT-6.3 is the first of the line to perceive audio and motion natively instead of calling tools on transcripts and extracted frames; OpenAI demonstrates it by recovering the 3D path of a tennis ball from one video and the sound of each hit.
 
 ### Gemini 1.5 Pro / 2.0 Flash (Google DeepMind, 2024–2025)
-Gemini 1.5 Pro: sparse MoE, 1 M token context, near-perfect needle-in-a-haystack recall on long video. MMMU: 65.8%. Gemini 2.0 Flash: lighter, faster successor with MMMU 70.7%, DocVQA 96.4%, strong cost/performance ratio for production use.
+Gemini 1.5 Pro: sparse MoE, 1 M token context, near-perfect needle-in-a-haystack recall on long video. MMMU: 62.2% in the original report, 65.8% for the September 2024 update. Gemini 2.0 Flash: lighter, faster successor with MMMU 70.7%, DocVQA 96.4%, strong cost/performance ratio for production use.
 
 ### Gemini 2.5 / Gemini 3 (Google DeepMind, 2025–2026)
 Gemini 2.5 Pro (Mar 2025) introduced built-in thinking to the Gemini line. **Gemini 3 Pro** (18 Nov 2025) reported 81.0% MMMU-Pro, 87.6% Video-MMMU and 72.7% ScreenSpot-Pro, the last a large jump in GUI grounding relevant for computer-use agents. Gemini 3.1 Pro followed in early 2026, and Gemini Flash models gained agent-style video analysis (choosing which segments, frame rates and modalities to inspect) in 2026 (reported). The Gemini line also underpins Gemini Robotics 1.5 / ER 1.5 (see [VLA & Embodied 2025–2026](./04_vla_embodied_2025_2026.md)).
@@ -244,7 +244,7 @@ The result is narrower than the headline. Success is still low in absolute terms
 | GPT-4o (0513) | 69.1 | 63.8 | ~83 | ~92.8 | Closed; omni-modal |
 | GPT-4.5 | 74.4 | not publicly reported | not publicly reported | not publicly reported | Closed; 2025 |
 | GPT-5 (high) | 84.2 | not publicly reported | not publicly reported | not publicly reported | Closed; Aug 2025 |
-| Gemini 1.5 Pro | 65.8 | not publicly reported | not publicly reported | not publicly reported | 1M token context |
+| Gemini 1.5 Pro (Sept 2024 update) | 65.8 | not publicly reported | not publicly reported | not publicly reported | 1M token context |
 | Gemini 2.0 Flash | 70.7 | not publicly reported | not publicly reported | 96.4 | Cost-efficient closed |
 | Claude 3.5 Sonnet | 68.3 | not publicly reported | not publicly reported | ~95+ | Strong document OCR |
 | InternVL2.5-78B | 70.1 (CoT) | not publicly reported | 88.3 | not publicly reported | Open-source SOTA Dec 2024 |

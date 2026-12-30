@@ -24,7 +24,7 @@
 
 图像生成——从噪声、文本或部分观测中生成照片级逼真或风格可控的图像——自 2014 年以来经历了三次重大范式转变。第一次是**生成对抗网络（Generative Adversarial Network, GAN）**时代：生成器与判别器之间的对抗训练首次产生了清晰、多样的图像，并在 StyleGAN 系列 [Karras2019, Karras2020] 达到顶峰，该系列在高分辨率人脸上实现了前所未有的真实感和解耦能力。与此同时，**变分自编码器（Variational Autoencoder, VAE）** [Kingma2014] 提供了可处理的似然和平滑的潜空间，但历史上其输出比 GAN 更模糊。一个混合式的转折点是 VQGAN+Transformer [Esser2021]：它用 VQ-VAE 学习离散视觉码本，再用 Transformer 对其分布进行自回归建模，从而能够根据文本或布局条件进行高分辨率合成。
 
-第二次范式转变来自**去噪扩散概率模型（Denoising Diffusion Probabilistic Models, DDPM）** [Ho2020] 及其后续工作，它们将生成重新表述为对高斯噪声的迭代去噪。扩散模型在两年内就在 FID 上超越了 GAN。关键的效率突破是**潜在扩散模型（Latent Diffusion Models, LDM）** [Rombach2022]，它将扩散过程移到预训练 VAE 编码器的压缩潜空间中，把计算开销降低了 2–4 个数量级，使大规模文本条件合成成为可能。基于 LDM 的 Stable Diffusion 让图像生成走向大众。SDXL [Podell2023] 通过 3 倍大的 UNet 和多编码器文本条件进一步提升了质量。
+第二次范式转变来自**去噪扩散概率模型（Denoising Diffusion Probabilistic Models, DDPM）** [Ho2020] 及其后续工作，它们将生成重新表述为对高斯噪声的迭代去噪。扩散模型在两年内就在 FID 上超越了 GAN。关键的效率突破是**潜在扩散模型（Latent Diffusion Models, LDM）** [Rombach2022]，它将扩散过程移到预训练 VAE 编码器的压缩潜空间中，使一张 512×512 图像需要去噪的数值减少约 48 倍，并使大规模文本条件合成成为可能。基于 LDM 的 Stable Diffusion 让图像生成走向大众。SDXL [Podell2023] 通过 3 倍大的 UNet 和多编码器文本条件进一步提升了质量。
 
 第三个范式是**流匹配（flow matching）基础模型**（FLUX.1 [Black Forest Labs 2024]）和一体化的文本-图像架构。FLUX 使用整流流匹配（rectified flow matching）——一条从噪声到数据更简单、更直的 ODE 轨迹——并以一个 12B 参数的混合多模态 Transformer（MM-DiT）联合处理文本和图像 token。这些模型为照片真实感和提示遵循树立了新的质量标杆。通过适配器（ControlNet [Zhang2023]、IP-Adapter [Ye2023]）实现的可控生成，把生成从开放式的创作工具变成了精确的设计工具。
 
@@ -107,7 +107,7 @@ LDM [Rombach2022]（CVPR 2022）在预训练的 VQ 正则化自编码器的潜�
 \text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d}}\right) V, \quad Q = z_t W_Q,\; K = \tau_\theta(c) W_K,\; V = \tau_\theta(c) W_V
 ```
 
-其中 τ_θ 是特定领域的编码器（文生图时为 CLIP 文本编码器）。LDM 的 FID 与像素空间 DDPM 相当，同时训练速度快 2–4 倍。
+其中 τ_θ 是特定领域的编码器（文生图时为 CLIP 文本编码器）。LDM 的 FID 与像素空间 DDPM 相当，同时训练速度至少快 2.7 倍（在图像修复任务上测得）。
 
 ```mermaid
 graph LR
@@ -293,7 +293,7 @@ CLIPScore 越高 → 文本-图像对齐越好。局限：CLIP 存在已知偏�
 | A Style-Based Generator Architecture for GANs (StyleGAN) | Karras, Laine, Aila | 2019 | CVPR | 映射网络；AdaIN；解耦的 𝒲 空间；随机噪声 |
 | Taming Transformers for High-Resolution Image Synthesis (VQGAN) | Esser, Rombach, Ommer | 2021 | CVPR (Oral) | VQ 码本 + 对抗训练 + 自回归 Transformer |
 | Denoising Diffusion Probabilistic Models (DDPM) | Ho, Jain, Abbeel | 2020 | NeurIPS | 马尔可夫扩散前向过程；噪声预测 U-Net；超越 GAN |
-| High-Resolution Image Synthesis with Latent Diffusion Models (LDM/SD) | Rombach, Blattmann, Lorenz, Esser, Ommer | 2022 | CVPR | 在 VAE 潜空间中扩散；交叉注意力条件；计算量降低约 100 倍 |
+| High-Resolution Image Synthesis with Latent Diffusion Models (LDM/SD) | Rombach, Blattmann, Lorenz, Esser, Ommer | 2022 | CVPR | 在 VAE 潜空间中扩散；交叉注意力条件；训练速度比像素空间至少快 2.7 倍 |
 | SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis | Podell, English, Lacey et al. | 2023 | arXiv | 3 倍大的 U-Net；双文本编码器；精炼阶段 |
 | Adding Conditional Control to Text-to-Image Diffusion Models (ControlNet) | Zhang, Rao, Agrawala | 2023 | ICCV | 面向冻结扩散模型的零卷积空间条件适配器 |
 | IP-Adapter: Text Compatible Image Prompt Adapter | Ye, Zhang, Liu, Han, Yang | 2023 | arXiv | 解耦交叉注意力实现图像提示条件；2200 万参数 |

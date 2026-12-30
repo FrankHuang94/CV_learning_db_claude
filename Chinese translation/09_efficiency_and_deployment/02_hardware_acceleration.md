@@ -71,7 +71,7 @@ P = min( Peak_FLOPS,  Bandwidth × Arithmetic_Intensity )
 Jetson AGX Thor：          273 GB/s ÷ 15 GB ≈ 每秒 18 次前向，若每次一个 token 则约 18 token/s
 实测（MLPerf v6.1）：      Qwen3.6-27B 为 52 token/s，因为推测解码使每次前向
                            可接受多个 token
-35B-A3B 稀疏 MoE：         每次前向仅约 3.8B 权重 ≈ 2 GB，因此同样的内存可支持约每秒 125 次前向
+35B-A3B 稀疏 MoE：         每次前向仅约 3B 权重 ≈ 1.7 GB，因此同样的内存可支持约每秒 160 次前向
 ```
 
 ## 软件栈

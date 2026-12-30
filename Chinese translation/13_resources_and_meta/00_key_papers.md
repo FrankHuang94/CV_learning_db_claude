@@ -124,7 +124,7 @@
 
 | # | 论文 | 作者 | 年份 | 会议/期刊 | 重要性 |
 |---|-------|---------|------|-------|----------------|
-| W1 | VGGT: Visual Geometry Grounded Transformer | Wang et al. (Oxford VGG / Meta) | 2025 | CVPR（最佳论文） | 以前馈方式在数秒内从一张到数百张视图中推断相机、深度、点图和轨迹；后继工作 VGGT-Ω（arXiv 2605.15195，2026年5月；CVPR 2026 Oral）表明质量随模型和数据规模可预测地提升 |
+| W1 | VGGT: Visual Geometry Grounded Transformer | Wang et al. (Oxford VGG / Meta) | 2025 | CVPR（最佳论文） | 以前馈方式在数秒内从一张到数百张视图中推断相机、深度、点图和轨迹；后继工作 VGGT-Ω（arXiv 2605.15195，2026年5月；CVPR 2026 Oral，最佳论文入围）表明质量随模型和数据规模可预测地提升 |
 | W2 | DINOv3 | Siméoni et al. (Meta) | 2025 | arXiv 2508.10104 | 扩大规模的自监督学习，并获得高质量的稠密特征；新的默认冻结骨干网络（timm ≥ 1.0.20、transformers ≥ 4.56 已支持） |
 | W3 | SAM 3: Segment Anything with Concepts | Carion et al. (Meta) | 2025 | arXiv 2511.16719 | 可提示的*概念*分割（文本或示例 → 所有实例），并附 SA-Co 基准；SAM 3.1 Object Multiplex（2026年3月） |
 | W4 | SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | CVPR 2026（最佳论文荣誉提名） | 从单张图像重建三维形状、纹理和布局，借助人在回路的数据引擎训练 |

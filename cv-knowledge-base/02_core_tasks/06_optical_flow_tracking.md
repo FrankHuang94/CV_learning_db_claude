@@ -130,7 +130,7 @@ SEA-RAFT [Wang2024] (ECCV 2024 Oral, Best Paper Award candidate) is a "simple, e
 p(f) = \alpha \frac{1}{2b_1} e^{-|f-\mu|/b_1} + (1-\alpha)\frac{1}{2b_2} e^{-|f-\mu|/b_2}, \qquad \mathcal{L} = -\log p(f_{gt})
 ```
 
-On the Spring benchmark SEA-RAFT reports 3.69 EPE and a 0.36 1-px outlier rate, which is 22.9% and 17.8% lower error than the best prior published results. It is at least 2.3× faster than methods of similar accuracy.
+On the Spring benchmark SEA-RAFT reports 0.36 EPE and a 3.69% 1-px outlier rate, 22.9% and 17.8% lower than the best prior published results (the paper's abstract swaps the two labels; its results table is correct). It is at least 2.3× faster than methods of similar accuracy.
 
 ### WAFT: Warping-Alone Field Transforms (Wang & Deng 2025)
 
@@ -291,7 +291,7 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 | CoTracker: It is Better to Track Together | Karaev, Rocco, Graham, Neverova, Vedaldi, Rupprecht | 2023 | arXiv / ECCV 2024 | Joint transformer tracking of 70K+ points; correlation-aware co-tracking |
 | TAPIR: Tracking Any Point with per-frame Initialization and temporal Refinement | Doersch, Yang, Vecerik et al. | 2023 | ICCV | Two-stage TAP model; ~20% AJ improvement on TAP-Vid DAVIS |
 | SAM 2: Segment Anything in Images and Videos | Ravi et al. | 2024 | arXiv / ICLR 2025 | Streaming memory for video segmentation and object tracking; Meta AI |
-| SEA-RAFT: Simple, Efficient, Accurate RAFT for Optical Flow | Wang, Lipson, Deng | 2024 | ECCV (Oral) | Mixture-of-Laplace loss; regressed initial flow; 3.69 EPE on Spring; best-paper candidate |
+| SEA-RAFT: Simple, Efficient, Accurate RAFT for Optical Flow | Wang, Lipson, Deng | 2024 | ECCV (Oral) | Mixture-of-Laplace loss; regressed initial flow; 0.36 EPE on Spring; best-paper candidate |
 | CoTracker3: Simpler and Better Point Tracking by Pseudo-Labelling Real Videos | Karaev, Makarov, Wang, Neverova, Vedaldi, Rupprecht | 2024 | ICCV 2025 | Teacher-ensemble pseudo-labels on real video; ~1000× less data; online/offline |
 | BootsTAP: Bootstrapped Training for Tracking-Any-Point | Doersch et al. (Google DeepMind) | 2024 | ACCV | Self-supervised bootstrapping of TAPIR on unlabelled real video |
 | TAPVid-3D: A Benchmark for Tracking Any Point in 3D | Koppula et al. (Google DeepMind) | 2024 | NeurIPS D&B | 4,000+ real videos, 1M+ 3D trajectories |
@@ -312,7 +312,7 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 
 | Model | Dataset | Metric | Score | Notes |
 |---|---|---|---|---|
-| RAFT | MPI Sintel Final | EPE ↓ | 2.855 | Generalization eval; 32 iters |
+| RAFT | MPI Sintel Final (test) | EPE ↓ | 2.855 | Fine-tuned, warm start; 2.71 zero-shot on the training split |
 | RAFT | KITTI 2015 | F1-all ↓ | 5.10% | Fine-tuned on KITTI; 32 iters |
 | PWC-Net | MPI Sintel Final | EPE ↓ | 5.04 | Without test-time augment |
 | FlowNet2 | MPI Sintel Final | EPE ↓ | 6.02 | Stacked CNN; 8 fps |
@@ -321,7 +321,7 @@ HOTA averages over localization thresholds (α ∈ [0.05, 0.95]) and is consider
 | DeepSORT | MOT16 test | MOTA ↑ | 61.4 | DPM detector; 2017 baseline |
 | TAPIR | TAP-Vid DAVIS | AJ ↑ | 61.3 | Reported in [Doersch2023] |
 | CoTracker | TAP-Vid DAVIS | AJ ↑ | 60.6 | 70K joint points; [Karaev2023] |
-| SEA-RAFT | Spring (test) | EPE ↓ / 1px ↓ | 3.69 / 0.36 | 22.9% / 17.8% lower than prior best [Wang2024] |
+| SEA-RAFT | Spring (test) | EPE ↓ / 1px ↓ | 0.36 / 3.69% | 22.9% / 17.8% lower than prior best [Wang2024] |
 | BootsTAPIR | TAP-Vid DAVIS (first) | AJ ↑ | 62.4 | Official tapnet repo |
 | BootsTAPNext | TAP-Vid DAVIS (first) | AJ ↑ | 65.25 | Official tapnet repo [Zholus2025] |
 | TAPNext++ (512×512) | TAP-Vid DAVIS (first) | AJ ↑ | 67.0 | Official tapnet repo |

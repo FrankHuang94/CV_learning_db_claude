@@ -122,7 +122,7 @@ These works are not counted among the fifty. They are the recent papers a PhD st
 
 | # | Paper | Authors | Year | Venue | Why it matters |
 |---|-------|---------|------|-------|----------------|
-| W1 | VGGT: Visual Geometry Grounded Transformer | Wang et al. (Oxford VGG / Meta) | 2025 | CVPR (Best Paper) | Feed-forward cameras, depth, pointmaps and tracks from one to hundreds of views in seconds; successor VGGT-Ω (arXiv 2605.15195, May 2026; CVPR 2026 Oral) shows quality scaling predictably with model and data size |
+| W1 | VGGT: Visual Geometry Grounded Transformer | Wang et al. (Oxford VGG / Meta) | 2025 | CVPR (Best Paper) | Feed-forward cameras, depth, pointmaps and tracks from one to hundreds of views in seconds; successor VGGT-Ω (arXiv 2605.15195, May 2026; CVPR 2026 Oral and Best Paper finalist) shows quality scaling predictably with model and data size |
 | W2 | DINOv3 | Siméoni et al. (Meta) | 2025 | arXiv 2508.10104 | SSL scaled with high-quality dense features; new default frozen backbone (in timm ≥ 1.0.20, transformers ≥ 4.56) |
 | W3 | SAM 3: Segment Anything with Concepts | Carion et al. (Meta) | 2025 | arXiv 2511.16719 | Promptable *concept* segmentation (text or exemplar → all instances) with the SA-Co benchmarks; SAM 3.1 Object Multiplex (Mar 2026) |
 | W4 | SAM 3D: 3Dfy Anything in Images | SAM 3D Team (Meta) | 2025 | CVPR 2026 (Best Paper Hon. Mention) | Single-image 3D shape, texture and layout, trained with a human-in-the-loop data engine |

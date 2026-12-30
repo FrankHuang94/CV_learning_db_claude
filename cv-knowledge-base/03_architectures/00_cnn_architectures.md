@@ -99,7 +99,7 @@ Won ILSVRC 2012 with a top-5 error of 15.3% (runner-up: 26.2%). Key innovations:
 Systematic study showing that depth with exclusively $3\times3$ convolutions achieves competitive accuracy. VGG-16 and VGG-19 achieved 71.5% top-1 on ImageNet. Key insight: two stacked $3\times3$ convolutions have the same receptive field as one $5\times5$ convolution but with fewer parameters and an extra nonlinearity. VGG's uniform design made it the go-to transfer learning backbone for several years, despite ~138M parameters.
 
 ### GoogLeNet / Inception-v1 (Szegedy et al., 2015)
-Introduced the Inception module: parallel branches of $1\times1$, $3\times3$, $5\times5$ convolutions and $3\times3$ max-pooling, concatenated along the channel dimension. $1\times1$ convolutions are used as dimensionality-reduction bottlenecks before wider convolutions. Achieved 74.8% top-1, 6.67% top-5 on ImageNet with only ~6.8M parameters vs. AlexNet's 60M. The Inception family continued with v2 (Batch Norm), v3 (factorized convolutions), and Inception-ResNet variants.
+Introduced the Inception module: parallel branches of $1\times1$, $3\times3$, $5\times5$ convolutions and $3\times3$ max-pooling, concatenated along the channel dimension. $1\times1$ convolutions are used as dimensionality-reduction bottlenecks before wider convolutions. A 7-model ensemble won ILSVRC 2014 with 6.67% top-5 error; each network has only ~6.8M parameters vs. AlexNet's 60M (the paper reports no top-1 figure). The Inception family continued with v2 (Batch Norm), v3 (factorized convolutions), and Inception-ResNet variants.
 
 ### ResNet (He et al., CVPR 2016)
 Introduced identity shortcut connections, enabling training of networks up to 1000+ layers. ResNet-152 won ILSVRC 2015 with 3.57% top-5 error (ensemble), 78.57% top-1 (single model). ResNet-50 achieves ~77.15% top-1. The bottleneck design (1×1→3×3→1×1 convolutions) reduces computation in deeper variants. Arguably the most impactful CNN architecture, still widely used as a backbone in detection, segmentation, and self-supervised learning.
@@ -120,7 +120,7 @@ This is mathematically equivalent to grouped convolutions. ResNeXt-101 (32×4d) 
 Squeeze-and-Excitation (SE) blocks introduce channel-wise attention via a two-step process: (1) **squeeze**: global average pooling to produce a channel descriptor; (2) **excitation**: two FC layers with sigmoid to produce per-channel scaling weights. SE-ResNet-154 achieves 81.32% top-1 on ImageNet. The SE block won 1st place in ILSVRC 2017, reducing top-5 error to 2.251%. The SE mechanism adds minimal overhead (<1% extra parameters) and is routinely embedded in modern architectures.
 
 ### EfficientNet (Tan & Le, ICML 2019)
-Proposed neural architecture search (NAS) to find a base architecture (EfficientNet-B0) followed by compound scaling. EfficientNet-B7 achieves **84.4% top-1 / 97.1% top-5** on ImageNet, while being 8.4× smaller and 6.1× faster than the then-best ConvNet (GPipe). The compound coefficient formulation allows a single family to cover the full mobile-to-server spectrum (B0–B7). EfficientNetV2 [Tan2021] further incorporates Fused-MBConv blocks and progressive training, reaching 87.3% top-1.
+Proposed neural architecture search (NAS) to find a base architecture (EfficientNet-B0) followed by compound scaling. EfficientNet-B7 achieves **84.3% top-1** on ImageNet, while being 8.4× smaller and 6.1× faster than the then-best ConvNet (GPipe). The compound coefficient formulation allows a single family to cover the full mobile-to-server spectrum (B0–B7). EfficientNetV2 [Tan2021] further incorporates Fused-MBConv blocks and progressive training, reaching 87.3% top-1 (EfficientNetV2-XL with ImageNet-21K pre-training).
 
 ### ConvNeXt (Liu et al., CVPR 2022)
 "A ConvNet for the 2020s" progressively modernizes a ResNet-50 by adopting Swin Transformer training recipes and architectural micro-decisions: (1) patchify stem (4×4 non-overlapping conv), (2) depth-wise 7×7 convolutions, (3) inverted bottleneck, (4) GELU activations, (5) Layer Norm instead of Batch Norm, (6) fewer normalization layers, (7) separating downsampling layers. ConvNeXt-XL achieves **87.8% top-1** on ImageNet (with ImageNet-22K pre-training), matching or exceeding Swin-L, while retaining the simplicity of ConvNets. This result demonstrated that CNN–Transformer performance gaps in 2021 were largely recipe artifacts.
@@ -184,11 +184,11 @@ timeline
     1998 : LeNet-5 (MNIST ~99.2%)
     2012 : AlexNet (57.2%)
     2014 : VGG-16 (71.5%)
-    2015 : GoogLeNet (74.8%)
+    2015 : GoogLeNet (6.67% top-5 error, ensemble)
     2016 : ResNet-152 (78.6%)
     2017 : DenseNet / SENet (81.3%)
     2017 : ResNeXt-101 (80.9%)
-    2019 : EfficientNet-B7 (84.4%)
+    2019 : EfficientNet-B7 (84.3%)
     2022 : ConvNeXt-XL (87.8%)
     2023 : ConvNeXt V2-H (88.9%, IN-22K, 512²)
     2024 : UniRepLKNet-XL (88.0%, IN-22K, 384²)
@@ -208,7 +208,7 @@ timeline
 | Densely Connected Convolutional Networks (DenseNet) | Huang, Liu, van der Maaten, Weinberger | 2017 | CVPR | Dense connectivity for feature reuse; CVPR 2017 Best Paper |
 | Aggregated Residual Transformations (ResNeXt) | Xie, Girshick, Dollár, Tu, He | 2017 | CVPR | Cardinality as a new scaling dimension; grouped convolutions |
 | Squeeze-and-Excitation Networks (SENet) | Hu, Shen, Sun | 2018 | CVPR | Channel-wise attention via squeeze-excitation; ILSVRC 2017 winner |
-| EfficientNet: Rethinking Model Scaling | Tan, Le | 2019 | ICML | Compound scaling of depth/width/resolution; B7: 84.4% top-1 |
+| EfficientNet: Rethinking Model Scaling | Tan, Le | 2019 | ICML | Compound scaling of depth/width/resolution; B7: 84.3% top-1 |
 | A ConvNet for the 2020s (ConvNeXt) | Liu, Mao, Wu, Feichtenhofer, Darrell, Xie | 2022 | CVPR | Modernized ResNet matches Swin Transformer; 87.8% top-1 |
 | ConvNeXt V2: Co-designing and Scaling ConvNets with Masked Autoencoders | Woo, Debnath, Hu, Chen, Liu, Kweon, Xie | 2023 | CVPR | FCMAE self-supervised pre-training + GRN; V2-H 88.9% top-1 |
 | ConvNets Match Vision Transformers at Scale | Smith, Brock, Berrada, De | 2023 | arXiv | NFNets on JFT-4B scale like ViTs; ~90.4% top-1 after fine-tuning |
@@ -226,13 +226,13 @@ timeline
 |-------|---------|--------|-------|-------|
 | AlexNet | ImageNet-1K | Top-1 Acc. | 57.2% | Trained from scratch, single model |
 | VGG-16 | ImageNet-1K | Top-1 Acc. | 71.5% | Center crop evaluation |
-| GoogLeNet / Inception-v1 | ImageNet-1K | Top-1 Acc. | 74.8% | ~6.8M parameters |
+| GoogLeNet / Inception-v1 | ImageNet-1K | Top-5 error | 6.67% | 7-model ensemble (ILSVRC 2014); ~6.8M parameters each |
 | ResNet-50 | ImageNet-1K | Top-1 Acc. | 77.15% | Standard training recipe |
 | ResNet-152 | ImageNet-1K | Top-5 Err. | 3.57% | Ensemble; ILSVRC 2015 winner |
 | SENet-154 | ImageNet-1K | Top-1 Acc. | 81.32% | 224×224 center crop |
 | ResNeXt-101 (32×4d) | ImageNet-1K | Top-1 Acc. | 80.9% | Grouped convolutions, cardinality=32 |
-| EfficientNet-B7 | ImageNet-1K | Top-1 Acc. | 84.4% | NAS base + compound scaling |
-| EfficientNetV2-L | ImageNet-1K | Top-1 Acc. | 85.7% | With ImageNet-21K pre-training |
+| EfficientNet-B7 | ImageNet-1K | Top-1 Acc. | 84.3% | NAS base + compound scaling |
+| EfficientNetV2-L | ImageNet-1K | Top-1 Acc. | 85.7% | ImageNet-1K only; 86.8% with ImageNet-21K pre-training |
 | ConvNeXt-XL | ImageNet-1K | Top-1 Acc. | 87.8% | ImageNet-22K pre-training + fine-tune |
 | ConvNeXt V2-H | ImageNet-1K | Top-1 Acc. | 86.3% | FCMAE pre-training, IN-1K only, 224² |
 | ConvNeXt V2-H | ImageNet-1K | Top-1 Acc. | 88.9% | FCMAE + IN-22K fine-tune, 512² |
@@ -249,7 +249,7 @@ timeline
 |--------|------|------|
 | Inductive Bias | Strong locality and translation equivariance; excellent on small datasets | Fixed local receptive fields limit global context modeling; quadratic receptive field growth requires many layers |
 | Computational Efficiency | Highly optimized CUDA kernels; excellent hardware utilization; structured sparsity | Large models (VGG, ResNet-152) have high parameter counts; depthwise convs may be memory-bandwidth limited |
-| Scalability | Compound scaling (EfficientNet) provides principled FLOPs/accuracy tradeoff | Public ImageNet results plateau around 88–89% even with IN-22K pre-training (ConvNeXt V2-H 88.9%); ViTs dominate the billion-param foundation-model regime, with CNNs mostly used as distilled students |
+| Scalability | Compound scaling (EfficientNet) provides principled FLOPs/accuracy tradeoff | With public data, ImageNet results plateau around 88–89% even with IN-22K pre-training (ConvNeXt V2-H 88.9%); NFNets reach ~90.4% on Google's private JFT-4B, but ViTs dominate the billion-param foundation-model regime, with CNNs mostly used as distilled students |
 | Training Stability | Batch Norm + residual connections make optimization straightforward; well-understood hyperparameter landscape | Batch Norm requires sufficiently large batch sizes; performance degrades under very small batches |
 | Transfer Learning | Rich, general-purpose features; widely supported in frameworks | Pre-trained CNN features may generalize less well than ViTs on tasks requiring long-range context |
 

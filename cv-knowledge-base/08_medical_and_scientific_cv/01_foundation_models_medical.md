@@ -58,7 +58,7 @@ MedSigLIP is a SigLIP-derived image–text encoder tuned on de-identified medica
 
 ### UNI [Chen2024]
 
-UNI (Universal Histopathology Encoder) is a general-purpose self-supervised vision encoder for computational pathology, pretrained using DINOv2-style training on over 100,000 whole-slide images (WSI) from The Cancer Genome Atlas (TCGA) and other sources—encompassing 20+ cancer types. UNI demonstrated state-of-the-art performance across 34 computational pathology tasks including patch classification, slide-level classification, survival prediction, and mutation prediction, published in Nature Medicine 2024.
+UNI (Universal Histopathology Encoder) is a general-purpose self-supervised vision encoder for computational pathology, pretrained using DINOv2-style training on over 100,000 whole-slide images (WSI) from Massachusetts General Hospital, Brigham and Women's Hospital and the GTEx consortium, covering 20 major tissue types. It was not pretrained on TCGA, which avoids contaminating the many public tests built on that dataset. UNI demonstrated state-of-the-art performance across 34 computational pathology tasks including patch classification, slide-level classification, survival prediction, and mutation prediction, published in Nature Medicine 2024.
 
 **UNI 2 (January 2025).** UNI2-h is a ViT-H/14 (with 8 register tokens) trained on over 200 million H&E and IHC image tiles sampled from more than 350,000 diverse WSIs. It was released with pre-extracted embeddings for 25k+ WSIs from TCGA, CPTAC and PANDA.
 

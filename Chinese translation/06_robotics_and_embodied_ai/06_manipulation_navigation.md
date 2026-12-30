@@ -81,7 +81,7 @@ ALOHA（A Low-cost Open-source Hardware System for Bimanual Teleoperation，低�
 \pi_\theta(a_{t:t+k} \mid o_t) = \text{Transformer}(o_t)
 ```
 
-训练时使用 CVAE 先验对多模态动作分布建模；推理时将隐变量设为零。仅用 50 条示教训练的 ACT 在若干精细操作任务上达到 80–95% 的成功率，显著优于单步 BC 和 LSTM 基线。
+训练时使用 CVAE 先验对多模态动作分布建模；推理时将隐变量设为零。仅用 50 条示教训练的 ACT 在六项真机精细操作任务中的四项上达到 84–96% 的成功率（最难的两项为 64% 和 20%），显著优于单步 BC 和 LSTM 基线。
 
 **Mobile ALOHA** [Fu2024] 为平台增加了全身移动底盘，可完成需要同时移动与操作的任务：在灶台上烹饪虾、装载洗碗机、按电梯按钮。将 Mobile ALOHA 策略与静态 ALOHA 数据联合训练，可通过迁移带来显著的数据效率提升。
 

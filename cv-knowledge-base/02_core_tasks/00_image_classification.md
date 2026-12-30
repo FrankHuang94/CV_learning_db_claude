@@ -60,11 +60,11 @@ def residual_block(x, F):
     return F(x) + x    # identity shortcut
 ```
 
-ResNet-50/101/152 set new standards; ResNet-152 achieved 19.38 % top-5 error on ILSVRC 2015.
+ResNet-50/101/152 set new standards; ResNet-152 reached 19.38 % top-1 / 4.49 % top-5 validation error as a single model, and a ResNet ensemble won ILSVRC 2015 with 3.57 % top-5 error.
 
 **DenseNet** [Huang2017] extended skip connections to dense connectivity: each layer receives feature maps from all preceding layers, encouraging feature reuse and gradient flow.
 
-**EfficientNet** [Tan2019] introduced compound scaling: width, depth, and input resolution are scaled jointly under a fixed compute budget using a Neural Architecture Search-derived base (EfficientNet-B0). EfficientNet-B7 achieved 84.3 % top-1 on ImageNet with 66 M parameters. EfficientNetV2 [Tan2021] replaced depthwise separable convolutions with Fused-MBConv in early layers, achieving 87.3 % top-1 with ImageNet-21k pre-training.
+**EfficientNet** [Tan2019] introduced compound scaling: width, depth, and input resolution are scaled jointly under a fixed compute budget using a Neural Architecture Search-derived base (EfficientNet-B0). EfficientNet-B7 achieved 84.3 % top-1 on ImageNet with 66 M parameters. EfficientNetV2 [Tan2021] replaced depthwise separable convolutions with Fused-MBConv in early layers, achieving 87.3 % top-1 with ImageNet-21k pre-training (the XL model).
 
 **ConvNeXt** [Liu2022a] redesigned ResNet-50 following ViT training recipes—patchification stem, depthwise convolution, inverted bottlenecks, GELU, LayerNorm—closing the gap with Swin Transformers without attention. ConvNeXt-XL achieves 87.8 % top-1.
 
@@ -191,10 +191,10 @@ CLIP [Radford2021] trains a dual-encoder (image encoder + text encoder) with con
 | VGG-16 | 2014 | 138 M | 74.4 | 91.9 | Single-scale, single-crop |
 | GoogLeNet / Inception-v1 | 2014 | 6.8 M | 74.8 | 92.2 | 6.7 % top-5 error; ILSVRC winner |
 | ResNet-50 | 2016 | 25 M | 75.3 | 92.2 | Single-crop 224² |
-| ResNet-152 | 2016 | 60 M | 77.0 | 93.3 | ILSVRC 2015 winner (3.57 % top-5) |
+| ResNet-152 | 2016 | 60 M | 77.0 | 93.3 | ILSVRC 2015 winner (3.57 % top-5 error, ensemble) |
 | DenseNet-264 | 2017 | 33 M | 77.9 | 93.9 | Dense connectivity |
 | EfficientNet-B7 | 2019 | 66 M | 84.3 | 97.0 | NAS + compound scaling |
-| EfficientNetV2-L (+ImageNet-21k) | 2021 | 120 M | 87.3 | 98.5 | Fused-MBConv; 21k pre-train |
+| EfficientNetV2-XL (+ImageNet-21k) | 2021 | 208 M | 87.3 | — | Fused-MBConv; 21k pre-train |
 | ViT-H/14 (+JFT-300M) | 2020 | 632 M | 88.6 | — | Pure transformer; massive pre-train |
 | Swin-L (+ImageNet-22k) | 2021 | 197 M | 87.3 | 98.2 | Shifted-window hierarchical |
 | ConvNeXt-XL (+ImageNet-22k) | 2022 | 350 M | 87.8 | 98.8 | ConvNet renaissance |

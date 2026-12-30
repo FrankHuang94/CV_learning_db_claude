@@ -167,7 +167,7 @@ The Perception Encoder finding is architecturally important: a contrastively tra
 
 | Model | Pretraining | Resolution | ImageNet top-1 | Notes |
 |-------|-------------|-----------|----------------|-------|
-| ViT-H/14 | JFT-300M | 224 | 88.55% | Largest ViT in original paper |
+| ViT-H/14 | JFT-300M | 224 (fine-tuned at 518) | 88.55% | Largest ViT in original paper |
 | DeiT-B (distil., 1,000 epochs) | IN-1K | 384 | 85.2% | No external data; 83.4% at 224² with 300 epochs |
 | Swin-L | IN-22K→1K | 384 | 87.3% | Hierarchical backbone |
 | BEiT-L | self-sup + 22K FT | 512 | 88.6% | Masked image modeling |

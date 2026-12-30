@@ -96,9 +96,9 @@ Chen-Hsuan Lin, Jun Gao, Luming Tang, Towaki Takikawa, Xiaohui Zeng, Xun Huang, 
 
 ```mermaid
 flowchart LR
-    A[Text Prompt] --> B[Stage 1: Coarse NeRF\nInstant-NGP + low-res diffusion\n64×64 resolution\n~20 min]
+    A[Text Prompt] --> B[Stage 1: Coarse NeRF\nInstant-NGP + low-res diffusion\n64×64 resolution\n~15 min]
     B --> C[DMTet Mesh Extraction\nDifferentiable mesh from density]
-    C --> D[Stage 2: Fine Mesh Refinement\nHigh-res diffusion 512×512\nOptimize vertex positions + texture\n~20 min total]
+    C --> D[Stage 2: Fine Mesh Refinement\nHigh-res diffusion 512×512\nOptimize vertex positions + texture\n~25 min]
     D --> E[High-quality 3D Mesh\n8× higher resolution than DreamFusion]
 ```
 
@@ -141,7 +141,7 @@ Input: single image I ∈ R^{256×256×3}
 1. Image Encoder: DINOv2 ViT-L (frozen) → image tokens [cls, patch_1,...,patch_N]
 2. Cross-attention: image tokens → 3D triplane tokens
    - Triplane: three orthogonal 2D feature planes (XY, XZ, YZ)
-   - Each plane: 192 × 192 × C resolution
+   - Each plane: 64 × 64 × 80
 3. NeRF Decoder: triplane features interpolated at query points → MLP → (density, color)
 4. Volume rendering → predicted views for photometric loss
 
@@ -172,7 +172,7 @@ Jiaxiang Tang et al. published DreamGaussian (ICLR 2024 Oral), replacing NeRF wi
 1. **Progressive densification**: Gaussian splitting/cloning converges faster for generative tasks than NeRF's occupancy pruning
 2. **Mesh extraction + UV refinement**: after Gaussian optimization, extracts a textured mesh via marching cubes on Gaussian opacity, then refines texture in UV space using the 2D diffusion prior
 
-Results: ~2 minute generation vs. 1.5+ hours for DreamFusion/Magic3D. The speed improvement comes from 3DGS's faster rendering and the more direct optimization landscape provided by explicit primitives.
+Results: about 2 minutes from an image and about 5 minutes from text, vs. roughly 1.5 hours for DreamFusion and 40 minutes for Magic3D. The speed improvement comes from 3DGS's faster rendering and the more direct optimization landscape provided by explicit primitives.
 
 ---
 
@@ -348,10 +348,10 @@ flowchart TD
 
 | Model | Dataset | Metric | Score | Notes |
 |-------|---------|--------|-------|-------|
-| LRM | GSO (Google Scanned Objects) | PSNR (novel views) | not publicly reported | Qualitative comparison in paper |
+| LRM | GSO (Google Scanned Objects) | PSNR (novel views) | 19.60 dB | 100 objects, 20 reference views |
 | TripoSR | GSO | PSNR | not publicly reported | Claims superior to open-source LRM variants |
-| Zero-1-to-3 | GSO | PSNR (novel view) | 20.13 dB | Single image, held-out test views |
-| DreamGaussian | — | CLIP Similarity | 0.287 | Text-to-3D; 2 min vs. DreamFusion 1.5h |
+| Zero-1-to-3 | GSO | PSNR (novel view) | 18.38 dB | Single image, held-out test views |
+| DreamGaussian | Image-to-3D set (own) | CLIP Similarity | 0.738 | 2 min per object |
 | MeshGPT | ShapeNet | FID (mesh quality) | 30-pt improvement | vs. prior mesh generation methods |
 | DreamFusion | — | CLIP R-Precision | ~0.75 | Text alignment; Janus problem visible |
 | Shap-E | ShapeNet Eval | FID | not publicly reported | Faster generation but lower quality |

@@ -67,7 +67,7 @@ graph LR
 
 - **Architecture (848M parameters):** a detector and a tracker share one vision encoder. The detector is DETR-based and conditioned on text, geometry and exemplars; the tracker inherits SAM 2's memory-based encoder-decoder. The image and text encoders (450M and 300M parameters) are pre-trained contrastively on 5.4B image-text pairs following Meta's Perception Encoder recipe. A **presence token/head** first decides *whether* the concept is present before localising it, which helps separate close prompts ("a player in white" vs. "a player in red").
 - **Data:** a human + model-in-the-loop data engine annotated over **4M unique concepts**, including hard negatives. The new **SA-Co** benchmark has **270K unique concepts**, over 50× more than earlier open-vocabulary benchmarks.
-- **Results (official repo):** 48.5 mask AP on LVIS and 53.6 box AP on LVIS, 56.4 AP on COCO, and 54.1 mask cgF1 on SA-Co/Gold versus 72.8 for humans, i.e. roughly 75–80% of human performance.
+- **Results (official repo):** 48.5 mask AP on LVIS and 53.6 box AP on LVIS, 56.4 AP on COCO, and 54.1 mask cgF1 on SA-Co/Gold versus 72.8 for humans, i.e. about three quarters of human performance (box cgF1: 55.7 versus 74.0).
 - **SAM 3.1 (27 Mar 2026):** *Object Multiplex* groups tracked objects into fixed-capacity buckets processed jointly, giving ~7× speed-up at 128 objects on one H100 compared with the November 2025 release.
 - **Related:** SAM 3D (Meta, Nov 2025) lifts objects and bodies from a single image to 3D; DINOv3's `dino.txt` head provides zero-shot open-vocabulary segmentation from a frozen SSL backbone. See [The "Anything" Model Paradigm](../12_research_frontier_2024_2026/02_any_model_paradigm.md).
 
@@ -86,7 +86,7 @@ graph LR
 
 ## MLLMs as Open-Vocabulary Detectors
 
-A parallel trend lets a multimodal LLM output coordinates directly. **Rex-Omni** (IDEA Research, Oct 2025) is a 3B MLLM that "detects anything via next point prediction", casting detection, pointing, keypoints and OCR boxes as next-token prediction with SFT followed by GRPO. **Qwen3-VL** emits relative-coordinate boxes and points and supports 3D grounding. NVIDIA's **LocateAnything** (built on Eagle; accepted to ECCV 2026) is a generalist vision-language grounding model. These models handle long, compositional referring expressions far better than CLIP-embedding detectors, but are slower and generally behind specialised detectors on dense, exhaustive LVIS-style evaluation (compare Gemini 2.5's low SA-Co numbers in the SAM 3 tables).
+A parallel trend lets a multimodal LLM output coordinates directly. **Rex-Omni** (IDEA Research, Oct 2025) is a 3B MLLM that "detects anything via next point prediction", casting detection, pointing, keypoints and OCR boxes as next-token prediction with SFT followed by GRPO. **Qwen3-VL** emits relative-coordinate boxes and points and supports 3D grounding. NVIDIA's **LocateAnything** (built on Eagle; accepted to ECCV 2026) is a generalist vision-language grounding model. These models handle long, compositional referring expressions far better than CLIP-embedding detectors, but are slower and still behind the strongest specialised systems on exhaustive short-phrase evaluation, although the best of them now beat smaller detectors such as Grounding DINO-T on LVIS (compare Gemini 2.5's low SA-Co numbers in the SAM 3 tables).
 
 **From boxes to pixels (late 2026).** The newest models of this kind also produce masks, without calling SAM:
 

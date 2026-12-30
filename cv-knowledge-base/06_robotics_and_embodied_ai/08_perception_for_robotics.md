@@ -206,7 +206,7 @@ This enables open-vocabulary object localization at real-time rates, making it s
 
 - **848M parameters.** A DETR-style detector conditioned on text, geometry and exemplars shares a vision encoder with a SAM 2-style tracker; the decoupled detector-tracker design reduces task interference.
 - A **presence token** separates "is this concept present?" from "where is it?", which improves discrimination between closely related prompts.
-- The **SA-Co** benchmark has 270K unique concepts (>50× prior benchmarks), and the data engine annotated over 4M unique concepts. SAM 3 reaches cgF1 55.7 on SA-Co/Gold images (humans 74.0), about 75–80% of human performance.
+- The **SA-Co** benchmark has 270K unique concepts (>50× prior benchmarks), and the data engine annotated over 4M unique concepts. SAM 3 reaches a mask cgF1 of 54.1 on SA-Co/Gold images (humans 72.8), about three quarters of human performance.
 - **SAM 3 Agent** pairs SAM 3 with an MLLM for complex referring expressions. **SAM 3.1 Object Multiplex** (27 Mar 2026) adds shared-memory multi-object tracking that is significantly faster.
 
 For robots, SAM 3 replaces the "open-vocabulary detector + SAM" chains of 2023–24 (e.g., Grounding-DINO + SAM) with a single model. It supplies instance masks that downstream pose estimators, grasp generators and 3D feature fields can consume.
@@ -341,7 +341,7 @@ NVIDIA Jetson AGX Orin (275 TOPS INT8) is the standard edge platform. The newer 
 | AnyGrasp | GraspNet-1Billion unseen test | AP | SOTA (2023) | 93.3% bin-pick SR empirically |
 | Transporter Networks | CLIPort pick-and-place | Task SR | >90% seen tasks | 100x sample efficiency vs. BC |
 | LangSplat | 3D semantic localization | Acc | not publicly reported | Real-time vs. NeRF-based methods |
-| SAM 3 | SA-Co/Gold (image concept segmentation) | cgF1 | 55.7 | Human 74.0; ~75–80% of human performance |
+| SAM 3 | SA-Co/Gold (image concept segmentation) | Mask cgF1 | 54.1 | Human 72.8; about three quarters of human performance |
 | SAM 3 | SA-V test (video concept segmentation) | cgF1 / pHOTA | 30.3 / 58.0 | Human cgF1 53.1 |
 | FoundationStereo | Middlebury, ETH3D leaderboards | Rank | #1 (at release, early 2025) | Zero-shot generalization focus |
 | Fast-FoundationStereo | 640×480 stereo, RTX 3090 | Latency | ~14–23 ms (TensorRT) | >10× faster than FoundationStereo |

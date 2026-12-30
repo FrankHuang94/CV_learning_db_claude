@@ -119,7 +119,7 @@ DreamerV3 [Hafner et al. 2023, arXiv 2301.04104] 是迄今最全面的证明：�
 **关键结果：**
 
 - 首个 **在没有人类数据或课程的情况下从零开始** 在 Minecraft 中收集钻石的算法（钻石需要约 20 分钟的因果动作链）——但由于 RSSM 的有限时域，收集频率较低（在报告的时域内大约每 10 个回合 1 次）
-- Atari 100k 平均 HNS ≈ 112%（归一化均值），归一化中位数 ≈ 49%
+- Atari 100k 人类归一化得分：现行版论文中均值 125%、中位数 49%（首个预印本的均值为 112%；DIAMOND 的对比表列为 1.097）
 - 在 DMControl 连续控制任务上稳定达到或超过专用基线
 - 在单张 GPU 上训练，无需针对环境搜索超参数
 
@@ -148,7 +148,7 @@ I-JEPA（基于图像的联合嵌入预测架构）[Assran et al., CVPR 2023, ar
 
 **基准结果（ViT-H/14，ImageNet-1K，论文报告）：**
 
-- 线性探测 top-1：**77.5%**——在相同架构上优于 MAE ViT-H（77.2%），同时训练速度快 **10 倍**（不到 1,200 GPU 小时，而 MAE ViT-H 约 12,000）
+- 线性探测 top-1（ViT-H/14）：**79.3%**——优于 MAE ViT-H/14（77.2%），预训练算力却少 **10 倍以上**（不到 1,200 GPU 小时）
 - 训练吞吐优势：比 iBOT ViT-S/16 快 **2.5 倍**；比 MAE ViT-H/14 快 **10 倍以上**
 - 物体计数（CLEVR/Count）：大幅优于 DINO 和 iBOT，表明其结构表示更丰富
 - 深度预测（CLEVR/Dist）：同样表现强劲，表明潜空间预测比视角不变方法更好地捕捉三维几何
@@ -401,12 +401,12 @@ WAM 目标函数（示意）：
 
 | 模型 | 数据集 / 任务 | 指标 | 得分 | 备注 |
 |---|---|---|---|---|
-| DreamerV3 | Atari 100k（26 个游戏） | 平均 HNS | ~112%（归一化均值） | 固定超参数，单 GPU |
+| DreamerV3 | Atari 100k（26 个游戏） | 平均 HNS | 125%（首个预印本为 112%） | 固定超参数，单 GPU |
 | DreamerV3 | Minecraft（钻石） | 任务完成 | 约每 10 个回合 1 次 | 首个无需人类数据即实现的算法 |
 | DIAMOND | Atari 100k（26 个游戏） | 平均 HNS | **1.46** | NeurIPS 2024 世界模型训练智能体中的 SOTA；IQM 0.64 |
 | DIAMOND | Atari 100k（26 个游戏） | 超人水平游戏数 | 11 / 26 | |
 | STORM | Atari 100k | 平均 HNS | 1.266 | 此前 SOTA |
-| I-JEPA (ViT-H/14) | ImageNet-1K | 线性探测 top-1 | 77.5% | 比 MAE ViT-H 快 10 倍 |
+| I-JEPA (ViT-H/14) | ImageNet-1K | 线性探测 top-1 | 79.3% | 预训练算力比 MAE ViT-H/14 少 10 倍以上 |
 | V-JEPA (ViT-H/16) | Kinetics-400 | Top-1 准确率 | 81.9% | 仅视频预训练 |
 | V-JEPA (ViT-H/16) | Something-Something v2 | Top-1 准确率 | 72.2% | 比此前视频模型高 10 个点 |
 | V-JEPA (ViT-H/16) | ImageNet-1K（无图像微调） | Top-1 准确率 | 77.9% | 比此前视频模型高 6 个点 |
@@ -416,7 +416,7 @@ WAM 目标函数（示意）：
 | V-JEPA 2 | Diving48（探测） | Top-1 准确率 | 90.2% | InternVideo2-1B 为 86.4%（代码仓库报告） |
 | Dreamer 4 | Minecraft（钻石） | 任务完成 | 仅凭离线数据实现 | 首个报告的仅离线获得钻石的智能体 |
 | Genie 3 | 交互式生成 | 分辨率 / 帧率 | 720p @ 24 fps，数分钟一致性 | 无公开量化基准 |
-| DreamZero-DROID | RoboArena / MolmoSpaces | 排行榜名次 | 第 1 / 第 1（2026 年 2 月） | 仅在 DROID 上从零训练 |
+| DreamZero-DROID | RoboArena / MolmoSpaces | 排行榜名次 | 第 1 / 第 1（2026 年 2 月） | 机器人数据仅用 DROID，主干为预训练的 Wan2.1-14B 视频模型 |
 | 最佳 WAM / Praxis-1 / FLUX 3 Action / DreamZero | RoboLab-120（仿真） | 成功率 | 66.8% / 46.2% / 42.9% / 25.7% | 2026 年 12 月下旬（最佳 WAM：CamUVA-Cosmos3-Nano）；最佳 VLA 为 61.0% |
 | GR00T 2 + DreamDojo 中的强化学习 | 四项真实操作任务 | 平均成功率 | 43% → 72% | 在学习型世界模型中进行强化学习；NVIDIA 报告 |
 | Cosmos3-Nano-Sim-Bimanual | 交互式机器人仿真，480p | 速度 / 延迟 | 48.1 FPS / 166 ms | 单块 GB300 GPU；NVIDIA 报告 |

@@ -28,7 +28,7 @@
 
 [VLA 模型](../06_robotics_and_embodied_ai/01_vla_models.md) 一文梳理了从 RT-1 到 GR00T N1 的架构谱系，而本文记录的是 **截至 2026 年末、达到部署级水平的最新进展**——即那些从研究演示走向真实世界试点的模型、界定当前前沿的基准数据，以及仍未解决的能力。2025 年的决定性转变是 **双系统架构**（慢速 VLM 推理 + 快速反应式控制）成熟为可交付的产品，以及来自前沿大模型实验室的视觉-语言-动作模型（Vision-Language-Action, VLA）（Google DeepMind 的 Gemini Robotics）登场，这些模型继承了旗舰多模态大语言模型的全部能力。
 
-2025–2026 年有三个量化主题。第一，**推理效率追上了能力**：OpenVLA-OFT 实现 26 倍加速（3–5 Hz → 约 110 Hz），π₀ 实现 50 Hz 的流匹配（flow matching）控制，解决了困扰第一代 VLA 的时延问题。第二，**长时程灵巧操作变得可度量**：Gemini Robotics 在 2 分钟的午餐盒打包任务上报告了 100% 的成功率，在一套灵巧专用任务上平均成功率为 79%。第三，**真实世界部署时长不断积累**：Figure 的 Helix 协助生产了 30,000 多辆 BMW X3；Unitree 交付了数千台人形机器人，开启了真正的数据飞轮（参见 [优缺点与路线图](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)）。
+2025–2026 年有三个量化主题。第一，**推理效率追上了能力**：OpenVLA-OFT 实现 26 倍加速（3–5 Hz → 约 110 Hz），π₀ 实现 50 Hz 的流匹配（flow matching）控制，解决了困扰第一代 VLA 的时延问题。第二，**长时程灵巧操作变得可度量**：Gemini Robotics 在 2 分钟的午餐盒打包任务上报告了 100% 的成功率，在一套灵巧专用任务上平均成功率为 79%。第三，**真实世界部署时长不断积累**：Figure 的 Helix 协助生产了 30,000 多辆 BMW X3；Unitree 交付了数千台人形机器人，不过多用于科研和娱乐，能否形成数据飞轮仍无定论（参见 [优缺点与路线图](../06_robotics_and_embodied_ai/07_pros_cons_roadmaps.md)）。
 
 2026 年又带来了五项转变。(1) **从上半身控制到全身控制**：Figure 的 Helix 02 与 Google DeepMind 的 Gemini Robotics 2 都将单一学习策略从桌面/上半身操作扩展到行走、下蹲与操作一体化的系统。(2) **从模仿到经验**：Physical Intelligence 的 π\*0.6（Recap）表明，对自主执行轨迹加上人类纠正进行离线强化学习式的优势条件化，可使困难任务的吞吐量大约翻倍；π0.7 则报告了首批 *组合式* 任务泛化的迹象。(3) **从纯机器人数据到人类与视频数据**：GR00T N1.7 使用 2 万小时第一人称人类视频进行预训练，Generalist 的 GEN-1 使用约 50 万小时由人佩戴的"数据手"（data hands）采集的数据，而一类联合预测视频与动作的新型 **世界-动作模型**（WAM）登顶了真实世界排行榜。第四季度新增两项：(4) **从 VLA 到 WAM**：NVIDIA 将 GR00T 重建为世界-动作模型，π1 则联合预训练动作与视频。(5) **从策略到智能体**：配备工具的通用大语言模型如今在部分仿真基准上超过经过训练的策略，最适合充当快速学习策略之上的慢速规划器。
 
@@ -110,7 +110,7 @@
 
 ### 世界-动作模型：将视频模型用作策略（2026）
 
-2026 年一个鲜明的趋势是 **世界-动作模型（World Action Model, WAM）**：以视频生成模型为主干，联合预测未来帧与动作。**Cosmos Policy**（NVIDIA，arXiv:2601.16163）将 Cosmos 视频模型微调为输出动作、未来状态和价值，从而支持 best-of-N 式基于模型的规划。**DreamZero**（NVIDIA GEAR，arXiv:2602.15922）凭借一个从零训练的 DROID 模型，在 2026 年 2 月报告 **同时位列 RoboArena 和 MolmoSpaces 排行榜第一**，并能从约 30 分钟的自由交互（play）数据中进行少样本适配。NVIDIA 的 **Cosmos 3**（2026 年 5 月）在一个模型家族中统一了推理、世界预测、迁移与动作生成（64B Super / 16B Nano / 4B Edge）。这条路线将 VLA 与 [世界模型](../06_robotics_and_embodied_ai/02_world_models.md) 和 [4D 场景](./05_4d_and_dynamic_scenes.md) 文献直接联系了起来。
+2026 年一个鲜明的趋势是 **世界-动作模型（World Action Model, WAM）**：以视频生成模型为主干，联合预测未来帧与动作。**Cosmos Policy**（NVIDIA，arXiv:2601.16163）将 Cosmos 视频模型微调为输出动作、未来状态和价值，从而支持 best-of-N 式基于模型的规划。**DreamZero**（NVIDIA GEAR，arXiv:2602.15922）凭借一个机器人数据仅用 DROID 的模型（主干为预训练的 Wan2.1-14B 视频模型），在 2026 年 2 月报告 **同时位列 RoboArena 和 MolmoSpaces 排行榜第一**，并能从约 30 分钟的自由交互（play）数据中进行少样本适配。NVIDIA 的 **Cosmos 3**（2026 年 5 月）在一个模型家族中统一了推理、世界预测、迁移与动作生成（64B Super / 16B Nano / 4B Edge）。这条路线将 VLA 与 [世界模型](../06_robotics_and_embodied_ai/02_world_models.md) 和 [4D 场景](./05_4d_and_dynamic_scenes.md) 文献直接联系了起来。
 
 开放权重的 WAM 自 9 月下旬起陆续发布：**FLUX 3 Action**（Black Forest Labs，7B，已集成进 LeRobot）和 **Praxis-1**（Runway，27B，Apache 2.0，arXiv:2612.04352）；后者的作者将剩余动作误差的大部分归因于对未来的错误预测，而非从预测中解码动作。**V-JEPA Policy**（arXiv:2609.37250）表明，冻结的 V-JEPA 2.1 潜变量可以替代视频生成器；**RynnUnify**（阿里巴巴达摩院，arXiv:2610.32965）则在同一个 16B 模型中加入了具身推理。**Long-WAM**（arXiv:2610.10528）将视觉历史延长到 19.2 秒，使 RoboCasa GR-1 成功率从 63.3% 升至 78.7%，在 RTX 5090 上每个动作块 107 ms，可见 WAM 已不再必然需要每步数秒。
 

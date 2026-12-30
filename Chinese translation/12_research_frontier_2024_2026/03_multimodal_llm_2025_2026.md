@@ -109,7 +109,7 @@ graph LR
 
 ```
 基准难度（近似人类上限）：
-MMMU: ~83%  |  MathVista: ~60%  |  MMBench: ~89%  |  DocVQA: ~98%
+MMMU: 76–89%（专家中位数 82.6%）  |  MathVista: ~60%  |  MMBench: ~89%  |  DocVQA: ~98%
 ```
 
 注意：MMMU 测试集答案已于 2026 年 2 月公开发布，因此此后在本地计算的 MMMU 测试集分数在数据污染方面需格外谨慎。
@@ -150,7 +150,7 @@ graph TD
 GPT-6 Astra（9 月 3 日）之后，OpenAI 又发布了 GPT-6.2 Astra（11 月 17 日）与 GPT-6.3 Astra（12 月 11 日）。三者在 Artificial Analysis 上以 max 推理强度取得的 MMMU-Pro 分别为 86.9、89.5 和 88.5。GPT-6.3 是该系列中首个原生感知声音与运动的模型，不再依赖工具处理转录文本和抽取的帧；OpenAI 的演示是仅凭一段视频和每次击球的声音恢复网球的 3D 轨迹。
 
 ### Gemini 1.5 Pro / 2.0 Flash（Google DeepMind，2024–2025）
-Gemini 1.5 Pro：稀疏 MoE，1 M token 上下文，在长视频上的“大海捞针”召回近乎完美。MMMU：65.8%。Gemini 2.0 Flash：更轻、更快的继任者，MMMU 70.7%、DocVQA 96.4%，在生产使用中具有出色的性价比。
+Gemini 1.5 Pro：稀疏 MoE，1 M token 上下文，在长视频上的“大海捞针”召回近乎完美。MMMU：最初报告为 62.2%，2024 年 9 月更新版为 65.8%。Gemini 2.0 Flash：更轻、更快的继任者，MMMU 70.7%、DocVQA 96.4%，在生产使用中具有出色的性价比。
 
 ### Gemini 2.5 / Gemini 3（Google DeepMind，2025–2026）
 Gemini 2.5 Pro（2025 年 3 月）为 Gemini 系列引入了内置思考能力。**Gemini 3 Pro**（2025 年 11 月 18 日）报告 MMMU-Pro 81.0%、Video-MMMU 87.6%、ScreenSpot-Pro 72.7%，最后一项代表 GUI 定位能力的大幅跃升，与计算机使用智能体密切相关。Gemini 3.1 Pro 于 2026 年初推出，Gemini Flash 模型在 2026 年获得了智能体式视频分析能力（自主选择要检查的片段、帧率和模态）（据报道）。Gemini 系列也是 Gemini Robotics 1.5 / ER 1.5 的基础（参见 [VLA 与具身智能 2025–2026](./04_vla_embodied_2025_2026.md)）。
@@ -246,7 +246,7 @@ LLaVA 谱系的集大成之作。单一模型处理单图、多图和视频，�
 | GPT-4o (0513) | 69.1 | 63.8 | ~83 | ~92.8 | 闭源；全模态 |
 | GPT-4.5 | 74.4 | 未公开报告 | 未公开报告 | 未公开报告 | 闭源；2025 |
 | GPT-5 (high) | 84.2 | 未公开报告 | 未公开报告 | 未公开报告 | 闭源；2025 年 8 月 |
-| Gemini 1.5 Pro | 65.8 | 未公开报告 | 未公开报告 | 未公开报告 | 1M token 上下文 |
+| Gemini 1.5 Pro（2024 年 9 月更新版） | 65.8 | 未公开报告 | 未公开报告 | 未公开报告 | 1M token 上下文 |
 | Gemini 2.0 Flash | 70.7 | 未公开报告 | 未公开报告 | 96.4 | 高性价比闭源模型 |
 | Claude 3.5 Sonnet | 68.3 | 未公开报告 | 未公开报告 | ~95+ | 文档 OCR 能力强 |
 | InternVL2.5-78B | 70.1 (CoT) | 未公开报告 | 88.3 | 未公开报告 | 2024 年 12 月开源 SOTA |

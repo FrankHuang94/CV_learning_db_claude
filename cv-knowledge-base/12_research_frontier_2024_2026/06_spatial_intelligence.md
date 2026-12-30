@@ -29,7 +29,7 @@ The deficit has a clear cause. Contrastive image-text pretraining (CLIP-style, t
 
 This file surveys the diagnosis of the spatial deficit, the data- and architecture-level remedies proposed in 2024–2026 (SpatialVLM, SpatialBot, 3D-LLM, SpatialRGPT), the benchmarks that quantify it, and why solving it is a prerequisite for useful household robots.
 
-Between mid-2025 and late 2026 the field changed character in four ways. (1) **Evaluation moved from single images to video and multi-view**: VSI-Bench, MMSI-Bench, MindCube and VSI-SUPER probe whether models can build and maintain a spatial representation over time and across viewpoints. (2) **Spatial data was scaled by an order of magnitude**: Cambrian-S (VSI-590K) and SenseNova-SI (8M samples) showed that 7–8B open models trained on curated spatial data *exceed* GPT-5 and Gemini 2.5 Pro on several spatial benchmarks. By late 2026 stronger general models had closed much of that gap (see S-Mind below). (3) **3D geometry entered the MLLM**: encoders from feed-forward reconstruction models (VGGT, CUT3R) are fused into VLMs, and VGGT-Ω argues that reconstruction itself is a scalable proxy task for spatial understanding. (4) **Spatial reasoning became a product layer for robots**: embodied-reasoning models (Gemini Robotics-ER 1.5 → ER 2, Molmo2-ER, Cosmos Reason) act as the "spatial brain" above VLA controllers.
+Between mid-2025 and late 2026 the field changed character in four ways. (1) **Evaluation moved from single images to video and multi-view**: VSI-Bench, MMSI-Bench, MindCube and VSI-SUPER probe whether models can build and maintain a spatial representation over time and across viewpoints. (2) **Spatial data was scaled by an order of magnitude**: Cambrian-S (VSI-590K) and SenseNova-SI (8M samples) showed that 7–8B open models trained on curated spatial data *exceed* GPT-5 and Gemini 2.5 Pro on VSI-Bench, and SenseNova-SI does so on several other suites. By late 2026 stronger general models had closed much of that gap (see S-Mind below). (3) **3D geometry entered the MLLM**: encoders from feed-forward reconstruction models (VGGT, CUT3R) are fused into VLMs, and VGGT-Ω argues that reconstruction itself is a scalable proxy task for spatial understanding. (4) **Spatial reasoning became a product layer for robots**: embodied-reasoning models (Gemini Robotics-ER 1.5 → ER 2, Molmo2-ER, Cosmos Reason) act as the "spatial brain" above VLA controllers.
 
 ---
 
@@ -125,7 +125,7 @@ graph LR
 | 3D-LLM | Hong, Zhen, Chen, et al. | 2023 | NeurIPS | Injects 3D point clouds into LLMs for 3D-language tasks |
 | BLINK | Fu, Hu, Li, et al. | 2024 | ECCV | Benchmark exposing VLM perceptual/spatial blind spots |
 | Thinking in Space (VSI-Bench) | Yang, Yang, Gupta, Han, Fei-Fei, Xie | 2025 | CVPR (Oral) | Video spatial-intelligence benchmark; cognitive-map analysis |
-| MMSI-Bench | Xu et al. | 2025 | arXiv:2505.23764 | Multi-image spatial intelligence benchmark |
+| MMSI-Bench | Yang, Xu et al. | 2025 | arXiv:2505.23764 | Multi-image spatial intelligence benchmark |
 | Spatial Mental Modeling from Limited Views (MindCube) | (MindCube team) | 2025 | arXiv:2506.21458 | Tests building spatial mental models from few views |
 | Spatial-MLLM | (Spatial-MLLM team) | 2025 | NeurIPS | Dual 2D + VGGT-initialized spatial encoder for MLLMs |
 | SpatialLM | Manycore Research | 2025 | NeurIPS | 3D LLM producing structured layouts from point clouds |
@@ -150,7 +150,7 @@ graph LR
 | EmbodiedScan | 3D grounding | Multi-modal 3D perception benchmark for embodied AI |
 | SpatialVLM eval | Distance/relation QA | Synthetic-data fine-tuning yields large gains |
 | VSI-Bench | Video configurational / measurement / spatiotemporal | Spatial-data fine-tuned 7–8B models (~67–69) exceed GPT-5 (55.0); Uspace-4B reports 74.2 (own evaluation, 32 frames) |
-| MMSI-Bench | Multi-image spatial reasoning | Still hard: best models ~40–43 |
+| MMSI-Bench | Multi-image spatial reasoning | Still hard: 49.2 for Gemini 3 Pro, the best score recorded here, vs. 97.2 for humans |
 | MindCube | Mental modeling from limited views | Very sensitive to targeted data (≈30–57 → ~90 after spatial SFT) |
 | VSI-SUPER | Long-horizon spatial recall + counting | Designed so that longer context alone does not solve it |
 | SpatialScout | Active metric mapping by VLM agents | Best agent 41.7% mean overlap (Claude Opus 5.5) |
